@@ -3,6 +3,7 @@ name: grant-authority
 description: Lets the session finish agreed work alone while the user is away, until a time they set. Asks everything that needs them beforehand and leaves the rest waiting. Use when the user leaves, sleeps, or wants to be asked nothing more. Runs only when the user starts it.
 metadata:
   invocation: user
+disable-model-invocation: true
 ---
 # Grant authority
 
@@ -26,7 +27,7 @@ Start no agents in a folder that holds work of people the user does not know.
 
 ## Before they leave
 
-1. **The plan.** There is one that the user agreed to in this session. If not, agree on it first. Hold it against the project's rules and decisions, and the stored questions (`python3 tools/question.py list`, optional integration: work-tracker). Settle now what contradicts it or holds it back.
+1. **The plan.** There is one that the user agreed to in this session. If not, agree on it first. Hold it against the project's rules and decisions, and the questions it has stored for them. Settle now what contradicts it or holds it back.
 2. **Try what you will need,** one harmless call each: the account the forge uses (`gh api user --jq .login`), what it may do in every repository of the plan (`gh repo view --json viewerPermission`), the logins of other tools and models, and whether your program lets such commands through without a click. A bot or a shared account? Tell them now, and push and merge nothing unless they say that this account may do it. Naming a merge does not say that. The work has an account and you cannot read it? Then push and merge nothing.
 3. **Look ahead to the end time.** Take the six looks of the [linked page](references/questions.md) every time: quota, time, logins, the machine, paid limits, others. A look becomes a question only when you see a problem or cannot read it. All fine? One line.
 4. **Ask,** in the shape of the [example](references/questions.md#the-first-box-filled-in). They are still here until they have answered the first box, also when their message says good night: show it, and do not hold everything back instead. Leave out what the plan, the project's rules or their words already answer. No number is fixed.

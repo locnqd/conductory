@@ -10,7 +10,7 @@ You answer for the result. An opinion decides nothing and permits nothing.
 
 ## Whom
 
-A model named by the user comes first. Otherwise take one: a strong model of another company, if one is set up and may read this project. Several set up and a choice hard to undo? Ask how many. Start each fresh, and say which you used. Start none in a folder that holds work of people the user does not know. Before a company reads a project for the first time, ask once: "Another company's model" in `agents/cases/ask-the-user.md` (optional integration: project-cases). Nobody there? Take a company already allowed.
+A model named by the user comes first. Otherwise take one: a strong model of another company, if one is set up and may read this project. Several set up and a choice hard to undo? Ask how many. Start each fresh, and say which you used. Start none in a folder that holds work of people the user does not know. Before a company reads a project for the first time, ask once, with all companies you need in one question. Nobody there? Take a company already allowed.
 
 **Only one company's models?** That still helps. Take a fresh session, with another model if there is one. Tell the user once that they can be wrong in the same way. Do not advise buying another service.
 

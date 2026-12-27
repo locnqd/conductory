@@ -16,7 +16,7 @@ What a mistake could cost decides, not the size and not the kind of file.
 1. **The builder writes one line:** the tier and the worst case. A small code change without another reader needs two proofs: a test seen failing without the change and passing with it, and one ordinary, correct case tried by hand that still works. Without both it is Tier 1. So is code whose mistake reaches somebody before anyone notices it, such as a wrong amount on an invoice. Small parts that depend on each other may share one test that runs them together.
 2. **Text that tells an agent what to do** counts by what following it leads to. A page on who may spend money is Tier 2, a hint about style is Tier 0. For the files that steer agents see below.
 3. **The reviewer corrects the tier** when it is wrong, up or down, and says why.
-4. **The project's list,** where there is one, can demand Tier 2 for certain files: `agents/sensitive-paths.txt` (optional integration: sensitive-list), or `.github/sensitive-paths.txt` (optional integration: sensitive-list). `python3 tools/review_tier.py` (optional integration: review-tier-tool) reads it. No agent goes below that, except for an exact [revert](take-back-a-merge.md).
+4. **The project's list,** where there is one, can demand Tier 2 for certain files. Its rules say where the list is. No agent goes below that, except for an exact [revert](take-back-a-merge.md).
 5. **A step that cannot be undone,** such as deleting the only copy of something, is Tier 2 by itself, however small the code is. It needs both: the user's yes to that step, and a second reader who looks before it happens. A copy stays until the result has been compared.
 6. Too large to keep in view? Split it. Size alone does not raise the tier.
 
@@ -30,13 +30,13 @@ What a mistake could cost decides, not the size and not the kind of file.
 - **Something differs:** the same reviewer looks at the difference and what it touches, not at everything again. Was its own repair adopted, beyond a trifle? Somebody else checks that part.
 
 ## Files that steer agents
-The limits part of AGENTS.md, the settings of the agent programs, the CI configuration, the check tools and hooks, the merge script and what it reads, and the two pages that say what is allowed: `merge.md` and `ask-the-user.md`. The second part of the list names them (optional integration: sensitive-list). The script decides by the path, and for AGENTS.md by whether the text under `## Limits` differs. Without that heading the whole file counts as limits.
+The limits part of AGENTS.md, the settings of the agent programs, the CI configuration, the check tools and hooks, the merge script and what it reads, and the two pages that say what is allowed: `merge.md` and `take-back-a-merge.md`. In AGENTS.md only the text under `## Limits` counts. Without that heading the whole file counts as limits.
 - **Where agents merge,** a second agent looks once before the merge, however small the change, also at a revert. Tier 1 is enough, and that agent goes deeper when it finds a reason. Its question: may agents now do more, or is less checked? Then the user says yes first: [merge](merge.md).
-- **No look is needed** when the user made the edit with their own hands, or when a template update left the files exactly as a fresh project from that release has them. Tell the script: `--no-look "user edited it"` or `--no-look "same as template release <tag>"`.
+- **No look is needed** when the user made the edit with their own hands.
 - This stops mistakes. It does not stop an agent that holds the user's credentials and means harm.
 
 ## Other cases
 - **The project's line "Second reader" says `every code change`:** then no code is Tier 0, except an exact revert.
 - **In doubt between two tiers,** take the higher and go on.
 - **The change edits the list or the tool itself:** use the copy on the default branch, `git show origin/<default>:<path>`.
-- **The user wants more or less checking:** do that. Say once what is then not checked. If nobody reviews it, post no status and merge without the script, as [merge](merge.md) step 4 says, since the script asks for one where agents merge. A GitHub rule can ask for it too.
+- **The user wants more or less checking:** do that. Say once what is then not checked. If nobody reviews it, post no status and merge without a script, as [merge](merge.md) step 4 says. A merge script or a GitHub rule can ask for one.

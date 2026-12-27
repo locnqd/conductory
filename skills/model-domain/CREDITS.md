@@ -1,6 +1,6 @@
 # Credits: model-domain
 
-`model-domain` adapts Matt Pocock's `domain-modeling` skill for workcharter. This record keeps the
+`model-domain` adapts Matt Pocock's `domain-modeling` skill for this collection. This record keeps the
 source, revision, author, license, local changes and import date required of a third-party import.
 
 | Field | Value |
@@ -16,7 +16,7 @@ source, revision, author, license, local changes and import date required of a t
 
 The adaptation keeps the active discipline: challenge terms, sharpen fuzzy language, test
 edge-case scenarios, cross-check the code, record terms as they settle, and offer a decision record
-only when it passes three tests. The rest changed for workcharter:
+only when it passes three tests. The rest changed for this collection:
 
 - Glossary location: the existing project glossary, with a lazily created root **GLOSSARY.md**
   fallback. The upstream single- and multi-context layouts and

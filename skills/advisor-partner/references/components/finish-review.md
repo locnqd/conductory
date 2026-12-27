@@ -7,7 +7,7 @@ checked: 2026-12-25
 ## Usual way
 1. **Same version?** The branch must still stand on the commit you reviewed: `gh pr view <n> --json headRefOid`. If not, look at the difference first.
 2. **Write the report** where the next reader finds it, unchanged: a comment on the pull request, or for a tracked item its review section. Without GitHub, or in a project that is not your user's, it goes into your report. A security or data-loss fault gets only its place and kind there, the details go to whoever started you.
-3. **Post the status,** when the project lets agents merge on GitHub. It tells the merge script that a review took place, so it says only what is true:
+3. **Post the status,** when the project lets agents merge on GitHub. It tells whoever merges that a review took place, so it says only what is true:
 
 ```
 gh api repos/<owner>/<repo>/statuses/<full commit id> -f context=agent-review \

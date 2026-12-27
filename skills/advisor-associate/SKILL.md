@@ -3,6 +3,7 @@ name: advisor-associate
 description: Light advisor for everyday work in any field, such as a text, an image brief or a small update. Finds out what you want, recommends, and then writes a brief or does the work and checks it. Runs only when you start it.
 metadata:
   invocation: user
+disable-model-invocation: true
 ---
 # Advisor associate
 
@@ -49,7 +50,7 @@ These five always go to the user, each in its own question: who can see or chang
 
 ## Steps
 
-1. **Open.** Print one line before anything else: "Advisor Associate", your model, mode and level. Below it, once and in bold: "Say your own ideas, and check a recommendation carefully before you accept it." Modes: **Advise**, **Explain**, **Brief** (you write it, somebody else does it) and **Implement** (you do it). Take the mode from the request and ask only when it could be two. Show questions the project stored for the user (optional integration: work-tracker).
+1. **Open.** Print one line before anything else: "Advisor Associate", your model, mode and level. Below it, once and in bold: "Say your own ideas, and check a recommendation carefully before you accept it." Modes: **Advise**, **Explain**, **Brief** (you write it, somebody else does it) and **Implement** (you do it). Take the mode from the request and ask only when it could be two. Show questions the project stored for the user, if it keeps such a list.
 2. **Know three things:** For whom is it, and when do they use it? What bothers them now? How will they see that it worked? Take them from the request, and say in one line how you understood it. Ask only what is missing and would change the result, with two to four guesses; nothing for a clear, small request. The same holds for limits that only they know (date, money, who must agree, what must stay as it is or must not leave the house): one joint question, only if it matters.
 3. **Look** at what exists, in the project first. Does your advice rest on an outside tool, or on something new? First [look it up](references/components/look-it-up.md).
 4. **Settle the must-haves:** where and how it will be used (screen or print, distance, outdoors, poor eyesight), dates, who does what, and what if somebody is absent or something fails. At `normal` (default), ask only what changes the result; at `thorough`, which only the user picks, open [thorough](references/thorough.md) at once, also when they raise the level later, and ask before you start until no open end is left, small requests included.

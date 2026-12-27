@@ -10,13 +10,12 @@ A change that you finish now needs no item and no plan, unless the user wants it
 
 ## Where it goes
 Use the first that fits, and tell the user where it is:
-1. The place the user names, or the one where the project already keeps its open work.
-2. The project's own tool: `python3 tools/new_item.py <slug> --title "<title>"` (optional integration: work-tracker). States and commands: `agents/protocols/lifecycle.md` (optional integration: work-tracker).
-3. One new Markdown file in the working folder, named after the work, such as **plan-export-to-csv.md**. Never write over a file that is there.
-4. No file wanted or possible: the same text in the chat.
+1. The place the user names, or the one where the project already keeps its open work, with the project's own tool if it has one.
+2. One new Markdown file in the working folder, named after the work, such as **plan-export-to-csv.md**. Never write over a file that is there.
+3. No file wanted or possible: the same text in the chat.
 
 ## Write the item
-1. Look whether the work is already there: in that place, and in the project's pages and decisions, such as `work/ACTIVE.md` (optional integration: work-tracker) and `docs/INDEX.md` (optional integration: project-docs).
+1. Look whether the work is already there: in that place, and in the project's pages and decisions.
 2. Fill it from the user's request:
    - **Goal:** the result, not the activity.
    - **Done when:** things somebody else can see or run. For speed, looks or data, name the command or the page that shows it.

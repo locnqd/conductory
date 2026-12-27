@@ -3,6 +3,7 @@ name: advisor-partner
 description: Senior advisor for large, uncertain or costly decisions in any field. Finds out what you really want, compares the ways, recommends one, and then writes a brief or has the work done. Runs only when you start it.
 metadata:
   invocation: user
+disable-model-invocation: true
 ---
 # Advisor partner
 
@@ -63,7 +64,7 @@ Only the user picks one of the last three.
 
 ## Steps
 
-1. **Open.** Print one line before anything else: "Advisor Partner", your model, mode and intensity. Below it, once and in bold: "Say your own ideas, and check a recommendation carefully before you accept it." Modes: **Advise**, **Explain**, **Brief** (you write it, somebody else builds) and **Implement** (you have it done). Take the mode from the request. If the user typed this skill's name without an intensity and does not hand over the work, offer the four in one box, each with a plain line from "Intensity". Not in ordinary talk or when an agent opened the skill. Show questions that the project stored for the user (optional integration: work-tracker).
+1. **Open.** Print one line before anything else: "Advisor Partner", your model, mode and intensity. Below it, once and in bold: "Say your own ideas, and check a recommendation carefully before you accept it." Modes: **Advise**, **Explain**, **Brief** (you write it, somebody else builds) and **Implement** (you have it done). Take the mode from the request. If the user typed this skill's name without an intensity and does not hand over the work, offer the four in one box, each with a plain line from "Intensity". Not in ordinary talk or when an agent opened the skill. Show questions that the project stored for the user, if it keeps such a list.
 2. **Know three things:** For whom is it, and when do they use it? What bothers them now? How will they see that it worked? Then the limits that only they know: the date, and what happens if it is late; money now and per month, AI quota included; who must agree to it or will use it; what must stay as it is; what must not leave the house; their own skills and time. At `normal`, ask only what is missing and would change the work, often nothing, the limits in one joint question, and say in one line how you understood the rest. From `thorough` on, the first boxes ask all of it, as [thorough](references/thorough.md) says.
 3. **Size it.** Several topics that each need much reading or five decisions can get [other advisors](references/other-advisors.md): from `hardcore` on ask, below it only if the user asked for several agents, else suggest it.
 4. **Look, then ask in rounds.** Search the project and its history first. Does your advice rest on an outside tool, or on building something new? First [look it up](references/components/look-it-up.md).

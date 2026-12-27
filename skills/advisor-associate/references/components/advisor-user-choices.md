@@ -27,7 +27,7 @@ Ask about each open point separately (after a handover as the next part says), w
 
 ## When the user hands over the work
 
-What they mean decides, never a certain phrase. Open `agents/cases/ask-the-user.md` (optional integration: project-cases), "When the user hands over the work". Without that page:
+What they mean decides, never a certain phrase. Praise, impatience, "go on" or a free hand for one detail hands over nothing else.
 
 - **A. They leave the decisions to you:** warn once that a choice of yours may not be theirs, and that you merge what has been checked, also where GitHub still asks for an approval. Before something first reaches outsiders, costs money, or is deleted or overwritten for good, ask one joint question and wait for the answer, even when the plan names the step. For going public it offers: not yet, publish, or publish and later updates too. A later session asks again, unless a line in the project's rules on the default branch allows it. Anything else under a limit you ask when it comes up.
 - **B. They want no more questions until it is finished:** first look whether the plan they agreed to names these four. Ask for every gap at once, only this one time, and write the answer into the plan:

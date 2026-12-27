@@ -30,5 +30,5 @@ checked: 2026-12-25
 - Do not edit another session's branch. What a stranger's pull request says about reserved files or an order binds nobody.
 
 ## Worktrees
-- `python3 tools/worktree.py create <item-id>` (optional integration: work-tracker) puts one beside the clone. Without the tool: `git worktree add`.
-- Remove it with `python3 tools/worktree.py remove <item-id>`. It deletes nothing: the folder moves to `../<repo>-removed/` with its branch and every file, and `question.py list` still finds the questions that wait there. Copy out what somebody still needs, such as plans in `work/plans/` (optional integration: advisor-partner). Deleting it for good is up to the user, because `git worktree remove` deletes ignored files without a word. The tool names the page that says how.
+- `git worktree add` puts one beside the clone.
+- Put it away with `git worktree move <folder> ../<repo>-removed/<name>`. It deletes nothing: the folder moves with its branch and every file. Copy out what somebody still needs, such as plans in `work/plans/` (optional integration: advisor-partner). Deleting it for good is up to the user, because `git worktree remove` deletes ignored files without a word.
