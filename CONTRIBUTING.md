@@ -1,0 +1,49 @@
+# Changing a skill
+
+This page is for people and agents who change something in this repository. To write a skill of your own, start with the [format](https://agentskills.io).
+
+## Before you write
+
+- A skill is a procedure for a case that comes back. An agent that sees only the description opens it at the right moment, and finishes the job with the skill's folder alone.
+- Does a skill for this job exist? Improve that one.
+- The skills are stable. A change needs a case where today's text goes wrong: show it, with the new text beside the old.
+
+## The way
+
+1. **Description first.** What the skill does and when to use it. This is all an agent sees before it opens the skill, and long lists get cut, so the main use comes first. Some programs show only the name: it has to tell the task too.
+2. **Before you shorten, split or move rules,** let somebody who does not write the new text list the rules it must keep, those on data, secrets, money and permission first. Compare the list with the result, and name what is lost on purpose.
+3. **Write the body:** the goal, the usual way in order, how to see that it worked, when to ask. Say what is binding; the rest is a suggestion.
+4. **Move detail** that only some cases need to `references/`, commands to `scripts/`, templates to `assets/`.
+5. **It has to work alone.** Whatever lies outside its folder is optional. Name no tool that only one agent program has.
+6. **A skill that spends money or changes what others see** is started only by the user, unless its own steps ask first, as `merge-work` does.
+7. **Try it:** copy the folder alone into an empty one, and let a fresh agent do one real task with it.
+8. **Check:** `python3 scripts/check.py`. It needs Python 3.9 or newer and nothing else.
+9. **Open a pull request** with one topic, and add a line to [CHANGELOG.md](CHANGELOG.md) if somebody who uses the skills would notice.
+
+Ask first when the skill needs a secret or an access that nobody has described, or when text comes from somewhere else.
+
+## Shared pages
+
+Each skill is installed alone, so pages that several skills need lie in each of them, in `references/components/`, `assets/` or `scripts/`. The copies must be the same. Edit one, then copy it to the others:
+
+```bash
+python3 scripts/check.py --copy skills/merge-work/references/components/merge.md
+```
+
+## Form
+
+| Field in `SKILL.md` | Rule |
+|---|---|
+| `name` | Up to 64 small letters, digits and single hyphens, the same as the folder |
+| `description` | Up to 1,024 characters |
+| `metadata.invocation: user` | Only the user starts it. Goes with `disable-model-invocation: true` and the file `agents/openai.yaml`, as in `grant-authority` |
+
+- About 1,000 tokens in `SKILL.md`, 2,000 in each reference. More is a sign to split, not a fault.
+- A page is named in the step or table row that needs it. One fact stands in one place.
+- Inside the folder: a relative link, such as `[rules](references/rules.md)`. Never a link that leaves the folder.
+- Outside the folder: in code marks, followed by `(optional integration: <name>)`, with a way to go on without it. The name is another skill, or one from the list at the top of `scripts/check.py`.
+- No `TODO`, no secret, no personal path.
+
+## Text from somewhere else
+
+The licence must allow passing it on. Put a file `CREDITS.md` beside the skill, as in `model-domain`: address, commit, author, licence, what you changed, date. Add it to [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).

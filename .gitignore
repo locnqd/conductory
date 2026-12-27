@@ -1,0 +1,6 @@
+# Private notes and plans, never in Git
+/work/
+/research/
+/.handoffs/
+__pycache__/
+.DS_Store

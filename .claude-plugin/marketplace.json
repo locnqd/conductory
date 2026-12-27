@@ -1,0 +1,15 @@
+{
+  "name": "conductory",
+  "description": "Skills for one person who leads and agents that advise and work.",
+  "owner": {
+    "name": "nguyenquocduyloc",
+    "url": "https://github.com/nguyenquocduyloc"
+  },
+  "plugins": [
+    {
+      "name": "conductory",
+      "source": "./",
+      "description": "Fifteen skills: advice, ideas, planning, leading several agents, review, merging, research and writing."
+    }
+  ]
+}

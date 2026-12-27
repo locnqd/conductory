@@ -1,0 +1,13 @@
+{
+  "name": "conductory",
+  "version": "0.1.0",
+  "description": "You lead, agents advise and work: they find out what you really want, ask before what cannot be undone, and have risky work checked by a second agent.",
+  "author": {
+    "name": "nguyenquocduyloc",
+    "url": "https://github.com/nguyenquocduyloc"
+  },
+  "homepage": "https://github.com/nguyenquocduyloc/conductory",
+  "repository": "https://github.com/nguyenquocduyloc/conductory",
+  "license": "MIT",
+  "keywords": ["agent-skills", "advisor", "orchestration", "code-review", "planning"]
+}
