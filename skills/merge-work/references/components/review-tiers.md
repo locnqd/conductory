@@ -30,7 +30,7 @@ What a mistake could cost decides, not the size and not the kind of file.
 - **Something differs:** the same reviewer looks at the difference and what it touches, not at everything again. Was its own repair adopted, beyond a trifle? Somebody else checks that part.
 
 ## Files that steer agents
-The limits part of AGENTS.md, the settings of the agent programs, the CI configuration, the check tools and hooks, the merge script and what it reads, and the two pages that say what is allowed: `merge.md` and `take-back-a-merge.md`. In AGENTS.md only the text under `## Limits` counts. Without that heading the whole file counts as limits.
+The limits part of AGENTS.md, the settings of the agent programs, the CI configuration, the check tools and hooks, the merge script and what it reads, and the pages that say what is allowed: `merge.md`, `take-back-a-merge.md` and `ask-the-user.md`. In AGENTS.md only the text under `## Limits` counts. Without that heading the whole file counts as limits.
 - **Where agents merge,** a second agent looks once before the merge, however small the change, also at a revert. Tier 1 is enough, and that agent goes deeper when it finds a reason. Its question: may agents now do more, or is less checked? Then the user says yes first: [merge](merge.md).
 - **No look is needed** when the user made the edit with their own hands.
 - This stops mistakes. It does not stop an agent that holds the user's credentials and means harm.

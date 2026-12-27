@@ -16,11 +16,11 @@ The agent asks first, in two rounds, and only what she alone can answer. One of 
 > - a) **(Recommended)** 30 days after the appointment. […]
 > - c) Only when you delete them yourself.
 
-She answers "a, a, a, a, a" to the second round. The agent builds the page, a second agent reads the code, and what that one found is repaired. Then comes the report:
+The second round has five questions, and she answers "a, a, a, a, a". The agent builds the page, a second agent reads the code, and the faults it found are repaired. Then comes the report:
 
 > I've written your booking page and your private page, but **neither has been run yet**. I had no way to run PHP here, so treat them as untested until you've tried them.
 
-This was a real run, shortened, with an AI in the part of the hairdresser. We tried the page afterwards: a booking worked, and a second one for the same time was refused. [Eight whole situations](docs/situations.md) show more, also what can go wrong.
+This was a real run, shortened. An AI played the hairdresser. We tried the page afterwards: a booking worked, and a second one for the same time was refused. [Eight whole situations](docs/situations.md) show more, also what can go wrong.
 
 ## Install
 
@@ -32,12 +32,12 @@ npx skills add nguyenquocduyloc/conductory --skill '*'
 
 It asks which agent programs you use: pick yours, and take the suggested answer for the rest. Then start a new session of your agent in that folder and type one of the lines below.
 
-- **You need** a terminal, [Node.js](https://nodejs.org) 22.20 or newer, Git, and Claude Code, Codex or OpenCode with a strong model. A second agent uses your normal AI allowance.
-- **For all your projects:** add `-g`. **One skill only:** put its name in place of `'*'`. Each works alone; `advisor-partner` is better with all of them.
-- **Update:** `npx skills update`. **Remove one:** `npx skills remove brainstorm`. **Remove all:** delete the skill folders in `.agents/skills` and `.claude/skills`, and `skills-lock.json`. What you made with them stays.
+- **You need** a terminal, [Node.js](https://nodejs.org) 22.20 or newer, Git, and Claude Code, Codex or OpenCode with a strong model. When a second agent checks something, that uses more of your AI allowance.
+- **For all your projects:** add `-g`. **One skill only:** put its name in place of `'*'`. Each works alone, but `advisor-partner` hands some work to the others when they are there.
+- **Update:** `npx skills update`. **Remove one:** `npx skills remove brainstorm`. **Remove several:** `npx skills remove`, then pick from the list; the names are in the two tables below. What you made with them stays.
 - The installer is not ours. It sends anonymous usage data; on macOS and Linux, `DISABLE_TELEMETRY=1` in front of the command turns that off.
 
-**As a Claude Code plugin instead:** type these two lines in Claude Code. The skills are then called `/conductory:advisor-partner` and so on. Take one of the two ways, not both, or you have every skill twice.
+**As a Claude Code plugin instead,** without Node.js: type these two lines in Claude Code. The skills are then called `/conductory:advisor-partner` and so on. Take one of the two ways, not both, or you have every skill twice.
 
 ```text
 /plugin marketplace add nguyenquocduyloc/conductory
@@ -52,7 +52,7 @@ It asks which agent programs you use: pick yours, and take the suggested answer 
 | Something new made, with few questions | `/advisor-partner normal` and your wish |
 | A say in everything people see, pay or agree to, without technical questions | `/advisor-partner thorough` and your wish |
 | A big decision thought through, technical part included | `/advisor-partner hardcore` and the question |
-| That, and the plan made together and attacked before you start | `/advisor-partner extreme` and the question |
+| That, and a plan made together that the agent tries to break before you start | `/advisor-partner extreme` and the question |
 | Ideas, yours and the agent's, before anybody judges | `/brainstorm` and the goal |
 | Another view on a choice | `/second-opinion` and the choice |
 | Agreed work finished while you are away | `/grant-authority`, the plan, and when you are back |
@@ -65,7 +65,7 @@ The other skills start by themselves when they fit, or when you name them in pla
 | Skill | What it does |
 |---|---|
 | `orchestrate-work` | Leads several agents: splits the work, has it checked, puts it together |
-| `merge-work` | Takes a finished change through its check and into the main version of your project, or takes it back |
+| `merge-work` | Takes a finished change through its check and into the main version of your project, or undoes that |
 | `review-work` | Checks a change that somebody else built |
 | `review-security` | Looks for ways to do harm with a change |
 | `plan-work` | Writes work down so that another session can go on with it |
@@ -83,7 +83,7 @@ The other skills start by themselves when they fit, or when you name them in pla
 
 ## Good to know
 
-- **Nothing to set up.** The skills bring their own limits. To change them for one project, or to let agents merge there, see [your project's rules](docs/project-rules.md).
-- **What was tested, and what was not,** stands at the end of the [situations](docs/situations.md#what-was-tested-and-what-was-not). Real people and long projects are not among it.
-- **Credits:** the questions in rounds go back to [Matt Pocock's skills](https://github.com/mattpocock/skills). [All sources](ACKNOWLEDGEMENTS.md).
+- **No settings needed.** From the start, the skills ask you before something is deleted for good, published, paid for or shared, and before a change goes into the main version of your project. To choose otherwise for one project, see [your project's rules](docs/project-rules.md).
+- **What was tested, and what was not,** is at the end of the [situations](docs/situations.md#what-was-tested-and-what-was-not). Not tested: real people and long projects.
+- **Credits:** asking in rounds comes from [Matt Pocock's skills](https://github.com/mattpocock/skills). [All sources](ACKNOWLEDGEMENTS.md).
 - **Changing something here:** [CONTRIBUTING.md](CONTRIBUTING.md). **What is new:** [CHANGELOG.md](CHANGELOG.md). **Licence:** [MIT](LICENSE).

@@ -13,6 +13,7 @@ SKILLS = ROOT / "skills"
 # What a skill may lean on outside its folder, besides the other skills. Each place says what to do without it.
 OUTSIDE = {"project-rules", "model-mapping", "private-plans", "docs-tooling", "forge"}
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+NAMED = re.compile(r"`[^`\n]*?((?:assets/|scripts/)?[\w-]+\.(?:py|sh)|assets/[\w.-]+)[^`\n]*`")
 FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
 # (what must not stand in a skill, why)
 UNWANTED = [
@@ -73,7 +74,7 @@ def problems():
             yield f"skills/{folder.name}: description needs 1 to 1024 characters, without ': ' or ' #'"
         by_user = head.get("invocation") == "user"
         policy = folder / "agents" / "openai.yaml"
-        codex = policy.is_file() and "allow_implicit_invocation: false" in policy.read_text(encoding="utf-8")
+        codex = policy.is_file() and re.search(r"^policy:\n +allow_implicit_invocation: false$", policy.read_text(encoding="utf-8"), re.M) is not None
         if by_user != (head.get("disable-model-invocation") == "true") or by_user != codex:
             yield f"skills/{folder.name}: `invocation: user`, `disable-model-invocation: true` and agents/openai.yaml go together"
 
@@ -99,6 +100,9 @@ def problems():
             for marker in re.findall(r"optional integration: ([\w-]+)", text):
                 if marker not in names | OUTSIDE:
                     yield f"{name}: unknown optional integration: {marker}"
+            for named in NAMED.findall(text):
+                if not any(str(path).endswith("/" + named) for path in skill.rglob("*")):
+                    yield f"{name}: names {named}, which is not in the skill's folder"
             for pattern, what in UNWANTED:
                 if pattern.search(text):
                     yield f"{name}: {what}"
@@ -111,6 +115,8 @@ def problems():
     for name in sorted(names):
         if not re.search(rf"`/?{name}\b", readme):
             yield f"README.md: does not name the skill `{name}`"
+    for name in sorted(set(re.findall(r"^\|.*?`/?([a-z]+(?:-[a-z]+)+|brainstorm)\b", readme, re.M)) - names):
+        yield f"README.md: names the skill `{name}`, which is not here"
 
 
 if __name__ == "__main__":

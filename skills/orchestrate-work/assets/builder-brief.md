@@ -33,4 +33,4 @@ Report:
 2. Each "Done when" with its check and the result.
 3. What you did differently from this brief, and why, with each file that you changed outside its scope.
 4. What is open, not checked or risky, and any command that ran in the wrong folder. First of all: what went out to other people.
-5. One line: the review tier, and the worst thing that a mistake here could cause. For a small code change without another reader: the test that you saw fail without the change, and the ordinary case that you tried. Say it when your change touches what steers the agents (limits, settings of the agent programs, CI, check tools, hooks, merge script, the pages on merging and on taking back a merge), lets them do more, or checks less.
+5. One line: the review tier, and the worst thing that a mistake here could cause. For a small code change without another reader: the test that you saw fail without the change, and the ordinary case that you tried. Say it when your change touches what steers the agents (limits, settings of the agent programs, CI, check tools, hooks, merge script, the pages on merging and on asking the user), lets them do more, or checks less.

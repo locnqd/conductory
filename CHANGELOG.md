@@ -8,6 +8,6 @@ First version. The 15 skills come from the project template [workcharter](https:
 
 What is different here:
 
-- Each skill works without that template. Where a skill named one of its pages, tools or folders, it now says what to do.
+- Each skill works without that template. Where a skill named one of its pages, tools or folders, it now says what to do. The page on asking the user came along.
 - `write-skill` became a page for people who work on this repository: [CONTRIBUTING.md](CONTRIBUTING.md).
 - `tailor-template` stayed behind. It only made sense inside the template.

@@ -69,8 +69,8 @@ Question 2 has only the two answers of the example. Say that visitors see nothin
 - **Leftover faults as issues,** only in the user's own repositories, and when the project's line does not answer it. In somebody else's, each issue waits for a yes to its text: "Write down small faults that are left over as notes on the project's GitHub page ("issues"), at most three, none that is already there. Everybody who can see the project can read them; I can close them, but they stay readable. Never for security or lost data: those I tell only you."
 - **A merge in somebody else's project, or of a fork:** each pull request by name.
 - **Personal data reaches somebody new,** or a message goes out: what, to whom, how many at most.
-- **Later sessions will do the same,** updates included: a tick with the exact line for the limits in the project's `AGENTS.md`. It names what, where or for whom, and an end if the user gave one. It counts once it is merged, after a second agent has looked.
-- **A company that may not read this project yet:** one tick each, with its line for the same place: "Companies whose models may read this project: ...".
+- **Later sessions will do the same,** updates included: a tick with the exact line for the project's rules ("Later sessions" in [ask the user](components/ask-the-user.md)). It counts once it is merged, after a second agent has looked.
+- **A company that may not read this project yet:** one tick each, with its line ("Another company's model", same page).
 - **A password, a key, a live system, real data, an account or a setting:** for which purpose. Real data only after a backup that you have restored once. Live: may you put the old version back if the new one breaks?
 - **The limits, the agents' own pages, CI or check tools change:** the exact words. It covers nothing that gives more. If the finished text needs the yes, it waits in any case.
 - **An outside package** that costs money or fails a check, or any from `hardcore` on: by name. Below that, a free one that passed needs no tick.
