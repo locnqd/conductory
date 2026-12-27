@@ -31,4 +31,4 @@ checked: 2026-12-25
 
 ## Worktrees
 - `git worktree add` puts one beside the clone.
-- Put it away with `git worktree move <folder> ../<repo>-removed/<name>`. It deletes nothing: the folder moves with its branch and every file. Copy out what somebody still needs, such as plans in `work/plans/` (optional integration: advisor-partner). Deleting it for good is up to the user, because `git worktree remove` deletes ignored files without a word.
+- Put it away with `git worktree move <folder> ../<repo>-removed/<name>`, after making that parent folder. It deletes nothing: the folder moves with its branch and every file. Copy out what somebody still needs, such as plans in `work/plans/` (optional integration: advisor-partner). Deleting it for good is up to the user, because `git worktree remove` deletes ignored files without a word.

@@ -2,7 +2,7 @@
 
 Skills for one person who works with AI agents. You lead. The agent finds out what you really want before it starts, asks you before anything that cannot be undone, and has risky work checked by a second agent.
 
-**For you if** you give an agent one sentence, it guesses the rest, and you only notice at the end.
+**For you if** you give an agent one sentence, it guesses the rest, and you only notice at the end. It is not only for code: a notice for the door, a big decision and a booking page all work the same way.
 
 ## What it looks like
 
@@ -30,11 +30,11 @@ In the folder of your project, or in an empty one:
 npx skills add nguyenquocduyloc/conductory --skill '*'
 ```
 
-Then start a new session of your agent there and type one of the lines below.
+It asks which agent programs you use: pick yours, and take the suggested answer for the rest. Then start a new session of your agent in that folder and type one of the lines below.
 
 - **You need** a terminal, [Node.js](https://nodejs.org) 22.20 or newer, Git, and Claude Code, Codex or OpenCode with a strong model. A second agent uses your normal AI allowance.
 - **For all your projects:** add `-g`. **One skill only:** put its name in place of `'*'`. Each works alone; `advisor-partner` is better with all of them.
-- **Update:** `npx skills update`. **Remove:** `npx skills remove`, or delete the skill folders. What you made with them stays.
+- **Update:** `npx skills update`. **Remove one:** `npx skills remove brainstorm`. **Remove all:** delete the skill folders in `.agents/skills` and `.claude/skills`, and `skills-lock.json`. What you made with them stays.
 - The installer is not ours. It sends anonymous usage data; on macOS and Linux, `DISABLE_TELEMETRY=1` in front of the command turns that off.
 
 **As a Claude Code plugin instead:** type these two lines in Claude Code. The skills are then called `/conductory:advisor-partner` and so on. Take one of the two ways, not both, or you have every skill twice.
@@ -65,7 +65,7 @@ The other skills start by themselves when they fit, or when you name them in pla
 | Skill | What it does |
 |---|---|
 | `orchestrate-work` | Leads several agents: splits the work, has it checked, puts it together |
-| `merge-work` | Takes a finished change through its check and into the main version, or takes it back |
+| `merge-work` | Takes a finished change through its check and into the main version of your project, or takes it back |
 | `review-work` | Checks a change that somebody else built |
 | `review-security` | Looks for ways to do harm with a change |
 | `plan-work` | Writes work down so that another session can go on with it |
