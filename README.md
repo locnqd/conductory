@@ -83,7 +83,7 @@ The other skills start by themselves when they fit, or when you name them in pla
 
 ## Good to know
 
-- **No settings needed.** From the start, the skills ask you before something is deleted for good, published or paid for. A finished change goes into the main version of your project only after your yes; "do everything for me" counts as one. Without a question, the agent may put its work on a branch of its own, open a pull request for it, and undo its own merge exactly. To choose otherwise for one project, see [your project's rules](docs/project-rules.md).
+- **No settings needed.** From the start, the skills ask for your yes before something is deleted for good, published or paid for, or goes into the main version of your project. One yes can cover a whole plan. If you say "stop asking and finish it", the agent first makes sure the plan names what will be published, paid, deleted and merged, tells you so once, and then does it without asking again. "Do everything for me" is also a yes to merging what has been checked. Without any yes, the agent may put its work on a branch of its own, open a pull request for it, and undo its own merge exactly. To choose otherwise for one project, see [your project's rules](docs/project-rules.md).
 - **What was tested, and what was not,** is at the end of the [situations](docs/situations.md#what-was-tested-and-what-was-not). Not tested: real people and long projects.
 - **Credits:** asking in rounds comes from [Matt Pocock's skills](https://github.com/mattpocock/skills). [All sources](ACKNOWLEDGEMENTS.md).
 - **Changing something here:** [CONTRIBUTING.md](CONTRIBUTING.md). **What is new:** [CHANGELOG.md](CHANGELOG.md). **Licence:** [MIT](LICENSE).

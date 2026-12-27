@@ -1,6 +1,6 @@
 # Your project's rules
 
-The skills work without any setup. They ask you before anything that cannot be undone, costs money, touches secrets or private data, or reaches other people. Read this page when you want something else in one project, such as agents that merge by themselves.
+The skills work without any setup. They ask for your yes before something is deleted for good, costs money, touches secrets or private data, or is published or sent to people. That yes can also be given beforehand, for a whole plan. A branch of the agent's own and its pull request need none, although others may see them. Read this page when you want something else in one project, such as agents that merge by themselves.
 
 ## How it works
 

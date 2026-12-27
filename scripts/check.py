@@ -13,7 +13,7 @@ SKILLS = ROOT / "skills"
 # What a skill may lean on outside its folder, besides the other skills. Each place says what to do without it.
 OUTSIDE = {"project-rules", "model-mapping", "private-plans", "docs-tooling", "forge"}
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
-NAMED = re.compile(r"`(?:python3 (?:-\w+ )*(?:scripts/)?([\w-]+\.py)|((?:assets|scripts)/[\w.-]+))[^`\n]*`")
+NAMED = re.compile(r"`(?:python3 (?:-\w+ )*(?:\./)?(?:scripts/)?([\w-]+\.py)|((?:assets|scripts)/[\w.-]+))[^`\n]*`")
 FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
 # (what must not stand in a skill, why)
 UNWANTED = [
