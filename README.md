@@ -83,7 +83,7 @@ The other skills start by themselves when they fit, or when you name them in pla
 
 ## Good to know
 
-- **No settings needed.** From the start, the skills ask you before something is deleted for good, published, paid for or shared, and before a change goes into the main version of your project. To choose otherwise for one project, see [your project's rules](docs/project-rules.md).
+- **No settings needed.** From the start, the skills ask you before something is deleted for good, published or paid for. A finished change goes into the main version of your project only after your yes; "do everything for me" counts as one. Without a question, the agent may put its work on a branch of its own, open a pull request for it, and undo its own merge exactly. To choose otherwise for one project, see [your project's rules](docs/project-rules.md).
 - **What was tested, and what was not,** is at the end of the [situations](docs/situations.md#what-was-tested-and-what-was-not). Not tested: real people and long projects.
 - **Credits:** asking in rounds comes from [Matt Pocock's skills](https://github.com/mattpocock/skills). [All sources](ACKNOWLEDGEMENTS.md).
 - **Changing something here:** [CONTRIBUTING.md](CONTRIBUTING.md). **What is new:** [CHANGELOG.md](CHANGELOG.md). **Licence:** [MIT](LICENSE).

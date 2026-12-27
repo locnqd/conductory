@@ -13,7 +13,7 @@ SKILLS = ROOT / "skills"
 # What a skill may lean on outside its folder, besides the other skills. Each place says what to do without it.
 OUTSIDE = {"project-rules", "model-mapping", "private-plans", "docs-tooling", "forge"}
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
-NAMED = re.compile(r"`[^`\n]*?((?:assets/|scripts/)?[\w-]+\.(?:py|sh)|assets/[\w.-]+)[^`\n]*`")
+NAMED = re.compile(r"`(?:python3 (?:-\w+ )*(?:scripts/)?([\w-]+\.py)|((?:assets|scripts)/[\w.-]+))[^`\n]*`")
 FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
 # (what must not stand in a skill, why)
 UNWANTED = [
@@ -100,8 +100,9 @@ def problems():
             for marker in re.findall(r"optional integration: ([\w-]+)", text):
                 if marker not in names | OUTSIDE:
                     yield f"{name}: unknown optional integration: {marker}"
-            for named in NAMED.findall(text):
-                if not any(str(path).endswith("/" + named) for path in skill.rglob("*")):
+            for script, other in NAMED.findall(text):
+                named = f"scripts/{script}" if script else other
+                if not (skill / named).is_file():
                     yield f"{name}: names {named}, which is not in the skill's folder"
             for pattern, what in UNWANTED:
                 if pattern.search(text):
