@@ -18,9 +18,20 @@ This page describes how a skill in this repository is changed, from the first id
 6. **A skill that spends money or changes what others see** is started only by the user, unless its own steps ask first, as `merge-work` does.
 7. **Try it:** copy the folder alone into an empty one, and let a fresh agent do one real task with it.
 8. **Check:** `python3 scripts/check.py`, then `python3 scripts/build_apps.py`. They need Git, Python 3.9 or newer and nothing else.
-9. **Open a pull request** with one topic, and add a line to [CHANGELOG.md](CHANGELOG.md) if somebody who uses the skills would notice.
+9. **Open a pull request** with one topic and [a title like ours](#titles), and add a line to [CHANGELOG.md](CHANGELOG.md) if somebody who uses the skills would notice.
 
 Ask first when the skill needs a secret or an access that nobody has described, or when text comes from somewhere else.
+
+## Titles
+
+Commits and pull requests are named after [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), such as `fix(merge-work): keep the title in a squash merge`. [All types](skills/describe-change/references/titles.md).
+
+- **The skills are the product.** A change to what an agent does is `feat` or `fix`, also when it is only text. `docs` is for this page, the README and `docs/`.
+- The scope is the name of the skill, if it is one skill.
+- `!` when somebody has to change something, for example because a skill got another name.
+- One commit for each matter, so that each can be taken back alone.
+
+Older titles stay as they are. A merge commit keeps the title that GitHub gives it, with the title of the pull request below. No check or job reads the titles. Only the [words that make GitHub skip a run](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs), such as `[skip ci]`, have an effect: leave them out.
 
 ## Shared pages
 

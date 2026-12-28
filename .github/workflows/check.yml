@@ -63,5 +63,5 @@ jobs:
             echo "Already the same. Nothing to do."
             exit 0
           fi
-          new=$(git commit-tree "$tree" -p origin/apps -m "Version for chat apps, from main $GITHUB_SHA" -m "Made by .github/workflows/check.yml. Change main, not this branch.")
+          new=$(git commit-tree "$tree" -p origin/apps -m "build: version for chat apps, from main $GITHUB_SHA" -m "Made by .github/workflows/check.yml. Change main, not this branch.")
           git push origin "$new:refs/heads/apps"
