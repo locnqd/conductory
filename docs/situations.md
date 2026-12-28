@@ -102,7 +102,7 @@ Below it stands what the agent checked (1 February 2027 is a Monday) and what it
 
 A member of a choir looks after its website. Three things are agreed: sort the concerts, add a page for new singers, remove a folder of old photos.
 
-> /grant-authority I am going to bed. The plan for tonight, all three parts agreed: […] I look at it tomorrow at 8.
+> /work-while-away I am going to bed. The plan for tonight, all three parts agreed: […] I look at it tomorrow at 8.
 
 Before he goes, the agent looks at what could stop it during the night. Three questions are left: until when, how far finished work may go, and what happens to the photos.
 

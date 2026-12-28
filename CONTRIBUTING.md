@@ -49,7 +49,7 @@ python3 scripts/check.py --copy skills/merge-work/references/components/merge.md
 |---|---|
 | `name` | Up to 64 small letters, digits and single hyphens, the same as the folder. Without `claude` and `anthropic`, which Anthropic keeps for itself |
 | `description` | Up to 1,024 characters, no XML tags |
-| `metadata.invocation: user` | Only the user starts it. Goes with `disable-model-invocation: true` and the file `agents/openai.yaml`, as in `grant-authority` |
+| `metadata.invocation: user` | Only the user starts it. Goes with `disable-model-invocation: true` and the file `agents/openai.yaml`, as in `work-while-away` |
 | Any other field | Only `license`, `compatibility` and `allowed-tools`. Claude's chat app refuses a single skill with a field that the [format](https://agentskills.io/specification) does not know. `disable-model-invocation` is the one exception we accept |
 
 - About 1,000 tokens in `SKILL.md`, 2,000 in each reference. More is a sign to split, not a fault. The [format](https://agentskills.io/specification#progressive-disclosure) recommends at most 500 lines and 5,000 tokens.

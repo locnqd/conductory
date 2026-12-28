@@ -63,7 +63,7 @@ Whoever repairs says what it costs, and the cheapest way that still stops the ha
 Count the reviews of one goal that found a real fault, over all pull requests and reviewers.
 
 - **After the second:** one more small fix is fine if all old faults are closed and only that is left.
-- **Otherwise stop patching.** Ask a fresh session whether the approach is right: give it the goal, the change and the faults, not your own idea. Whether the idea is worth it, the user decides. If the user chose `hardcore` or `extreme`, ask them first; a tick in their grant counts. Then change the approach, or split off the part that fails when the rest can stand alone. One more review follows.
+- **Otherwise stop patching.** Ask a fresh session whether the approach is right: give it the goal, the change and the faults, not your own idea. Whether the idea is worth it, the user decides. If the user chose `hardcore` or `extreme`, ask them first; a tick in their grant, the yes they gave before they left, counts. Then change the approach, or split off the part that fails when the rest can stand alone. One more review follows.
 - **Still a real fault, or a confirmed no, even at the first review?** Stop repairing that part at once. Ways on: another approach, split the part off, promise less and note the limit. Merging with it takes the user's yes. Who picks:
   - `normal` or no level: whoever leads. Nothing is deleted, and the report names it. Giving the user less than they asked for, or dropping a part, they ask. Under a grant or in handed-over work the agreed plan or the user's own words may settle that; else it waits as below.
   - `thorough`: the lead picks the technical way, the user decides on "not needed", on a repair that costs too much, and on less than promised.

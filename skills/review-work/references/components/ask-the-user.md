@@ -13,7 +13,7 @@ The limits in the project's `AGENTS.md`, or in the skill where the project has n
 4. For a yes under a limit, name exactly what you will do and what cannot be undone. Do not recommend an answer.
 5. Go on with everything that does not depend on the answer. Silence is no answer, and time never turns a leaning into one.
 
-While a grant runs, its answers count wherever a page says ask. With a grant or without, what no answer covers waits, and the rest goes on. Mark a gap instead of guessing.
+While a grant runs (the user is away and gave their yes beforehand), its answers count wherever a page says ask. With a grant or without, what no answer covers waits, and the rest goes on. Mark a gap instead of guessing.
 
 ## How far a yes reaches
 It covers what the user named. How far that goes depends on the act:

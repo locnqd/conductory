@@ -86,6 +86,6 @@ Only the user picks one of the last three.
 | You write a commit, a pull request, an issue or release notes yourself | the skill `describe-change` (optional integration: describe-change) |
 | The work splits into several parts | the skill `orchestrate-work` (optional integration: orchestrate-work) |
 | They ask for ideas. From `thorough` on also a vague wish, or only one way in sight: offer it once, in a box you ask anyway | The skill `brainstorm` (optional integration: brainstorm), way C. Recommend nothing until they pick |
-| The user leaves and wants you to go on alone | the skill `grant-authority` (optional integration: grant-authority) |
+| The user leaves and wants you to go on alone | the skill `work-while-away` (optional integration: work-while-away) |
 
 A page is missing? Say so and go on. The limits hold.

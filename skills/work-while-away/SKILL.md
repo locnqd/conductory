@@ -1,17 +1,17 @@
 ---
-name: grant-authority
+name: work-while-away
 description: Lets the session finish agreed work alone while the user is away, until a time they set. Asks everything that needs them beforehand and leaves the rest waiting. Use when the user leaves, sleeps, or wants to be asked nothing more. Runs only when the user starts it.
 metadata:
   invocation: user
 disable-model-invocation: true
 ---
-# Grant authority
+# Work while away
 
 **Goal:** the user can leave, and comes back to finished work, a short report and no surprise.
 
 ## Limits
 
-A grant widens no limit. It is the user's yes, given beforehand, to what it names.
+What the user answers before they leave is called a **grant**, here and on the other pages: their yes, given beforehand, to what it names. It widens no limit.
 
 The "Limits" list in the project's `AGENTS.md` (optional integration: project-rules) binds you and every agent you start. A line that the user deleted there has ended here too. Where a project names none of these five there, this list holds; the user's yes lifts a limit for what it names:
 

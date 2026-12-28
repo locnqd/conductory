@@ -78,7 +78,7 @@ You can write in your own language. In front comes the sign that your program us
 | That, and a plan made together that the agent tries to break before you start | `advisor-partner extreme` and your wish |
 | Ideas, yours and the agent's, before anybody judges | `brainstorm` and the goal |
 | Another view on a choice | `second-opinion` and the choice |
-| Agreed work finished while you are away, by an agent, not in a chat | `grant-authority`, the plan, and when you are back |
+| Agreed work finished while you are away, by an agent, not in a chat | `work-while-away`, the plan, and when you are back |
 | To see how far a written plan really is | `progress-report` and the plan |
 
 Taking `hardcore` for a serious product is the author's own recommendation; nobody has measured which level gives the best result. The higher the level, the more it asks you. [What each level asks of you](docs/what-to-expect.md#how-much-would-you-like-to-take-part) helps you choose.

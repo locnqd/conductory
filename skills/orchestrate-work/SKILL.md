@@ -74,7 +74,7 @@ Create a work item only when the work outlives this session, passes through seve
 | You reviewed something and have to record or post the verdict | [finish a review](references/components/finish-review.md) |
 | You build something new, rely on an outside tool, or one fix has failed | [look it up](references/components/look-it-up.md) |
 | The work is tracked as an item | the skill `plan-work` (optional integration: plan-work) |
-| The user leaves and wants you to go on alone | the skill `grant-authority` (optional integration: grant-authority) |
+| The user leaves and wants you to go on alone | the skill `work-while-away` (optional integration: work-while-away) |
 
 **Only when the change itself edits the rules or scripts that judge it** (review, merge, this skill), use the copy on the default branch, `git show origin/<default>:<path>`, or one installed outside every checkout of it. Otherwise a change could wave itself through.
 

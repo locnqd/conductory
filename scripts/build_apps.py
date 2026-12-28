@@ -17,7 +17,7 @@ ROOT = check.ROOT
 OUT = ROOT / "build" / "apps"
 ADVISORS = ("advisor-associate", "advisor-partner")
 # Without its setting, only its description says that the user starts it. Two of four models we tried opened it by themselves.
-SKILLS_LEFT_OUT = ("grant-authority",)
+SKILLS_LEFT_OUT = ("work-while-away",)
 LEFT_OUT = [
     *(f"{skill}/scripts/advisor-plan-tool.py" for skill in ADVISORS),
     *(f"{skill}/agents/openai.yaml" for skill in (*ADVISORS, "progress-report")),
@@ -36,11 +36,11 @@ CHANGES = [
     *((f"{skill}/assets/plan.md", "<written by the tool: the question with its options, then the user's words>",
        "<the question with its options, then the user's words>") for skill in ADVISORS),
     # What points at the skill left out
-    ("progress-report/references/rules.md", " (optional integration: grant-authority)", ""),
-    *((f"{skill}/SKILL.md", "| The user leaves and wants you to go on alone | the skill `grant-authority` (optional integration: grant-authority) |\n", "")
+    ("progress-report/references/rules.md", " (optional integration: work-while-away)", ""),
+    *((f"{skill}/SKILL.md", "| The user leaves and wants you to go on alone | the skill `work-while-away` (optional integration: work-while-away) |\n", "")
       for skill in ("advisor-partner", "orchestrate-work")),
     *((f"{skill}/references/components/advisor-user-choices.md",
-       "Suggest `grant-authority`: it collects the questions first.", "Collect the questions first.") for skill in ADVISORS),
+       "Suggest `work-while-away`: it collects the questions first.", "Collect the questions first.") for skill in ADVISORS),
 ]
 README = """# conductory for chat apps
 
@@ -48,7 +48,7 @@ An advisor at your side when you work with AI. You say what you want, in your ow
 
 This is the version of the [skills of conductory](https://github.com/nguyenquocduyloc/conductory) for Gemini, and for ChatGPT where you can only add a plugin. [How to add them](https://github.com/nguyenquocduyloc/conductory/blob/main/docs/add-to-your-program.md).
 
-It has no scripts, no setting that hides some of the skills in such a plugin, and no `grant-authority`, which needs that setting. For Claude, Claude Code, Codex, Antigravity, ChatGPT with an upload under **Skills**, and other programs, the [main version](https://github.com/nguyenquocduyloc/conductory) is the right one.
+It has no scripts, no setting that hides some of the skills in such a plugin, and no `work-while-away`, which needs that setting. For Claude, Claude Code, Codex, Antigravity, ChatGPT with an upload under **Skills**, and other programs, the [main version](https://github.com/nguyenquocduyloc/conductory) is the right one.
 
 **Please change nothing here.** GitHub makes this branch from `main` after each merge there, and would overwrite your change. The message of each commit names the commit of `main` it came from. Licence: [MIT](LICENSE).
 """
