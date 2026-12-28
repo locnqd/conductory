@@ -93,6 +93,6 @@ The other eleven start by themselves when they fit, or when you name them, such 
 
 **Sometimes you will not need it.** A quick question you can simply ask without a skill, and a team that already has its own way to review and merge is better off keeping it. In a chat app, the skills advise, collect ideas and write; a chat cannot start a second agent, and nothing goes on while you are away. [What works in a chat app](docs/add-to-your-program.md#what-works-in-a-chat-app).
 
-**We tell you what was tried.** Real people and long projects have not been tested yet. [What was tested, and what was not](docs/situations.md#what-was-tested-and-what-was-not).
+**We tell you what was tried.** The author built [workcharter](https://github.com/nguyenquocduyloc/workcharter), the project these skills come from, with earlier versions of them: some 200 pull requests merged between 22 November and 28 December 2026. That is one person and one kind of project. How well the skills suit other people, and whether they save time, we do not know yet. [What was tested, and what was not](docs/situations.md#what-was-tested-and-what-was-not).
 
 Asking in rounds comes from [Matt Pocock's skills](https://github.com/mattpocock/skills); [all sources](ACKNOWLEDGEMENTS.md). To choose other rules for one project: [your project's rules](docs/project-rules.md). To change something here: [CONTRIBUTING.md](CONTRIBUTING.md). What is new: [CHANGELOG.md](CHANGELOG.md). Licence: [MIT](LICENSE).

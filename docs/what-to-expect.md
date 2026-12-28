@@ -36,7 +36,7 @@ Five questions always go to you, each by itself: who can see or change your data
 - **Small models,** often called mini, lite or flash-lite, are not suited. The smallest one we tried started a small job without waiting for the yes.
 - **Chat apps** have no second agent, and nothing goes on after the answer. [What works there](add-to-your-program.md#what-works-in-a-chat-app).
 - **Not the right tool** for one quick question, or for a team that already has its own way to review and merge.
-- **Not tested:** real people, long projects, and whether all this saves time. [What was tested](situations.md#what-was-tested-and-what-was-not).
+- **Used by one person so far:** the author, over five weeks, in the project the skills come from. How well they suit other people, and whether they save time, we do not know yet. [What was tested](situations.md#what-was-tested-and-what-was-not).
 
 ## What the other skills do
 
