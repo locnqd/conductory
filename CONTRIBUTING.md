@@ -10,13 +10,13 @@ This page describes how a skill in this repository is changed, from the first id
 
 ## The way
 
-1. **Description first.** What the skill does and when to use it. This is all an agent sees before it opens the skill, and long lists get cut, so the main use comes first. Some programs show only the name: it has to tell the task too.
+1. **Name and description first.** What the skill does and when to use it, as "Writes ...", not "I write ..." or "You can ...". This is all an agent sees before it opens the skill, and long lists get cut, so the main use comes first. Codex shows its model [only the names](https://developers.openai.com/codex/skills#skill-descriptions-in-codex-cli) from version 0.176 on, unless its settings say otherwise: a name has to tell the task too. Is another skill close to it? Name it as the one to take instead.
 2. **Before you shorten, split or move rules,** let somebody who does not write the new text list the rules it must keep, those on data, secrets, money and permission first. Compare the list with the result, and name what is lost on purpose.
 3. **Write the body:** the goal, the usual way in order, how to see that it worked, when to ask. Say what is binding; the rest is a suggestion.
 4. **Move detail** that only some cases need to `references/`, commands to `scripts/`, templates to `assets/`.
 5. **It has to work alone.** Whatever lies outside its folder is optional. Name no tool that only one agent program has.
 6. **A skill that spends money or changes what others see** is started only by the user, unless its own steps ask first, as `merge-work` does.
-7. **Try it:** copy the folder alone into an empty one, and let a fresh agent do one real task with it.
+7. **Try it.** Copy the folder alone into an empty one, and let fresh agents do real tasks with it, about three, also with a small model. Do the same tasks with the text of today: what comes out no better does not go in. Then give them requests that should open the skill and similar ones that should not, without naming it.
 8. **Check:** `python3 scripts/check.py`, then `python3 scripts/build_apps.py`. They need Git, Python 3.9 or newer and nothing else.
 9. **Open a pull request** with one topic and [a title like ours](#titles), and add a line to [CHANGELOG.md](CHANGELOG.md) if somebody who uses the skills would notice.
 
@@ -45,12 +45,14 @@ python3 scripts/check.py --copy skills/merge-work/references/components/merge.md
 
 | Field in `SKILL.md` | Rule |
 |---|---|
-| `name` | Up to 64 small letters, digits and single hyphens, the same as the folder |
-| `description` | Up to 1,024 characters |
+| `name` | Up to 64 small letters, digits and single hyphens, the same as the folder. Without `claude` and `anthropic`, which Anthropic keeps for itself |
+| `description` | Up to 1,024 characters, no XML tags |
 | `metadata.invocation: user` | Only the user starts it. Goes with `disable-model-invocation: true` and the file `agents/openai.yaml`, as in `grant-authority` |
 | Any other field | Only `license`, `compatibility` and `allowed-tools`. Claude's chat app refuses a single skill with a field that the [format](https://agentskills.io/specification) does not know. `disable-model-invocation` is the one exception we accept |
 
-- About 1,000 tokens in `SKILL.md`, 2,000 in each reference. More is a sign to split, not a fault.
+- About 1,000 tokens in `SKILL.md`, 2,000 in each reference. More is a sign to split, not a fault. The [format](https://agentskills.io/specification#progressive-disclosure) recommends at most 500 lines and 5,000 tokens.
+- `SKILL.md` itself names every page that a normal run needs, and when to open it. A page that only another page names is easily missed.
+- What can become out of date, such as a version, a number or a limit of a program, gets its source and the day it was checked.
 - A page is named in the step or table row that needs it. One fact stands in one place.
 - Inside the folder: a relative link, such as `[rules](references/rules.md)`. Never a link that leaves the folder.
 - Outside the folder: in code marks, followed by `(optional integration: <name>)`, with a way to go on without it. The name is another skill, or one from the list at the top of `scripts/check.py`.
