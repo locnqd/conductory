@@ -1,6 +1,6 @@
 # Changelog
 
-The newest version stands on top. Its number is the one in `.claude-plugin/plugin.json`.
+The newest version stands on top. Its number is the one in `plugin.json` and `.claude-plugin/plugin.json`.
 
 ## 0.1.0
 
@@ -11,3 +11,4 @@ What is different here:
 - Each skill works without that template. Where a skill named one of its pages, tools or folders, it now says what to do. The page on asking the user came along.
 - `write-skill` became a page for people who work on this repository: [CONTRIBUTING.md](CONTRIBUTING.md).
 - `tailor-template` stayed behind. It only made sense inside the template.
+- One folder `skills/` serves every program. `plugin.json` is for Antigravity and OpenAI, `.claude-plugin/` for Claude, and Codex reads that list too. [How to add it](docs/add-to-your-program.md).

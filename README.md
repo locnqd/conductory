@@ -1,6 +1,6 @@
 # conductory
 
-Skills for one person who works with AI agents. You lead. The agent finds out what you really want before it starts, asks you before anything that cannot be undone, and has risky work checked by a second agent.
+Skills for one person who works with an AI: in a chat app such as Claude, ChatGPT or Gemini, or with agents in Claude Code, Codex or Antigravity. You lead. The AI finds out what you really want before it starts, asks you before anything that cannot be undone, and, where your program can start a second agent, has risky work checked by it.
 
 **For you if** you give an agent one sentence, it guesses the rest, and you only notice at the end. It is not only for code: a notice for the door, a big decision and a booking page all work the same way.
 
@@ -22,27 +22,31 @@ The second round has five questions, and she answers "a, a, a, a, a". The agent 
 
 This was a real run, shortened. An AI played the hairdresser. We tried the page afterwards: a booking worked, and a second one for the same time was refused. [Eight whole situations](docs/situations.md) show more, also what can go wrong.
 
-## Install
+## Add it to your program
 
-In the folder of your project, or in an empty one:
+A skill is a folder with instructions that your AI reads when it needs them. ✅ means we tried it. 📖 means we only read it in the maker's own pages.
 
-```bash
-npx skills add nguyenquocduyloc/conductory --skill '*'
-```
+**Without a terminal.** You may need [the ZIP file](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip).
 
-It asks which agent programs you use: pick yours, and take the suggested answer for the rest. Then start a new session of your agent in that folder and type one of the lines below.
+| You use | Do this |
+|---|---|
+| **Claude**, app or web 📖 | **Plugins** > **Add** > **Add marketplace**, type `nguyenquocduyloc/conductory`, then add **conductory** |
+| **ChatGPT**, web 📖 | **Plugins** > **Add ZIP file**, and the ZIP file as it is. Not everybody has this button yet |
+| **Gemini**, web or Mac app 📖 | Unpack the ZIP file. **Customize** > **Skills** > **Create** > **Upload**, and one folder from `skills`, such as `advisor-associate`. One at a time |
+| **Antigravity** app 📖 | Unpack the ZIP file. **Plugins** > **Skills** > **+**, and one folder from `skills`. One at a time |
 
-- **You need** a terminal, [Node.js](https://nodejs.org) 22.20 or newer, Git, and Claude Code, Codex or OpenCode with a strong model. When a second agent checks something, that uses more of your AI allowance.
-- **For all your projects:** add `-g`. **One skill only:** put its name in place of `'*'`. Each works alone, but `advisor-partner` hands some work to the others when they are there.
-- **Update:** `npx skills update`. **Remove one:** `npx skills remove brainstorm`. **Remove several:** `npx skills remove`, then pick from the list; the names are in the two tables below. What you made with them stays.
-- The installer is not ours. It sends anonymous usage data; on macOS and Linux, `DISABLE_TELEMETRY=1` in front of the command turns that off.
+**With a terminal.**
 
-**As a Claude Code plugin instead,** without Node.js: type these two lines in Claude Code. The skills are then called `/conductory:advisor-partner` and so on. Take one of the two ways, not both, or you have every skill twice.
+| You use | Type |
+|---|---|
+| **Claude Code** ✅ | `/plugin marketplace add nguyenquocduyloc/conductory`<br>`/plugin install conductory@conductory` |
+| **Codex** ✅ | `codex plugin marketplace add nguyenquocduyloc/conductory`<br>`codex plugin add conductory@conductory` |
+| **Antigravity** ✅ from a copy on our disk | `agy plugin install https://github.com/nguyenquocduyloc/conductory` |
+| Anything else, such as OpenCode ✅ | `npx skills add nguyenquocduyloc/conductory --skill '*'` |
 
-```text
-/plugin marketplace add nguyenquocduyloc/conductory
-/plugin install conductory@conductory
-```
+Then start a new chat. [Every program step by step](docs/add-to-your-program.md), with updating, removing and what each one needs.
+
+**In a chat app, start with `advisor-associate`, `brainstorm` or `plan-work`.** Nothing there goes on while you are away, and no second agent checks the work, so `orchestrate-work`, `grant-authority` and `merge-work` are of little use. [What works in a chat app](docs/add-to-your-program.md#what-works-in-a-chat-app)
 
 ## You want this, type that
 
@@ -58,9 +62,18 @@ It asks which agent programs you use: pick yours, and take the suggested answer 
 | Agreed work finished while you are away | `/grant-authority`, the plan, and when you are back |
 | To see how far a written plan really is | `/progress-report` and the plan |
 
-This is Claude Code. In Codex type `$` instead of `/`, in OpenCode `@`. Write in your own language.
+The sign in front depends on your program:
 
-The other skills start by themselves when they fit, or when you name them in plain words, such as "use merge-work for this branch":
+| Program | Type |
+|---|---|
+| Claude, Gemini, Antigravity | `/advisor-associate` |
+| Claude Code | `/conductory:advisor-associate` |
+| ChatGPT, OpenCode | `@advisor-associate` |
+| Codex | `$advisor-associate` |
+
+Write in your own language.
+
+The other skills start by themselves when they fit, or when you name them in plain words, such as "use merge-work for this branch". In Codex, name them:
 
 | Skill | What it does |
 |---|---|

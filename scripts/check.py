@@ -15,6 +15,10 @@ OUTSIDE = {"project-rules", "model-mapping", "private-plans", "docs-tooling", "f
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 NAMED = re.compile(r"`(?:python3 (?:-\w+ )*(?:\./)?(?:scripts/)?([\w-]+\.py)|((?:assets|scripts)/[\w.-]+))[^`\n]*`")
 FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
+# The fields of the format, and one more. Claude's chat app refuses a single skill with any other field.
+FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools", "disable-model-invocation"}
+# File types that the Gemini app takes, as far as a skill may need them.
+TYPES = {".md", ".txt", ".yaml", ".yml", ".json", ".toml", ".csv", ".py", ".sh", ".js", ".html", ".css", ".svg", ".png", ".jpg"}
 # (what must not stand in a skill, why)
 UNWANTED = [
     (re.compile(r"/Users/|/home/\w|C:\\Users"), "a personal path"),
@@ -72,6 +76,13 @@ def problems():
         description = head.get("description", "")
         if not 1 <= len(description) <= 1024 or ": " in description or " #" in description:
             yield f"skills/{folder.name}: description needs 1 to 1024 characters, without ': ' or ' #'"
+        top = (folder / "SKILL.md").read_text(encoding="utf-8")[4:].split("\n---\n", 1)[0]
+        for field in re.findall(r"^([\w-]+):", top, re.M):
+            if field not in FIELDS:
+                yield f"skills/{folder.name}: the field `{field}` is not in the format, and Claude's chat app would refuse the skill"
+        for path in sorted(folder.rglob("*")):
+            if path.is_file() and path.suffix not in TYPES and path.name != ".DS_Store":
+                yield f"{path.relative_to(ROOT)}: the Gemini app may refuse this type of file"
         by_user = head.get("invocation") == "user"
         policy = folder / "agents" / "openai.yaml"
         codex = policy.is_file() and re.search(r"^policy:\n +allow_implicit_invocation: false$", policy.read_text(encoding="utf-8"), re.M) is not None
@@ -108,10 +119,15 @@ def problems():
                 if pattern.search(text):
                     yield f"{name}: {what}"
 
-    version = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))["version"]
-    top = re.search(r"^## (\S+)", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
-    if not top or top.group(1) != version:
-        yield f"CHANGELOG.md: the newest entry must be {version}, the version in .claude-plugin/plugin.json"
+    ours, claude = (json.loads((ROOT / place).read_text(encoding="utf-8")) for place in ("plugin.json", ".claude-plugin/plugin.json"))
+    for field in ("name", "version", "description"):
+        if ours[field] != claude[field]:
+            yield f"plugin.json: `{field}` differs from the one in .claude-plugin/plugin.json"
+    if (ROOT / "bin").exists():
+        yield "bin/: Claude refuses a plugin with this folder"
+    newest = re.search(r"^## (\S+)", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
+    if not newest or newest.group(1) != ours["version"]:
+        yield f"CHANGELOG.md: the newest entry must be {ours['version']}, the version in plugin.json"
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for name in sorted(names):
         if not re.search(rf"`/?{name}\b", readme):

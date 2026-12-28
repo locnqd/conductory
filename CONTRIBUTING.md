@@ -37,12 +37,23 @@ python3 scripts/check.py --copy skills/merge-work/references/components/merge.md
 | `name` | Up to 64 small letters, digits and single hyphens, the same as the folder |
 | `description` | Up to 1,024 characters |
 | `metadata.invocation: user` | Only the user starts it. Goes with `disable-model-invocation: true` and the file `agents/openai.yaml`, as in `grant-authority` |
+| Any other field | Only `license`, `compatibility` and `allowed-tools`. Claude's chat app refuses a single skill with a field that the [format](https://agentskills.io/specification) does not know. `disable-model-invocation` is the one exception we accept |
 
 - About 1,000 tokens in `SKILL.md`, 2,000 in each reference. More is a sign to split, not a fault.
 - A page is named in the step or table row that needs it. One fact stands in one place.
 - Inside the folder: a relative link, such as `[rules](references/rules.md)`. Never a link that leaves the folder.
 - Outside the folder: in code marks, followed by `(optional integration: <name>)`, with a way to go on without it. The name is another skill, or one from the list at the top of `scripts/check.py`.
 - No `TODO`, no secret, no personal path.
+
+## The files that programs read
+
+| File | Read by |
+|---|---|
+| `plugin.json` | Antigravity, ChatGPT, Codex |
+| `.claude-plugin/plugin.json` | Claude, Claude Code |
+| `.claude-plugin/marketplace.json` | Claude, Claude Code, Codex |
+
+Name, version and description must be the same in both `plugin.json` files. Add a file for another program only when that program reads none of these. Make no folder `bin/`: Claude then refuses the whole plugin. In `skills/` use only file types that Gemini takes, such as `.md`, `.yaml`, `.json`, `.py`, `.sh` and `.js`.
 
 ## Text from somewhere else
 
