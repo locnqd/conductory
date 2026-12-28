@@ -61,16 +61,16 @@ def git(*args, **more):
     return subprocess.run(["git", "-C", str(ROOT), *args], check=True, stdout=subprocess.PIPE, text=True, **more).stdout.strip()
 
 
-def build(out):
-    """Write the version for chat apps into the new, empty folder out, and check it."""
-    # Only what Git knows, so that no private or hidden file from this disk comes along. A link could point at one.
-    for line in git("ls-files", "-s", "-z", "--", "skills", "LICENSE", "plugin.json").split("\0"):
+def build(out, source):
+    """Write the version for chat apps, from the commit source, into the new, empty folder out, and check it."""
+    # Read from Git, never from this disk: no private, hidden or half-changed file can come along. A link could point at one.
+    for line in git("ls-tree", "-r", "-z", source, "--", "skills", "LICENSE", "plugin.json").split("\0"):
         if line:
-            mode, name = line.split()[0], line.split("\t", 1)[1]
-            if not mode.startswith("100") or (ROOT / name).resolve() != ROOT / name:
+            (mode, _, blob), name = line.split("\t", 1)[0].split(), line.split("\t", 1)[1]
+            if not mode.startswith("100"):
                 sys.exit(f"{name}: only plain files may go into the version for chat apps, no links")
             (out / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / name, out / name)
+            (out / name).write_bytes(subprocess.run(["git", "-C", str(ROOT), "cat-file", "blob", blob], check=True, stdout=subprocess.PIPE).stdout)
     for name in SKILLS_LEFT_OUT:
         shutil.rmtree(out / "skills" / name)
     for name in LEFT_OUT:
@@ -108,11 +108,8 @@ def published():
     return git("rev-parse", "origin/apps"), git("rev-parse", "origin/apps^{tree}")
 
 
-def commit(out):
-    git("fetch", "--quiet", "origin")
-    source, content, (before, old) = git("rev-parse", "HEAD"), tree(out), published()
-    if source != git("rev-parse", "origin/main") or git("status", "--porcelain"):
-        sys.exit("Do this at the newest commit of origin/main, with nothing uncommitted.")
+def commit(out, source):
+    content, (before, old) = tree(out), published()
     if content == old:
         return "origin/apps is already the same. Nothing to do."
     thanks = git("log", "-1", "--format=%(trailers:key=Co-Authored-By)", source)
@@ -122,7 +119,7 @@ def commit(out):
     return f"Made from main {source[:7]}. This publishes it:\ngit push origin {new}:refs/heads/apps"
 
 
-def show(out):
+def show(out, source):
     if OUT.resolve() != OUT:
         sys.exit(f"{OUT.relative_to(ROOT)} is a link. I delete nothing there.")
     shutil.rmtree(OUT, ignore_errors=True)
@@ -130,7 +127,7 @@ def show(out):
     return f"Written to {OUT.relative_to(ROOT)}, all checks passed."
 
 
-def compare(out):
+def compare(out, source):
     if tree(out) != published()[1]:
         sys.exit("The branch apps does not match main. People with ChatGPT and Gemini get old skills.\n"
                  "On the newest main, run python3 scripts/build_apps.py --commit, then the command it prints.")
@@ -141,7 +138,15 @@ if __name__ == "__main__":
     ways = {(): show, ("--commit",): commit, ("--check",): compare}
     if tuple(sys.argv[1:]) not in ways:
         sys.exit(__doc__)
+    way = ways[tuple(sys.argv[1:])]
+    if way is commit:
+        git("fetch", "--quiet", "origin", "+refs/heads/*:refs/remotes/origin/*")
+    start = git("rev-parse", "HEAD")
+    if way is commit and (start != git("rev-parse", "origin/main") or git("status", "--porcelain")):
+        sys.exit("Do this at the newest commit of origin/main, with nothing uncommitted.")
+    if way is show:  # what you changed and did not commit yet, as a commit that no branch holds
+        start = git("stash", "create") or start
     with tempfile.TemporaryDirectory() as folder:
         fresh = Path(folder).resolve()
-        build(fresh)
-        print(ways[tuple(sys.argv[1:])](fresh))
+        build(fresh, start)
+        print(way(fresh, start))

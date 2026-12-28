@@ -29,7 +29,7 @@ It then shows up in Cowork and Claude Code with the same account too.
 2. Choose **Add ZIP file** and take the ZIP file for chat apps as it is.
 
 - **Start one:** type `@conductory`, then say which skill you want, such as "use advisor-associate: a notice for my door". Single skills are not in the menu.
-- **How far tried:** the author added the main ZIP file ✅ in the author's own account. There ChatGPT did not see the two advisors, `grant-authority` and `progress-report`, so nobody could start them. The version for chat apps should repair that. It has not been tried in ChatGPT yet.
+- **How far tried:** the author added the main ZIP file ✅ in the author's own account. There ChatGPT did not see the two advisors, `grant-authority` and `progress-report`, and the author found no way to start them. The version for chat apps should repair that. It has not been tried in ChatGPT yet.
 - **Update:** open the plugin and choose **Upload new version** if you see it, else add the new ZIP file. **Remove:** open the plugin and choose **Uninstall plugin**.
 - **You need** to see **Add ZIP file**. OpenAI says "when the upload option is available" and names no plan. In a company, an administrator decides.
 
@@ -63,7 +63,7 @@ In the author's own account, ChatGPT did not see the four skills that only you m
 
 - **`grant-authority` is not in it.** It lets an AI go on alone while you are away, so only you should start it, and without the setting nothing makes sure of that. In a trial with four models, two opened it by themselves when somebody went to bed and asked for the work to be finished without questions.
 - **The two advisors and `progress-report`** are meant to start only at your word. Here only their description says so, and nothing makes sure of it. In the same trial, with Claude Sonnet and Haiku, GPT-6.2 Sol and Gemini Helium, none of them started by itself ✅. That was one try for each, outside the real apps. If one starts and you did not want it, say so.
-- **The script** kept a written plan safe: it refused a change that would lose one of your answers. Without it, the AI is only told to take care. Keep a copy of a plan that matters to you.
+- **The script** helped with a written plan: it refused a change that would lose an answer recorded with it, or that came from an old copy of the plan. Without it, the AI is only told to take care. Keep a copy of a plan that matters to you.
 
 ## With a terminal
 
