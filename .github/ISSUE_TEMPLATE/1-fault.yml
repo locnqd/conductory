@@ -1,0 +1,49 @@
+name: Something went wrong
+description: A skill did something you did not expect, or adding it did not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. A few words in each box are enough, and any language is fine.
+
+        **Everybody can read this page.** Please leave out names, passwords, company matters and anything else that is private. Could somebody use the fault to do harm, such as make an agent delete, spend or publish without a yes? Then please do not write it here, but [report it in private](https://github.com/nguyenquocduyloc/conductory/security/advisories/new).
+  - type: input
+    id: program
+    attributes:
+      label: Which program do you use, and with which kind of account?
+      placeholder: "Example: the Claude app on my phone, free account"
+    validations:
+      required: true
+  - type: input
+    id: skill
+    attributes:
+      label: Which skill was it?
+      description: Not sure? Then write "not sure".
+      placeholder: "Example: advisor-associate"
+    validations:
+      required: true
+  - type: textarea
+    id: typed
+    attributes:
+      label: What did you type or do?
+      description: Please replace private things with made-up ones.
+    validations:
+      required: true
+  - type: textarea
+    id: came
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Which version, or when did you download it?
+      description: Only if you know it.
