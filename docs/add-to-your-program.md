@@ -2,7 +2,7 @@
 
 Whichever program you use, you will find the steps here: how to add the skills, start one, update and remove them. Where we found no page that says how, you read that too. The ways without a terminal come first.
 
-So that you know how sure each step is, there are three signs. ✅ stands beside a step that we did ourselves on 28 December 2026, on a Mac. ✅ *in the author's own account* means the author did it by hand that day, in the real app. 📖, or no sign, means that we only read it in the maker's own pages that day. That day three skills still had their earlier names, and there were 15 in all: `advisor-quick` was advisor-associate, `work-while-away` was grant-authority, and `define-terms` was model-domain. Menus change now and then. If a name is different on your screen, the nearest one is usually right.
+So that you know how sure each step is, there are three signs. ✅ stands beside a step that we did ourselves on 28 December 2026, on a Mac. ✅ *in the author's own account* means the author did it by hand that day, in the real app. 📖, or no sign, means that we only read it in the maker's own pages that day. When the author tried the apps, three skills still had their earlier names, and there were 15 in all: `advisor-quick` was advisor-associate, `work-while-away` was grant-authority, and `define-terms` was model-domain. In a terminal, we added the 17 skills of today from the public address. Menus change now and then. If a name is different on your screen, the nearest one is usually right.
 
 ## Without a terminal
 
@@ -122,7 +122,7 @@ codex plugin add conductory@conductory
 agy plugin install https://github.com/nguyenquocduyloc/conductory
 ```
 
-- **Add** ✅ with a copy on our own disk behind the address, not yet over the internet.
+- **Add** ✅ as above.
 - **Start one:** `/advisor-quick`. We started `/brainstorm` ✅, from a copy that `npx skills` had put there.
 - **Update** ✅: the same line again. **Remove** ✅: `agy plugin uninstall conductory`.
 
@@ -134,8 +134,9 @@ This way works in the folder of your project, or in an empty one. It needs Git a
 npx skills add nguyenquocduyloc/conductory --skill '*'
 ```
 
-It asks which programs you use. Pick yours; for the rest, the suggested answer is fine. Adding all of them ✅ for Claude Code, Codex and Antigravity, for the others 📖.
+It asks which programs you use. Pick yours; for the rest, the suggested answer is fine. Adding all of them ✅ for Claude Code, Codex, Antigravity and OpenCode, for the others 📖.
 
+- **Start one in OpenCode** ✅: type `@` and pick it from the list, for example `@advisor-quick`. With `/` it does not show up.
 - **For all your projects:** add `-g`. **One skill only:** its name in place of `'*'`. Each works alone.
 - **Update** ✅: `npx skills update`. **Remove** ✅ one: `npx skills remove brainstorm`. Several: `npx skills remove`, then pick from the list.
 - This installer is not ours. It sends anonymous usage data; on macOS and Linux, `DISABLE_TELEMETRY=1` in front of the command turns that off.
