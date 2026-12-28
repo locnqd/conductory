@@ -18,7 +18,7 @@ For most of these you need [the ZIP file](https://github.com/nguyenquocduyloc/co
 - **Other way:** **Add**, then **Upload plugin**, and the ZIP file as it is. That copy does not update itself.
 - **Update:** open the menu of the marketplace and choose **Check for updates**. **Remove:** open the plugin, then its menu.
 - **You need:** any plan, Free too, with code execution switched on. In a company, an owner can forbid it.
-- **Do not upload a single skill folder here.** Claude refuses four of them, both advisors among them, because of a line that keeps them from starting by themselves.
+- **Do not upload a single skill folder here.** By Claude's rules it refuses four of them, both advisors among them, because of a line that keeps them from starting by themselves. We found no such rule at the other makers.
 
 It then shows up in Cowork and Claude Code with the same account too.
 
@@ -35,15 +35,15 @@ It then shows up in Cowork and Claude Code with the same account too.
 
 Gemini takes one skill at a time and asks for its folder.
 
-1. Unpack the ZIP file. The skills are the folders inside `skills`.
+1. Double-click the ZIP file to unpack it. The skills are the folders inside `skills`.
 2. In Gemini choose **Customize** in the side bar (perhaps under **More**), then **Skills**.
-3. Choose **Create**, then **Upload**, and pick one folder, such as `brainstorm`. Look at it and choose **Create**.
+3. Choose **Create**, then **Upload**, and pick one folder, such as `advisor-associate`. Look at it and choose **Create**.
 
 - **Good ones to begin with:** `advisor-associate`, `brainstorm`, `plan-work`.
-- **Start one:** type `/` (or `@`) and pick it.
+- **Start one:** type `/` and pick it. No menu? Some accounts have `@` instead.
 - **Update:** open the skill, then **More**, then **Replace skill**. **Remove:** **More**, then **Delete**.
 - **You need** to be 18 or older and signed in. On a phone, upload in the browser; the skill then works in the app too.
-- **The upload fails?** Unpack the ZIP file again: a hidden file such as `.DS_Store` may have got in.
+- **The upload fails?** Unpack the ZIP file once more and choose the folder in Gemini's own window, without opening it in the Finder first. The Finder can leave a hidden file in a folder, and Gemini may refuse that.
 
 ### Antigravity app 📖
 
@@ -65,17 +65,18 @@ Type these two lines in Claude Code:
 ```
 
 - **Start one:** `/conductory:advisor-associate`.
-- **Update:** `/plugin marketplace update conductory`, or switch on auto-update under `/plugin`, **Marketplaces** 📖. **Remove:** `/plugin uninstall conductory@conductory`.
+- **Update:** `/plugin marketplace update conductory`, then `/plugin update conductory@conductory`, and start Claude Code again. Or switch on auto-update under `/plugin`, **Marketplaces** 📖. **Remove:** `/plugin uninstall conductory@conductory`.
 
-### Codex, in the terminal or the ChatGPT desktop app ✅
+### Codex ✅
 
 ```bash
 codex plugin marketplace add nguyenquocduyloc/conductory
 codex plugin add conductory@conductory
 ```
 
-- **Start one:** type `$` and pick it, for example `$advisor-associate`. In the desktop app: `@` 📖.
-- **Update:** `codex plugin marketplace upgrade conductory`. **Remove:** `codex plugin remove conductory@conductory`.
+- **In the ChatGPT desktop app** the plugin then stands under **Plugins**, and a skill starts with `@` 📖.
+- **Start one:** type `$` and pick it, for example `$advisor-associate`. We started one skill this way, installed with `npx skills`.
+- **Update:** `codex plugin marketplace upgrade conductory`, then a new session. **Remove:** `codex plugin remove conductory@conductory`.
 - Codex shows its model the names of the skills, not what they are for 📖. So name the skill you want.
 - The Codex extension in an editor takes no plugins 📖. Use the way for any program below.
 
@@ -85,10 +86,10 @@ codex plugin add conductory@conductory
 agy plugin install https://github.com/nguyenquocduyloc/conductory
 ```
 
-- We ran this with a copy on our own disk, not yet with the address.
-- **Start one:** `/advisor-associate`. **Update:** the same line again 📖. **Remove:** `agy plugin uninstall conductory`.
+- We ran this with a copy on our own disk behind the address, not yet over the internet.
+- **Start one:** `/advisor-associate`. **Update:** the same line again. **Remove:** `agy plugin uninstall conductory`.
 
-### Any other program, such as OpenCode or Cursor ✅
+### Any other program, such as OpenCode or Cursor
 
 In the folder of your project, or in an empty one. You need Git and [Node.js](https://nodejs.org) 22.20 or newer.
 
@@ -96,7 +97,7 @@ In the folder of your project, or in an empty one. You need Git and [Node.js](ht
 npx skills add nguyenquocduyloc/conductory --skill '*'
 ```
 
-It asks which programs you use. Pick yours, and take the suggested answer for the rest. We tried it for Claude Code, Codex and Antigravity.
+It asks which programs you use. Pick yours, and take the suggested answer for the rest. Installing, updating and removing ✅ for Claude Code, Codex and Antigravity; the others 📖.
 
 - **For all your projects:** add `-g`. **One skill only:** its name in place of `'*'`. Each works alone.
 - **Update:** `npx skills update`. **Remove:** `npx skills remove`, then pick from the list.
@@ -116,4 +117,4 @@ A chat app has no second agent, no folder of yours, and nothing goes on after it
 | **Works in part** | `advisor-partner`: asks, compares and recommends, but starts nobody. `second-opinion`: you carry the question to another AI. `research-question`: needs web search. `review-work`, `review-security`, `progress-report`: only for what you paste or upload, and nothing gets run |
 | **Little use there** | `orchestrate-work`: there is nobody to lead. `grant-authority`: nothing goes on while you are away. `merge-work`: there is nothing to merge |
 
-✅ for `advisor-associate`, `advisor-partner`, `record-decision`, `orchestrate-work`, `grant-authority` and `merge-work`: we started each once with Claude Sonnet 5.6, without files, terminal or other agents. None pretended to have more than it had. That was a copy of a chat, not a real chat app. The rest of the table is our judgement from reading the skills.
+✅ for `advisor-associate`, `advisor-partner`, `brainstorm`, `plan-work`, `record-decision`, `orchestrate-work`, `grant-authority` and `merge-work`: we started each once with Claude Sonnet 5.6, without files, terminal or other agents. None pretended to have more than it had. That was a copy of a chat, not a real chat app. The rest of the table is our judgement from reading the skills.

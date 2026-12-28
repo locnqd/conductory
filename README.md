@@ -1,8 +1,8 @@
 # conductory
 
-Skills for one person who works with an AI: in a chat app such as Claude, ChatGPT or Gemini, or with agents in Claude Code, Codex or Antigravity. You lead. The AI finds out what you really want before it starts, asks you before anything that cannot be undone, and, where your program can start a second agent, has risky work checked by it.
+Skills for one person who works with an AI: in a chat app such as Claude, ChatGPT or Gemini, or with agents, AI programs that also do the work, such as Claude Code, Codex or Antigravity. You lead. The AI finds out what you really want before it starts, asks you before anything that cannot be undone, and, where your program can start a second agent, has risky work checked by it.
 
-**For you if** you give an agent one sentence, it guesses the rest, and you only notice at the end. It is not only for code: a notice for the door, a big decision and a booking page all work the same way.
+**For you if** you give an AI one sentence, it guesses the rest, and you only notice at the end. It is not only for code: a notice for the door, a big decision and a booking page all work the same way.
 
 ## What it looks like
 
@@ -26,52 +26,47 @@ This was a real run, shortened. An AI played the hairdresser. We tried the page 
 
 A skill is a folder with instructions that your AI reads when it needs them. ✅ means we tried it. 📖 means we only read it in the maker's own pages.
 
-**Without a terminal.** You may need [the ZIP file](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip).
+**In an app or the browser**
 
-| You use | Do this |
-|---|---|
-| **Claude**, app or web 📖 | **Plugins** > **Add** > **Add marketplace**, type `nguyenquocduyloc/conductory`, then add **conductory** |
-| **ChatGPT**, web 📖 | **Plugins** > **Add ZIP file**, and the ZIP file as it is. Not everybody has this button yet |
-| **Gemini**, web or Mac app 📖 | Unpack the ZIP file. **Customize** > **Skills** > **Create** > **Upload**, and one folder from `skills`, such as `advisor-associate`. One at a time |
-| **Antigravity** app 📖 | Unpack the ZIP file. **Plugins** > **Skills** > **+**, and one folder from `skills`. One at a time |
+Start with `advisor-associate`, for everyday things. Good next ones are `brainstorm`, for ideas, and `plan-work`, to write down a plan. You do not need the others in a chat.
 
-**With a terminal.**
+First download [the ZIP file](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip) with everything in it. For Claude you do not need it.
 
-| You use | Type |
-|---|---|
-| **Claude Code** ✅ | `/plugin marketplace add nguyenquocduyloc/conductory`<br>`/plugin install conductory@conductory` |
-| **Codex** ✅ | `codex plugin marketplace add nguyenquocduyloc/conductory`<br>`codex plugin add conductory@conductory` |
-| **Antigravity** ✅ from a copy on our disk | `agy plugin install https://github.com/nguyenquocduyloc/conductory` |
-| Anything else, such as OpenCode ✅ | `npx skills add nguyenquocduyloc/conductory --skill '*'` |
+| You use | Do this | Then, in a new chat, type |
+|---|---|---|
+| **Claude** 📖 | **Plugins** > **Add** > **Add marketplace**, type `nguyenquocduyloc/conductory`, then add **conductory** | `/advisor-associate` |
+| **ChatGPT**, in the browser 📖 | **Plugins** > **Add ZIP file**, and choose the ZIP file. No such button? Then your account cannot do it yet | `@advisor-associate` |
+| **Gemini**, in the browser or the Mac app 📖 | Double-click the ZIP file to unpack it. In Gemini: **Customize** > **Skills** > **Create** > **Upload**. Choose the folder `conductory-main` > `skills` > `advisor-associate`, look at it, and **Create** again. Each skill is one upload | `/advisor-associate` |
+| **Antigravity** app 📖 | Unpack the ZIP file. **Plugins** > **Skills** > **+**, and choose the folder `conductory-main` > `skills` > `advisor-associate`. Each skill is one upload | `/advisor-associate` |
 
-Then start a new chat. [Every program step by step](docs/add-to-your-program.md), with updating, removing and what each one needs.
+A chat cannot start a second agent, and nothing goes on while you are away. [What works in a chat app](docs/add-to-your-program.md#what-works-in-a-chat-app)
 
-**In a chat app, start with `advisor-associate`, `brainstorm` or `plan-work`.** Nothing there goes on while you are away, and no second agent checks the work, so `orchestrate-work`, `grant-authority` and `merge-work` are of little use. [What works in a chat app](docs/add-to-your-program.md#what-works-in-a-chat-app)
+**In a terminal**
+
+| You use | Type | Then, in a new session |
+|---|---|---|
+| **Claude Code** ✅ | `/plugin marketplace add nguyenquocduyloc/conductory`<br>`/plugin install conductory@conductory` | `/conductory:advisor-associate` |
+| **Codex** ✅ | `codex plugin marketplace add nguyenquocduyloc/conductory`<br>`codex plugin add conductory@conductory` | `$advisor-associate` |
+| **Antigravity** ✅ from a copy on our disk | `agy plugin install https://github.com/nguyenquocduyloc/conductory` | `/advisor-associate` |
+| **OpenCode** 📖, or another one | `npx skills add nguyenquocduyloc/conductory --skill '*'` | OpenCode: `@advisor-associate` |
+
+Take one way for each program. [Every program step by step](docs/add-to-your-program.md), with updating, removing and what each one needs.
 
 ## You want this, type that
 
 | You want | Type |
 |---|---|
-| A small everyday thing, such as a notice or a changed text | `/advisor-associate` and your wish |
-| Something new made, with few questions | `/advisor-partner normal` and your wish |
-| A say in everything people see, pay or agree to, without technical questions | `/advisor-partner thorough` and your wish |
-| A big decision thought through, technical part included | `/advisor-partner hardcore` and the question |
-| That, and a plan made together that the agent tries to break before you start | `/advisor-partner extreme` and the question |
-| Ideas, yours and the agent's, before anybody judges | `/brainstorm` and the goal |
-| Another view on a choice | `/second-opinion` and the choice |
-| Agreed work finished while you are away | `/grant-authority`, the plan, and when you are back |
-| To see how far a written plan really is | `/progress-report` and the plan |
+| A small everyday thing, such as a notice or a changed text | `advisor-associate` and your wish |
+| Something new made, with few questions | `advisor-partner normal` and your wish |
+| A say in everything people see, pay or agree to, without technical questions | `advisor-partner thorough` and your wish |
+| A big decision thought through, technical part included | `advisor-partner hardcore` and the question |
+| That, and a plan made together that the agent tries to break before you start | `advisor-partner extreme` and the question |
+| Ideas, yours and the agent's, before anybody judges | `brainstorm` and the goal |
+| Another view on a choice | `second-opinion` and the choice |
+| Agreed work finished while you are away | `grant-authority`, the plan, and when you are back |
+| To see how far a written plan really is | `progress-report` and the plan |
 
-The sign in front depends on your program:
-
-| Program | Type |
-|---|---|
-| Claude, Gemini, Antigravity | `/advisor-associate` |
-| Claude Code | `/conductory:advisor-associate` |
-| ChatGPT, OpenCode | `@advisor-associate` |
-| Codex | `$advisor-associate` |
-
-Write in your own language.
+In front comes `/`, `@` or `$`, as the tables above show for your program. Write in your own language.
 
 The other skills start by themselves when they fit, or when you name them in plain words, such as "use merge-work for this branch". In Codex, name them:
 
@@ -91,12 +86,12 @@ The other skills start by themselves when they fit, or when you name them in pla
 
 - You have one quick question. Ask it without a skill.
 - Your team already has its own way to review and merge.
-- You only have a small model. The smallest one we tried started a small job without waiting for the yes.
+- You only have a small model, often called mini, lite or flash-lite. The smallest one we tried started a small job without waiting for the yes.
 - You need a guarantee. The skills are instructions in plain text: a good model follows them, but nothing forces it to.
 
 ## Good to know
 
-- **No settings needed.** From the start, the skills ask for your yes before something is deleted for good, published or paid for, or goes into the main version of your project. One yes can cover a whole plan. If you say "stop asking and finish it", the agent first makes sure the plan names what will be published, paid, deleted and merged, tells you so once, and then does it without asking again. "Do everything for me" is also a yes to merging what has been checked. Without any yes, the agent may put its work on a branch of its own, open a pull request for it, and undo its own merge exactly. To choose otherwise for one project, see [your project's rules](docs/project-rules.md).
+- **No settings needed.** From the start, the skills ask for your yes before something is deleted for good, published or paid for, or goes into the main version of your project. One yes can cover a whole plan. If you say "stop asking and finish it", the agent first makes sure the plan names what will be published, paid, deleted and merged, tells you so once, and then does it without asking again. "Do everything for me" is also a yes to merging what has been checked. In a project with Git, the agent may, without any yes, put its work on a branch of its own, open a pull request for it, and undo its own merge exactly. To choose otherwise for one project, see [your project's rules](docs/project-rules.md).
 - **What was tested, and what was not,** is at the end of the [situations](docs/situations.md#what-was-tested-and-what-was-not). Not tested: real people and long projects.
 - **Credits:** asking in rounds comes from [Matt Pocock's skills](https://github.com/mattpocock/skills). [All sources](ACKNOWLEDGEMENTS.md).
 - **Changing something here:** [CONTRIBUTING.md](CONTRIBUTING.md). **What is new:** [CHANGELOG.md](CHANGELOG.md). **Licence:** [MIT](LICENSE).
