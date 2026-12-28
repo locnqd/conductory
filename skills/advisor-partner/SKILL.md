@@ -84,7 +84,6 @@ Only the user picks one of the last three.
 | A mistake would be costly, or step 6 needs its risks | [what can go wrong](references/components/what-can-go-wrong.md), silently |
 | The work splits into several parts | the skill `orchestrate-work` (optional integration: orchestrate-work) |
 | They ask for ideas. From `thorough` on also a vague wish, or only one way in sight: offer it once, in a box you ask anyway | The skill `brainstorm` (optional integration: brainstorm), way C. Recommend nothing until they pick |
-| A new project starts | From `thorough` on, offer the [templates](https://github.com/nguyenquocduyloc/template-draft), "no template" included; at `normal` take one or none |
 | The user leaves and wants you to go on alone | the skill `grant-authority` (optional integration: grant-authority) |
 
 A page is missing? Say so and go on. The limits hold.
