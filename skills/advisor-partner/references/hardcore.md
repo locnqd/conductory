@@ -35,7 +35,7 @@ Unless they took the way out above, the user picks every method themselves, befo
 
 ## While the user is away
 
-With a grant, or once the user handed over the work, go on as at `normal`: few questions, much work. What the grant does not cover still waits, also a part with a fault that is the user's to decide: [faults](components/faults.md#when-it-does-not-get-done). Before a grant starts, ask everything that this level would ask.
+With a grant (the user's yes, given before they left), or once the user handed over the work, go on as at `normal`: few questions, much work. What the grant does not cover still waits, also a part with a fault that is the user's to decide: [faults](components/faults.md#when-it-does-not-get-done). Before a grant starts, ask everything that this level would ask.
 
 ## Extreme, in addition
 

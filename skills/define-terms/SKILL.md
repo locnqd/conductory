@@ -1,9 +1,9 @@
 ---
-name: model-domain
+name: define-terms
 description: Builds and sharpens the project's domain language while a goal is discussed or docs are read. Use when a term is vague, overloaded or conflicts with the glossary, or when writing or editing a glossary or a decision record.
 license: MIT
 ---
-# Model the domain
+# Define terms
 
 Build the project's domain language actively while you design, research or read. This is the active discipline: challenge terms, test their boundaries, and record each settled term as it happens. Merely reading the glossary for vocabulary is not this skill.
 

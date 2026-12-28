@@ -13,7 +13,7 @@ What the skills take on, what stays with you, and where their limits are.
 | `hardcore` | You decide the technical part too. There is more to answer, and every term is explained | Nothing alone: it shows its usual choice, and recommends another way if that is better. You can hand the technical part back at the first technical question |
 | `extreme` | As `hardcore`, and you plan the work together | Nothing alone. It also tries to break the plan before you start |
 
-`advisor-associate`, for small everyday work, has two levels: `normal`, which asks only what would change the result, and `thorough`, which asks until no open end is left. The level goes behind the name, as in `advisor-associate thorough`.
+`advisor-quick`, which introduces itself as "Advisor Associate", is for small everyday work. It has two levels: `normal`, which asks only what would change the result, and `thorough`, which asks until no open end is left. The level goes behind the name, as in `advisor-quick thorough`.
 
 [README](../README.md#which-one-fits-your-work) sorts the levels by kind of work instead. Its advice to take `hardcore` for a serious product is the author's recommendation. The quality of the results was not measured at any level.
 
@@ -32,15 +32,15 @@ Five questions always go to you, each by itself: who can see or change your data
 
 ## Where the limits are
 
-- **No guarantee.** The skills are instructions in plain text. A good model follows them, but nothing forces it to, and it can still be wrong. Results that matter need a look by you.
+- **No guarantee.** The skills are instructions in plain text. A good model mostly follows them, but nothing forces it to, and it can still be wrong. Results that matter need a look by you.
 - **Small models,** often called mini, lite or flash-lite, are not suited. The smallest one we tried started a small job without waiting for the yes.
 - **Chat apps** have no second agent, and nothing goes on after the answer. [What works there](add-to-your-program.md#what-works-in-a-chat-app).
 - **Not the right tool** for one quick question, or for a team that already has its own way to review and merge.
-- **Not tested:** real people, long projects, and whether all this saves time. [What was tested](situations.md#what-was-tested-and-what-was-not).
+- **Used by one person so far:** the author, over five weeks, in the project the skills come from. How well they suit other people, and whether they save time, we do not know yet. [What was tested](situations.md#what-was-tested-and-what-was-not).
 
 ## What the other skills do
 
-They start by themselves when they fit, or when you name them in plain words, such as "use merge-work for this branch". Codex shows its model only their names, so it is surer to name them there.
+They start by themselves when they fit, or when you name them in plain words, such as "use merge-work for this branch". It is surer to name them with a small model, which often opened none by itself in our trials, and in Codex, which shows its model only their names.
 
 | Skill | What it does |
 |---|---|
@@ -51,5 +51,7 @@ They start by themselves when they fit, or when you name them in plain words, su
 | `plan-work` | Writes work down so that another session can go on with it |
 | `research-question` | Answers a question with sources, and says how sure it is |
 | `record-decision` | Writes down why something was decided |
-| `model-domain` | Settles what the words of your project mean |
+| `define-terms` | Settles what the words of your project mean |
 | `write-doc` | Writes a page for the reader who needs it |
+| `write-post` | Writes a post or a message with you, such as for Facebook, an e-mail or a notice to customers. It asks for your story and your own words first |
+| `describe-change` | Writes what others read about a change in a project: a pull request, an issue, release notes |

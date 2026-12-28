@@ -2,14 +2,25 @@
 
 The newest version stands on top. Its number is the one in `plugin.json` and `.claude-plugin/plugin.json`.
 
-## 0.1.0
+## 1.0.0
 
-First version. The 15 skills come from the project template [workcharter](https://github.com/nguyenquocduyloc/workcharter/tree/c745b8c7e8c62ca61501a809a984a38fa43348a1/template/agents/skills), where they were written and tried up to its version 0.19.0 and some days after it.
+First version. 15 of the 17 skills come from the project template [workcharter](https://github.com/nguyenquocduyloc/workcharter/tree/c745b8c7e8c62ca61501a809a984a38fa43348a1/template/agents/skills), where they were written and used up to its version 0.19.0 and some days after it.
 
 What is different here:
 
+- Some skills have a new name:
+
+  | Before | Now | Why |
+  |---|---|---|
+  | grant-authority | `work-while-away` | The old name sounded like access rights |
+  | model-domain | `define-terms` | The old name was read as an AI model or a web domain |
+  | advisor-associate | `advisor-quick` | The old name did not say that it is the small one. It still opens with "Advisor Associate" |
+
+- Two skills are new. `describe-change` writes what other people read about a change, such as a pull request, an issue or release notes. `write-post` writes posts, introductions and messages with the person who sends them.
+- `review-security` follows the OWASP Top 10:2025 and names a fault by its CWE number where it is sure of it, so that anybody can look it up.
+- `merge-work` keeps the title of a pull request when it squashes.
 - Each skill works without that template. Where a skill named one of its pages, tools or folders, it now says what to do. The page on asking the user came along.
 - `write-skill` became a page for people who work on this repository: [CONTRIBUTING.md](CONTRIBUTING.md).
 - `tailor-template` stayed behind. It only made sense inside the template.
-- Gemini, and ChatGPT where only a plugin can be added, get a version of their own, the branch `apps`: without scripts, without the setting that hides a skill in such a plugin, and without `grant-authority`. [Why](docs/add-to-your-program.md#why-there-is-a-version-for-chat-apps).
+- Gemini, and ChatGPT where only a plugin can be added, get a version of their own, the branch `apps`: without scripts, without the setting that hides a skill in such a plugin, and without `work-while-away`. [Why](docs/add-to-your-program.md#why-there-is-a-version-for-chat-apps).
 - One folder `skills/` serves every program. `plugin.json` is for Antigravity and OpenAI, `.claude-plugin/` for Claude, and Codex reads that list too. [How to add it](docs/add-to-your-program.md).

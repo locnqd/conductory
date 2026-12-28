@@ -37,7 +37,7 @@ Create a work item only when the work outlives this session, passes through seve
    - **A reviewer** is a fresh session that built none of it. It gets [the reviewer's brief](assets/reviewer-brief.md) and judges one exact version. If it cannot post its verdict, you may post it word for word, with `posted-for=reviewer` at the end. A typo or dead link that it hands back: "A trifle" in [finish a review](references/components/finish-review.md). Anything else goes back to it.
    - **You disagree with a finding?** Pass it on in the reviewer's words, your view beside it. Never lower it or leave it out. While it stays open, do not merge: a fresh session looks at that one question, or the user decides. Only the reviewer changes its verdict. What does not count as a finding: [faults](references/components/faults.md#who-decides).
 6. **Fix** every place that has the same cause. The builder, and whoever talks to the user, get the faults word for word, your own idea only as a suggestion. Then one more review, of the difference and the open faults. Another real fault, or a reviewer who says that a part cannot be solved or is not needed? Stop patching and open [faults](references/components/faults.md).
-7. **Merge or hand over** exactly the version that was checked, as [merge](references/components/merge.md) says. Before a merge, look once whether another open pull request changes the same files. Where the user merges, give the link and the version.
+7. **Merge or hand over** exactly the version that was checked, as [merge](references/components/merge.md) says. You write a commit, a pull request or an issue yourself? The skill `describe-change` (optional integration: describe-change). Before a merge, look once whether another open pull request changes the same files. Where the user merges, give the link and the version.
 8. **Report** as "Your last message" in the project's `AGENTS.md` (optional integration: project-rules) says. Without that, five short lines: result, what the user has to do, what is uncertain or went wrong, what was checked and what was not, what you decided yourself. A lead adds:
    - the exact version;
    - what became of every dangerous finding;
@@ -74,7 +74,7 @@ Create a work item only when the work outlives this session, passes through seve
 | You reviewed something and have to record or post the verdict | [finish a review](references/components/finish-review.md) |
 | You build something new, rely on an outside tool, or one fix has failed | [look it up](references/components/look-it-up.md) |
 | The work is tracked as an item | the skill `plan-work` (optional integration: plan-work) |
-| The user leaves and wants you to go on alone | the skill `grant-authority` (optional integration: grant-authority) |
+| The user leaves and wants you to go on alone | the skill `work-while-away` (optional integration: work-while-away) |
 
 **Only when the change itself edits the rules or scripts that judge it** (review, merge, this skill), use the copy on the default branch, `git show origin/<default>:<path>`, or one installed outside every checkout of it. Otherwise a change could wave itself through.
 

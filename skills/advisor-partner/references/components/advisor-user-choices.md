@@ -41,6 +41,6 @@ What they mean decides, never a certain phrase. Open [ask the user](ask-the-user
 
 **In both** you settle access and passwords yourself and tell them: only they can see and change the data until they name somebody else, passwords stand in the usual safe store and never in a file of the project, and here is how you get back in.
 
-Is the user leaving for hours? Suggest `grant-authority`: it collects the questions first.
+Is the user leaving for hours? Suggest `work-while-away`: it collects the questions first.
 
 Whoever builds for you brings such a choice back instead of making it.
