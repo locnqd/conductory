@@ -20,6 +20,8 @@ import check
 
 ROOT = check.ROOT
 OUT = ROOT / "build" / "apps"
+# The words of the running program, before anything can change them on the disk. A commit is made only by the committed one.
+RUNNING = {f"scripts/{name}": (ROOT / "scripts" / name).read_text(encoding="utf-8").strip() for name in ("build_apps.py", "check.py")}
 ADVISORS = ("advisor-associate", "advisor-partner")
 # Without its setting, only its description says that the user starts it. Two of four models we tried opened it by themselves.
 SKILLS_LEFT_OUT = ("grant-authority",)
@@ -144,6 +146,10 @@ if __name__ == "__main__":
     start = git("rev-parse", "HEAD")
     if way is commit and (start != git("rev-parse", "origin/main") or git("status", "--porcelain")):
         sys.exit("Do this at the newest commit of origin/main, with nothing uncommitted.")
+    if way is commit and any(git("show", f"{start}:{name}") != text for name, text in RUNNING.items()):
+        sys.exit("scripts/build_apps.py or scripts/check.py is not the committed one, or changed while it ran. Run it again.")
+    if way is show and git("ls-files", "--others", "--exclude-standard", "--", "skills"):
+        sys.exit("There are new files in skills/ that Git does not know. Run git add skills first, else they are not checked.")
     if way is show:  # what you changed and did not commit yet, as a commit that no branch holds
         start = git("stash", "create") or start
     with tempfile.TemporaryDirectory() as folder:
