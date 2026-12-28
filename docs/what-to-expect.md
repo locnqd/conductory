@@ -53,3 +53,4 @@ They start by themselves when they fit, or when you name them in plain words, su
 | `record-decision` | Writes down why something was decided |
 | `model-domain` | Settles what the words of your project mean |
 | `write-doc` | Writes a page for the reader who needs it |
+| `describe-change` | Writes what others read about a change in a project: a pull request, an issue, release notes |

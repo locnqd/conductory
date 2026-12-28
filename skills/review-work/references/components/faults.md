@@ -69,7 +69,7 @@ Count the reviews of one goal that found a real fault, over all pull requests an
   - `thorough`: the lead picks the technical way, the user decides on "not needed", on a repair that costs too much, and on less than promised.
   - `hardcore`: the user decides each such fault, all of one review together. Other repairs go on without a question.
   - `extreme`: as `hardcore`, but first a fresh session tries to refute each no. Hold all faults against the plan, and ask whether to plan a part again that one disproves.
-- **Ordinary faults left over** go into the report, and where the project's line "Issues for leftover faults" or the user allows it, into issues, at most three at a time, after a search for the same one. Security and lost data only in private.
+- **Ordinary faults left over** go into the report, and where the project's line "Issues for leftover faults" or the user allows it, into issues, at most three at a time, after a search for the same one. How to write it: the skill `describe-change` (optional integration: describe-change), else what was done, expected and seen, with invented data. Security and lost data only in private.
   - No answer there yet? From `thorough` on, ask at the first one, with the exact words, and store the answer in that line. At `normal`, end the report with one line that offers it.
   - Somebody else's repository: ask for each issue, with its text.
 - **The user decides, but is away or wants no questions?** Unless their grant covers it, that part waits as a draft with its question, nothing is merged in its place as if it were whole, and the rest goes on.

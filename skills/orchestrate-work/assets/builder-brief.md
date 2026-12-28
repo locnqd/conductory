@@ -26,7 +26,7 @@ You build this in a session that has not seen the talk behind it. What stands un
 <Add `brief-long-work.md` or `brief-risky-work.md` here when it fits. Else delete this line.>
 
 ## Hand over
-Run the checks, the project's own check command too, and read your whole diff. Break code on purpose only in a scratch copy. A failed `cd` lets the next command run in the wrong place: begin every script with `set -e` and a `cd` to a full path, and give every Git command that writes its folder, `git -C <full path>`. Update the tests, documentation and changelog that your change makes wrong. After two passes over your own work, hand over what is open. Commit; <push and open the pull request | do not push>. If something is unclear, finish the clear part and ask me in your report.
+Run the checks, the project's own check command too, and read your whole diff. Break code on purpose only in a scratch copy. A failed `cd` lets the next command run in the wrong place: begin every script with `set -e` and a `cd` to a full path, and give every Git command that writes its folder, `git -C <full path>`. Update the tests, documentation and changelog that your change makes wrong. After two passes over your own work, hand over what is open. Commit; <push and open the pull request | do not push>. Title and text of both: the skill `describe-change` (optional integration: describe-change), else for somebody who knows nothing of this brief or of the reviews. If something is unclear, finish the clear part and ask me in your report.
 
 Report:
 1. What is there now, and the exact version (commit, or number of the copy).

@@ -6,7 +6,7 @@ description: Takes a finished change through its check and into the default bran
 
 **Goal:** what was asked for lands, nothing harmful lands with it, and the user can undo it.
 
-1. **Finished?** The result does what was asked, the checks ran, and the pull request says what changed, how it was checked and what is open.
+1. **Finished?** The result does what was asked, the checks ran, and the pull request says what changed, how it was checked and what is open. How to write its title and text: the skill `describe-change` (optional integration: describe-change). Not there? The way of the project's last titles, for a reader who knows nothing of your plan, tiers and rounds of review.
 2. **Who checks it?** Name the tier and the worst case: [who checks](references/components/review-tiers.md).
 3. **Something was found?** [Faults](references/components/faults.md) says what has to be fixed.
 4. **Merge or hand over** exactly the version that was checked: [merge](references/components/merge.md). Its first section names what binds; the rest is a suggestion.
