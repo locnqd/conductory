@@ -2,7 +2,7 @@
 
 Whichever program you use, you will find the steps here: how to add the skills, start one, update and remove them. Where we found no page that says how, you read that too. The ways without a terminal come first.
 
-So that you know how sure each step is, there are three signs. ✅ stands beside a step that we did ourselves on 28 December 2026, on a Mac. ✅ *in the author's own account* means the author did it by hand that day, in the real app. 📖, or no sign, means that we only read it in the maker's own pages that day. Menus change now and then. If a name is different on your screen, the nearest one is usually right.
+So that you know how sure each step is, there are three signs. ✅ stands beside a step that we did ourselves on 28 December 2026, on a Mac. ✅ *in the author's own account* means the author did it by hand that day, in the real app. 📖, or no sign, means that we only read it in the maker's own pages that day. That day three skills still had their earlier names, and there were 15 in all: `advisor-quick` was advisor-associate, `work-while-away` was grant-authority, and `define-terms` was model-domain. Menus change now and then. If a name is different on your screen, the nearest one is usually right.
 
 ## Without a terminal
 
@@ -22,7 +22,7 @@ Safari may unpack a ZIP file by itself. Where you need it as it is, you can down
 There is another way, ✅ in the author's own account: **Add**, then **Upload plugin**, and the main ZIP file as it is. That copy does not update itself.
 
 - **Start one:** type `/` and pick it, for example `/advisor-quick` ✅ in the author's own account.
-- **What you see:** the two advisors, `work-while-away` and `progress-report` carry a setting that only you may start them. In the author's own account, Claude's list held only the other 11 ✅.
+- **What you see:** the two advisors, `work-while-away` and `progress-report` carry a setting that only you may start them. In the author's own account, Claude's list held only the other 11 of the 15 ✅.
 - **Update:** open the menu of the marketplace and choose **Check for updates**. **Remove:** open the plugin, then its menu.
 - **What you need:** any plan, Free too, with code execution switched on. In a company, an owner can forbid it.
 - **The whole plugin is the way that works here.** If you upload a single skill folder instead, Claude refuses four of them by its rules, both advisors among them, because of a line that keeps them from starting by themselves. We found no such rule at the other makers.

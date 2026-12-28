@@ -2,7 +2,7 @@
 
 Perhaps the easiest way to get to know the skills is to look over somebody's shoulder. Here are eight situations, each from the first sentence to the result: what you type, what comes back, what you decide, and what you hold at the end. You can begin with the one that is most like yours.
 
-These are real runs. The answers are what the agent really wrote, shortened; `[…]` marks a cut. An AI agent played the person, and the people and places are invented. Situations 1 to 4 and 8 were run once. Situations 5 to 7 were run twice, the second time on newer skills, and the second run is shown. [What was tested](#what-was-tested-and-what-was-not) says how far this goes. When you feel like trying it yourself, the [README](../README.md) shows how to add the skills.
+These are real runs. The answers are what the agent really wrote, shortened; `[…]` marks a cut. An AI agent played the person, and the people and places are invented. Situations 1 to 4 and 8 were run once. Situations 5 to 7 were run twice, the second time on newer skills, and the second run is shown. Two skills had other names then: `advisor-quick` was advisor-associate, and `work-while-away` was grant-authority. The typed lines show the names of today. [What was tested](#what-was-tested-and-what-was-not) says how far this goes. When you feel like trying it yourself, the [README](../README.md) shows how to add the skills.
 
 | Your situation | Go to |
 |---|---|
