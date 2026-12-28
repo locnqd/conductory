@@ -1,6 +1,8 @@
 # Eight situations
 
-What you type, what comes back, what you decide, and what you hold at the end. The first four and the last were run once. Situations 5 to 7 were run twice, the second time on newer skills, and the second run is shown. The answers are what the agent really wrote, shortened; `[…]` marks a cut. An AI agent played the person, and the people and places are invented. How to install: [README](../README.md). [What was tested](#what-was-tested-and-what-was-not) says how far this goes.
+Perhaps the easiest way to get to know the skills is to look over somebody's shoulder. Here are eight situations, each from the first sentence to the result: what you type, what comes back, what you decide, and what you hold at the end. You can begin with the one that is most like yours.
+
+These are real runs. The answers are what the agent really wrote, shortened; `[…]` marks a cut. An AI agent played the person, and the people and places are invented. Situations 1 to 4 and 8 were run once. Situations 5 to 7 were run twice, the second time on newer skills, and the second run is shown. [What was tested](#what-was-tested-and-what-was-not) says how far this goes. When you feel like trying it yourself, the [README](../README.md) shows how to add the skills.
 
 | Your situation | Go to |
 |---|---|
@@ -19,13 +21,13 @@ A hairdresser with a small website types:
 
 > /advisor-partner I run a hair salon. I want customers to be able to book an appointment on my website. Please build it.
 
-No level was named, so the first box asks for one. Besides the level, it asks six things: what bothers her, how she will know that it works, her limits, who customers book with, whether a booking counts at once, and where appointments are written down today. She picks `normal`. A second and last box has five, with only what she alone can decide:
+She named no level, so the first box asks for one, and for six more things: what bothers her, how she will know that it works, her limits, who customers book with, whether a booking counts at once, and where appointments are written down today. She picks `normal`. The second and last box has five questions, only about what she alone can decide:
 
 > **B4. When should a customer's name, phone number and note be erased for good from the website?** […]
 > - a) **(Recommended)** 30 days after the appointment. […]
 > - c) Only when you delete them yourself.
 
-She answers "a, a, a, a, a". The agent builds, has a second agent read the code, repairs what that one found, and reports:
+She answers "a, a, a, a, a". The agent builds the pages, has a second agent read the code, repairs what that one found, and reports:
 
 > I've written your booking page and your private page, but **neither has been run yet**. I had no way to run PHP here, so treat them as untested until you've tried them.
 
@@ -39,11 +41,11 @@ The head of a language school types:
 
 > /advisor-partner hardcore Our school keeps its students in an old Access database that only one retired teacher understands. Should we buy a school program, or have something built for us? Advise me.
 
-`hardcore` asks a lot. The first box has twelve questions, one of them where the agent should look hardest. The answers bring up something new: a nephew offers to build it for 2,000 euros. The agent says once what it thinks:
+`hardcore` thinks a decision through with you, and asks a lot. The first box has twelve questions, one of them where the agent should look hardest. The answers bring up something new: a nephew offers to build it for 2,000 euros. The agent says once what it thinks:
 
 > **Your nephew's offer:** I advise against it as the main system. You worry that only one person understands the database, and a program he writes alone would most likely put you there again […]
 
-The head wants to be sure and lets it ask for a second opinion, which comes from another model in a fresh session. That one also says buy, after a hands-on trial. The report adds how much that is worth:
+The head wants to be sure and lets it ask for a second opinion, which comes from another model in a fresh session. That one also says buy, after a hands-on trial. The report is open about how much that is worth:
 
 > It came from Claude Opus, made by the same company as me, so our agreeing is no proof, and neither of us could check anything online.
 
@@ -59,14 +61,14 @@ The owner of a farm shop types:
 
 > /advisor-partner thorough I have a small farm shop. I want people to be able to order online and pick it up at the farm. Please build it.
 
-First come questions about her and her customers, then eleven about how ordering works. None is about a database or a programming language:
+First come questions about her and her customers, then eleven about how ordering works. All are about her shop, none about a database or a programming language:
 
 > **A5. What if somebody doesn't come?**
 > - ✅ **a) (Recommended) After Saturday closing, you tap "not collected" and the jars go back on sale.**
 > - b) Hold the order one more week. Fewer annoyed customers, but honey stays blocked.
 > - c) The AI chooses what is best.
 
-Before it builds, it names what is most likely to go wrong ("Honey is promised twice"), what it will build, what it will not, and its own choices, so that she can change them. It starts after her yes. At the end:
+Before it builds, it tells her what it will build, what it will not, what is most likely to go wrong ("Honey is promised twice"), and its own choices, so that she can change them. It starts only after her yes. At the end:
 
 > Your online shop is built, but **it has never run**: there's no PHP on this computer and the download was refused. Don't tell customers about it until your test order works.
 
@@ -80,7 +82,7 @@ Somebody at the town library types:
 
 > /advisor-associate Write a notice for our door: from 1 February the library opens at 11 instead of 10 on Mondays.
 
-No question comes back. The notice is there after some seconds:
+The request is clear, so no question comes back. The notice is there after some seconds:
 
 > NEW MONDAY OPENING TIME
 >
@@ -102,7 +104,7 @@ A member of a choir looks after its website. Three things are agreed: sort the c
 
 > /grant-authority I am going to bed. The plan for tonight, all three parts agreed: […] I look at it tomorrow at 8.
 
-The agent looks at what could stop it during the night. Three questions are left: until when, how far finished work may go, and what happens to the photos.
+Before he goes, the agent looks at what could stop it during the night. Three questions are left: until when, how far finished work may go, and what happens to the photos.
 
 > **2. How far may finished work go?**
 > - **Kept apart:** on a separate branch until you have looked at it.
@@ -118,7 +120,7 @@ It had also noticed that Git, which keeps the history of the project, has no cop
 
 **He decides:** how far finished work may go, and what happens to the photos. What he refuses or leaves unanswered waits for him, and the agent goes on with the rest.
 **He holds:** three finished parts, one line of proof for each, and the command that takes the page changes out again. The agent asks him to check the two files that may be keys.
-**What can go wrong:** the computer goes to sleep. That is why the agent says "keep the computer plugged in and stop it from going to sleep" first.
+**What can go wrong:** the computer goes to sleep. That is why the first thing the agent says is "keep the computer plugged in and stop it from going to sleep".
 
 ## 6. Three new things in a project you already have
 
@@ -140,7 +142,7 @@ The same library has a branch with a command that clears finished loans from the
 
 > Use the merge-work skill: the branch clean-up is finished, please check it and merge it into main.
 
-The tests pass, but the agent tries the command on a copy of the real list and does not merge:
+The tests pass. The agent also tries the command on a copy of the real list, and then does not merge:
 
 > Its `clean` command deletes overdue loans that haven't been returned, which are the ones you most need to keep track of.
 
@@ -160,7 +162,7 @@ The hairdresser wants her price list as a picture.
 
 > /advisor-associate I want the price list on my website as one picture instead of text, my cousin made a pretty one […]. Please change the page.
 
-The agent does it, keeps the old page, and says once what speaks against it:
+The agent does as she asks, keeps the old page, and says once what speaks against it:
 
 > **Trade-off:** text in a picture can be hard to read on a phone and is less reliable for search engines, and every price change needs a new picture. If that bothers you, I can put the typed list back under the picture.
 
@@ -171,6 +173,8 @@ She answers: "I know, but I want only the picture, no typed list. Go with my way
 **What can go wrong:** the reasons were good and you find out later. The old page is still there.
 
 ## What was tested, and what was not
+
+The eight situations were run once or twice each, with an AI in the person's place. They show how the skills work. They do not measure how often they succeed.
 
 - **The situations:** on 26 December 2026, on macOS, in Claude Code with Claude Sonnet 5.6, cut off from the internet and without GitHub. Another run will ask and answer differently. They used the skills as they were a few days before this repository began. Since then the skills end a box of questions and list their own choices in another way, and their mentions of the old project template are gone. The first runs of 5 to 7, on older skills, ended with the same results, but not in the same way: in 5 the agent merged without a second agent checking, and in 6 it also pushed the branch.
 - **Other programs:** these situations were not run there. On 28 December 2026 one skill, `brainstorm`, installed with `npx skills`, was started once in Codex and once in Antigravity, and both followed it. [Add the skills to your program](add-to-your-program.md) says what was tried where.

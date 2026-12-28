@@ -1,13 +1,15 @@
 # Your project's rules
 
-The skills work without any setup. They ask for your yes before something is deleted for good, costs money, touches secrets or private data, or is published or sent to people. That yes can also be given beforehand, for a whole plan. A branch of the agent's own and its pull request need none, although others may see them. Read this page when you want something else in one project, such as agents that merge by themselves.
+The skills work without any setup. They ask for the user's yes before something is deleted for good, costs money, touches secrets or private data, or is published or sent to people. That yes can also be given beforehand, for a whole plan. A branch of the agent's own and its pull request need none, although others may see them.
+
+This page describes how one project can choose otherwise, for example so that agents merge by themselves.
 
 ## How it works
 
-Put a section `## Limits` into the file `AGENTS.md` in the main folder of the project. Claude Code reads `CLAUDE.md` instead: give it one with the single line `@AGENTS.md`.
+The rules of a project stand in a section `## Limits` of the file `AGENTS.md` in its main folder. Claude Code reads `CLAUDE.md` instead: a file with the single line `@AGENTS.md` leads it there.
 
-- **As soon as this section is there, it can count in place of the skills' own lists.** So copy all of it and change only what you mean to change: a line that is not there may not hold.
-- It counts once it stands on the default branch. A change that is still under review cannot loosen the rules it is judged by.
+- **The section needs to be complete.** As soon as it is there, it can count in place of the skills' own lists, and a line that is not there may not hold. The safe way is to copy all of it and change only what you mean to change.
+- It counts once it stands on the default branch, the main version of the project. A change that is still under review cannot loosen the rules it is judged by.
 - Only you change it. An agent proposes, and writes a line only after your yes to its exact words.
 - No line and no yes covers letting a secret out, a false report, deliberate harm to others or breaking the law.
 
@@ -34,7 +36,7 @@ Allowed without asking: use the login that `git` and `gh` have, push your own br
 
 ## The six lines at the end
 
-Use these words exactly: agents look for them.
+Agents look for exactly these words, so they need to stand as they are.
 
 | Line | As above | The other choice |
 |---|---|---|
@@ -45,14 +47,14 @@ Use these words exactly: agents look for them.
 | More authority for agents | `ask again if it grew` | `yes to the finished text` |
 | Issues for leftover faults | `not asked yet` | `none`, or `agents, ordinary faults only, at most three at a time` |
 
-Do real people use the project, does somebody pay, or does it hold other people's data? Then take the other choice for lines two to five.
+We recommend the other choice for lines two to five when real people use the project, somebody pays, or it holds other people's data.
 
-A seventh line saves a question that comes back in every session: `Companies whose models may read this project: ...`.
+A seventh line saves you a question that otherwise comes back in every session: `Companies whose models may read this project: ...`.
 
-**Taking a permission back:** say it in the chat, and it ends at once. Delete its line too, so that the next session knows.
+**Taking a permission back:** say it in the chat, and it ends at once. Its line needs to go too, so that the next session knows.
 
-**These lines are read, not enforced.** If GitHub should refuse a merge too, protect the default branch in the settings of the repository.
+**Agents read these lines; nothing enforces them.** If you want GitHub to refuse a merge too, protect the default branch in the settings of the repository.
 
 ## For all your projects
 
-Your own instructions for all projects, such as `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`, can make a limit stricter, never looser. If you want agents to pick certain models, list them in `~/.agents/models.md`: for each kind of work the model, its effort and how to start it.
+Your own instructions for all projects, such as `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`, can make a limit stricter, never looser. To have agents pick certain models, list them in `~/.agents/models.md`: for each kind of work the model, its effort and how to start it.

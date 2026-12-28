@@ -1,0 +1,55 @@
+# What to expect from the skills
+
+What the skills take on, what stays with you, and where their limits are.
+
+## How much would you like to take part?
+
+`advisor-partner` works at four levels. They differ in how much you decide yourself, and so in how much you are asked. Only you choose one of the last three. If you name no level, the advisor offers all four when you type its name, and takes `normal` when you hand over the work.
+
+| Level | Your part | What the advisor settles, and shows you |
+|---|---|---|
+| `normal` | You say one sentence, and the advisor aims for a finished, tried result; what it could not try, it tells you. Few questions: only about what you alone know, what falls under the limits below, or two possible meanings when a wrong guess is hard to undo | How it is built, with which tools and in which order |
+| `thorough` | You decide what people see, pay and agree to, what they must do or could lose, and what binds you later. Many questions, none of them technical | The technical part and small visible details, as a list that you can change |
+| `hardcore` | You decide the technical part too. There is more to answer, and every term is explained | Nothing alone: it shows its usual choice, and recommends another way if that is better. You can hand the technical part back at the first technical question |
+| `extreme` | As `hardcore`, and you plan the work together | Nothing alone. It also tries to break the plan before you start |
+
+`advisor-associate`, for small everyday work, has two levels: `normal`, which asks only what would change the result, and `thorough`, which asks until no open end is left. The level goes behind the name, as in `advisor-associate thorough`.
+
+[README](../README.md#which-one-fits-your-work) sorts the levels by kind of work instead. Its advice to take `hardcore` for a serious product is the author's recommendation. The quality of the results was not measured at any level.
+
+## What stays with you
+
+At every level you decide what you want, for whom, and when it is good enough. A change to an idea that you named is yours too.
+
+Five questions always go to you, each by itself: who can see or change your data, where a password or key is kept, which personal information reaches somebody else, what costs money, and what is erased for good. If you hand over the work, in whatever words, the advisor settles the first two. With "do everything for me", it asks about the other three when one of them comes up. With "stop asking and finish it", it asks once, before the work, about every gap in the plan. What touches a limit and is not in the plan waits until the end.
+
+## When it asks for your yes
+
+- **No settings needed.** From the start, the skills ask for your yes before something is deleted for good, published or paid for, or goes into the main version of your project.
+- **One yes can cover a whole plan.** If you say "stop asking and finish it", the agent first makes sure the plan names what will be published, paid, deleted and merged, tells you so once, and then does it without asking again. "Do everything for me" is also a yes to merging what has been checked.
+- **What needs no yes:** in a project with Git, the agent may put its work on a branch of its own, and open a pull request for it. While you are away, it may also undo its own merge, but only if that brings back exactly the old state, the automatic checks are as the project asks, the project does not say to wait, and none of the exceptions in the skill applies, such as a merge that had closed a security hole.
+- To choose otherwise for one project, see [your project's rules](project-rules.md).
+
+## Where the limits are
+
+- **No guarantee.** The skills are instructions in plain text. A good model follows them, but nothing forces it to, and it can still be wrong. Results that matter need a look by you.
+- **Small models,** often called mini, lite or flash-lite, are not suited. The smallest one we tried started a small job without waiting for the yes.
+- **Chat apps** have no second agent, and nothing goes on after the answer. [What works there](add-to-your-program.md#what-works-in-a-chat-app).
+- **Not the right tool** for one quick question, or for a team that already has its own way to review and merge.
+- **Not tested:** real people, long projects, and whether all this saves time. [What was tested](situations.md#what-was-tested-and-what-was-not).
+
+## What the other skills do
+
+They start by themselves when they fit, or when you name them in plain words, such as "use merge-work for this branch". Codex shows its model only their names, so it is surer to name them there.
+
+| Skill | What it does |
+|---|---|
+| `orchestrate-work` | Leads several agents: splits the work, has it checked, puts it together |
+| `merge-work` | Takes a finished change through its check and into the main version of your project, or undoes that |
+| `review-work` | Checks a change that somebody else built |
+| `review-security` | Looks for ways to do harm with a change |
+| `plan-work` | Writes work down so that another session can go on with it |
+| `research-question` | Answers a question with sources, and says how sure it is |
+| `record-decision` | Writes down why something was decided |
+| `model-domain` | Settles what the words of your project mean |
+| `write-doc` | Writes a page for the reader who needs it |

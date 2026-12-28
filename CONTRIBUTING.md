@@ -1,6 +1,6 @@
 # Changing a skill
 
-This page is for people and agents who change something in this repository. To write a skill of your own, start with the [format](https://agentskills.io).
+This page describes how a skill in this repository is changed, from the first idea to the pull request, for people and for agents. Thank you for taking the time. For a skill of your own, the [format](https://agentskills.io) is the place to start.
 
 ## Before you write
 
