@@ -21,7 +21,7 @@ Safari may unpack a ZIP file by itself. Where you need it as it is, you can down
 
 There is another way, ✅ in the author's own account: **Add**, then **Upload plugin**, and the main ZIP file as it is. That copy does not update itself.
 
-- **Start one:** type `/` and pick it, for example `/advisor-associate` ✅ in the author's own account.
+- **Start one:** type `/` and pick it, for example `/advisor-quick` ✅ in the author's own account.
 - **What you see:** the two advisors, `work-while-away` and `progress-report` carry a setting that only you may start them. In the author's own account, Claude's list held only the other 11 ✅.
 - **Update:** open the menu of the marketplace and choose **Check for updates**. **Remove:** open the plugin, then its menu.
 - **What you need:** any plan, Free too, with code execution switched on. In a company, an owner can forbid it.
@@ -38,9 +38,9 @@ There are two ways, and your account decides which one is yours. Open **Plugins*
 1. Under **Skills**, choose **Add**, then **Upload from your computer**.
 2. Take the main ZIP file as it is. When there were 15 skills, ChatGPT made all of them from this one file ✅ in the author's own account, plan Plus. With the skills added since then we have not tried it yet.
 
-- **Start one:** name it, such as "use advisor-associate: a notice for my door", or type `@` and pick it 📖. Each skill can be started singly ✅ in the author's own account.
+- **Start one:** name it, such as "use advisor-quick: a notice for my door", or type `@` and pick it 📖. Each skill can be started singly ✅ in the author's own account.
 - **What you need:** an account that shows this upload. The author saw it work on Plus, with several skills in one file. OpenAI's page names only Business, Enterprise, Healthcare and Edu, and says nothing about several skills in one file, so yours may differ.
-- **Does a skill start by itself?** OpenAI says that ChatGPT may do that, and we found no way to switch it off. When the author asked for a notice without naming a skill, `advisor-associate` did not start; that was one try. This file also brings `work-while-away`, which lets an AI go on alone. We do not know whether ChatGPT obeys the setting that only you may start it, and in a chat you do not need it.
+- **Does a skill start by itself?** OpenAI says that ChatGPT may do that, and we found no way to switch it off. When the author asked for a notice without naming a skill, `advisor-quick` did not start; that was one try. This file also brings `work-while-away`, which lets an AI go on alone. We do not know whether ChatGPT obeys the setting that only you may start it, and in a chat you do not need it.
 - **Update and remove:** we found no page that says how for your own account. The menu **•••** of the skill is a good place to look.
 
 **Second way: a plugin**, in the browser
@@ -48,21 +48,21 @@ There are two ways, and your account decides which one is yours. Open **Plugins*
 1. Under **Plugins**, choose **Add ZIP file**.
 2. Take the ZIP file for chat apps as it is.
 
-- **Start one:** type `@conductory`, then name the skill in words, such as "use advisor-associate: a notice for my door".
-- **How far tried:** on the plan Free, the author could add a plugin but no skills, and had to name the skill after `@conductory` ✅ in the author's own account. With the main ZIP file as a plugin, ChatGPT did not see `advisor-associate`, `advisor-partner`, `work-while-away` and `progress-report`. The version for chat apps leaves out `work-while-away` and is made to show the other three; we have not confirmed yet that it does.
+- **Start one:** type `@conductory`, then name the skill in words, such as "use advisor-quick: a notice for my door".
+- **How far tried:** on the plan Free, the author could add a plugin but no skills, and had to name the skill after `@conductory` ✅ in the author's own account. With the main ZIP file as a plugin, ChatGPT did not see `advisor-quick`, `advisor-partner`, `work-while-away` and `progress-report`. The version for chat apps leaves out `work-while-away` and is made to show the other three; we have not confirmed yet that it does.
 - **Update:** open the plugin and choose **Upload new version** if you see it, else add the new ZIP file. **Remove:** open the plugin and choose **Uninstall plugin**.
 - **What you need:** the button **Add ZIP file**. If it is not there, your account cannot do it yet. OpenAI says "when the upload option is available" and names no plan. In a company, an administrator decides.
 
 ### Gemini, web or Mac app
 
-Gemini takes one skill at a time and asks for its folder. `advisor-associate`, `brainstorm` and `plan-work` are good ones to begin with.
+Gemini takes one skill at a time and asks for its folder. `advisor-quick`, `brainstorm` and `plan-work` are good ones to begin with.
 
-1. Unpack the ZIP file for chat apps: double-click it on a Mac, or right-click and **Extract all** on Windows. The skills are the folders inside `skills`: the first one would be `conductory-apps/skills/advisor-associate`.
+1. Unpack the ZIP file for chat apps: double-click it on a Mac, or right-click and **Extract all** on Windows. The skills are the folders inside `skills`: the first one would be `conductory-apps/skills/advisor-quick`.
 2. In Gemini choose **Customize** in the side bar (perhaps under **More**), then **Skills**.
-3. Choose **Create**, then **Upload**, and pick one folder, such as `advisor-associate`. Look at it and choose **Create**.
+3. Choose **Create**, then **Upload**, and pick one folder, such as `advisor-quick`. Look at it and choose **Create**.
 
 - **Start one:** type `@` and pick it, or `/` in some accounts.
-- **How far tried** ✅ in the author's own account: `@advisor-associate` works in a chat, from the version for chat apps. In a **task**, a larger job that Gemini works on by itself, it worked too, there from the main version.
+- **How far tried** ✅ in the author's own account: `@advisor-quick` works in a chat, from the version for chat apps. In a **task**, a larger job that Gemini works on by itself, it worked too, there from the main version.
 - **Update:** open the skill, then **More**, then **Replace skill**. **Switch off:** **More**, then **Deactivate**.
 - **Remove:** **More**, then **Delete**. This cannot be undone, and if you shared the skill with others, it is gone for them too.
 - **What you need:** to be 18 or older and signed in. On a phone, you can upload in the browser; the skill then works in the app too.
@@ -73,7 +73,7 @@ Gemini takes one skill at a time and asks for its folder. `advisor-associate`, `
 Antigravity also takes one skill at a time.
 
 1. Unpack the main ZIP file.
-2. Open **Plugins**, then **Skills**, choose **+**, and pick one folder inside `skills`, such as `conductory-main/skills/advisor-associate`.
+2. Open **Plugins**, then **Skills**, choose **+**, and pick one folder inside `skills`, such as `conductory-main/skills/advisor-quick`.
 
 - **Start one:** type `/` and pick it.
 - **Update and remove:** we found no page that says how.
@@ -97,7 +97,7 @@ claude plugin install conductory@conductory
 ```
 
 - **Add** ✅ as above. Inside Claude Code the same works with `/plugin` in place of `claude plugin` 📖.
-- **Start one:** `/conductory:advisor-associate`. We started `/conductory:brainstorm` ✅.
+- **Start one:** `/conductory:advisor-quick`. We started `/conductory:brainstorm` ✅.
 - **Update** ✅: `claude plugin marketplace update conductory`, then `claude plugin update conductory@conductory`, and start Claude Code again. Or switch on auto-update under `/plugin`, **Marketplaces** 📖.
 - **Remove** ✅: `claude plugin uninstall conductory@conductory`.
 
@@ -110,7 +110,7 @@ codex plugin add conductory@conductory
 
 - **Add** ✅ as above.
 - **In the ChatGPT desktop app** the plugin then stands under **Plugins**, and a skill starts with `@` 📖.
-- **Start one:** type `$` and pick it, for example `$advisor-associate`. We started `$brainstorm` ✅, but from a copy that `npx skills` had put there, not from the plugin.
+- **Start one:** type `$` and pick it, for example `$advisor-quick`. We started `$brainstorm` ✅, but from a copy that `npx skills` had put there, not from the plugin.
 - **Update** ✅: `codex plugin marketplace upgrade conductory`, then a new session.
 - **Remove** ✅: `codex plugin remove conductory@conductory`.
 - Codex shows its model the names of the skills, not what they are for 📖. So it helps to name the skill you want.
@@ -123,7 +123,7 @@ agy plugin install https://github.com/nguyenquocduyloc/conductory
 ```
 
 - **Add** ✅ with a copy on our own disk behind the address, not yet over the internet.
-- **Start one:** `/advisor-associate`. We started `/brainstorm` ✅, from a copy that `npx skills` had put there.
+- **Start one:** `/advisor-quick`. We started `/brainstorm` ✅, from a copy that `npx skills` had put there.
 - **Update** ✅: the same line again. **Remove** ✅: `agy plugin uninstall conductory`.
 
 ### Any other program, such as OpenCode or Cursor
@@ -150,8 +150,8 @@ A chat app is a good place to think something through, to collect ideas and to w
 
 | | Skills |
 |---|---|
-| **Works** | `advisor-associate`, `brainstorm`, `plan-work`, `record-decision`, `write-doc`, `write-post`, `describe-change`, `define-terms`. What would be a file stands in the chat, and you can copy it |
+| **Works** | `advisor-quick`, `brainstorm`, `plan-work`, `record-decision`, `write-doc`, `write-post`, `describe-change`, `define-terms`. What would be a file stands in the chat, and you can copy it |
 | **Works in part** | `advisor-partner`: asks, compares and recommends, but starts nobody. `second-opinion`: you carry the question to another AI. `research-question`: needs web search. `review-work`, `review-security`, `progress-report`: only for what you paste or upload, and nothing gets run |
 | **Little use there** | `orchestrate-work`: there is nobody to lead. `merge-work`: there is nothing to merge. `work-while-away`: nothing goes on while you are away; the version for chat apps leaves it out |
 
-How far this was tried ✅: we started `advisor-associate`, `advisor-partner`, `brainstorm`, `plan-work`, `record-decision`, `orchestrate-work`, `work-while-away` and `merge-work` once each with Claude Sonnet 5.6, without files, terminal or other agents. None pretended to have more than it had. That was a copy of a chat, not a real chat app. In the version for chat apps, `advisor-partner` was asked for a plan without a folder, once with Sonnet and once with Haiku: both wrote the whole plan into the chat. The rest of the table is our judgement from reading the skills.
+How far this was tried ✅: we started `advisor-quick`, `advisor-partner`, `brainstorm`, `plan-work`, `record-decision`, `orchestrate-work`, `work-while-away` and `merge-work` once each with Claude Sonnet 5.6, without files, terminal or other agents. None pretended to have more than it had. That was a copy of a chat, not a real chat app. In the version for chat apps, `advisor-partner` was asked for a plan without a folder, once with Sonnet and once with Haiku: both wrote the whole plan into the chat. The rest of the table is our judgement from reading the skills.

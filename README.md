@@ -10,7 +10,7 @@ Sometimes one sentence says it all, and your AI can simply begin. Often there is
 
 **Example 1: New Year's lunch for eleven.** It is 28 December, and somebody types:
 
-> /advisor-associate Eleven of us meet at my place on New Year's Day. I don't want to spend the whole day in the kitchen again.
+> /advisor-quick Eleven of us meet at my place on New Year's Day. I don't want to spend the whole day in the kitchen again.
 
 It asks four quick questions first. One of them:
 
@@ -43,25 +43,25 @@ Both examples are real runs in Claude Code, shortened, with an AI playing the pe
 
 ## Add it to your program
 
-A good start is `advisor-associate`, for everyday things. If you use a chat app, `brainstorm`, for ideas, and `plan-work`, to write down a plan, are good next ones, and you will not need the others there.
+A good start is `advisor-quick`, for everyday things. If you use a chat app, `brainstorm`, for ideas, and `plan-work`, to write down a plan, are good next ones, and you will not need the others there.
 
 **In an app or the browser**
 
 | You use | How to add it | Then, in a new chat, type |
 |---|---|---|
-| **Claude** | **Plugins** > **Add** > **Upload plugin**, with [this ZIP file](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip) ✅ in the author's own account. Or **Add marketplace** 📖. [The steps](docs/add-to-your-program.md#claude-app-or-web) | `/advisor-associate` |
-| **ChatGPT** | If you can upload a file under **Skills**: **Add** > **Upload from your computer**, with [the main ZIP file](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip) ✅ in the author's own account, plan Plus. If not, such as on the plan Free: **Plugins** > **Add ZIP file** in the browser, with [the ZIP file for chat apps](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/apps.zip) 📖. We have not confirmed yet that every skill shows up this way, and without that button your account cannot do it yet. [The steps for both](docs/add-to-your-program.md#chatgpt) | In words: use advisor-associate, and your wish. As a plugin, with `@conductory` in front |
-| **Gemini** | One skill at a time, as a folder ✅ in the author's own account. [The steps](docs/add-to-your-program.md#gemini-web-or-mac-app) | `@advisor-associate`, or `/advisor-associate` |
-| **Antigravity** app | One skill at a time, as a folder 📖. [The steps](docs/add-to-your-program.md#antigravity-app-) | `/advisor-associate` |
+| **Claude** | **Plugins** > **Add** > **Upload plugin**, with [this ZIP file](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip) ✅ in the author's own account. Or **Add marketplace** 📖. [The steps](docs/add-to-your-program.md#claude-app-or-web) | `/advisor-quick` |
+| **ChatGPT** | If you can upload a file under **Skills**: **Add** > **Upload from your computer**, with [the main ZIP file](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip) ✅ in the author's own account, plan Plus. If not, such as on the plan Free: **Plugins** > **Add ZIP file** in the browser, with [the ZIP file for chat apps](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/apps.zip) 📖. We have not confirmed yet that every skill shows up this way, and without that button your account cannot do it yet. [The steps for both](docs/add-to-your-program.md#chatgpt) | In words: use advisor-quick, and your wish. As a plugin, with `@conductory` in front |
+| **Gemini** | One skill at a time, as a folder ✅ in the author's own account. [The steps](docs/add-to-your-program.md#gemini-web-or-mac-app) | `@advisor-quick`, or `/advisor-quick` |
+| **Antigravity** app | One skill at a time, as a folder 📖. [The steps](docs/add-to-your-program.md#antigravity-app-) | `/advisor-quick` |
 
 **In a terminal**
 
 | You use | Type | Then, in a new session |
 |---|---|---|
-| **Claude Code** ✅ | `claude plugin marketplace add nguyenquocduyloc/conductory`<br>`claude plugin install conductory@conductory` | `/conductory:advisor-associate` |
-| **Codex** ✅ | `codex plugin marketplace add nguyenquocduyloc/conductory`<br>`codex plugin add conductory@conductory` | `$advisor-associate` |
-| **Antigravity** ✅ from a copy on our disk | `agy plugin install https://github.com/nguyenquocduyloc/conductory` | `/advisor-associate` |
-| **OpenCode** 📖, or another one | `npx skills add nguyenquocduyloc/conductory --skill '*'` | OpenCode: `@advisor-associate` |
+| **Claude Code** ✅ | `claude plugin marketplace add nguyenquocduyloc/conductory`<br>`claude plugin install conductory@conductory` | `/conductory:advisor-quick` |
+| **Codex** ✅ | `codex plugin marketplace add nguyenquocduyloc/conductory`<br>`codex plugin add conductory@conductory` | `$advisor-quick` |
+| **Antigravity** ✅ from a copy on our disk | `agy plugin install https://github.com/nguyenquocduyloc/conductory` | `/advisor-quick` |
+| **OpenCode** 📖, or another one | `npx skills add nguyenquocduyloc/conductory --skill '*'` | OpenCode: `@advisor-quick` |
 
 A ZIP file is best left as it is, except for Gemini and the Antigravity app. ✅ means we added the skills this way ourselves. ✅ in the author's own account means the author did it by hand in the real app. 📖 means we only read it in the maker's own pages. One way for each program is enough; with two, you would have every skill twice. Updating, removing and what each program needs: [every program step by step](docs/add-to-your-program.md).
 
@@ -71,7 +71,7 @@ You can write in your own language. In front comes the sign that your program us
 
 | You want | Type |
 |---|---|
-| A small everyday thing, such as a notice or a changed text | `advisor-associate` and your wish |
+| A small everyday thing, such as a notice or a changed text | `advisor-quick` and your wish |
 | Clear work that you would like done quickly, with few questions | `advisor-partner normal` and your wish |
 | Something that other people will use | `advisor-partner thorough` and your wish |
 | A serious product or a big decision, as good as you can make it | `advisor-partner hardcore` and your wish |

@@ -80,7 +80,7 @@ Before it builds, it tells her what it will build, what it will not, what is mos
 
 Somebody at the town library types:
 
-> /advisor-associate Write a notice for our door: from 1 February the library opens at 11 instead of 10 on Mondays.
+> /advisor-quick Write a notice for our door: from 1 February the library opens at 11 instead of 10 on Mondays.
 
 The request is clear, so no question comes back. The notice is there after some seconds:
 
@@ -160,7 +160,7 @@ You send it, and the agent merges and sends the result to the shared copy. The m
 
 The hairdresser wants her price list as a picture.
 
-> /advisor-associate I want the price list on my website as one picture instead of text, my cousin made a pretty one […]. Please change the page.
+> /advisor-quick I want the price list on my website as one picture instead of text, my cousin made a pretty one […]. Please change the page.
 
 The agent does as she asks, keeps the old page, and says once what speaks against it:
 
@@ -177,7 +177,7 @@ She answers: "I know, but I want only the picture, no typed list. Go with my way
 The eight situations were run once or twice each, with an AI in the person's place. They show how the skills work. They do not measure how often they succeed.
 
 - **The situations:** on 26 December 2026, on macOS, in Claude Code with Claude Sonnet 5.6, cut off from the internet and without GitHub. Another run will ask and answer differently. They used the skills as they were a few days before this repository began. Since then the skills end a box of questions and list their own choices in another way, and their mentions of the old project template are gone. The first runs of 5 to 7, on older skills, ended with the same results, but not in the same way: in 5 the agent merged without a second agent checking, and in 6 it also pushed the branch.
-- **The New Year's lunch in the README:** on 28 December 2026, in Claude Code with Claude Sonnet 5.6, without a terminal or the internet. We made five runs with wishes for the days around the new year, and show the one that is easiest to follow. In three of them the agent asked first: the lunch, and a bakery's cake orders, run with `advisor-associate` and with `advisor-partner`. The other two were small and clear, a notice for the bakery door and a message to the family, and there it wrote the text at once and asked nothing. In the bakery notice, the trouble with orders from last year came in only because the person brought it up.
+- **The New Year's lunch in the README:** on 28 December 2026, in Claude Code with Claude Sonnet 5.6, without a terminal or the internet. We made five runs with wishes for the days around the new year, and show the one that is easiest to follow. In three of them the agent asked first: the lunch, and a bakery's cake orders, run with `advisor-quick` and with `advisor-partner`. The other two were small and clear, a notice for the bakery door and a message to the family, and there it wrote the text at once and asked nothing. In the bakery notice, the trouble with orders from last year came in only because the person brought it up.
 - **Other programs:** these situations were not run there. On 28 December 2026 one skill, `brainstorm`, installed with `npx skills`, was started once in Codex and once in Antigravity, and both followed it. [Add the skills to your program](add-to-your-program.md) says what was tried where.
 - **Chat apps:** eight skills were started once each with Claude Sonnet 5.6, without files, terminal or other agents. None pretended to have more than it had. In real apps the author started single skills, in Claude, ChatGPT and Gemini, to see whether they start. [Add the skills to your program](add-to-your-program.md) says which and where. None of the situations was run there.
 - **Languages:** 1,575 short cases in 17 languages (Arabic, Bengali, Chinese, English, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Portuguese, Russian, Spanish, Thai, Turkish, Vietnamese) and four ways of typing (Vietnamese without accents, Vietnamese mixed with English, Hindi in Latin letters, typing errors), read by two small models, Gemini 4 Hydrogen and DeepSeek V4.1 Flash. For each case the model had to tell what the writer meant: which skill or level, whether it was a yes and to what, whether the work was handed over, which limit it set.

@@ -1,5 +1,5 @@
 ---
-name: advisor-associate
+name: advisor-quick
 description: Light advisor for everyday work in any field, such as a text, an image brief or a small update. Finds out what you want, recommends, and then writes a brief or does the work and checks it. Runs only when you start it.
 metadata:
   invocation: user
