@@ -1,0 +1,7 @@
+# conductory for chat apps
+
+The [skills of conductory](https://github.com/nguyenquocduyloc/conductory) for ChatGPT and Gemini: without scripts, without the setting that hides some of them there, and without `grant-authority`, which needs that setting. [How to add them](https://github.com/nguyenquocduyloc/conductory/blob/main/docs/add-to-your-program.md).
+
+For Claude, Claude Code, Codex, Antigravity and other programs, take the [main version](https://github.com/nguyenquocduyloc/conductory).
+
+**Please change nothing here.** A script makes this branch from `main`, and the next run would overwrite your change. The message of each commit names the commit of `main` it came from. Licence: [MIT](LICENSE).
