@@ -36,7 +36,7 @@ There are two ways, and your account decides which one is yours. Open **Plugins*
 **First way: Skills**
 
 1. Under **Skills**, choose **Add**, then **Upload from your computer**.
-2. Take the main ZIP file as it is. ChatGPT made all 15 skills from this one file ✅ in the author's own account, plan Plus.
+2. Take the main ZIP file as it is. When there were 15 skills, ChatGPT made all of them from this one file ✅ in the author's own account, plan Plus. With the skills added since then we have not tried it yet.
 
 - **Start one:** name it, such as "use advisor-associate: a notice for my door", or type `@` and pick it 📖. Each skill can be started singly ✅ in the author's own account.
 - **What you need:** an account that shows this upload. The author saw it work on Plus, with several skills in one file. OpenAI's page names only Business, Enterprise, Healthcare and Edu, and says nothing about several skills in one file, so yours may differ.
