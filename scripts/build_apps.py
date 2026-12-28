@@ -1,27 +1,20 @@
 #!/usr/bin/env python3
-"""Make the version for chat apps, the branch `apps`, from the skills here.
+"""Write the version for chat apps, the branch `apps`, to build/apps and check it: python3 scripts/build_apps.py
 
-    build_apps.py            write it to build/apps and check it
-    build_apps.py --commit   make one commit of it on top of origin/apps, and print the command that pushes it
-    build_apps.py --check    say whether origin/apps, as last fetched, is the same
+This is only a look at it. After each merge, .github/workflows/check.yml runs this and pushes the result to `apps`.
 
 A ChatGPT plugin does not show a skill that only the user may start, and a Gemini chat refuses a skill that contains a script.
 So this version has neither the settings for that nor scripts, and one skill less. Everything else is word for word the same.
 """
-import os
-import re
 import shutil
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 import check
 
 ROOT = check.ROOT
 OUT = ROOT / "build" / "apps"
-# The words of the running program, before anything can change them on the disk. A commit is made only by the committed one.
-RUNNING = {f"scripts/{name}": (ROOT / "scripts" / name).read_text(encoding="utf-8").strip() for name in ("build_apps.py", "check.py")}
 ADVISORS = ("advisor-associate", "advisor-partner")
 # Without its setting, only its description says that the user starts it. Two of four models we tried opened it by themselves.
 SKILLS_LEFT_OUT = ("grant-authority",)
@@ -55,24 +48,23 @@ The [skills of conductory](https://github.com/nguyenquocduyloc/conductory) for G
 
 For Claude, Claude Code, Codex, Antigravity, ChatGPT with an upload under **Skills**, and other programs, take the [main version](https://github.com/nguyenquocduyloc/conductory).
 
-**Please change nothing here.** A script makes this branch from `main`, and the next run would overwrite your change. The message of each commit names the commit of `main` it came from. Licence: [MIT](LICENSE).
+**Please change nothing here.** GitHub makes this branch from `main` after each merge there, and would overwrite your change. The message of each commit names the commit of `main` it came from. Licence: [MIT](LICENSE).
 """
 
 
-def git(*args, **more):
-    return subprocess.run(["git", "-C", str(ROOT), *args], check=True, stdout=subprocess.PIPE, text=True, **more).stdout.strip()
-
-
-def build(out, source):
-    """Write the version for chat apps, from the commit source, into the new, empty folder out, and check it."""
-    # Read from Git, never from this disk: no private, hidden or half-changed file can come along. A link could point at one.
-    for line in git("ls-tree", "-r", "-z", source, "--", "skills", "LICENSE", "plugin.json").split("\0"):
-        if line:
-            (mode, _, blob), name = line.split("\t", 1)[0].split(), line.split("\t", 1)[1]
-            if not mode.startswith("100"):
-                sys.exit(f"{name}: only plain files may go into the version for chat apps, no links")
+def build(out):
+    if out.resolve() != out:
+        sys.exit(f"{out.relative_to(ROOT)} is a link. I delete nothing there.")
+    shutil.rmtree(out, ignore_errors=True)
+    # What Git knows or would add, so nothing that it ignores. A link could point at a private file.
+    names = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "skills", "LICENSE", "plugin.json"],
+                           cwd=ROOT, check=True, stdout=subprocess.PIPE, encoding="utf-8").stdout
+    for name in filter(None, names.split("\0")):
+        if (ROOT / name).is_symlink():
+            sys.exit(f"{name}: only plain files may go into the version for chat apps, no links")
+        if (ROOT / name).exists():  # else deleted, and not committed yet
             (out / name).parent.mkdir(parents=True, exist_ok=True)
-            (out / name).write_bytes(subprocess.run(["git", "-C", str(ROOT), "cat-file", "blob", blob], check=True, stdout=subprocess.PIPE).stdout)
+            shutil.copyfile(ROOT / name, out / name)
     for name in SKILLS_LEFT_OUT:
         shutil.rmtree(out / "skills" / name)
     for name in LEFT_OUT:
@@ -94,65 +86,8 @@ def build(out, source):
         sys.exit("The version for chat apps has faults:\n" + "\n".join(found))
 
 
-def tree(out):
-    """The id that Git gives to the whole content of out."""
-    with tempfile.TemporaryDirectory() as folder:
-        env = {**os.environ, "GIT_INDEX_FILE": str(Path(folder) / "index"), "GIT_WORK_TREE": str(out),
-               "GIT_DIR": git("rev-parse", "--absolute-git-dir")}
-        subprocess.run(["git", "add", "--all", "--force", "."], cwd=out, env=env, check=True)
-        return subprocess.run(["git", "write-tree"], cwd=out, env=env, check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
-
-
-def published():
-    """The commit and the content of origin/apps, as last fetched."""
-    if not git("for-each-ref", "refs/remotes/origin/apps"):
-        return None, None
-    return git("rev-parse", "origin/apps"), git("rev-parse", "origin/apps^{tree}")
-
-
-def commit(out, source):
-    content, (before, old) = tree(out), published()
-    if content == old:
-        return "origin/apps is already the same. Nothing to do."
-    thanks = git("log", "-1", "--format=%(trailers:key=Co-Authored-By)", source)
-    message = f"Version for chat apps, from main {source}\n\nMade by scripts/build_apps.py. Change main, not this branch.\n\n{thanks}"
-    new = git("commit-tree", content, *(["-p", before] if before else []), "-m", message.strip())
-    # No local branch: nothing of yours is moved, and nothing else can go out with it.
-    return f"Made from main {source[:7]}. This publishes it:\ngit push origin {new}:refs/heads/apps"
-
-
-def show(out, source):
-    if OUT.resolve() != OUT:
-        sys.exit(f"{OUT.relative_to(ROOT)} is a link. I delete nothing there.")
-    shutil.rmtree(OUT, ignore_errors=True)
-    shutil.copytree(out, OUT)
-    return f"Written to {OUT.relative_to(ROOT)}, all checks passed."
-
-
-def compare(out, source):
-    if tree(out) != published()[1]:
-        sys.exit("The branch apps does not match main. Who downloads the version for chat apps gets old skills.\n"
-                 "On the newest main, run python3 scripts/build_apps.py --commit, then the command it prints.")
-    return "The branch apps matches."
-
-
 if __name__ == "__main__":
-    ways = {(): show, ("--commit",): commit, ("--check",): compare}
-    if tuple(sys.argv[1:]) not in ways:
+    if sys.argv[1:]:
         sys.exit(__doc__)
-    way = ways[tuple(sys.argv[1:])]
-    if way is commit:
-        git("fetch", "--quiet", "origin", "+refs/heads/*:refs/remotes/origin/*")
-    start = git("rev-parse", "HEAD")
-    if way is commit and (start != git("rev-parse", "origin/main") or git("status", "--porcelain")):
-        sys.exit("Do this at the newest commit of origin/main, with nothing uncommitted.")
-    if way is commit and any(git("show", f"{start}:{name}") != text for name, text in RUNNING.items()):
-        sys.exit("scripts/build_apps.py or scripts/check.py is not the committed one, or changed while it ran. Run it again.")
-    if way is show and git("ls-files", "--others", "--exclude-standard", "--", "skills"):
-        sys.exit("There are new files in skills/ that Git does not know. Run git add skills first, else they are not checked.")
-    if way is show:  # what you changed and did not commit yet, as a commit that no branch holds
-        start = git("stash", "create") or start
-    with tempfile.TemporaryDirectory() as folder:
-        fresh = Path(folder).resolve()
-        build(fresh, start)
-        print(way(fresh, start))
+    build(OUT)
+    print(f"Written to {OUT.relative_to(ROOT)}, all checks passed.")

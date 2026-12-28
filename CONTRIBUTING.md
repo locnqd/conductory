@@ -57,15 +57,11 @@ Name, version and description must be the same in both `plugin.json` files. **Pe
 
 ## The version for chat apps
 
-People with Gemini, or with ChatGPT where only a plugin can be added, download the branch `apps`. `scripts/build_apps.py` makes it from `main`; the lists at its top say what is left out or changed, and why. Nobody edits that branch. The script stops when a text it changes is not there exactly once: then correct its list in the same pull request.
+People with Gemini, or with ChatGPT where only a plugin can be added, download the branch `apps`. Nobody edits it. After each merge into `main`, the job "renew the branch apps" makes it anew and pushes it when something changed, so a merge that changes a skill reaches these people at once.
 
-After a merge that changes a skill, the job "branch apps matches main" turns red on `main`, never on a pull request. Then, at the newest commit of `main` and with nothing uncommitted:
-
-```bash
-python3 scripts/build_apps.py --commit
-```
-
-It makes one commit that names its source on `main`, changes no branch of yours, and prints the `git push` that publishes it. Afterwards run the red job again. The push reaches everybody who downloads the ZIP file, so an agent asks the user first.
+- **What differs** from `main`, and why, stands in the lists at the top of `scripts/build_apps.py`. The script stops when a text it changes is not there exactly once: then correct its list in the same pull request.
+- **To look at it** before: `python3 scripts/build_apps.py` writes it to `build/apps`.
+- **The job failed, or `apps` is old?** On GitHub, under **Actions**, open the run of the newest commit of `main` and choose **Re-run jobs**. A run of an older commit changes nothing.
 
 ## Text from somewhere else
 

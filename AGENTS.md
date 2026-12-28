@@ -24,7 +24,7 @@ Allowed without asking: use the login that `git` and `gh` have, push your own br
 - Issues for leftover faults: not asked yet
 
 ## Work here
-- Before a commit: `python3 scripts/check.py`, then `python3 scripts/build_apps.py`. The branch `apps` is made by that script: never edit or delete it. How to change a skill: [CONTRIBUTING.md](CONTRIBUTING.md).
+- Before a commit: `python3 scripts/check.py`, then `python3 scripts/build_apps.py`. The branch `apps` is made by GitHub after each merge into `main`: never edit, push or delete it. How to change a skill: [CONTRIBUTING.md](CONTRIBUTING.md).
 - The skills are stable. Change a sentence only for a case where it goes wrong, and keep every condition it holds.
 - A shared page lies in several skills. Edit one copy, then run `python3 scripts/check.py --copy <that page>`.
 - A release: raise `version` in `.claude-plugin/plugin.json`, write the entry in `CHANGELOG.md`, then ask the user for the tag. People get new skills from `main` or, as a plugin, when the version changes.

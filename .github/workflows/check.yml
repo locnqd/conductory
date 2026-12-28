@@ -21,15 +21,40 @@ jobs:
       # The version for chat apps can still be made from these skills
       - run: python3 scripts/build_apps.py
 
-  # Only on main, so it never stops a pull request. Red means: who downloads the version for chat apps still gets the old skills.
+  # After a push to main, renew the branch that people with a chat app download. The only job that may write.
   apps:
-    name: branch apps matches main
+    name: renew the branch apps
+    needs: check
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: write
+    # One after the other, none dropped: else a waiting older run could push out a newer one
+    concurrency:
+      group: apps
+      queue: max
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - run: python3 scripts/build_apps.py --check
+      - run: python3 scripts/build_apps.py
+      - name: Push it, when it differs
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_INDEX_FILE: ${{ runner.temp }}/apps-index
+        run: |
+          git fetch origin main apps
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+            echo "main has moved on. The run for its newest commit renews the branch."
+            exit 0
+          fi
+          git -C build/apps --git-dir="$PWD/.git" --work-tree=. add --all --force .
+          tree=$(git write-tree)
+          if [ "$tree" = "$(git rev-parse 'origin/apps^{tree}')" ]; then
+            echo "Already the same. Nothing to do."
+            exit 0
+          fi
+          new=$(git commit-tree "$tree" -p origin/apps -m "Version for chat apps, from main $GITHUB_SHA" -m "Made by .github/workflows/check.yml. Change main, not this branch.")
+          git push origin "$new:refs/heads/apps"
