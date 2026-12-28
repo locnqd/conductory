@@ -24,7 +24,7 @@ This was a real run, shortened. An AI played the hairdresser. We tried the page 
 
 ## Add it to your program
 
-A skill is a folder with instructions that your AI reads when it needs them. ✅ means we tried it. 📖 means we only read it in the maker's own pages.
+A skill is a folder with instructions that your AI reads when it needs them. ✅ means we added the skills this way ourselves. 📖 means we only read it in the maker's own pages. [Which skill we started where](docs/add-to-your-program.md).
 
 **In an app or the browser**
 
@@ -45,7 +45,7 @@ A chat cannot start a second agent, and nothing goes on while you are away. [Wha
 
 | You use | Type | Then, in a new session |
 |---|---|---|
-| **Claude Code** ✅ | `/plugin marketplace add nguyenquocduyloc/conductory`<br>`/plugin install conductory@conductory` | `/conductory:advisor-associate` |
+| **Claude Code** ✅ | `claude plugin marketplace add nguyenquocduyloc/conductory`<br>`claude plugin install conductory@conductory` | `/conductory:advisor-associate` |
 | **Codex** ✅ | `codex plugin marketplace add nguyenquocduyloc/conductory`<br>`codex plugin add conductory@conductory` | `$advisor-associate` |
 | **Antigravity** ✅ from a copy on our disk | `agy plugin install https://github.com/nguyenquocduyloc/conductory` | `/advisor-associate` |
 | **OpenCode** 📖, or another one | `npx skills add nguyenquocduyloc/conductory --skill '*'` | OpenCode: `@advisor-associate` |
