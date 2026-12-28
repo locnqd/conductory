@@ -16,6 +16,6 @@ example or instruction comes from the upstream skills.
 - Rounds of questions: the advisor asks in bounded rounds and stops when the frontier is settled.
 - Recommendation on an option: a choice question places the recommendation, with its reasons, on the
   recommended option.
-- Glossary discipline: with `model-domain`, the advisor challenges vague or overloaded terms and
-  records one settled meaning. `model-domain` adapts `domain-modeling`; `advisor-partner` only draws
+- Glossary discipline: with `define-terms`, the advisor challenges vague or overloaded terms and
+  records one settled meaning. `define-terms` adapts `domain-modeling`; `advisor-partner` only draws
   inspiration from it.

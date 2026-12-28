@@ -33,7 +33,7 @@ Compare it once with the user's answers and the project's rules before it goes o
 
 ## While it runs
 
-Decide what is yours, and note it. Ask about the rest, and whenever the goal, the scope or a choice of the user would change. While a grant runs, its answers count wherever a page says ask. What they do not cover waits, and the rest goes on. If the work turns out not to be worth it, stop and say so.
+Decide what is yours, and note it. Ask about the rest, and whenever the goal, the scope or a choice of the user would change. While a grant runs (the user is away and gave their yes beforehand), its answers count wherever a page says ask. What they do not cover waits, and the rest goes on. If the work turns out not to be worth it, stop and say so.
 
 ## Check
 

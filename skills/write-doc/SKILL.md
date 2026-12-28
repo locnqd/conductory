@@ -4,6 +4,8 @@ description: Creates or updates a documentation page using the right Diataxis ty
 ---
 # Write a doc
 
+For a page that people come back to. What others read about one change, such as a pull request or release notes: the skill `describe-change` (optional integration: describe-change). Not there? Write it like the last ones of the project, for a reader who knows nothing of the work. A post or a message to people: `write-post` (optional integration: write-post), else ask the person first for the real case and a few sentences of their own.
+
 Verify claims against the material or process being documented and resolve disagreements before writing.
 
 1. **Name the reader and what they must get done.** Which facts, if absent, would harm or stop them? Examples: dose and who must not take it, version, point of no return. One is missing? Ask, never guess; until then the page is a draft and says openly what is not known. Medicine, law or safety: a qualified person checks the page.
