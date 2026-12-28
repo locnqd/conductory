@@ -36,7 +36,7 @@ ChatGPT and Gemini get [a version of their own](docs/add-to-your-program.md#why-
 |---|---|---|
 | **Claude** | **Plugins** > **Add** > **Add marketplace**, type `nguyenquocduyloc/conductory`, then add **conductory** 📖. Or **Add** > **Upload plugin** with [this ZIP file](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip) ✅ in the author's own account | `/advisor-associate` |
 | **ChatGPT**, in the browser 📖 | Download [the ZIP file for chat apps](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/apps.zip). **Plugins** > **Add ZIP file**, and choose it. No such button? Then your account cannot do it yet | `@conductory`, then in words: use advisor-associate, and your wish |
-| **Gemini**, in the browser or the Mac app 📖 | Download [the ZIP file for chat apps](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/apps.zip) and double-click it to unpack it. In Gemini: **Customize** > **Skills** > **Create** > **Upload**. Choose the folder `conductory-apps/skills/advisor-associate`, look at it, and **Create** again. Each skill is one upload | `@advisor-associate`, or `/advisor-associate` |
+| **Gemini**, in the browser or the Mac app 📖 | Download [the ZIP file for chat apps](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/apps.zip) and unpack it: double-click it on a Mac, or right-click and **Extract all** on Windows. In Gemini: **Customize** > **Skills** > **Create** > **Upload**. Choose the folder `conductory-apps/skills/advisor-associate`, look at it, and **Create** again. Each skill is one upload | `@advisor-associate`, or `/advisor-associate` |
 | **Antigravity** app 📖 | Download [this ZIP file](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip) and unpack it. **Plugins** > **Skills** > **+**, and choose the folder `conductory-main/skills/advisor-associate`. Each skill is one upload | `/advisor-associate` |
 
 A chat cannot start a second agent, and nothing goes on while you are away. [What works in a chat app](docs/add-to-your-program.md#what-works-in-a-chat-app)
@@ -63,10 +63,10 @@ Take one way for each program. [Every program step by step](docs/add-to-your-pro
 | That, and a plan made together that the agent tries to break before you start | `advisor-partner extreme` and the question |
 | Ideas, yours and the agent's, before anybody judges | `brainstorm` and the goal |
 | Another view on a choice | `second-opinion` and the choice |
-| Agreed work finished while you are away | `grant-authority`, the plan, and when you are back |
+| Agreed work finished while you are away, not in ChatGPT or Gemini | `grant-authority`, the plan, and when you are back |
 | To see how far a written plan really is | `progress-report` and the plan |
 
-In front comes `/`, `@` or `$`, as the tables above show for your program. Write in your own language.
+In front comes what the tables above show for your program: `/`, `@` or `$`. In ChatGPT, pick `@conductory` and write the rest in words. Write in your own language.
 
 The other skills start by themselves when they fit, or when you name them in plain words, such as "use merge-work for this branch". In Codex, name them:
 

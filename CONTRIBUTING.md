@@ -59,13 +59,13 @@ Name, version and description must be the same in both `plugin.json` files. **Pe
 
 ChatGPT and Gemini people download the branch `apps`. `scripts/build_apps.py` makes it from `main`; the lists at its top say what is left out or changed, and why. Nobody edits that branch. The script stops when a text it changes is not there exactly once: then correct its list in the same pull request.
 
-After a merge that changes a skill, the job "branch apps matches main" turns red on `main`, never on a pull request. Then, on `main`, up to date and with nothing uncommitted:
+After a merge that changes a skill, the job "branch apps matches main" turns red on `main`, never on a pull request. Then, at the newest commit of `main` and with nothing uncommitted:
 
 ```bash
-git fetch origin && python3 scripts/build_apps.py --commit && git push origin apps
+python3 scripts/build_apps.py --commit
 ```
 
-That adds one commit that names its source on `main`. Run the red job again. The push reaches everybody who downloads the ZIP file, so an agent asks the user first.
+It makes one commit that names its source on `main`, changes no branch of yours, and prints the `git push` that publishes it. Afterwards run the red job again. The push reaches everybody who downloads the ZIP file, so an agent asks the user first.
 
 ## Text from somewhere else
 

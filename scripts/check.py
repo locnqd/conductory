@@ -127,7 +127,7 @@ def skill_problems(root=ROOT, apps=False):
                 yield f"{name}: no such heading: {target}"
         if skill:
             for marker in re.findall(r"optional integration: ([\w-]+)", text):
-                if marker not in {path.name for path in SKILLS.iterdir()} | OUTSIDE:
+                if marker not in names | OUTSIDE:
                     yield f"{name}: unknown optional integration: {marker}"
             for script, other in NAMED.findall(text):
                 named = f"scripts/{script}" if script else other
