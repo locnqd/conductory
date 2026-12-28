@@ -1,6 +1,6 @@
-# Credits: model-domain
+# Credits: define-terms
 
-`model-domain` adapts Matt Pocock's `domain-modeling` skill for this collection. This record keeps the
+`define-terms` adapts Matt Pocock's `domain-modeling` skill for this collection. This record keeps the
 source, revision, author, license, local changes and import date required of a third-party import.
 
 | Field | Value |

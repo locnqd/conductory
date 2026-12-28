@@ -81,4 +81,4 @@ People with Gemini, or with ChatGPT where only a plugin can be added, download t
 
 ## Text from somewhere else
 
-The licence must allow passing it on. Put a file `CREDITS.md` beside the skill, as in `model-domain`: address, commit, author, licence, what you changed, date. Add it to [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).
+The licence must allow passing it on. Put a file `CREDITS.md` beside the skill, as in `define-terms`: address, commit, author, licence, what you changed, date. Add it to [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).

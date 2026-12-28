@@ -46,7 +46,7 @@ Grouped by how much of that project they carried, from its history up to 25 Dece
 
 The advisor partner grew from [Matt Pocock's skills](https://github.com/mattpocock/skills): `grill-me`, `grill-with-docs`, `grilling` and `domain-modeling`.
 
-The advisor's rounds of questions, its habit of placing the recommendation on an option, and its glossary discipline grew from those skills. `model-domain` adapts `domain-modeling`; `advisor-partner` draws inspiration from all four and does not copy their text.
+The advisor's rounds of questions, its habit of placing the recommendation on an option, and its glossary discipline grew from those skills. `define-terms` adapts `domain-modeling`; `advisor-partner` draws inspiration from all four and does not copy their text.
 
 The list of directions for new ideas in `brainstorm` follows the starting angles of `ce-ideate` in [Compound Engineering](https://github.com/EveryInc/compound-engineering-plugin/blob/3caca68/skills/ce-ideate/references/divergent-ideation.md) by Every, in our own words. An agent had read that page before the skill was written.
 

@@ -83,7 +83,7 @@ You can write in your own language. In front comes the sign that your program us
 
 Taking `hardcore` for a serious product is the author's own recommendation; nobody has measured which level gives the best result. The higher the level, the more it asks you. [What each level asks of you](docs/what-to-expect.md#how-much-would-you-like-to-take-part) helps you choose.
 
-The other eleven start by themselves when they fit, or when you name them, such as "use merge-work for this branch": `orchestrate-work`, `merge-work`, `review-work`, `review-security`, `plan-work`, `research-question`, `record-decision`, `model-domain`, `write-doc`, `write-post` and `describe-change`. In Codex it is surer to name them. [What each one does](docs/what-to-expect.md#what-the-other-skills-do).
+The other eleven start by themselves when they fit, or when you name them, such as "use merge-work for this branch": `orchestrate-work`, `merge-work`, `review-work`, `review-security`, `plan-work`, `research-question`, `record-decision`, `define-terms`, `write-doc`, `write-post` and `describe-change`. In Codex it is surer to name them. [What each one does](docs/what-to-expect.md#what-the-other-skills-do).
 
 ## Good to know
 

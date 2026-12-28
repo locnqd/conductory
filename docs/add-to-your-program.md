@@ -150,7 +150,7 @@ A chat app is a good place to think something through, to collect ideas and to w
 
 | | Skills |
 |---|---|
-| **Works** | `advisor-associate`, `brainstorm`, `plan-work`, `record-decision`, `write-doc`, `write-post`, `describe-change`, `model-domain`. What would be a file stands in the chat, and you can copy it |
+| **Works** | `advisor-associate`, `brainstorm`, `plan-work`, `record-decision`, `write-doc`, `write-post`, `describe-change`, `define-terms`. What would be a file stands in the chat, and you can copy it |
 | **Works in part** | `advisor-partner`: asks, compares and recommends, but starts nobody. `second-opinion`: you carry the question to another AI. `research-question`: needs web search. `review-work`, `review-security`, `progress-report`: only for what you paste or upload, and nothing gets run |
 | **Little use there** | `orchestrate-work`: there is nobody to lead. `merge-work`: there is nothing to merge. `work-while-away`: nothing goes on while you are away; the version for chat apps leaves it out |
 

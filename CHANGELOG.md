@@ -13,6 +13,7 @@ What is different here:
   | Before | Now | Why |
   |---|---|---|
   | grant-authority | `work-while-away` | The old name sounded like access rights |
+  | model-domain | `define-terms` | The old name was read as an AI model or a web domain |
 
 - Two skills are new. `describe-change` writes what other people read about a change, such as a pull request, an issue or release notes. `write-post` writes posts, introductions and messages with the person who sends them.
 - `review-security` follows the OWASP Top 10:2025 and names a fault by its CWE number, so that anybody can look it up.
