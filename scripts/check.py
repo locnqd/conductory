@@ -17,10 +17,10 @@ NAMED = re.compile(r"`(?:python3 (?:-\w+ )*(?:\./)?(?:scripts/)?([\w-]+\.py)|((?
 FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
 # The fields of the format, and one more. Claude's chat app refuses a single skill with any other field.
 FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools", "disable-model-invocation"}
-# File types that the Gemini app takes, from its help page of 28 December 2026.
+# File types that the Gemini app takes, from its help page of 28 December 2026. Left out: .env, where secrets live.
 TYPES = set("""
 .docx .pdf .rtf .tex .log .md .rst .txt .markdown .odt .csv .ods .xlsx .odp .pptx .jpg .png .svg .gif .heic .ico .jpeg
-.tif .webp .py .sh .ipynb .js .css .html .htm .env .json .toml .xml .yaml .yml
+.tif .webp .py .sh .ipynb .js .css .html .htm .json .toml .xml .yaml .yml
 """.split())
 # The pages that tell people which skill to add and what to type.
 GUIDES = ("README.md", "docs/add-to-your-program.md")
@@ -82,10 +82,14 @@ def problems():
         if not 1 <= len(description) <= 1024 or ": " in description or " #" in description:
             yield f"skills/{folder.name}: description needs 1 to 1024 characters, without ': ' or ' #'"
         top = (folder / "SKILL.md").read_text(encoding="utf-8")[4:].split("\n---\n", 1)[0]
+        if top[:1].isspace():
+            yield f"skills/{folder.name}: the fields must begin at the start of the line"
         for line in re.findall(r"^[^\s#].*$", top, re.M):
-            field = line.split(":")[0]
-            if field not in FIELDS or not re.match(r"[\w-]+:( |$)", line):
+            field = line.split(":")[0].strip(" \"'")
+            if field not in FIELDS:
                 yield f"skills/{folder.name}: `{field}` is not a field of the format, and Claude's chat app would refuse the skill"
+            elif not re.match(r"[\w-]+:( |$)", line):
+                yield f"skills/{folder.name}: write the field plainly, as in `{field}: ...`, so that this check can read it"
         for path in sorted(folder.rglob("*")):
             if path.is_file() and path.suffix not in TYPES and path.name != ".DS_Store":
                 yield f"{path.relative_to(ROOT)}: the Gemini app may refuse this type of file"
@@ -143,6 +147,7 @@ def problems():
         named = set(re.findall(r"`(?:/conductory:|[@$/])([\w-]+)", text)) - {"plugin", "plugins"}
         named |= set(re.findall(r"\bskills/([\w-]+)", text))
         named |= set(re.findall(r"\bskills remove ([\w-]+)", text))
+        named |= set(re.findall(r"`([a-z]+(?:-[a-z]+)+)`", text))
         for table in re.findall(r"^\| (?:You want|Skill|) *\|.*\n\|[-|]+\n((?:\|.*\n)+)", text, re.M):
             named |= {span.split()[0].lstrip("/") for span in re.findall(r"`([^`]+)`", table)}
         for name in sorted(named - names):

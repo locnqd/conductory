@@ -109,7 +109,7 @@ It asks which programs you use. Pick yours, and take the suggested answer for th
 
 Take one way for each program, or you have every skill twice.
 
-**Gemini CLI:** since June 2026 Google keeps it for companies and for people with a paid API key, and moved everybody else to Antigravity 📖. We did not try it.
+**Gemini CLI:** since June 2026 Google keeps it for companies and for people who already had a paid API or Vertex key, and moved everybody else to Antigravity 📖. We did not try it.
 
 ## What works in a chat app
 
