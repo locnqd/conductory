@@ -132,7 +132,7 @@ def problems():
     for name in sorted(names):
         if not re.search(rf"`/?{name}\b", readme):
             yield f"README.md: does not name the skill `{name}`"
-    for name in sorted(set(re.findall(r"^\|.*?`/?([a-z]+(?:-[a-z]+)+|brainstorm)\b", readme, re.M)) - names):
+    for name in sorted(set(re.findall(r"^\|.*?`/?([a-z]+(?:-[a-z]+)+|brainstorm)(?=[` ])", readme, re.M)) - names):
         yield f"README.md: names the skill `{name}`, which is not here"
 
 

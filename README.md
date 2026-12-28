@@ -36,8 +36,8 @@ First download [the ZIP file](https://github.com/nguyenquocduyloc/conductory/arc
 |---|---|---|
 | **Claude** 📖 | **Plugins** > **Add** > **Add marketplace**, type `nguyenquocduyloc/conductory`, then add **conductory** | `/advisor-associate` |
 | **ChatGPT**, in the browser 📖 | **Plugins** > **Add ZIP file**, and choose the ZIP file. No such button? Then your account cannot do it yet | `@advisor-associate` |
-| **Gemini**, in the browser or the Mac app 📖 | Double-click the ZIP file to unpack it. In Gemini: **Customize** > **Skills** > **Create** > **Upload**. Choose the folder `conductory-main` > `skills` > `advisor-associate`, look at it, and **Create** again. Each skill is one upload | `/advisor-associate` |
-| **Antigravity** app 📖 | Unpack the ZIP file. **Plugins** > **Skills** > **+**, and choose the folder `conductory-main` > `skills` > `advisor-associate`. Each skill is one upload | `/advisor-associate` |
+| **Gemini**, in the browser or the Mac app 📖 | Double-click the ZIP file to unpack it. In Gemini: **Customize** > **Skills** > **Create** > **Upload**. Choose the folder `conductory-main/skills/advisor-associate`, look at it, and **Create** again. Each skill is one upload | `/advisor-associate` |
+| **Antigravity** app 📖 | Unpack the ZIP file. **Plugins** > **Skills** > **+**, and choose the folder `conductory-main/skills/advisor-associate`. Each skill is one upload | `/advisor-associate` |
 
 A chat cannot start a second agent, and nothing goes on while you are away. [What works in a chat app](docs/add-to-your-program.md#what-works-in-a-chat-app)
 
