@@ -103,7 +103,7 @@ def skill_problems(root=ROOT, apps=False):
         if by_user and not re.search(r"Runs only when|User-started", description):
             yield f"skills/{folder.name}: the description must say that only the user starts it. In a chat app nothing else does"
         if apps and "disable-model-invocation" in head:
-            yield f"skills/{folder.name}: `disable-model-invocation` hides the skill in ChatGPT"
+            yield f"skills/{folder.name}: `disable-model-invocation` hides the skill in a ChatGPT plugin"
         if not apps and (by_user != (head.get("disable-model-invocation") == "true") or by_user != codex):
             yield f"skills/{folder.name}: `invocation: user`, `disable-model-invocation: true` and agents/openai.yaml go together"
 

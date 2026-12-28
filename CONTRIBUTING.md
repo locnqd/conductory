@@ -49,7 +49,7 @@ python3 scripts/check.py --copy skills/merge-work/references/components/merge.md
 
 | File | Read by |
 |---|---|
-| `plugin.json` | Antigravity, ChatGPT (from the branch `apps`), Codex |
+| `plugin.json` | Antigravity, Codex, ChatGPT as a plugin (from the branch `apps`) |
 | `.claude-plugin/plugin.json` | Claude, Claude Code |
 | `.claude-plugin/marketplace.json` | Claude, Claude Code, Codex |
 
@@ -57,7 +57,7 @@ Name, version and description must be the same in both `plugin.json` files. **Pe
 
 ## The version for chat apps
 
-ChatGPT and Gemini people download the branch `apps`. `scripts/build_apps.py` makes it from `main`; the lists at its top say what is left out or changed, and why. Nobody edits that branch. The script stops when a text it changes is not there exactly once: then correct its list in the same pull request.
+People with Gemini, or with ChatGPT where only a plugin can be added, download the branch `apps`. `scripts/build_apps.py` makes it from `main`; the lists at its top say what is left out or changed, and why. Nobody edits that branch. The script stops when a text it changes is not there exactly once: then correct its list in the same pull request.
 
 After a merge that changes a skill, the job "branch apps matches main" turns red on `main`, never on a pull request. Then, at the newest commit of `main` and with nothing uncommitted:
 

@@ -5,7 +5,7 @@
     build_apps.py --commit   make one commit of it on top of origin/apps, and print the command that pushes it
     build_apps.py --check    say whether origin/apps, as last fetched, is the same
 
-ChatGPT does not show a skill that only the user may start, and a Gemini chat refuses a skill that contains a script.
+A ChatGPT plugin does not show a skill that only the user may start, and a Gemini chat refuses a skill that contains a script.
 So this version has neither the settings for that nor scripts, and one skill less. Everything else is word for word the same.
 """
 import os
@@ -49,9 +49,9 @@ CHANGES = [
 ]
 README = """# conductory for chat apps
 
-The [skills of conductory](https://github.com/nguyenquocduyloc/conductory) for ChatGPT and Gemini: without scripts, without the setting that hides some of them there, and without `grant-authority`, which needs that setting. [How to add them](https://github.com/nguyenquocduyloc/conductory/blob/main/docs/add-to-your-program.md).
+The [skills of conductory](https://github.com/nguyenquocduyloc/conductory) for Gemini, and for ChatGPT where you can only add a plugin: without scripts, without the setting that hides some of them in such a plugin, and without `grant-authority`, which needs that setting. [How to add them](https://github.com/nguyenquocduyloc/conductory/blob/main/docs/add-to-your-program.md).
 
-For Claude, Claude Code, Codex, Antigravity and other programs, take the [main version](https://github.com/nguyenquocduyloc/conductory).
+For Claude, Claude Code, Codex, Antigravity, ChatGPT with an upload under **Skills**, and other programs, take the [main version](https://github.com/nguyenquocduyloc/conductory).
 
 **Please change nothing here.** A script makes this branch from `main`, and the next run would overwrite your change. The message of each commit names the commit of `main` it came from. Licence: [MIT](LICENSE).
 """
@@ -129,7 +129,7 @@ def show(out, source):
 
 def compare(out, source):
     if tree(out) != published()[1]:
-        sys.exit("The branch apps does not match main. People with ChatGPT and Gemini get old skills.\n"
+        sys.exit("The branch apps does not match main. Who downloads the version for chat apps gets old skills.\n"
                  "On the newest main, run python3 scripts/build_apps.py --commit, then the command it prints.")
     return "The branch apps matches."
 
