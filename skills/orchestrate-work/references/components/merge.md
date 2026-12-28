@@ -35,8 +35,10 @@ Before each push, look through the difference for secrets, with the project's ow
 3. The default branch may have moved on. No conflict and CI passes: do not update. A conflict? Take the default branch in; the reviewer looks at the lines you resolved.
 4. Merge exactly that commit:
    - with the project's merge script, if its rules name one, as its own help says. A call failed? Read the pull request before a retry, it may be merged. Refused because the script's own files differ from the default branch? Run it from there, `git worktree add --detach <new folder> origin/<default>`;
-   - without one: `gh pr merge <number> --merge --match-head-commit <full commit id>`, or the way the project merges.
-5. Is it `MERGED`, and does the default branch still work? Report the merge commit, an accepted fault or missing pass, and how to undo it: `git revert -m 1 <merge commit>`. Broken? [Take it back](take-back-a-merge.md).
+   - without one, `gh pr merge <number> --merge --match-head-commit <full commit id>`, or the way the project merges: see its CONTRIBUTING and its last merges. `gh repo view --json mergeCommitAllowed,squashMergeAllowed,rebaseMergeAllowed` says what GitHub allows.
+   - **A squash:** GitHub usually gives a single commit its own message, even "wip", not the title of the pull request. Take the title over, and never type it into a command yourself: somebody else may have written it, and the shell would run what stands in it.
+     `title=$(gh pr view <number> --json title --jq .title) && [ -n "$title" ] && gh pr merge <number> --squash --match-head-commit <full commit id> --subject "$title (#<number>)"`.
+5. Is it `MERGED`, and does the default branch still work? Report the merge commit, an accepted fault or missing pass, and how to undo it: `git revert -m 1 <merge commit>`, after a squash without `-m 1`. Broken? [Take it back](take-back-a-merge.md).
 
 Go around a protection of the default branch (`--admin`) only when the user named this pull request for it, gave a grant whose answer covers merging it, or handed over the decisions. When they only wanted no more questions, the plan has to name it. Say once what is then not checked. Otherwise the user does what GitHub refuses. Never approve on GitHub in the user's name, and never use `--no-verify`. Changing the rule itself, a forced push, or going around the permission system of your own program needs its own yes. When GitHub asks for something else than the project's lines, tell the user which setting differs.
 
