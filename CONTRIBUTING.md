@@ -68,7 +68,7 @@ python3 scripts/check.py --copy skills/merge-work/references/components/merge.md
 | `.claude-plugin/plugin.json` | Claude, Claude Code |
 | `.claude-plugin/marketplace.json` | Claude, Claude Code, Codex |
 
-Name, version and description must be the same in both `plugin.json` files. **People get a change only when the version goes up:** Claude Code compares nothing but this number, and keeps the old skills otherwise. Add a file for another program only when that program reads none of these. Make no folder `bin/`: Claude then refuses the whole plugin. In `skills/` use only file types that Gemini takes: the list is at the top of `scripts/check.py`.
+Name, version and description must be the same in both `plugin.json` files. **People get a change only when the version goes up:** Claude Code compares nothing but this number, and keeps the old skills otherwise. The number follows [SemVer](https://semver.org): from 1.0.0 on, a skill that is renamed or removed, or a changed word that starts one, such as the name of a level, needs 2.0.0. Add a file for another program only when that program reads none of these. Make no folder `bin/`: Claude then refuses the whole plugin. In `skills/` use only file types that Gemini takes: the list is at the top of `scripts/check.py`.
 
 ## The version for chat apps
 
