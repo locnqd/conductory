@@ -60,8 +60,8 @@ A good start is `advisor-quick`, for everyday things. If you use a chat app, `br
 |---|---|---|
 | **Claude Code** ✅ | `claude plugin marketplace add nguyenquocduyloc/conductory`<br>`claude plugin install conductory@conductory` | `/conductory:advisor-quick` |
 | **Codex** ✅ | `codex plugin marketplace add nguyenquocduyloc/conductory`<br>`codex plugin add conductory@conductory` | `$advisor-quick` |
-| **Antigravity** ✅ from a copy on our disk | `agy plugin install https://github.com/nguyenquocduyloc/conductory` | `/advisor-quick` |
-| **OpenCode** 📖, or another one | `npx skills add nguyenquocduyloc/conductory --skill '*'` | OpenCode: `@advisor-quick` |
+| **Antigravity** ✅ | `agy plugin install https://github.com/nguyenquocduyloc/conductory` | `/advisor-quick` |
+| **OpenCode** ✅, or another one 📖 | `npx skills add nguyenquocduyloc/conductory --skill '*'` | OpenCode: `@advisor-quick` |
 
 A ZIP file is best left as it is, except for Gemini and the Antigravity app. ✅ means we added the skills this way ourselves. ✅ in the author's own account means the author did it by hand in the real app. 📖 means we only read it in the maker's own pages. One way for each program is enough; with two, you would have every skill twice. Updating, removing and what each program needs: [every program step by step](docs/add-to-your-program.md).
 

@@ -48,6 +48,8 @@ The advisor partner grew from [Matt Pocock's skills](https://github.com/mattpoco
 
 The advisor's rounds of questions, its habit of placing the recommendation on an option, and its glossary discipline grew from those skills. `define-terms` adapts `domain-modeling`; `advisor-partner` draws inspiration from all four and does not copy their text.
 
+For our own way of working we extended the questions of `grilling`, and our advisors put asking first where your wish leaves something open. At `normal` they ask only what is missing and matters for the result, for example for whom it is, what bothers you now, how you will see that it worked, or a big decision, such as money, your data or what cannot be undone. From `thorough` on they ask more, until your wish is as clear as possible.
+
 The list of directions for new ideas in `brainstorm` follows the starting angles of `ce-ideate` in [Compound Engineering](https://github.com/EveryInc/compound-engineering-plugin/blob/3caca68/skills/ce-ideate/references/divergent-ideation.md) by Every, in our own words. An agent had read that page before the skill was written.
 
 ## Others did it before
