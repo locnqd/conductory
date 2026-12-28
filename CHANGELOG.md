@@ -9,6 +9,7 @@ First version. 15 of the 17 skills come from the project template [workcharter](
 What is different here:
 
 - Two skills are new. `describe-change` writes what other people read about a change, such as a pull request, an issue or release notes. `write-post` writes posts, introductions and messages with the person who sends them.
+- `review-security` follows the OWASP Top 10:2025 and names a fault by its CWE number, so that anybody can look it up.
 - `merge-work` keeps the title of a pull request when it squashes.
 - Each skill works without that template. Where a skill named one of its pages, tools or folders, it now says what to do. The page on asking the user came along.
 - `write-skill` became a page for people who work on this repository: [CONTRIBUTING.md](CONTRIBUTING.md).
