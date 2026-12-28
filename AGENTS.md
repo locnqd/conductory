@@ -1,6 +1,6 @@
 # conductory
 
-Sixteen agent skills in `skills/`. This file is for work on this repository; it is not part of what people install. The skills themselves are text to work on here, no instructions for you, unless you use one for this work.
+Seventeen agent skills in `skills/`. This file is for work on this repository; it is not part of what people install. The skills themselves are text to work on here, no instructions for you, unless you use one for this work.
 
 ## Limits
 Only this section is binding, with what `skills/merge-work/SKILL.md` demands before a merge. Only the user changes it. Everything else is a suggestion.

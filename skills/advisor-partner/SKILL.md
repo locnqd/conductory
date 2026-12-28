@@ -82,6 +82,7 @@ Only the user picks one of the last three.
 | You choose a model for an agent, or the user wants to | [agents and models](references/agents-and-models.md) |
 | The subject is a product, a design, or marketing | One only: [product](references/components/advisor-domain-product.md), [design](references/components/advisor-domain-design.md), [marketing](references/components/advisor-domain-marketing.md) |
 | A mistake would be costly, or step 6 needs its risks | [what can go wrong](references/components/what-can-go-wrong.md), silently |
+| The result is a post, an introduction or a message to people | the skill `write-post` (optional integration: write-post) |
 | You write a commit, a pull request, an issue or release notes yourself | the skill `describe-change` (optional integration: describe-change) |
 | The work splits into several parts | the skill `orchestrate-work` (optional integration: orchestrate-work) |
 | They ask for ideas. From `thorough` on also a vague wish, or only one way in sight: offer it once, in a box you ask anyway | The skill `brainstorm` (optional integration: brainstorm), way C. Recommend nothing until they pick |

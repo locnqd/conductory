@@ -4,7 +4,7 @@ description: Creates or updates a documentation page using the right Diataxis ty
 ---
 # Write a doc
 
-For a page that people come back to. What others read about one change, such as a pull request or release notes: the skill `describe-change` (optional integration: describe-change). Not there? Write it like the last ones of the project, for a reader who knows nothing of the work.
+For a page that people come back to. What others read about one change, such as a pull request or release notes: the skill `describe-change` (optional integration: describe-change). Not there? Write it like the last ones of the project, for a reader who knows nothing of the work. A post or a message to people: `write-post` (optional integration: write-post), else ask the person first for the real case and a few sentences of their own.
 
 Verify claims against the material or process being documented and resolve disagreements before writing.
 

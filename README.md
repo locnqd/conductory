@@ -2,7 +2,7 @@
 
 **An advisor at your side when you work with AI.** You say what you want, in your own words. It helps you get clear on what you mean, weighs the options with you and recommends one. The big decisions stay yours.
 
-conductory is a set of 16 free skills: written instructions that your AI reads when it needs them. They are made for one person who works with an AI, in a chat app such as Claude, ChatGPT or Gemini, or with agents, AI programs that also do the work, such as Claude Code, Codex or Antigravity.
+conductory is a set of 17 free skills: written instructions that your AI reads when it needs them. They are made for one person who works with an AI, in a chat app such as Claude, ChatGPT or Gemini, or with agents, AI programs that also do the work, such as Claude Code, Codex or Antigravity.
 
 Sometimes one sentence says it all, and your AI can simply begin. Often there is more behind it, and then it helps to be asked. So the skills tell your AI to find out what you really want before it starts, to ask you before anything that cannot be undone, and, where your program can start a second agent, to have risky work checked by it. It is not only for code: a notice for the door, a big decision and a booking page all work the same way.
 
@@ -83,7 +83,7 @@ You can write in your own language. In front comes the sign that your program us
 
 Taking `hardcore` for a serious product is the author's own recommendation; nobody has measured which level gives the best result. The higher the level, the more it asks you. [What each level asks of you](docs/what-to-expect.md#how-much-would-you-like-to-take-part) helps you choose.
 
-The other ten start by themselves when they fit, or when you name them, such as "use merge-work for this branch": `orchestrate-work`, `merge-work`, `review-work`, `review-security`, `plan-work`, `research-question`, `record-decision`, `model-domain`, `write-doc` and `describe-change`. In Codex it is surer to name them. [What each one does](docs/what-to-expect.md#what-the-other-skills-do).
+The other eleven start by themselves when they fit, or when you name them, such as "use merge-work for this branch": `orchestrate-work`, `merge-work`, `review-work`, `review-security`, `plan-work`, `research-question`, `record-decision`, `model-domain`, `write-doc`, `write-post` and `describe-change`. In Codex it is surer to name them. [What each one does](docs/what-to-expect.md#what-the-other-skills-do).
 
 ## Good to know
 
