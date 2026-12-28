@@ -52,14 +52,19 @@ For Claude, Claude Code, Codex, Antigravity, ChatGPT with an upload under **Skil
 """
 
 
+def listed(*args):
+    found = subprocess.run(["git", "ls-files", "-z", *args], cwd=ROOT, check=True, stdout=subprocess.PIPE, encoding="utf-8").stdout
+    return [name for name in found.split("\0") if name]
+
+
 def build(out):
     if out.resolve() != out:
         sys.exit(f"{out.relative_to(ROOT)} is a link. I delete nothing there.")
     shutil.rmtree(out, ignore_errors=True)
-    # What Git knows or would add, so nothing that it ignores. A link could point at a private file.
-    names = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "skills", "LICENSE", "plugin.json"],
-                           cwd=ROOT, check=True, stdout=subprocess.PIPE, encoding="utf-8").stdout
-    for name in filter(None, names.split("\0")):
+    if listed("--others", "--exclude-standard", "--", "skills"):
+        sys.exit("There are new files in skills/ that Git does not know. Run git add skills first, else they would be missing.")
+    # Only what Git knows. A link could point at a private file.
+    for name in listed("--", "skills", "LICENSE", "plugin.json"):
         if (ROOT / name).is_symlink():
             sys.exit(f"{name}: only plain files may go into the version for chat apps, no links")
         if (ROOT / name).exists():  # else deleted, and not committed yet

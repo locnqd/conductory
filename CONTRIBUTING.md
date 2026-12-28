@@ -62,6 +62,7 @@ People with Gemini, or with ChatGPT where only a plugin can be added, download t
 - **What differs** from `main`, and why, stands in the lists at the top of `scripts/build_apps.py`. The script stops when a text it changes is not there exactly once: then correct its list in the same pull request.
 - **To look at it** before: `python3 scripts/build_apps.py` writes it to `build/apps`.
 - **The job failed, or `apps` is old?** On GitHub, under **Actions**, open the run of the newest commit of `main` and choose **Re-run jobs**. A run of an older commit changes nothing.
+- **No run at all?** GitHub starts none when the message of the merge contains `[skip ci]` or the like, also when it only comes from the title of a pull request. Take it out before you merge. Did it slip through? The next merge into `main` makes up for it.
 
 ## Text from somewhere else
 
