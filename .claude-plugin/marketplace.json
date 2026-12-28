@@ -1,6 +1,6 @@
 {
   "name": "conductory",
-  "description": "Skills for one person who leads and agents that advise and work.",
+  "description": "Skills that help you talk an idea through with your AI and get clear on what you mean.",
   "owner": {
     "name": "nguyenquocduyloc",
     "url": "https://github.com/nguyenquocduyloc"
@@ -9,7 +9,7 @@
     {
       "name": "conductory",
       "source": "./",
-      "description": "Fifteen skills: advice, ideas, planning, leading several agents, review, merging, research and writing."
+      "description": "An advisor at your side when you work with AI. Fifteen skills: advice, ideas, planning, leading several agents, review, merging, research and writing."
     }
   ]
 }

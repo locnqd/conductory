@@ -23,7 +23,7 @@ TYPES = set("""
 .tif .webp .py .sh .ipynb .js .css .html .htm .json .toml .xml .yaml .yml
 """.split())
 # The pages that tell people which skill to add and what to type.
-GUIDES = ("README.md", "docs/add-to-your-program.md")
+GUIDES = ("README.md", "docs/add-to-your-program.md", "docs/what-to-expect.md")
 # (what must not stand in a skill, why)
 UNWANTED = [
     (re.compile(r"/Users/|/home/\w|C:\\Users"), "a personal path"),
