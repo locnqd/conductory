@@ -83,13 +83,13 @@ You can write in your own language. In front comes the sign that your program us
 
 Taking `hardcore` for a serious product is the author's own recommendation; nobody has measured which level gives the best result. The higher the level, the more it asks you. [What each level asks of you](docs/what-to-expect.md#how-much-would-you-like-to-take-part) helps you choose.
 
-The other eleven start by themselves when they fit, or when you name them, such as "use merge-work for this branch": `orchestrate-work`, `merge-work`, `review-work`, `review-security`, `plan-work`, `research-question`, `record-decision`, `define-terms`, `write-doc`, `write-post` and `describe-change`. In Codex it is surer to name them. [What each one does](docs/what-to-expect.md#what-the-other-skills-do).
+The other eleven start by themselves when they fit, or when you name them, such as "use merge-work for this branch": `orchestrate-work`, `merge-work`, `review-work`, `review-security`, `plan-work`, `research-question`, `record-decision`, `define-terms`, `write-doc`, `write-post` and `describe-change`. With a small model, and in Codex, it is surer to name them. [What each one does](docs/what-to-expect.md#what-the-other-skills-do).
 
 ## Good to know
 
 **Your yes comes first.** Without any settings, the skills ask you before something is deleted for good, published or paid for, or goes into the main version of your project. You can also give one yes for a whole plan. In a project with Git, the agent may work on a branch of its own and open a pull request without asking. [When it asks, and what needs no yes](docs/what-to-expect.md#when-it-asks-for-your-yes).
 
-**It can still be wrong.** The skills are instructions in plain text. A good model follows them, but nothing forces it to, so it is worth looking over what matters to you. Small models, often called mini, lite or flash-lite, are not a good match: the smallest one we tried started a small job without waiting for the yes.
+**It can still be wrong.** The skills are instructions in plain text. A good model mostly follows them, but nothing forces it to, so it is worth looking over what matters to you. Small models, often called mini, lite or flash-lite, are not a good match: the smallest one we tried started a small job without waiting for the yes.
 
 **Sometimes you will not need it.** A quick question you can simply ask without a skill, and a team that already has its own way to review and merge is better off keeping it. In a chat app, the skills advise, collect ideas and write; a chat cannot start a second agent, and nothing goes on while you are away. [What works in a chat app](docs/add-to-your-program.md#what-works-in-a-chat-app).
 

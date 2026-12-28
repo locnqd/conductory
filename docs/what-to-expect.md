@@ -32,7 +32,7 @@ Five questions always go to you, each by itself: who can see or change your data
 
 ## Where the limits are
 
-- **No guarantee.** The skills are instructions in plain text. A good model follows them, but nothing forces it to, and it can still be wrong. Results that matter need a look by you.
+- **No guarantee.** The skills are instructions in plain text. A good model mostly follows them, but nothing forces it to, and it can still be wrong. Results that matter need a look by you.
 - **Small models,** often called mini, lite or flash-lite, are not suited. The smallest one we tried started a small job without waiting for the yes.
 - **Chat apps** have no second agent, and nothing goes on after the answer. [What works there](add-to-your-program.md#what-works-in-a-chat-app).
 - **Not the right tool** for one quick question, or for a team that already has its own way to review and merge.
@@ -40,7 +40,7 @@ Five questions always go to you, each by itself: who can see or change your data
 
 ## What the other skills do
 
-They start by themselves when they fit, or when you name them in plain words, such as "use merge-work for this branch". Codex shows its model only their names, so it is surer to name them there.
+They start by themselves when they fit, or when you name them in plain words, such as "use merge-work for this branch". It is surer to name them with a small model, which often opened none by itself in our trials, and in Codex, which shows its model only their names.
 
 | Skill | What it does |
 |---|---|
