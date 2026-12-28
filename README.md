@@ -24,20 +24,20 @@ This was a real run, shortened. An AI played the hairdresser. We tried the page 
 
 ## Add it to your program
 
-A skill is a folder with instructions that your AI reads when it needs them. ✅ means we added the skills this way ourselves. 📖 means we only read it in the maker's own pages. [Which skill we started where](docs/add-to-your-program.md).
+A skill is a folder with instructions that your AI reads when it needs them. ✅ means we added the skills this way ourselves. ✅ in the author's own account means the author did it by hand in the real app. 📖 means we only read it in the maker's own pages. [Which skill we started where](docs/add-to-your-program.md).
 
 **In an app or the browser**
 
 Start with `advisor-associate`, for everyday things. Good next ones are `brainstorm`, for ideas, and `plan-work`, to write down a plan. You do not need the others in a chat.
 
-First download [the ZIP file](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip) with everything in it. For Claude you do not need it.
+ChatGPT and Gemini get [a version of their own](docs/add-to-your-program.md#why-chatgpt-and-gemini-have-their-own-version), without scripts. We have not tried that version in the real apps yet.
 
 | You use | Do this | Then, in a new chat, type |
 |---|---|---|
-| **Claude** 📖 | **Plugins** > **Add** > **Add marketplace**, type `nguyenquocduyloc/conductory`, then add **conductory** | `/advisor-associate` |
-| **ChatGPT**, in the browser 📖 | **Plugins** > **Add ZIP file**, and choose the ZIP file. No such button? Then your account cannot do it yet | `@advisor-associate` |
-| **Gemini**, in the browser or the Mac app 📖 | Double-click the ZIP file to unpack it. In Gemini: **Customize** > **Skills** > **Create** > **Upload**. Choose the folder `conductory-main/skills/advisor-associate`, look at it, and **Create** again. Each skill is one upload | `/advisor-associate` |
-| **Antigravity** app 📖 | Unpack the ZIP file. **Plugins** > **Skills** > **+**, and choose the folder `conductory-main/skills/advisor-associate`. Each skill is one upload | `/advisor-associate` |
+| **Claude** | **Plugins** > **Add** > **Add marketplace**, type `nguyenquocduyloc/conductory`, then add **conductory** 📖. Or **Add** > **Upload plugin** with [this ZIP file](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip) ✅ in the author's own account | `/advisor-associate` |
+| **ChatGPT**, in the browser 📖 | Download [the ZIP file for chat apps](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/apps.zip). **Plugins** > **Add ZIP file**, and choose it. No such button? Then your account cannot do it yet | `@conductory`, then in words: use advisor-associate, and your wish |
+| **Gemini**, in the browser or the Mac app 📖 | Download [the ZIP file for chat apps](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/apps.zip) and double-click it to unpack it. In Gemini: **Customize** > **Skills** > **Create** > **Upload**. Choose the folder `conductory-apps/skills/advisor-associate`, look at it, and **Create** again. Each skill is one upload | `@advisor-associate`, or `/advisor-associate` |
+| **Antigravity** app 📖 | Download [this ZIP file](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip) and unpack it. **Plugins** > **Skills** > **+**, and choose the folder `conductory-main/skills/advisor-associate`. Each skill is one upload | `/advisor-associate` |
 
 A chat cannot start a second agent, and nothing goes on while you are away. [What works in a chat app](docs/add-to-your-program.md#what-works-in-a-chat-app)
 

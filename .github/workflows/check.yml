@@ -18,3 +18,18 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/check.py
+      # The version for chat apps can still be made from these skills
+      - run: python3 scripts/build_apps.py
+
+  # Only on main, so it never stops a pull request. Red means: ChatGPT and Gemini people still get the old skills.
+  apps:
+    name: branch apps matches main
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: python3 scripts/build_apps.py --check

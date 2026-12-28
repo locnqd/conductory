@@ -41,11 +41,11 @@ def anchors(text):
     return found
 
 
-def shared():
+def shared(skills=SKILLS):
     """Files that lie in more than one skill at the same place."""
     places = {}
-    for path in SKILLS.glob("*/**/*"):
-        inside = path.relative_to(SKILLS).parts[1:]
+    for path in skills.glob("*/**/*"):
+        inside = path.relative_to(skills).parts[1:]
         if path.is_file() and (inside[:2] == ("references", "components") or inside[0] in ("assets", "scripts")):
             places.setdefault("/".join(inside), []).append(path)
     return places
@@ -67,11 +67,13 @@ def front_matter(text):
     return dict(re.findall(r"^ *([\w-]+): *(.*)$", head, re.M))
 
 
-def problems():
-    names = {path.parent.name for path in SKILLS.glob("*/SKILL.md")}
+def skill_problems(root=ROOT, apps=False):
+    """What is wrong in the skills and pages below root. apps: the version for chat apps, made by build_apps.py."""
+    skills = root / "skills"
+    names = {path.parent.name for path in skills.glob("*/SKILL.md")}
     if not names:
         yield "skills/: no skill found"
-    for folder in sorted(path for path in SKILLS.iterdir() if path.is_dir()):
+    for folder in sorted(path for path in skills.iterdir() if path.is_dir()):
         if folder.name not in names:
             yield f"skills/{folder.name}: no SKILL.md"
             continue
@@ -92,20 +94,26 @@ def problems():
                 yield f"skills/{folder.name}: write the field plainly, as in `{field}: ...`, so that this check can read it"
         for path in sorted(folder.rglob("*")):
             if path.is_file() and path.suffix not in TYPES and path.name != ".DS_Store":
-                yield f"{path.relative_to(ROOT)}: the Gemini app may refuse this type of file"
+                yield f"{path.relative_to(root)}: the Gemini app may refuse this type of file"
+            if apps and path.is_file() and path.suffix != ".md":
+                yield f"{path.relative_to(root)}: the version for chat apps holds only .md files"
         by_user = head.get("invocation") == "user"
         policy = folder / "agents" / "openai.yaml"
         codex = policy.is_file() and re.search(r"^policy:\n +allow_implicit_invocation: false$", policy.read_text(encoding="utf-8"), re.M) is not None
-        if by_user != (head.get("disable-model-invocation") == "true") or by_user != codex:
+        if by_user and not re.search(r"Runs only when|User-started", description):
+            yield f"skills/{folder.name}: the description must say that only the user starts it. In a chat app nothing else does"
+        if apps and "disable-model-invocation" in head:
+            yield f"skills/{folder.name}: `disable-model-invocation` hides the skill in ChatGPT"
+        if not apps and (by_user != (head.get("disable-model-invocation") == "true") or by_user != codex):
             yield f"skills/{folder.name}: `invocation: user`, `disable-model-invocation: true` and agents/openai.yaml go together"
 
-    for place, paths in sorted(shared().items()):
+    for place, paths in sorted(shared(skills).items()):
         if len({path.read_bytes() for path in paths}) > 1:
             yield f"{place}: the copies differ. Run: python3 scripts/check.py --copy skills/<the right one>/{place}"
 
-    for page in sorted([*ROOT.glob("*.md"), *ROOT.glob("docs/**/*.md"), *SKILLS.glob("**/*.md")]):
-        text, name = page.read_text(encoding="utf-8"), page.relative_to(ROOT)
-        skill = SKILLS / name.parts[1] if name.parts[0] == "skills" else None
+    for page in sorted([*root.glob("*.md"), *root.glob("docs/**/*.md"), *skills.glob("**/*.md")]):
+        text, name = page.read_text(encoding="utf-8"), page.relative_to(root)
+        skill = skills / name.parts[1] if name.parts[0] == "skills" else None
         for target in LINK.findall(re.sub(r"`[^`\n]*`", "", FENCE.sub("", text))):
             if re.match(r"[a-z]+:", target):
                 continue
@@ -119,16 +127,22 @@ def problems():
                 yield f"{name}: no such heading: {target}"
         if skill:
             for marker in re.findall(r"optional integration: ([\w-]+)", text):
-                if marker not in names | OUTSIDE:
+                if marker not in {path.name for path in SKILLS.iterdir()} | OUTSIDE:
                     yield f"{name}: unknown optional integration: {marker}"
             for script, other in NAMED.findall(text):
                 named = f"scripts/{script}" if script else other
                 if not (skill / named).is_file():
                     yield f"{name}: names {named}, which is not in the skill's folder"
+            if apps and re.search(r"\.py\b|`scripts`", text):
+                yield f"{name}: names a script, and there is none in the version for chat apps"
             for pattern, what in UNWANTED:
                 if pattern.search(text):
                     yield f"{name}: {what}"
 
+
+def problems():
+    yield from skill_problems()
+    names = {path.parent.name for path in SKILLS.glob("*/SKILL.md")}
     ours, claude = (json.loads((ROOT / place).read_text(encoding="utf-8")) for place in ("plugin.json", ".claude-plugin/plugin.json"))
     for field in ("name", "version", "description"):
         if ours[field] != claude[field]:
@@ -144,7 +158,7 @@ def problems():
             yield f"README.md: does not name the skill `{name}`"
     for guide in GUIDES:
         text = (ROOT / guide).read_text(encoding="utf-8")
-        named = set(re.findall(r"`(?:/conductory:|[@$/])([\w-]+)", text)) - {"plugin", "plugins"}
+        named = set(re.findall(r"`(?:/conductory:|[@$/])([\w-]+)", text)) - {"plugin", "plugins", "conductory"}
         named |= set(re.findall(r"\bskills/([\w-]+)", text))
         named |= set(re.findall(r"\bskills remove ([\w-]+)", text))
         named |= set(re.findall(r"`([a-z]+(?:-[a-z]+)+)`", text))

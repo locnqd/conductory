@@ -17,7 +17,7 @@ This page is for people and agents who change something in this repository. To w
 5. **It has to work alone.** Whatever lies outside its folder is optional. Name no tool that only one agent program has.
 6. **A skill that spends money or changes what others see** is started only by the user, unless its own steps ask first, as `merge-work` does.
 7. **Try it:** copy the folder alone into an empty one, and let a fresh agent do one real task with it.
-8. **Check:** `python3 scripts/check.py`. It needs Python 3.9 or newer and nothing else.
+8. **Check:** `python3 scripts/check.py`, then `python3 scripts/build_apps.py`. They need Git, Python 3.9 or newer and nothing else.
 9. **Open a pull request** with one topic, and add a line to [CHANGELOG.md](CHANGELOG.md) if somebody who uses the skills would notice.
 
 Ask first when the skill needs a secret or an access that nobody has described, or when text comes from somewhere else.
@@ -49,11 +49,23 @@ python3 scripts/check.py --copy skills/merge-work/references/components/merge.md
 
 | File | Read by |
 |---|---|
-| `plugin.json` | Antigravity, ChatGPT, Codex |
+| `plugin.json` | Antigravity, ChatGPT (from the branch `apps`), Codex |
 | `.claude-plugin/plugin.json` | Claude, Claude Code |
 | `.claude-plugin/marketplace.json` | Claude, Claude Code, Codex |
 
 Name, version and description must be the same in both `plugin.json` files. **People get a change only when the version goes up:** Claude Code compares nothing but this number, and keeps the old skills otherwise. Add a file for another program only when that program reads none of these. Make no folder `bin/`: Claude then refuses the whole plugin. In `skills/` use only file types that Gemini takes: the list is at the top of `scripts/check.py`.
+
+## The version for chat apps
+
+ChatGPT and Gemini people download the branch `apps`. `scripts/build_apps.py` makes it from `main`; the lists at its top say what is left out or changed, and why. Nobody edits that branch. The script stops when a text it changes is not there exactly once: then correct its list in the same pull request.
+
+After a merge that changes a skill, the job "branch apps matches main" turns red on `main`, never on a pull request. Then, on `main`, up to date and with nothing uncommitted:
+
+```bash
+git fetch origin && python3 scripts/build_apps.py --commit && git push origin apps
+```
+
+That adds one commit that names its source on `main`. Run the red job again. The push reaches everybody who downloads the ZIP file, so an agent asks the user first.
 
 ## Text from somewhere else
 

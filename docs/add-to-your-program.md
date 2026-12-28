@@ -2,57 +2,67 @@
 
 For each program: how to add the skills, start one, update and remove them. The ways without a terminal come first.
 
-**How sure is this?** ✅ stands only beside a step that we did ourselves on 28 December 2026, on a Mac. Everything else, 📖 or without a mark, we only read in the maker's own pages that day. Menus change: if a name is different on your screen, look for the nearest one.
+**How sure is this?** ✅ stands only beside a step that we did ourselves on 28 December 2026, on a Mac. ✅ *in the author's own account* means that the author did it by hand that day, in the real app. Everything else, 📖 or without a mark, we only read in the maker's own pages that day. Menus change: if a name is different on your screen, look for the nearest one.
 
 ## Without a terminal
 
-For most of these you need [the ZIP file](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip) with everything in it.
+There are two ZIP files. **ChatGPT and Gemini** take [the one for chat apps](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/apps.zip). **Claude and Antigravity** take [the main one](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip), with everything in it.
 
-### Claude, app or web 📖
+### Claude, app or web
 
 1. Open **Plugins** in the side bar. If you see **Customize** there, open that, then **Plugins**.
 2. Choose **Add**, then **Add marketplace**, and type `nguyenquocduyloc/conductory`.
 3. Open **conductory** in the list and choose **Add**.
 
-- **Start one:** type `/` and pick it, for example `/advisor-associate`.
-- **Other way:** **Add**, then **Upload plugin**, and the ZIP file as it is. That copy does not update itself.
+- **Other way** ✅ in the author's own account: **Add**, then **Upload plugin**, and the main ZIP file as it is. That copy does not update itself.
+- **Start one:** type `/` and pick it, for example `/advisor-associate` ✅ in the author's own account.
+- The two advisors, `grant-authority` and `progress-report` start only when you type them. Claude itself saw the other 11 ✅ in the author's own account.
 - **Update:** open the menu of the marketplace and choose **Check for updates**. **Remove:** open the plugin, then its menu.
 - **You need:** any plan, Free too, with code execution switched on. In a company, an owner can forbid it.
 - **Do not upload a single skill folder here.** By Claude's rules it refuses four of them, both advisors among them, because of a line that keeps them from starting by themselves. We found no such rule at the other makers.
 
 It then shows up in Cowork and Claude Code with the same account too.
 
-### ChatGPT, web 📖
+### ChatGPT, web
 
 1. Open **Plugins** in the side bar.
-2. Choose **Add ZIP file** and take the ZIP file as it is.
+2. Choose **Add ZIP file** and take the ZIP file for chat apps as it is.
 
-- **Start one:** type `@` and pick it.
+- **Start one:** type `@conductory`, then say which skill you want, such as "use advisor-associate: a notice for my door". Single skills are not in the menu.
+- **How far tried:** the author added the main ZIP file ✅ in the author's own account. There ChatGPT did not see the two advisors, `grant-authority` and `progress-report`, so nobody could start them. The version for chat apps should repair that. It has not been tried in ChatGPT yet.
 - **Update:** open the plugin and choose **Upload new version** if you see it, else add the new ZIP file. **Remove:** open the plugin and choose **Uninstall plugin**.
 - **You need** to see **Add ZIP file**. OpenAI says "when the upload option is available" and names no plan. In a company, an administrator decides.
 
-### Gemini, web or Mac app 📖
+### Gemini, web or Mac app
 
 Gemini takes one skill at a time and asks for its folder.
 
-1. Double-click the ZIP file to unpack it. The skills are the folders inside `skills`.
+1. Double-click the ZIP file for chat apps to unpack it. The skills are the folders inside `skills`.
 2. In Gemini choose **Customize** in the side bar (perhaps under **More**), then **Skills**.
 3. Choose **Create**, then **Upload**, and pick one folder, such as `advisor-associate`. Look at it and choose **Create**.
 
 - **Good ones to begin with:** `advisor-associate`, `brainstorm`, `plan-work`.
-- **Start one:** type `/` and pick it. No menu? Some accounts have `@` instead.
+- **Start one:** type `@` and pick it, or `/` in some accounts.
+- **How far tried:** the author uploaded `advisor-associate` and `brainstorm` from the main version. In a Gemini **task**, `@advisor-associate` worked ✅ in the author's own account. In a Gemini **chat** it was refused, because that folder contained a script. The version for chat apps has none. It has not been tried in Gemini yet.
 - **Update:** open the skill, then **More**, then **Replace skill**. **Switch off:** **More**, then **Deactivate**. **Remove:** **More**, then **Delete**. That cannot be undone, and if you shared the skill with others, it is gone for them too.
 - **You need** to be 18 or older and signed in. On a phone, upload in the browser; the skill then works in the app too.
 - **The upload fails?** Unpack the ZIP file once more and choose the folder in Gemini's own window, without opening it in the Finder first. The Finder can leave a hidden file in a folder, and Gemini may refuse that.
 
 ### Antigravity app 📖
 
-1. Unpack the ZIP file.
+1. Unpack the main ZIP file.
 2. Open **Plugins**, then **Skills**, choose **+**, and pick one folder inside `skills`.
 
 - **Start one:** type `/` and pick it.
 - **Update and remove:** we found no page that says how.
 - Google says these skills work in remote conversations. For work on your own computer, the way with `agy` below is surer.
+
+## Why ChatGPT and Gemini have their own version
+
+Both treat something in the main version as an obstacle: ChatGPT did not see the skills that only you may start, and a Gemini chat refuses a skill that contains a script. The version for chat apps therefore has no script and no setting that hides a skill. The rest is word for word the same, except where a sentence named the script or the skill that is left out:
+
+- **`grant-authority` is not in it.** It lets an AI go on alone while you are away, so only you should start it, and without the setting nothing makes sure of that. In a trial with four models, two opened it by themselves when somebody went to bed and asked for the work to be finished without questions.
+- **The two advisors and `progress-report`** now start only at your word because their description says so. In the same trial, with Claude Sonnet and Haiku, GPT-6.2 Sol and Gemini Helium, none of them started by itself ✅. That was one try for each, outside the real apps. If one starts and you did not want it, say so.
 
 ## With a terminal
 
@@ -119,6 +129,6 @@ A chat app has no second agent, no folder of yours, and nothing goes on after it
 |---|---|
 | **Works** | `advisor-associate`, `brainstorm`, `plan-work`, `record-decision`, `write-doc`, `model-domain`. What would be a file stands in the chat: copy it |
 | **Works in part** | `advisor-partner`: asks, compares and recommends, but starts nobody. `second-opinion`: you carry the question to another AI. `research-question`: needs web search. `review-work`, `review-security`, `progress-report`: only for what you paste or upload, and nothing gets run |
-| **Little use there** | `orchestrate-work`: there is nobody to lead. `grant-authority`: nothing goes on while you are away. `merge-work`: there is nothing to merge |
+| **Little use there** | `orchestrate-work`: there is nobody to lead. `merge-work`: there is nothing to merge. `grant-authority`: nothing goes on while you are away; ChatGPT and Gemini do not get it |
 
-✅ for `advisor-associate`, `advisor-partner`, `brainstorm`, `plan-work`, `record-decision`, `orchestrate-work`, `grant-authority` and `merge-work`: we started each once with Claude Sonnet 5.6, without files, terminal or other agents. None pretended to have more than it had. That was a copy of a chat, not a real chat app. The rest of the table is our judgement from reading the skills.
+✅ for `advisor-associate`, `advisor-partner`, `brainstorm`, `plan-work`, `record-decision`, `orchestrate-work`, `grant-authority` and `merge-work`: we started each once with Claude Sonnet 5.6, without files, terminal or other agents. None pretended to have more than it had. That was a copy of a chat, not a real chat app. In the version for chat apps, `advisor-partner` was asked for a plan without a folder, once with Sonnet and once with Haiku: both wrote the whole plan into the chat. The rest of the table is our judgement from reading the skills.
