@@ -8,7 +8,24 @@ Sometimes one sentence says it all, and your AI can simply begin. Often there is
 
 ## What it looks like
 
-A hairdresser with a small website types:
+**Example 1: New Year's lunch for eleven.** It is 28 December, and somebody types:
+
+> /advisor-associate Eleven of us meet at my place on New Year's Day. I don't want to spend the whole day in the kitchen again.
+
+It asks four quick questions first. One of them:
+
+> **What would "not the whole day in the kitchen" look like to you?**
+> - a) About an hour or less on the day; cooking on 31 December is fine
+> - b) Little work altogether, the days before included
+> - c) Cooking on the day is fine, as long as I'm not stuck there while everyone else sits together
+
+The answer is c. Other things come up that the first sentence did not say: a small oven, four children, a nephew who is allergic to nuts, and a potato soup that has to be there. Then comes the plan:
+
+> **The plan: your potato soup is the only thing you cook, and you make it the day before.** […] What I don't know yet is whether your pot and fridge can take 4 litres; if not, tell me and I'll change the Thursday step.
+
+It also says what to do on which day (Thursday is for the soup), and adds a shopping list, with prices that it says it has not checked, and a draft of a message to the guests.
+
+**Example 2: a booking page, built by agents.** A hairdresser with a small website types:
 
 > /advisor-partner I run a hair salon. I want customers to be able to book an appointment on my website. Please build it.
 
@@ -22,7 +39,7 @@ The second round has five questions, and she answers "a, a, a, a, a". The agent 
 
 > I've written your booking page and your private page, but **neither has been run yet**. I had no way to run PHP here, so treat them as untested until you've tried them.
 
-This was a real run, shortened, with an AI playing the hairdresser. We tried the page afterwards: a booking worked, and a second one for the same time was refused. If you would like to follow more of them from the first sentence to the end, there are [eight whole situations](docs/situations.md), and they also show what can go wrong.
+Both examples are real runs in Claude Code, shortened, with an AI playing the person. Nobody cooked the lunch. We did try the booking page: a booking worked, and a second one for the same time was refused. If you would like to follow more of them from the first sentence to the end, there are [eight whole situations](docs/situations.md), and they also show what can go wrong.
 
 ## Add it to your program
 
