@@ -1,13 +1,13 @@
 {
-  "name": "conductory",
+  "name": "locnqd-skills",
   "version": "1.0.0",
   "description": "An advisor at your side when you work with AI: it helps you get clear on what you mean, weighs the options and recommends one. The big decisions stay yours.",
   "author": {
-    "name": "nguyenquocduyloc",
-    "url": "https://github.com/nguyenquocduyloc"
+    "name": "locnqd",
+    "url": "https://github.com/locnqd"
   },
-  "homepage": "https://github.com/nguyenquocduyloc/conductory",
-  "repository": "https://github.com/nguyenquocduyloc/conductory",
+  "homepage": "https://github.com/locnqd/skills",
+  "repository": "https://github.com/locnqd/skills",
   "license": "MIT",
   "keywords": ["agent-skills", "advisor", "orchestration", "code-review", "planning"]
 }

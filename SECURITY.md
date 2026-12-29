@@ -2,7 +2,7 @@
 
 ## Report it in private
 
-Please do not open an issue for it. On GitHub, open the tab **Security and quality** of this repository and choose **Report a vulnerability**, or go [straight to the form](https://github.com/nguyenquocduyloc/conductory/security/advisories/new). You need a GitHub account. Only you and the people who look after this project see the report, and we talk about it there.
+Please do not open an issue for it. On GitHub, open the tab **Security and quality** of this repository and choose **Report a vulnerability**, or go [straight to the form](https://github.com/locnqd/skills/security/advisories/new). You need a GitHub account. Only you and the people who look after this project see the report, and we talk about it there.
 
 Helpful: the skill and the program, what you typed, what the agent did, and what it should have done. Please try it only on your own things, and leave out other people's data and secrets.
 
@@ -15,7 +15,7 @@ The skills are written instructions and a few small scripts. A hole is a text or
 - a secret or private data gets into a place where others can read it;
 - a script here runs something it was given only as text.
 
-An agent that ignores a clear instruction in a skill can be a fault of the program or the model. Not sure? Report it here all the same. A plain mistake that harms nobody goes into an [issue](https://github.com/nguyenquocduyloc/conductory/issues/new/choose).
+An agent that ignores a clear instruction in a skill can be a fault of the program or the model. Not sure? Report it here all the same. A plain mistake that harms nobody goes into an [issue](https://github.com/locnqd/skills/issues/new/choose).
 
 ## Which version gets the repair
 

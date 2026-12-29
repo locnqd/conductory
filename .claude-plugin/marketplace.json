@@ -1,13 +1,13 @@
 {
-  "name": "conductory",
+  "name": "locnqd",
   "description": "Skills that help you talk an idea through with your AI and get clear on what you mean.",
   "owner": {
-    "name": "nguyenquocduyloc",
-    "url": "https://github.com/nguyenquocduyloc"
+    "name": "locnqd",
+    "url": "https://github.com/locnqd"
   },
   "plugins": [
     {
-      "name": "conductory",
+      "name": "locnqd-skills",
       "source": "./",
       "description": "An advisor at your side when you work with AI. Seventeen skills: advice, ideas, planning, leading several agents, review, merging, research and writing."
     }

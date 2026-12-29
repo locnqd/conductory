@@ -4,7 +4,9 @@ The newest version stands on top. Its number is the one in `plugin.json` and `.c
 
 ## 1.0.0
 
-First version. 15 of the 17 skills come from the project template [workcharter](https://github.com/nguyenquocduyloc/workcharter/tree/c745b8c7e8c62ca61501a809a984a38fa43348a1/template/agents/skills), where they were written and used up to its version 0.19.0 and some days after it.
+First version. 15 of the 17 skills come from the project template [workcharter](https://github.com/locnqd/workcharter/tree/c745b8c7e8c62ca61501a809a984a38fa43348a1/template/agents/skills), where they were written and used up to its version 0.19.0 and some days after it.
+
+On 28 and 29 December 2026 these skills were public under the name `conductory`. The plugin is now `locnqd-skills` and the repository `locnqd/skills`. If you added the plugin `conductory`, please remove it, then [add the new one](docs/add-to-your-program.md): it does not change by itself, and with both you would have every skill twice.
 
 What is different here:
 
