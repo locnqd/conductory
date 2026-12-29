@@ -7,7 +7,7 @@ body:
       value: |
         Thank you for telling us. A few words in each box are enough, and any language is fine.
 
-        **Everybody can read this page.** Please leave out names, passwords, company matters and anything else that is private. Could somebody use the fault to do harm, such as make an agent delete, spend or publish without a yes? Then please do not write it here, but [report it in private](https://github.com/nguyenquocduyloc/conductory/security/advisories/new).
+        **Everybody can read this page.** Please leave out names, passwords, company matters and anything else that is private. Could somebody use the fault to do harm, such as make an agent delete, spend or publish without a yes? Then please do not write it here, but [report it in private](https://github.com/locnqd/skills/security/advisories/new).
   - type: input
     id: program
     attributes:

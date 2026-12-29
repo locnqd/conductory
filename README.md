@@ -1,8 +1,8 @@
-# conductory
+# locnqd-skills
 
 **An advisor at your side when you work with AI.** You say what you want, in your own words. It helps you get clear on what you mean, weighs the options with you and recommends one. The big decisions stay yours.
 
-conductory is a set of 17 free skills: written instructions that your AI reads when it needs them. They are made for one person who works with an AI, in a chat app such as Claude, ChatGPT or Gemini, or with agents, AI programs that also do the work, such as Claude Code, Codex or Antigravity.
+locnqd-skills is a set of 17 free skills: written instructions that your AI reads when it needs them. They are made for one person who works with an AI, in a chat app such as Claude, ChatGPT or Gemini, or with agents, AI programs that also do the work, such as Claude Code, Codex or Antigravity.
 
 Sometimes one sentence says it all, and your AI can simply begin. Often there is more behind it, and then it helps to be asked. So the skills tell your AI to find out what you really want before it starts, to ask you before anything that cannot be undone, and, where your program can start a second agent, to have risky work checked by it. It is not only for code: a notice for the door, a big decision and a booking page all work the same way.
 
@@ -49,8 +49,8 @@ A good start is `advisor-quick`, for everyday things. If you use a chat app, `br
 
 | You use | How to add it | Then, in a new chat, type |
 |---|---|---|
-| **Claude** | **Plugins** > **Add** > **Upload plugin**, with [this ZIP file](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip) ✅ in the author's own account. Or **Add marketplace** 📖. [The steps](docs/add-to-your-program.md#claude-app-or-web) | `/advisor-quick` |
-| **ChatGPT** | If you can upload a file under **Skills**: **Add** > **Upload from your computer**, with [the main ZIP file](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip) ✅ in the author's own account, plan Plus. If not, such as on the plan Free: **Plugins** > **Add ZIP file** in the browser, with [the ZIP file for chat apps](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/apps.zip) 📖. We have not confirmed yet that every skill shows up this way, and without that button your account cannot do it yet. [The steps for both](docs/add-to-your-program.md#chatgpt) | In words: use advisor-quick, and your wish. As a plugin, with `@conductory` in front |
+| **Claude** | **Plugins** > **Add** > **Upload plugin**, with [this ZIP file](https://github.com/locnqd/skills/archive/refs/heads/main.zip) ✅ in the author's own account. Or **Add marketplace** 📖. [The steps](docs/add-to-your-program.md#claude-app-or-web) | `/advisor-quick` |
+| **ChatGPT** | If you can upload a file under **Skills**: **Add** > **Upload from your computer**, with [the main ZIP file](https://github.com/locnqd/skills/archive/refs/heads/main.zip) ✅ in the author's own account, plan Plus. If not, such as on the plan Free: **Plugins** > **Add ZIP file** in the browser, with [the ZIP file for chat apps](https://github.com/locnqd/skills/archive/refs/heads/apps.zip) 📖. We have not confirmed yet that every skill shows up this way, and without that button your account cannot do it yet. [The steps for both](docs/add-to-your-program.md#chatgpt) | In words: use advisor-quick, and your wish. As a plugin, with `@locnqd-skills` in front |
 | **Gemini** | One skill at a time, as a folder ✅ in the author's own account. [The steps](docs/add-to-your-program.md#gemini-web-or-mac-app) | `@advisor-quick`, or `/advisor-quick` |
 | **Antigravity** app | One skill at a time, as a folder 📖. [The steps](docs/add-to-your-program.md#antigravity-app-) | `/advisor-quick` |
 
@@ -58,10 +58,10 @@ A good start is `advisor-quick`, for everyday things. If you use a chat app, `br
 
 | You use | Type | Then, in a new session |
 |---|---|---|
-| **Claude Code** ✅ | `claude plugin marketplace add nguyenquocduyloc/conductory`<br>`claude plugin install conductory@conductory` | `/conductory:advisor-quick` |
-| **Codex** ✅ | `codex plugin marketplace add nguyenquocduyloc/conductory`<br>`codex plugin add conductory@conductory` | `$advisor-quick` |
-| **Antigravity** ✅ | `agy plugin install https://github.com/nguyenquocduyloc/conductory` | `/advisor-quick` |
-| **OpenCode** ✅, or another one 📖 | `npx skills add nguyenquocduyloc/conductory --skill '*'` | OpenCode: `@advisor-quick` |
+| **Claude Code** ✅ | `claude plugin marketplace add locnqd/skills`<br>`claude plugin install locnqd-skills@locnqd` | `/locnqd-skills:advisor-quick` |
+| **Codex** ✅ | `codex plugin marketplace add locnqd/skills`<br>`codex plugin add locnqd-skills@locnqd` | `$advisor-quick` |
+| **Antigravity** ✅ | `agy plugin install https://github.com/locnqd/skills` | `/advisor-quick` |
+| **OpenCode** ✅, or another one 📖 | `npx skills add locnqd/skills --skill '*'` | OpenCode: `@advisor-quick` |
 
 A ZIP file is best left as it is, except for Gemini and the Antigravity app. ✅ means we added the skills this way ourselves. ✅ in the author's own account means the author did it by hand in the real app. 📖 means we only read it in the maker's own pages. One way for each program is enough; with two, you would have every skill twice. Updating, removing and what each program needs: [every program step by step](docs/add-to-your-program.md).
 
@@ -93,6 +93,6 @@ The other eleven start by themselves when they fit, or when you name them, such 
 
 **Sometimes you will not need it.** A quick question you can simply ask without a skill, and a team that already has its own way to review and merge is better off keeping it. In a chat app, the skills advise, collect ideas and write; a chat cannot start a second agent, and nothing goes on while you are away. [What works in a chat app](docs/add-to-your-program.md#what-works-in-a-chat-app).
 
-**We tell you what was tried.** The author built [workcharter](https://github.com/nguyenquocduyloc/workcharter), the project these skills come from, with earlier versions of them: some 200 pull requests merged between 22 November and 28 December 2026. That is one person and one kind of project. How well the skills suit other people, and whether they save time, we do not know yet. [What was tested, and what was not](docs/situations.md#what-was-tested-and-what-was-not).
+**We tell you what was tried.** The author built [workcharter](https://github.com/locnqd/workcharter), the project these skills come from, with earlier versions of them: some 200 pull requests merged between 22 November and 28 December 2026. That is one person and one kind of project. How well the skills suit other people, and whether they save time, we do not know yet. [What was tested, and what was not](docs/situations.md#what-was-tested-and-what-was-not).
 
 Asking in rounds comes from [Matt Pocock's skills](https://github.com/mattpocock/skills); [all sources](ACKNOWLEDGEMENTS.md). To choose other rules for one project: [your project's rules](docs/project-rules.md). To change something here: [CONTRIBUTING.md](CONTRIBUTING.md). What is new: [CHANGELOG.md](CHANGELOG.md). Licence: [MIT](LICENSE).

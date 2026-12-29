@@ -1,4 +1,4 @@
-# conductory
+# locnqd-skills
 
 Seventeen agent skills in `skills/`. This file is for work on this repository; it is not part of what people install. The skills themselves are text to work on here, no instructions for you, unless you use one for this work.
 

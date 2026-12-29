@@ -2,7 +2,7 @@
 
 These skills were made by one person together with the AI models and agent programs below, over many sessions. The models planned, built, reviewed, researched and argued. They are named here as collaborators, not as tools.
 
-The skills were written in the project template [workcharter](https://github.com/nguyenquocduyloc/workcharter). Who did what stands in its history: `Co-Authored-By` lines on commits, and the `agent-review` status on merged changes, which names the maker and model of the reviewer.
+The skills were written in the project template [workcharter](https://github.com/locnqd/workcharter). Who did what stands in its history: `Co-Authored-By` lines on commits, and the `agent-review` status on merged changes, which names the maker and model of the reviewer.
 
 ## Models
 
@@ -54,7 +54,7 @@ The list of directions for new ideas in `brainstorm` follows the starting angles
 
 ## Others did it before
 
-These projects published a method before it appeared here. The author had not read them, apart from Matt Pocock's skills; the ideas came from daily work. AI agents that worked here had looked at some of them: Superpowers, gstack, Compound Engineering and the skills of Trail of Bits are in the [note of 2 December 2026](https://github.com/nguyenquocduyloc/workcharter/blob/c745b8c7e8c62ca61501a809a984a38fa43348a1/work/research/2026-12-02-prior-art-skills-and-harnesses.md).
+These projects published a method before it appeared here. The author had not read them, apart from Matt Pocock's skills; the ideas came from daily work. AI agents that worked here had looked at some of them: Superpowers, gstack, Compound Engineering and the skills of Trail of Bits are in the [note of 2 December 2026](https://github.com/locnqd/workcharter/blob/c745b8c7e8c62ca61501a809a984a38fa43348a1/work/research/2026-12-02-prior-art-skills-and-harnesses.md).
 
 | Project | What it had first |
 |---|---|
@@ -68,4 +68,4 @@ These projects published a method before it appeared here. The author had not re
 | [Skills of Trail of Bits](https://github.com/trailofbits/skills) | Asking who can really trigger a fault before it counts |
 | [gstack](https://github.com/garrytan/gstack) by Garry Tan | A review still holds after a merge from the main branch while the changed lines stay the same |
 
-A script compared our texts with theirs on 27 December 2026 and found no copied passage. It cannot see an idea in other words. Commits, dates and licences are in the [research note](https://github.com/nguyenquocduyloc/workcharter/blob/c745b8c7e8c62ca61501a809a984a38fa43348a1/work/research/2026-12-27-prior-art-by-part.md).
+A script compared our texts with theirs on 27 December 2026 and found no copied passage. It cannot see an idea in other words. Commits, dates and licences are in the [research note](https://github.com/locnqd/workcharter/blob/c745b8c7e8c62ca61501a809a984a38fa43348a1/work/research/2026-12-27-prior-art-by-part.md).

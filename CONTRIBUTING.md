@@ -1,6 +1,6 @@
 # Changing a skill
 
-Found a fault, or have an idea? [Tell us in a form](https://github.com/nguyenquocduyloc/conductory/issues/new/choose), a few words are enough. Could somebody use the fault to do harm? Then [in private](SECURITY.md). Pull requests come from people we invited, and from their agents.
+Found a fault, or have an idea? [Tell us in a form](https://github.com/locnqd/skills/issues/new/choose), a few words are enough. Could somebody use the fault to do harm? Then [in private](SECURITY.md). Pull requests come from people we invited, and from their agents.
 
 This page describes how a skill in this repository is changed, from the first idea to the pull request, for people and for agents. Thank you for taking the time. For a skill of your own, the [format](https://agentskills.io) is the place to start.
 

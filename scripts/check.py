@@ -158,13 +158,14 @@ def problems():
             yield f"README.md: does not name the skill `{name}`"
     for guide in GUIDES:
         text = (ROOT / guide).read_text(encoding="utf-8")
-        named = set(re.findall(r"`(?:/conductory:|[@$/])([\w-]+)", text)) - {"plugin", "plugins", "conductory"}
-        named |= set(re.findall(r"\bskills/([\w-]+)", text))
+        named = set(re.findall(rf"`(?:/{ours['name']}:|[@$/])([\w-]+)", text)) - {"plugin", "plugins"}
+        # Not the address of this repository, which ends in "skills" too
+        named |= set(re.findall(r"\bskills/([\w-]+)", text.replace(ours["repository"] + "/", "")))
         named |= set(re.findall(r"\bskills remove ([\w-]+)", text))
         named |= set(re.findall(r"`([a-z]+(?:-[a-z]+)+)`", text))
         for table in re.findall(r"^\| (?:You want|Skill|) *\|.*\n\|[-|]+\n((?:\|.*\n)+)", text, re.M):
             named |= {span.split()[0].lstrip("/") for span in re.findall(r"`([^`]+)`", table)}
-        for name in sorted(named - names):
+        for name in sorted(named - names - {ours["name"]}):
             yield f"{guide}: names the skill `{name}`, which is not here"
 
 

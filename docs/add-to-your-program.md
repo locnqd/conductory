@@ -2,22 +2,22 @@
 
 Whichever program you use, you will find the steps here: how to add the skills, start one, update and remove them. Where we found no page that says how, you read that too. The ways without a terminal come first.
 
-So that you know how sure each step is, there are three signs. ✅ stands beside a step that we did ourselves on 28 December 2026, on a Mac. ✅ *in the author's own account* means the author did it by hand that day, in the real app. 📖, or no sign, means that we only read it in the maker's own pages that day. When the author tried the apps, three skills still had their earlier names, and there were 15 in all: `advisor-quick` was advisor-associate, `work-while-away` was grant-authority, and `define-terms` was model-domain. In a terminal, we added the 17 skills of today from the public address. Menus change now and then. If a name is different on your screen, the nearest one is usually right.
+So that you know how sure each step is, there are three signs. ✅ stands beside a step that we did ourselves on 28 December 2026, on a Mac. ✅ *in the author's own account* means the author did it by hand that day, in the real app. 📖, or no sign, means that we only read it in the maker's own pages that day. When the author tried the apps, the plugin had another name than today, three skills still had their earlier names, and there were 15 in all: `advisor-quick` was advisor-associate, `work-while-away` was grant-authority, and `define-terms` was model-domain. In a terminal, we added the 17 skills of today from the public address. The plugin got its name of today on 29 December: with it we added, updated and removed the skills again in a terminal and started one in Claude Code, but have not tried the apps yet. Menus change now and then. If a name is different on your screen, the nearest one is usually right.
 
 ## Without a terminal
 
 Two ZIP files are ready for you, and which one fits depends on your program:
 
-- **Claude, Antigravity and ChatGPT with Skills** take [the main one](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/main.zip), `conductory-main.zip`, with everything in it.
-- **Gemini, and ChatGPT where you can only add a plugin,** take [the one for chat apps](https://github.com/nguyenquocduyloc/conductory/archive/refs/heads/apps.zip), `conductory-apps.zip`. [Why there are two](#why-there-is-a-version-for-chat-apps).
+- **Claude, Antigravity and ChatGPT with Skills** take [the main one](https://github.com/locnqd/skills/archive/refs/heads/main.zip), `skills-main.zip`, with everything in it.
+- **Gemini, and ChatGPT where you can only add a plugin,** take [the one for chat apps](https://github.com/locnqd/skills/archive/refs/heads/apps.zip), `skills-apps.zip`. [Why there are two](#why-there-is-a-version-for-chat-apps).
 
 Safari may unpack a ZIP file by itself. Where you need it as it is, you can download it with another browser, or first switch off "Open safe files after downloading" in Safari's settings.
 
 ### Claude, app or web
 
 1. Open **Plugins** in the side bar. If you see **Customize** there, open that, then **Plugins**.
-2. Choose **Add**, then **Add marketplace**, and type `nguyenquocduyloc/conductory`.
-3. Open **conductory** in the list and choose **Add**.
+2. Choose **Add**, then **Add marketplace**, and type `locnqd/skills`.
+3. Open **locnqd-skills** in the list and choose **Add**.
 
 There is another way, ✅ in the author's own account: **Add**, then **Upload plugin**, and the main ZIP file as it is. That copy does not update itself.
 
@@ -48,8 +48,8 @@ There are two ways, and your account decides which one is yours. Open **Plugins*
 1. Under **Plugins**, choose **Add ZIP file**.
 2. Take the ZIP file for chat apps as it is.
 
-- **Start one:** type `@conductory`, then name the skill in words, such as "use advisor-quick: a notice for my door".
-- **How far tried:** on the plan Free, the author could add a plugin but no skills, and had to name the skill after `@conductory` ✅ in the author's own account. With the main ZIP file as a plugin, ChatGPT did not see `advisor-quick`, `advisor-partner`, `work-while-away` and `progress-report`. The version for chat apps leaves out `work-while-away` and is made to show the other three; we have not confirmed yet that it does.
+- **Start one:** type `@locnqd-skills`, then name the skill in words, such as "use advisor-quick: a notice for my door".
+- **How far tried:** on the plan Free, the author could add a plugin but no skills, and had to name the skill after `@` and the name of the plugin ✅ in the author's own account. With the main ZIP file as a plugin, ChatGPT did not see `advisor-quick`, `advisor-partner`, `work-while-away` and `progress-report`. The version for chat apps leaves out `work-while-away` and is made to show the other three; we have not confirmed yet that it does.
 - **Update:** open the plugin and choose **Upload new version** if you see it, else add the new ZIP file. **Remove:** open the plugin and choose **Uninstall plugin**.
 - **What you need:** the button **Add ZIP file**. If it is not there, your account cannot do it yet. OpenAI says "when the upload option is available" and names no plan. In a company, an administrator decides.
 
@@ -57,7 +57,7 @@ There are two ways, and your account decides which one is yours. Open **Plugins*
 
 Gemini takes one skill at a time and asks for its folder. `advisor-quick`, `brainstorm` and `plan-work` are good ones to begin with.
 
-1. Unpack the ZIP file for chat apps: double-click it on a Mac, or right-click and **Extract all** on Windows. The skills are the folders inside `skills`: the first one would be `conductory-apps/skills/advisor-quick`.
+1. Unpack the ZIP file for chat apps: double-click it on a Mac, or right-click and **Extract all** on Windows. The skills are the folders inside `skills`: the first one would be `skills-apps/skills/advisor-quick`.
 2. In Gemini choose **Customize** in the side bar (perhaps under **More**), then **Skills**.
 3. Choose **Create**, then **Upload**, and pick one folder, such as `advisor-quick`. Look at it and choose **Create**.
 
@@ -73,7 +73,7 @@ Gemini takes one skill at a time and asks for its folder. `advisor-quick`, `brai
 Antigravity also takes one skill at a time.
 
 1. Unpack the main ZIP file.
-2. Open **Plugins**, then **Skills**, choose **+**, and pick one folder inside `skills`, such as `conductory-main/skills/advisor-quick`.
+2. Open **Plugins**, then **Skills**, choose **+**, and pick one folder inside `skills`, such as `skills-main/skills/advisor-quick`.
 
 - **Start one:** type `/` and pick it.
 - **Update and remove:** we found no page that says how.
@@ -92,46 +92,46 @@ It is for Gemini, and for ChatGPT where you can only add a plugin. In the author
 ### Claude Code
 
 ```bash
-claude plugin marketplace add nguyenquocduyloc/conductory
-claude plugin install conductory@conductory
+claude plugin marketplace add locnqd/skills
+claude plugin install locnqd-skills@locnqd
 ```
 
 - **Add** ✅ as above. Inside Claude Code the same works with `/plugin` in place of `claude plugin` 📖.
-- **Start one:** `/conductory:advisor-quick`. We started `/conductory:brainstorm` ✅.
-- **Update** ✅: `claude plugin marketplace update conductory`, then `claude plugin update conductory@conductory`, and start Claude Code again. Or switch on auto-update under `/plugin`, **Marketplaces** 📖.
-- **Remove** ✅: `claude plugin uninstall conductory@conductory`.
+- **Start one:** `/locnqd-skills:advisor-quick`. We started `/locnqd-skills:brainstorm` ✅.
+- **Update** ✅: `claude plugin marketplace update locnqd`, then `claude plugin update locnqd-skills@locnqd`, and start Claude Code again. Or switch on auto-update under `/plugin`, **Marketplaces** 📖.
+- **Remove** ✅: `claude plugin uninstall locnqd-skills@locnqd`.
 
 ### Codex
 
 ```bash
-codex plugin marketplace add nguyenquocduyloc/conductory
-codex plugin add conductory@conductory
+codex plugin marketplace add locnqd/skills
+codex plugin add locnqd-skills@locnqd
 ```
 
 - **Add** ✅ as above.
 - **In the ChatGPT desktop app** the plugin then stands under **Plugins**, and a skill starts with `@` 📖.
 - **Start one:** type `$` and pick it, for example `$advisor-quick`. We started `$brainstorm` ✅, but from a copy that `npx skills` had put there, not from the plugin.
-- **Update** ✅: `codex plugin marketplace upgrade conductory`, then a new session.
-- **Remove** ✅: `codex plugin remove conductory@conductory`.
+- **Update** ✅: `codex plugin marketplace upgrade locnqd`, then a new session.
+- **Remove** ✅: `codex plugin remove locnqd-skills@locnqd`.
 - Codex shows its model the names of the skills, not what they are for 📖. So it helps to name the skill you want.
 - The Codex extension in an editor takes no plugins 📖. The way for any program below works there instead.
 
 ### Antigravity, for the app and `agy`
 
 ```bash
-agy plugin install https://github.com/nguyenquocduyloc/conductory
+agy plugin install https://github.com/locnqd/skills
 ```
 
 - **Add** ✅ as above.
 - **Start one:** `/advisor-quick`. We started `/brainstorm` ✅, from a copy that `npx skills` had put there.
-- **Update** ✅: the same line again. **Remove** ✅: `agy plugin uninstall conductory`.
+- **Update** ✅: the same line again. **Remove** ✅: `agy plugin uninstall locnqd-skills`.
 
 ### Any other program, such as OpenCode or Cursor
 
 This way works in the folder of your project, or in an empty one. It needs Git and [Node.js](https://nodejs.org) 22.20 or newer.
 
 ```bash
-npx skills add nguyenquocduyloc/conductory --skill '*'
+npx skills add locnqd/skills --skill '*'
 ```
 
 It asks which programs you use. Pick yours; for the rest, the suggested answer is fine. Adding all of them ✅ for Claude Code, Codex, Antigravity and OpenCode, for the others 📖.
