@@ -2,7 +2,7 @@
 
 Whichever program you use, you will find the steps here: how to add the skills, start one, update and remove them. Where we found no page that says how, you read that too. The ways without a terminal come first.
 
-So that you know how sure each step is, there are three signs. ✅ stands beside a step that we did ourselves on 28 December 2026, on a Mac. ✅ *in the author's own account* means the author did it by hand that day, in the real app. 📖, or no sign, means that we only read it in the maker's own pages that day. When the author tried the apps, three skills still had their earlier names, and there were 15 in all: `advisor-quick` was advisor-associate, `work-while-away` was grant-authority, and `define-terms` was model-domain. In a terminal, we added the 17 skills of today from the public address. Menus change now and then. If a name is different on your screen, the nearest one is usually right.
+So that you know how sure each step is, there are three signs. ✅ stands beside a step that we did ourselves on 28 December 2026, on a Mac. ✅ *in the author's own account* means the author did it by hand that day, in the real app. 📖, or no sign, means that we only read it in the maker's own pages that day. When the author tried the apps, the plugin had another name than today, three skills still had their earlier names, and there were 15 in all: `advisor-quick` was advisor-associate, `work-while-away` was grant-authority, and `define-terms` was model-domain. In a terminal, we added the 17 skills of today from the public address. The plugin got its name of today on 29 December: with it we added, updated and removed the skills again in a terminal, but have not tried the apps yet. Menus change now and then. If a name is different on your screen, the nearest one is usually right.
 
 ## Without a terminal
 
@@ -49,7 +49,7 @@ There are two ways, and your account decides which one is yours. Open **Plugins*
 2. Take the ZIP file for chat apps as it is.
 
 - **Start one:** type `@locnqd-skills`, then name the skill in words, such as "use advisor-quick: a notice for my door".
-- **How far tried:** on the plan Free, the author could add a plugin but no skills, and had to name the skill after `@locnqd-skills` ✅ in the author's own account. With the main ZIP file as a plugin, ChatGPT did not see `advisor-quick`, `advisor-partner`, `work-while-away` and `progress-report`. The version for chat apps leaves out `work-while-away` and is made to show the other three; we have not confirmed yet that it does.
+- **How far tried:** on the plan Free, the author could add a plugin but no skills, and had to name the skill after `@` and the name of the plugin ✅ in the author's own account. With the main ZIP file as a plugin, ChatGPT did not see `advisor-quick`, `advisor-partner`, `work-while-away` and `progress-report`. The version for chat apps leaves out `work-while-away` and is made to show the other three; we have not confirmed yet that it does.
 - **Update:** open the plugin and choose **Upload new version** if you see it, else add the new ZIP file. **Remove:** open the plugin and choose **Uninstall plugin**.
 - **What you need:** the button **Add ZIP file**. If it is not there, your account cannot do it yet. OpenAI says "when the upload option is available" and names no plan. In a company, an administrator decides.
 
