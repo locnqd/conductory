@@ -6,15 +6,15 @@ The newest version stands on top. Its number is the one in `plugin.json` and `.c
 
 First version. 15 of the 17 skills come from the project template [workcharter](https://github.com/locnqd/workcharter/tree/c745b8c7e8c62ca61501a809a984a38fa43348a1/template/agents/skills), where they were written and used up to its version 0.19.0 and some days after it.
 
-On 28 and 29 December 2026 these skills were public under the name `conductory`. The plugin is now `locnqd-skills` and the repository `locnqd/skills`. If you added them under the old name, please remove that first, then [add the new one](docs/add-to-your-program.md). The old plugin does not turn into the new one, and with both you would have every skill twice.
+On 28 and 29 December 2026 these skills were public under the name `conductory`. The plugin is now `locnqd-skills` and the repository `locnqd/skills`. If you added them under the old name, please remove that first, then [add the new one](docs/add-to-your-program.md). The old address is no longer ours, so nothing should update from there. The old plugin does not turn into the new one, and with both you would have every skill twice.
 
 | You use | To remove the old one |
 |---|---|
 | Claude Code | `claude plugin uninstall conductory@conductory`, then `claude plugin marketplace remove conductory` |
 | Codex | `codex plugin remove conductory@conductory`, then `codex plugin marketplace remove conductory` |
 | Antigravity | `agy plugin uninstall conductory` |
-| `npx skills` | Nothing to remove. Add them once more from the new address, so that updates come from there |
-| An app | Remove the plugin `conductory` in the app |
+| `npx skills` | `npx skills remove advisor-associate model-domain grant-authority`, three early names that you may still have. Then add the skills once more: the others change to the new address by that. For skills added with `-g`, put `-g` behind both lines |
+| An app | Remove the plugin `conductory` in the app. Did you upload single skills? Remove those |
 
 What is different here:
 
