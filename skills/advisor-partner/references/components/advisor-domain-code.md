@@ -4,7 +4,7 @@ checked: 2026-12-30
 ---
 # Domain checklist: code
 
-The level decides what you do with it. `normal`: read it in silence, and ask only what the level allows. `thorough`: ask every open question of the first list. `hardcore` and `extreme`: ask every open question of both lists. Turn each into a question with two to four options for this very work. Leave out what is answered or does not fit, and settle the rest as the level says.
+The level decides what you do with it. `normal`: read it in silence, and ask only what the level allows. `thorough`: ask every open question of the first list. `hardcore` and `extreme` (`advisor-partner` only): ask every open question of both lists. What the user handed back to you, or chose not to take part in, you settle and list instead, in both lists; the choices that always go to the user stay questions. Two or more of these pages are open? The second list only of the one closest to the subject; of the code or design page beside it, only its first question, whether they want to take part. Ask nothing twice in other words, also not what the opening questions or another list already asked. Turn each into a question with two to four options for this very work. Leave out what is answered or does not fit, and settle the rest as the level says.
 
 ## Questions that need no special knowledge
 
@@ -19,7 +19,7 @@ The level decides what you do with it. `normal`: read it in silence, and ask onl
 
 ## Questions for a programmer
 
-**Ask first whether they want these,** once: "Which parts of the code do you want to decide with me?", several answers allowed: none, you settle them / skeleton and flow / data, errors and algorithm / tests, scripts and style. What they leave out, you settle and list in "My own choices". Tools and libraries are not part of this question. Do not ask it when they handed all technical choices back to you.
+**Ask first whether they want these,** once: "Which parts of the code do you want to decide with me?", several answers allowed: none, you settle them / skeleton and flow / data, errors and algorithm / tests, scripts and style. What they leave out, you settle and list in "My own choices", except who may see, change or delete data and the other choices that always go to the user. Tools and libraries are not part of this question. Do not ask it when they handed all technical choices back to you.
 
 - **Skeleton:** which folders, modules and main functions, what each is responsible for, what it hides, and which may call which? What of today's structure stays?
 - **Flow:** what starts it, which step comes after which, what runs at the same time, what waits, and where does it end?
