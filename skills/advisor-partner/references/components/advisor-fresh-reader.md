@@ -4,9 +4,9 @@ checked: 2026-12-25
 ---
 # The fresh reader
 
-One small agent that took no part compares what the user said with what they get. Once is enough: before you hand over a brief, or on the finished work. In eight of nine trial sessions the author's report left out or misstated a choice that stood in the work. Two cheap models found it in a small test.
+One agent that took no part compares what the user said with what they get. Once is enough: before you hand over a brief, or on the finished work. In eight of nine trial sessions the author's report left out or misstated a choice that stood in the work. Two cheap models found it in a small test. No model is prescribed, small or large.
 
-Below `hardcore`, decide yourself whether the work deserves it. From `hardcore` on, ask the user each time. Skip it for small or easily corrected work.
+Decide yourself whether the work deserves it, and skip it for small or easily corrected work. Step 6 of the entry page says when to tell the user. The user can ask for it, or do without it, at any time.
 
 Another company's model only if that company may read this project: "Another company's model" in [ask the user](ask-the-user.md). Give it, without secrets and private data: every question with its options and the full answer, the five choices that only the user makes, and the brief, or the finished work with your report. Its task:
 
