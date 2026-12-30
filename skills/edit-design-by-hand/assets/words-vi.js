@@ -184,5 +184,6 @@ window.editLayerWords = {
  "cantMove": "Ở đây không dời hay đổi cỡ phần này cho đúng được (biến đổi 3D, hoặc một đoạn chữ trong hình vẽ). Hãy ghi điều bạn muốn vào ghi chú.",
  "cantSize": "Phần bị xoay hoặc bị nghiêng thì không đặt cỡ cho đúng được. Hãy ghi điều bạn muốn vào ghi chú.",
  "someHeld": "Những phần này ở đây không dời cho đúng được và đứng yên:",
+ "stayed": "Số cái lặp lại không theo: {n} ({names}). Vì bị xoay, bị nghiêng, bị biến đổi 3D hoặc là chữ trong hình vẽ nên không dời hay đổi cỡ cho đúng được.",
  "unreadStays": "Việc giữ trong trình duyệt không còn khớp với trang, và không cất được bản sao. Nó vẫn nằm nguyên trong trình duyệt; sẽ không có gì ghi đè lên nó."
 };

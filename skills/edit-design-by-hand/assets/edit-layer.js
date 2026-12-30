@@ -63,6 +63,7 @@ const WORDS = {
   cantMove: 'This part cannot be moved or sized exactly here (a 3D transform, or a piece of text in a drawing). Write what you want in the note.',
   cantSize: 'The size of a turned or skewed part cannot be set exactly. Write what you want in the note.',
   someHeld: 'These cannot be moved exactly here and stay where they are:',
+  stayed: 'Repeats that did not follow: {n} ({names}). Turned, skewed, under a 3D transform or drawing text, they cannot be moved or sized exactly.',
   unreadStays: 'Work kept in this browser did not fit the page any more, and no copy could be set aside. It stays in this browser as it was; nothing will be written over it.', changedText: '{name}: its words have changed since',
   unread: 'Work kept in this browser did not fit the page any more. A copy of it has been set aside.', setAside: 'Download the work set aside',
   clash: 'There is other work on this page, from another tab or window. Nothing has been written over it. Which should stay?',
@@ -729,6 +730,15 @@ function covered(v, key, scope) {
   return group.keys.filter((k, i) => k !== key && (scope.mode === 'all' || scope.which.includes(i + 1)));
 }
 
+// The repeats that the reach of `key` names but that cannot take its move or size. Worked out from what
+// is stored, so that the panel and the result still name them after a reload
+function stayed(v, st, key) {
+  const reach = sharedOf(st, key)?.scope, own = editOf(st, v.name, key);
+  if (!reach || !own || !v.el.has(key)) return [];
+  const move = !!(own.dx || own.dy), size = own.w !== undefined || own.h !== undefined;
+  return covered(v, key, reach).filter(other => (move && !takes(v, other, 'dx')) || (size && !takes(v, other, 'w')));
+}
+
 // What each part gets in this view
 const effective = (v, st) => ({
   edits: new Map(Object.entries(st.edits[v.name] || {})),
@@ -976,7 +986,8 @@ function result() {
       const group = v.groupOf.get(e);
       if (group && (shared.scope || shared.wordScope)) {
         const reach = ({ mode, which, say }) => ({ scope: mode, which: mode === 'some' ? which : [], say });
-        p.group = { name: group.name, number: group.keys.indexOf(key) + 1, count: group.keys.length, ...(shared.scope && reach(shared.scope)), ...(shared.wordScope && { words: reach(shared.wordScope) }) };
+        const missed = stayed(v, st, key).map(k => ({ name: nameOf(v, v.el.get(k)), selector: k }));
+        p.group = { name: group.name, number: group.keys.indexOf(key) + 1, count: group.keys.length, ...(shared.scope && reach(shared.scope)), ...(shared.wordScope && { words: reach(shared.wordScope) }), ...(missed.length && { notFollowed: missed }) };
       }
       return p;
     }));
@@ -1631,6 +1642,9 @@ function panel() {
       $[`${kind}Text`].textContent = reach.say ? t('scopeSay', { say: reach.say })
         : t(reach.mode === 'one' ? one : reach.mode === 'all' ? every : some, { n: group.keys.length, list: [...new Set([here, ...reach.which])].sort((a, b) => a - b).join(', ') });
     }
+    const missed = stayed(v, state, sel);
+    $.stayed.hidden = !missed.length;
+    $.stayed.textContent = missed.length ? t('stayed', { n: missed.length, names: missed.map(k => nameOf(v, v.el.get(k))).join(', ') }) : '';
     const held = orderNote?.key === sel ? orderNote : null;
     $.held.hidden = !held;
     if (held) {
@@ -2413,7 +2427,8 @@ function build() {
         button('parent', 'parent', () => { const v = cur(), e = part(); if (e) choose(v.key.get((e.originalPart || e).parentElement), true); }, { glyph: 'parent', className: 'line' }),
         button('duplicate', 'duplicate', duplicate, { glyph: 'duplicate', className: 'line' })),
       ...['scope', 'wordScope'].map(kind => make(`${kind}Row`, 'div', { className: 'bar', hidden: true }, make(`${kind}Text`, 'span', { className: 'small' }),
-        button(`${kind}Again`, 'change', () => { asking = sel; askKind = kind; askBase = alone(kind); render(); }, { className: 'line' })))),
+        button(`${kind}Again`, 'change', () => { asking = sel; askKind = kind; askBase = alone(kind); render(); }, { className: 'line' }))),
+      make('stayed', 'p', { className: 'bad', hidden: true })),
     group('move', make('cant', 'p', { className: 'small', hidden: true }), h('div', { className: 'grid' }, number('x', 'x'), number('y', 'y'), number('w', 'width'), number('h', 'height')),
       h('p', { className: 'small', textContent: t('moved') }), slide('dx', 'dx'), slide('dy', 'dy'),
       button('home', 'home', () => { commit(); setEdit(sel, { dx: 0, dy: 0 }); apply(cur()); tidy(); done(); }, { glyph: 'home', className: 'line' })),

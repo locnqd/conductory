@@ -246,6 +246,21 @@ test('8 two changes for all repeats look the same after a reload', async b => {
   same(await cardBoxes(tab), before, 'loaded into a fresh page');
 });
 
+test('8b repeats that cannot follow are counted and named', async b => {
+  const tab = await b.first();
+  const deep = CARDS[0].replace(/<div data-edit="card-3".*?<\/div>/, '<section>$&</section>');
+  await tab.open(page('stay', deep, { css: CARDS[1].css + '[data-edit=card-2]{transform:rotate(45deg)}section{transform:perspective(200px) rotateY(40deg)}' }));
+  const panel = () => tab.ui(`[...R.querySelectorAll('p')].find(p => p.offsetParent && p.textContent.includes('did not follow'))?.textContent || ''`);
+  const named = async () => partsOf(await tab.result())['card-1'].group.notFollowed?.map(p => p.name);
+  await tab.choose('card-1'); await tab.field('Sideways', 20); await all(tab);
+  ok((await panel()).includes(': 1 (card-3)'), 'one did not move', await panel());
+  await tab.field('Width', 170);
+  ok((await panel()).includes(': 2 (card-2, card-3)'), 'two did not take the size', await panel());
+  ok(String(await named()) === 'card-2,card-3', 'the result names them', await named());
+  await tab.reload(); await tab.choose('card-1');
+  ok((await panel()).includes(': 2') && String(await named()) === 'card-2,card-3', 'also after a reload', await panel());
+});
+
 test('9 resetting a part in one view leaves the other view alone', async b => {
   const tab = await b.first();
   await tab.open(page('nine', ...CARDS));
