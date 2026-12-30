@@ -2,7 +2,7 @@
 
 Load when the objective is how something looks, reads or is used: interfaces, flows, documents, visual identity. It feeds your research and your questions; it never replaces them.
 
-The level decides what you do with it. `normal`: read it in silence, and ask only what the level allows. `thorough`: ask every open question of the first list. `hardcore` and `extreme`: ask every open question of both lists. Turn each into a question with two to four options for this very work. Leave out what is answered or does not fit, and settle the rest as the level says.
+The level decides what you do with it. `normal`: read it in silence, and ask only what the level allows. `thorough`: ask every open question of the first list. `hardcore` and `extreme` (`advisor-partner` only): ask every open question of both lists. What the user handed back to you, or chose not to take part in, you settle and list instead, in both lists; the choices that always go to the user stay questions. Two or more of these pages are open? The second list only of the one closest to the subject; of the code or design page beside it, only its first question, whether they want to take part. Ask nothing twice in other words, also not what the opening questions or another list already asked. Turn each into a question with two to four options for this very work. Leave out what is answered or does not fit, and settle the rest as the level says.
 
 ## Questions that need no special knowledge
 
@@ -18,7 +18,13 @@ The level decides what you do with it. `normal`: read it in silence, and ask onl
 
 ## Questions for a professional
 
-**Ask first how much they want to take part in the design,** once: "Do you want to take part in the design?" The advisor chooses / show me the finished draft / I pick among two or three rough drafts / I decide with you step by step: arrangement, then type and colour, then details. Offer it for a new or largely changed design, not for a small repair. Rough drafts carry the real content and differ in the arrangement, not only in colour.
+**Ask first how much they want to take part in the design,** once: "Do you want to take part in the design?"
+
+- **The advisor chooses,** or **show me the finished draft:** you settle the list below. With the second they see the draft and can change it before it is built further.
+- **I pick among two or three rough drafts:** make them before Confirm, in a scratch folder, nothing of the project touched. Ask from the list below only what the picked one leaves open.
+- **I decide with you step by step:** the whole list, arrangement first, then type and colour, then details.
+
+Offer it for a new or largely changed design, not for a small repair. Rough drafts carry the real content and differ in the arrangement, not only in colour.
 
 - Which screens or pages, how do they lead to each other, and what does each take over from the one before?
 - Which grid, breakpoints and density? What moves, shrinks or disappears on a small screen?

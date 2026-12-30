@@ -2,7 +2,7 @@
 
 Load when the objective is what to build, for whom, or in what order. It feeds your research and your questions; it never replaces them.
 
-The level decides what you do with it. `normal`: read it in silence, and ask only what the level allows. `thorough`: ask every open question of the first list. `hardcore` and `extreme`: ask every open question of both lists. Turn each into a question with two to four options for this very work. Leave out what is answered or does not fit, and settle the rest as the level says.
+The level decides what you do with it. `normal`: read it in silence, and ask only what the level allows. `thorough`: ask every open question of the first list. `hardcore` and `extreme` (`advisor-partner` only): ask every open question of both lists. What the user handed back to you, or chose not to take part in, you settle and list instead, in both lists; the choices that always go to the user stay questions. Two or more of these pages are open? The second list only of the one closest to the subject; of the code or design page beside it, only its first question, whether they want to take part. Ask nothing twice in other words, also not what the opening questions or another list already asked. Turn each into a question with two to four options for this very work. Leave out what is answered or does not fit, and settle the rest as the level says.
 
 ## Questions that need no special knowledge
 

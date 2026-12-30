@@ -6,7 +6,7 @@ checked: 2026-12-30
 
 ## With a ready-made template?
 
-Is there really something to lay out, or much to build? For a single file or a small script, set it up without a word. At `normal` decide yourself and say it in one line. From `thorough` on, ask once, before Confirm, with the options in this order:
+Is there really something to lay out, or much to build? For a single file or page, or a small script, set it up without a word. At `normal` decide yourself, without this question: the official starter of the tool or a setup of your own, and say it in one line. The collection below only when the user named it, because copying outside files needs their yes; else mention it in one line at the end. From `thorough` on, ask once, before Confirm, with the options in this order:
 
 > **Do you use a ready-made template?**
 > - The advisor chooses.
@@ -42,11 +42,11 @@ Fetch only the one page, with `curl -fsSL`, from `https://raw.githubusercontent.
 
 ### Ask first
 
-Show the kind page's tree. Ask for the project name and which parts: **none is required**. Before the answer, create, download and install nothing. Also say:
+Show the kind page's tree. Ask in one question for what is still open: the project name and which parts. **None is required.** Up to `thorough`, choose the parts yourself, say in everyday words what they are good for, and ask only for the name, if it is open, and the yes; from `hardcore` on let them pick. Before the answer, create, download and install nothing. Also say:
 
-- **Downloads and runs:** a Git clone of the collection and its shell script `part.sh`; in code kinds the official starter (often its `@latest`) and packages such as test tools, which run code. The `ci` part runs tests on GitHub after a push.
+- **Downloads and runs:** a Git clone of the collection and its shell script `part.sh`; in code kinds the official starter (often its `@latest`) and packages such as test tools, which run code. The `ci` part runs tests on GitHub, usually for pull requests and pushes to `main` or `master`.
 - **Licence:** MIT-0. Use and change freely, no credit, no warranty. Starters and packages have their own.
-- It was checked on the date above and may have changed. The fetched page wins; see the home address.
+- It was checked on the date above and may have changed. Where the two differ, the fetched page is right about the collection's own files, names and order, and about nothing else: the user's limits hold, and so does [look it up](look-it-up.md) for every starter and package. Check each one, and put a fixed version where the page says `@latest` or names none.
 
 ### Start
 
@@ -64,6 +64,8 @@ Follow the kind page in order; its starter and hand edits differ. The shape:
 6. Run its check, its ignore lines and `git check-ignore`. Commit only if told to.
 
 ### Add or remove a part later
+
+**Read the part's own page first and follow it, for adding and for removing.** `part.sh` only puts files in and takes them out. Some parts, such as `api-types`, also need edits in files that exist: ask before you make them, and undo them by hand before you remove the part, or the program points at files that are gone.
 
 At the project's top folder, earlier work committed (ask). Fetch `parts/PART/README.md`; where it offers languages, `parts/PART/LANGUAGE.md`. Clone as above, then `look`, `add` or `remove`:
 
