@@ -58,7 +58,7 @@ const WORDS = {
   refused: 'Not loaded, nothing changed: {reason}', badJson: 'this is not a result of this tool', otherPage: 'it belongs to another page',
   missing: '{name}: the part is no longer there', inexact: '{name}: its place or size cannot be set exactly here', wordsHere: '{name}: its words cannot be changed here',
   looksOther: '{view}, {name}: the result has {theirs}, this page shows {mine}', more: '… and {n} more differences',
-  seenOther: '{view}, {name}: not as it was when this was saved ({what})', seenPlace: 'place or size', seenColor: 'colour', seenLetters: 'letters', seenFrame: 'border', seenShown: 'visibility',
+  seenOther: '{view}, {name}: not as it was when this was saved ({what})', seenPlace: 'place', seenSize: 'size', seenLooks: 'looks', seenCount: '{view}: the work was saved with {theirs} marked parts, this page has {mine}',
   sizeHeld: 'The page does not let this part be {asked}; it is {real}.', tooMany: 'There is no room for more here: a result holds no more than 200 comment blocks and 500 copies.',
   oldVersion: 'it was made by an older version of this tool and cannot be loaded', byHand: 'The file was changed by hand: only its "work" is read, not the rest',
   differs: 'This work does not match this page. Nothing has been changed.', differsKept: 'Work kept in this browser does not match this page. Nothing has been loaded or written over.', diffRev: 'Version of the page (rev): {theirs} in the work, {mine} here',
@@ -531,29 +531,39 @@ function prepare(v, frame) {
   v.win.addEventListener('scroll', () => draw());
 }
 
-// What a person sees of a part and costs little to read, each kind as four letters
-const LOOKED = [['seenColor', ['color', 'backgroundColor', 'fill', 'stroke']], ['seenLetters', ['fontSize', 'fontWeight', 'fontFamily']],
-  ['seenFrame', ['borderStyle', 'borderColor', 'borderRadius']], ['seenShown', ['visibility', 'opacity']]];
+// What a person sees of a part and costs little to read, as four letters
+const LOOKED = ['color', 'backgroundColor', 'fill', 'stroke', 'fontSize', 'fontWeight', 'fontFamily', 'borderStyle', 'borderColor', 'borderRadius', 'visibility', 'opacity'];
 function lookOf(v, e) {
   const css = v.win.getComputedStyle(e);
-  return LOOKED.map(([, names]) => hashOf(names.map(n => css[n]).join('|')).slice(0, 4)).join('');
+  return hashOf(LOOKED.map(n => css[n]).join('|')).slice(0, 4);
 }
-// Of the marked parts and those to keep: where each lay, how large, and how it looked, all untouched
+// The marked parts and those to keep, in page order. No names: the same page gives the same list
+function watched(v, st) {
+  const keep = new Set(Object.keys(st.shared).filter(k => st.shared[k].keep));
+  return [...v.base.keys()].filter(e => !e.originalPart && v.key.has(e) && (e.matches(MARKS) || keep.has(v.key.get(e))));
+}
+// Each as it lay untouched, in whole pixels, and its looks, left out where they are those of the part before
 function untouched(v, st) {
-  const keep = Object.keys(st.shared).filter(k => st.shared[k].keep).map(k => v.el.get(k)).filter(e => e && !e.originalPart);
-  return Object.fromEntries([...new Set([...v.doc.querySelectorAll(MARKS), ...keep])].filter(e => v.base.has(e) && !e.originalPart && v.key.has(e))
-    .map(e => [v.key.get(e), [...Object.values(rounded(v.base.get(e))), v.looks.get(e)]]));
+  let last;
+  return watched(v, st).map(e => {
+    const look = v.looks.get(e), box = Object.values(v.base.get(e)).slice(0, 4).map(Math.round);
+    const out = look === last ? box : [...box, look];
+    last = look;
+    return out.join();
+  }).join(';');
 }
 // What of the untouched page is not as it was when the work was saved. 1 px is left to another zoom
-function otherThanSeen(v, seen) {
-  if (!isObj(seen)) return [];
-  return Object.entries(seen).flatMap(([key, was]) => {
-    const e = v.el.get(key), name = e ? nameOf(v, e) : key.slice(0, 60);
-    if (!e || !v.base.has(e) || !Array.isArray(was)) return [t('seenOther', { view: viewName(v.name), name, what: t('seenPlace') })];
-    const box = Object.values(rounded(v.base.get(e))), looks = String(was[4]), now = v.looks.get(e);
-    const what = [...(box.some((n, i) => !(Math.abs(n - was[i]) <= 1.01)) ? ['seenPlace'] : []),
-      ...LOOKED.filter((k, i) => looks.slice(4 * i, 4 * i + 4) !== now.slice(4 * i, 4 * i + 4)).map(([k]) => k)];
-    return what.length ? [t('seenOther', { view: viewName(v.name), name, what: what.map(k => t(k)).join(', ') })] : [];
+function otherThanSeen(v, st, seen) {
+  if (typeof seen !== 'string') return [];
+  const parts = watched(v, st), list = seen ? seen.split(';') : [], view = viewName(v.name);
+  if (parts.length !== list.length) return [t('seenCount', { view, theirs: list.length, mine: parts.length })];
+  let look;
+  return parts.flatMap((e, i) => {
+    const was = list[i].split(','), box = Object.values(rounded(v.base.get(e))).map(Math.round);
+    const off = from => !(Math.abs(box[from] - was[from]) <= 1 && Math.abs(box[from + 1] - was[from + 1]) <= 1);
+    look = was[4] ?? look;
+    const what = [...(off(0) ? ['seenPlace'] : []), ...(off(2) ? ['seenSize'] : []), ...(look !== v.looks.get(e) ? ['seenLooks'] : [])];
+    return what.length ? [t('seenOther', { view, name: nameOf(v, e), what: what.map(k => t(k)).join(', ') })] : [];
   });
 }
 
@@ -1225,8 +1235,6 @@ function inspect(r, spare) {
     need(isObj(size) && num(size.width) && num(size.height));
     if (size.width !== v.width || size.height !== v.height) differs.push(t('diffView', { view: viewName(name), theirs: `${size.width} × ${size.height}`, mine: `${v.width} × ${v.height}` }));
   }
-  const moved = Object.keys(work.views).flatMap(name => otherThanSeen(at(name), isObj(work.seen) && work.seen[name]));
-  differs.push(...moved.slice(0, 4), ...(moved.length > 4 ? [t('more', { n: moved.length - 4 })] : []));
   // A tablet view that was only switched on here, and holds nothing, is not missed
   for (const v of Object.values(views)) if (!Object.hasOwn(work.views, v.name) && !(v.added && !viewWork(state, v.name))) differs.push(t('diffGone', { view: viewName(v.name) }));
 
@@ -1313,6 +1321,8 @@ function inspect(r, spare) {
       if (can && ((moves && !can.move) || (sizes && !can.size))) lost.push(`${viewName(name)}, ${t('inexact', { name: nameOf(v, e) })}`);
     }
   }
+  const moved = Object.keys(work.views).flatMap(name => otherThanSeen(at(name), st, isObj(work.seen) && work.seen[name]));
+  differs.push(...moved.slice(0, 4), ...(moved.length > 4 ? [t('more', { n: moved.length - 4 })] : []));
   // Words that the page does not take, also inside copies, are not part of what is taken
   for (const name of Object.keys(work.views)) {
     const v = at(name);

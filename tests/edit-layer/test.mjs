@@ -775,7 +775,7 @@ test('R4-3 a part to keep that now looks different is asked about', async b => {
   await tab.choose('buy'); await keep(tab);
   await tab.reload(); await quiet(tab, 'unchanged');
   css('#00c'); await tab.reload();
-  ok(await tab.has('Take the other') && /buy.*colour/.test(await alertText(tab)), 'taken in silence', await alertText(tab));
+  ok(await tab.has('Take the other') && /buy.*looks/.test(await alertText(tab)), 'taken in silence', await alertText(tab));
 });
 
 test('R4-none the same page asks nothing, whatever the window, the zoom, a late picture or a scroll bar', async b => {
