@@ -60,6 +60,16 @@ These five always go to the user, each in its own question: who can see or chang
 7. **Do it,** or write the brief: [deliver](references/components/advisor-deliver.md).
 8. **Finish.** Compare the result with every wish and answer. The fresh reader does it too, if you chose one in step 6. Then report as "Your last message" in the project's `AGENTS.md` (optional integration: project-rules) says. Without it, up to five lines: result, what they must do, what is uncertain, checked, decided by you.
 
+## When the goal changes
+
+In any round, before or after the yes: does an answer or a new wish change what is being made, not only a detail of it? Then the old plan and its yes no longer fit.
+
+1. Say in one line what changed. Stop the parts that it touches, keep what is done.
+2. Open this skill again: in a long talk its text gets lost.
+3. Begin [a new plan](references/components/advisor-plan.md). Take over what still holds, and do not ask it again.
+4. Go on from step 2 with what the new goal opens: the opening questions and limits that it makes new. Was the old request small and clear? Judge that anew.
+5. Go through step 6 again before you build it. A yes to a limit covers only what it named. Work that was handed over, technical choices handed back to you, and "no more questions" hold on, as their own rules say.
+
 ## When this comes up, open
 
 | When | Open |

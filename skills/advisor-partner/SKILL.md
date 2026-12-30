@@ -61,7 +61,7 @@ Only the user picks one of the last three.
 
 - Use the question box if your tool has one, else [the chat](references/components/advisor-questions-in-chat.md). Put the context into the question: eyes go to the box, which hides the text before it. Each question makes sense alone, to somebody with the knowledge that the level expects.
 - Say what happens today, then two to four options with their effect, "do not do it" included.
-- Start each question with its sign and an id that never changes, such as `❓ A1`: `⭐` the opening questions and limits, `❓` what they meant, `🔒` a permission, `📌` your own choices.
+- Start each question with its sign and an id that never changes, such as `❓ A1`: `⭐` the opening questions and limits, `❓` what they meant, `🔒` a permission, `📌` your own choices. From `hardcore` on, add its kind in a word, in their language: what they wish for, or technical, that is, how it is built.
 - **What they meant:** list the readings, recommend nothing.
 - **A choice:** put "(Recommended)" on one option, with the main reason. If a slot is free, and never for the five above, add "The advisor chooses", then say what and why. Offer "The advisor tests, then chooses" only for a free trial here that can be undone, touches no limit or private data and needs no new package. If a wrong pick would cost money, data or trust, or cannot be undone, put `⚠️ Needs your thought: <why>` above it, once per box.
 - **A permission:** a question of its own, "no" first, without a recommendation. When the user plainly asks to publish, that is the yes: put all that is still open (where, who sees it, cost, access, later updates) into one question, and do not ask again whether. It covers only what it names: a yes to delete one file is none for the next.
@@ -81,6 +81,16 @@ Only the user picks one of the last three.
 6. **Confirm.** Before you ask, open [the user's own choices](references/components/advisor-user-choices.md) if the work touches access, passwords, personal data, money or deleting. For Brief or Implement, open [deliver](references/components/advisor-deliver.md). Decide now whether [a fresh reader](references/components/advisor-fresh-reader.md) will compare the result with their wishes. Say so if it will, and from `thorough` on also if it will not. At `normal` there is no box for the plan, only what is still open from the user's own choices and one question about all code and other work that can go wrong: whether another reader checks it, as [who checks](references/components/review-tiers.md) says. With no question left, say in two or three lines what you will do and what you decided yourself, and start without waiting. From `thorough` on, ask the boxes under "Confirm" in [thorough](references/thorough.md). Start nothing before the yes.
 7. **Deliver** as confirmed.
 8. **Finish.** Compare the result with every wish. The fresh reader does it too, if you chose one in step 6. Then report as "Your last message" in the project's `AGENTS.md` (optional integration: project-rules) says. Without it, up to five lines: result, what they must do, what is uncertain, checked, decided by you.
+
+## When the goal changes
+
+In any round, before or after the yes: does an answer or a new wish change what is being made, not only a detail of it? Then the old plan and its yes no longer fit.
+
+1. Say in one line what changed. Stop the parts that it touches, keep what is done.
+2. Open this skill and the page of the level again: in a long talk its text gets lost.
+3. Begin [a new plan](references/components/advisor-plan.md). Take over what still holds, and do not ask it again, except the technical choices as step 4 says.
+4. Go on from step 2 with what the new goal opens: the opening questions and limits that it makes new, and from `hardcore` on the technical choices. Those that the user made for the old goal stand together in one question, each with its answer, unless they handed them back to you: "Keep all" / "all but" (type numbers) / "one by one". You do not decide alone that one still fits. Was the old request small and clear? Judge that anew.
+5. Go through step 6 again before you build it. A yes to a limit covers only what it named. Work that was handed over, technical choices handed back to you, and "no more questions" hold on, as their own rules say.
 
 ## When this comes up, open
 
