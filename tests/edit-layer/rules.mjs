@@ -9,6 +9,8 @@
 // below its top. No box inside the page is scrolled. A part that
 // nobody moved says 0 for its own move. A view does not keep a part chosen that it does not show.
 // Making, moving or removing a duplicate changes no box, look or state of any element of the page itself.
+// A change of words, letters, colour, ground or width gives the same duplicate before it or after it, and a
+// change of a part inside is in the duplicate as in the source.
 // New words in a duplicate give it the size that its source has with the same words, and no size is kept for it.
 // "In front" and "Behind" make no duplicate and no part disappear under ground that is no part.
 // Acts begin on a scrolled page now and then; a drag leaves the scroll alone and the part follows the pointer.
@@ -316,10 +318,10 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
       const had = await tab.ev(`${IN} return JSON.stringify([...d.querySelectorAll('[data-edit-copy]')].map(c => c.dataset.editCopy)); })()`);
       // A copy is refused only for what in it is placed against the window or against a box outside it, and for
       // words that run over more than one line of a text: they have no box
-      const outward = await tab.ev(`${IN} const e = d.querySelector('[data-edit="${name}"]');
+      const outward = () => tab.ev(`${IN} const e = d.querySelector('[data-edit="${name}"]');
         return w.getComputedStyle(e).display === 'inline' && (e.getClientRects().length > 1 || e.children.length > 0) || [...e.querySelectorAll('*')].some(x => { const p = w.getComputedStyle(x).position; return p === 'fixed' || p === 'absolute' && !e.contains(x.offsetParent); }); })()`);
       // ... and for words that a table cell holds below its top: a block has no such place for them
-      const centred = await tab.ev(`${IN} const e = d.querySelector('[data-edit="${name}"]'), css = w.getComputedStyle(e), words = d.createRange(); words.selectNodeContents(e);
+      const centred = () => tab.ev(`${IN} const e = d.querySelector('[data-edit="${name}"]'), css = w.getComputedStyle(e), words = d.createRange(); words.selectNodeContents(e);
         const first = words.getClientRects()[0]; return css.display === 'table-cell' && !!first && first.top - e.getBoundingClientRect().top > parseFloat(css.paddingTop) + parseFloat(css.borderTopWidth) + 4; })()`);
       const whole = await itself(tab);
       const unchanged = async what => { const now2 = await itself(tab), i = whole.findIndex((x, j) => x !== now2[j]); if (i >= 0 || now2.length !== whole.length) fail('l', `${what} the duplicate of ${name} changed the page: ${whole[i]} to ${now2[i]}`); };
@@ -327,11 +329,11 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
       await unchanged('making');
       const after = await measure(tab), why = await ui(tab, `R.querySelector('.hand').textContent`);
       const made = await tab.ev(`${IN} return [...d.querySelectorAll('[data-edit-copy]')].some(c => !${had}.includes(c.dataset.editCopy)); })()`);
-      if (!made && /Not duplicated/.test(why) && !outward && !centred && target.box[2] && target.box[3]) fail('k', `${name} is not duplicated`);
+      if (!made && /Not duplicated/.test(why) && !await outward() && !await centred() && target.box[2] && target.box[3]) fail('k', `${name} is not duplicated`);
       if (after.copies.length > now.copies.length) {
         const unlike = await tab.ev(`${IN} w.scrollTo(0, 0);
           const inside = e => { const o = e.getBoundingClientRect(), range = d.createRange(); range.selectNodeContents(e);
-            return [o.width, o.height, ...[...e.querySelectorAll('*')].map(x => x.getBoundingClientRect()).concat([...range.getClientRects()]).flatMap(r => [r.x - o.x, r.y - o.y, r.width, r.height])]; };
+            return [o.width, o.height, ...[...e.querySelectorAll('*')].map(x => x.getBoundingClientRect()).concat([...range.getClientRects()].filter(r => r.width)).flatMap(r => [r.x - o.x, r.y - o.y, r.width, r.height])]; };
           const copy = [...d.querySelectorAll('[data-edit-copy]')].find(c => !${had}.includes(c.dataset.editCopy));
           // What was duplicated inside the source is made again inside the duplicate
           [...copy.querySelectorAll('*')].filter(x => x.beside).forEach(x => x.remove());
@@ -345,7 +347,7 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
         if (others.length) fail('b', `duplicating ${name} moved: ${others.slice(0, 3).map(p => `${p.name || p.k} ${p.box} to ${after.parts[at(p)].box}`).join('; ')}`);
       }
       // One more thing done with the new duplicate, which is chosen
-      const then = made ? d.int(0, 2) : -1;
+      const then = made ? d.int(0, 3) : -1;
       if (then === 0 && target.words) {
         const words = d.pick(['No', 'Much longer words than before, far more than fit', 'Two\nlines']);
         const size = which => tab.ev(`${IN} w.scrollTo(0, 0); const e = ${which}, r = e.getBoundingClientRect(); return [r.width, r.height]; })()`);
@@ -391,6 +393,49 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
           if (JSON.stringify(await edits(tab)) !== kept) await undo();
           if (!onCopy) break;
         }
+      }
+      else if (then === 3) {
+        // The same change before and after duplicating, and a change of a part inside
+        await undo();
+        const inner = marked.filter(p => p.up.includes(target.k)), on = inner.length && d.chance(0.4) ? d.pick(inner) : target;
+        const what = d.pick([...(on.words ? ['words'] : []), 'letters', 'colour', 'ground', ...(on === target ? ['width'] : [])]);
+        const words = d.pick(['No', 'Much longer words than before, far more than fit', 'Two\nlines']), letters = d.pick([9, 24, 34]), by = d.pick([-20, 40]);
+        const change = async () => {
+          if (what === 'words') return type(tab, 'Words', words);
+          if (what === 'letters') return type(tab, 'Letter size', letters);
+          if (what === 'width') { const shown = await field(tab, 'Width'); return shown !== null && type(tab, 'Width', Math.max(20, Math.round(+shown + by))); }
+          return tab.ui(`(() => { const i = [...R.querySelectorAll('input[type=color]')].filter(x => x.offsetParent)[${what === 'colour' ? 0 : 1}]; if (!i) return false; i.value = '#7c2d12'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+        };
+        const made2 = `[...d.querySelectorAll('[data-edit-copy]')].find(c => !${had}.includes(c.dataset.editCopy))`;
+        const picture = () => tab.ev(`${IN} w.scrollTo(0, 0); const root = ${made2}; if (!root) return null; const o = root.getBoundingClientRect(), range = d.createRange(); range.selectNodeContents(root);
+          const all = [root, ...root.querySelectorAll('*')];
+          return { boxes: [o.width, o.height, ...[...all.slice(1).map(x => x.getBoundingClientRect()), ...[...range.getClientRects()].filter(r => r.width)].flatMap(r => [r.x - o.x, r.y - o.y, r.width, r.height])],
+            looks: all.map(x => { const c = w.getComputedStyle(x); return [c.color, c.backgroundColor, c.backgroundImage, c.fontSize, c.lineHeight, c.fontWeight, c.whiteSpace, c.borderStyle, c.borderColor].join(); }) }; })()`);
+        const start = JSON.stringify(await edits(tab)), restore = async () => { for (let i = 0; i < 8 && JSON.stringify(await edits(tab)) !== start; i++) await undo(); };
+        await choose(tab, on.name);
+        log.push(`${what} of ${on.name}, then duplicate ${name}`);
+        if (await change()) {
+          await answer(tab); await choose(tab, name);
+          if (await tab.has('Duplicate')) {
+            const hard = await outward() || await centred();
+            await tab.press('Duplicate');
+            const before = await picture();
+            if (!before && !hard) fail('p', `after the ${what} of ${on.name}, ${name} is not duplicated`);
+            await restore();
+            if (before && on === target) {
+              await choose(tab, name); await tab.press('Duplicate');
+              log.push(`duplicate ${name}, then ${what} of the duplicate`);
+              if (await picture() && await change()) {
+                await answer(tab);
+                const after = await picture();
+                if (before.looks.join(';') !== after.looks.join(';') || before.boxes.length !== after.boxes.length || before.boxes.some((n, i) => Math.abs(n - after.boxes[i]) > 1.2))
+                  fail('p', `the ${what} of ${name} gives ${JSON.stringify(before).slice(0, 200)} before duplicating and ${JSON.stringify(after).slice(0, 200)} after`);
+                tally.both = (tally.both || 0) + 1;
+              }
+            }
+          }
+        }
+        await restore();
       }
       else if (then === 1) {
         await type(tab, 'Sideways', d.int(-40, 60)); await answer(tab); await unchanged('moving');

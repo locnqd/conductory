@@ -1614,6 +1614,105 @@ for (const seed of [1, 2, 3]) {
   });
 }
 
+/* ---------- a duplicate is its source with its own changes ---------- */
+
+const VARIED = `<main style="width:520px"><h1 data-edit="title">Fresh bread daily</h1><p data-edit="lead">Baked in the night, sold from seven, gone by noon.</p>
+<button data-edit="button">Order now</button><p><span data-edit="badge">Badge</span> and <a data-edit="link" href="#">a link</a></p>
+<div style="display:flex"><span data-edit="chip">All</span></div><div data-edit="card"><h3 data-edit="name">Loaf</h3><p data-edit="about">Rye and <em>salt</em></p></div></main>`;
+const VARIED_CSS = 'body{font:16px/1.4 sans-serif;padding:20px 40px 900px}h1{font-size:2em;margin:0 0 10px}h3{margin:0 0 4px}button{font:inherit;background:#333;color:#fff;border:0;padding:6px 14px}'
+  + '[data-edit=badge]{background:#fef08a;padding:2px 6px}[data-edit=chip]{background:#ddd;padding:4px 10px}[data-edit=card]{width:220px;background:#eee;padding:10px}';
+const paint = (tab, nth, value) => tab.ui(`(() => { const i = [...R.querySelectorAll('input[type=color]')].filter(x => x.offsetParent)[${nth}]; i.value = '${value}'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+const CHANGES = {
+  nothing: async () => {},
+  words: (tab, name) => tab.field('Words', `New words for the ${name}, a good many of them so that they wrap`),
+  lines: async (tab, name) => { await tab.field('Words', `two\n${name}`); await tab.field('Letter size', 42); },
+  letters: tab => tab.field('Letter size', 34),
+  colour: tab => paint(tab, 0, '#7c2d12'),
+  ground: tab => paint(tab, 1, '#99ccff'),
+  size: tab => tab.field('Width', 300),
+};
+// All of a duplicate that can be seen, but not where it lies
+const picture = tab => tab.frame(`(() => { const root = d.querySelector('[data-edit-copy]'); if (!root) return null;
+  const o = root.getBoundingClientRect(), range = d.createRange(); range.selectNodeContents(root);
+  const all = [root, ...root.querySelectorAll('*')], place = /^(position|top|left|right|bottom|inset|translate|margin|z-index|perspective-origin|transform-origin)/;
+  return { boxes: [[o.width, o.height], ...[...all.slice(1).map(x => x.getBoundingClientRect()), ...[...range.getClientRects()].filter(r => r.width)].map(r => [r.x - o.x, r.y - o.y, r.width, r.height])],
+    css: all.map((x, i) => { const c = w.getComputedStyle(x); return [...c].filter(n => !(i === 0 && place.test(n))).map(n => n + ':' + c.getPropertyValue(n)).join(';'); }) }; })()`);
+const differs = (a, b) => !a || !b ? ['no duplicate', !!a, !!b] : a.css.flatMap((x, i) => { const y = new Set((b.css[i] || '').split(';')); return x.split(';').filter(n => !y.has(n)); })
+  .concat(a.boxes.length !== b.boxes.length || a.boxes.some((box, i) => box.some((n, j) => Math.abs(n - b.boxes[i][j]) > 0.6)) ? [a.boxes, b.boxes] : []).slice(0, 6);
+
+for (const [part, names] of Object.entries({ text: ['title', 'lead', 'button'], line: ['badge', 'link', 'chip'], card: ['card'] })) {
+  test(`L-1 a duplicate looks the same whether its changes came before it or after: ${part}`, async b => {
+    const tab = await b.first(), wrong = [];
+    for (const name of names) for (const [change, act] of Object.entries(CHANGES)) {
+      if ((name === 'card' && (change === 'words' || change === 'lines'))) continue;
+      const pictures = [];
+      for (const first of [true, false]) {
+        await tab.open(page(`both-${name}-${change}-${first}`, VARIED, { css: VARIED_CSS }));
+        await tab.choose(name);
+        if (first) await act(tab, name);
+        // An inline part whose words now stand on several lines cannot be copied as it stands: refused, and said
+        const broken = first && await inFrame(tab, `const e = d.querySelector('[data-edit=${name}]'); return w.getComputedStyle(e).display === 'inline' && e.getClientRects().length > 1`);
+        await tab.press('Duplicate');
+        if (broken) { ok(!await copiesIn(tab) && (await said(tab)).includes('Not duplicated'), 'refused and said', [name, change]); break; }
+        if (!first && await copiesIn(tab)) await act(tab, name);
+        pictures.push(await picture(tab));
+      }
+      if (!pictures.length) continue;
+      const off = differs(...pictures);
+      if (off.length) wrong.push([name, change, off]);
+    }
+    ok(!wrong.length, 'both ways round', wrong);
+  });
+}
+
+test('L-2 a duplicate of a card takes the changes of what is in it, as tall as they make it', async b => {
+  const tab = await b.first(), wrong = [];
+  const boxes = selector => inFrame(tab, `const root = d.querySelector('${selector}'); if (!root) return null; const o = root.getBoundingClientRect();
+    return [root, ...root.querySelectorAll('*')].map(x => { const r = x.getBoundingClientRect(), c = w.getComputedStyle(x); return [r.x - o.x, r.y - o.y, r.width, r.height, parseFloat(c.fontSize), c.color === 'rgb(124, 45, 18)' ? 1 : 0]; })`);
+  for (const change of ['words', 'letters', 'colour', 'size']) {
+    await tab.open(page(`inner-${change}`, VARIED, { css: VARIED_CSS }));
+    await tab.choose('name'); await CHANGES[change](tab, 'name');
+    await tab.choose('card'); await tab.press('Duplicate');
+    const copy = await boxes('[data-edit-copy]'), source = await boxes('[data-edit=card]');
+    if (!copy || copy.some((box, i) => box.some((n, j) => Math.abs(n - source[i][j]) > 0.6))) wrong.push([change, copy, source]);
+  }
+  ok(!wrong.length, 'as its source', wrong);
+});
+
+test('L-3 Behind with nothing left to do says so and is no step, and the drawing tools keep their cross', async b => {
+  const tab = await b.first();
+  const order = () => inFrame(tab, `return [...d.querySelectorAll('[data-edit-copy]')].map(e => e.getAttribute('data-edit-copy') + ':' + w.getComputedStyle(e).zIndex)`);
+  const css = 'body{padding:30px 30px 500px}[data-edit=ground]{width:400px;height:200px;background:#cde}[data-edit=card]{width:200px;height:60px;background:#fff}';
+  await tab.open(page('again', '<div data-edit="ground"></div><div data-edit="card">Card</div>', { css }));
+  for (const id of [1, 2]) { await tab.choose('card'); await tab.press('Duplicate'); await tab.field('Sideways', 10 * id); await tab.field('Up/down', -150 + 10 * id); }
+  await tab.ui(`([...R.querySelectorAll('aside.left li button')].filter(b => b.textContent.startsWith('copy')).at(-1).click(), 1)`); await sleep(80);
+  const start = await order();
+  await tab.press('Behind');
+  const once = await order();
+  ok(String(once) !== String(start), 'it went behind the other duplicate', [start, once]);
+  await tab.press('Behind');
+  ok(String(await order()) === String(once) && (await said(tab)).includes('A duplicate lies above the page'), 'the page under it is named', await said(tab));
+  await tab.ui(`(button('Undo').click(), 1)`); await sleep(150);
+  ok(String(await order()) === String(start), 'one Undo takes back the one step', [start, await order()]);
+  await tab.press('Redo');
+  await tab.choose('ground'); await tab.press('In front');
+  // The list now names the duplicate that went behind before the other one
+  await tab.ui(`([...R.querySelectorAll('aside.left li button')].find(b => b.textContent.startsWith('copy')).click(), 1)`); await sleep(80);
+  await tab.press('Behind');
+  const shown = await tab.ui(`[...R.querySelectorAll('p')].filter(p => p.offsetParent).map(p => p.textContent).join(' ')`);
+  ok(shown.includes('It is already there') && !shown.includes('A duplicate lies above'), 'nothing to change', shown);
+  await tab.ui(`(button('Undo').click(), 1)`); await sleep(150);
+  ok(await inFrame(tab, `return w.getComputedStyle(d.querySelector('[data-edit=ground]')).zIndex`) === 'auto', 'the step before it was In front', await order());
+
+  for (const shape of ['Rectangle', 'Arrow']) {
+    await tab.ui(`([...R.querySelectorAll('button')].find(b => b.ariaLabel === '${shape}').click(), 1)`); await sleep(120);
+    const at = await spotOf(tab, '[data-edit=card]');
+    await tab.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y }); await sleep(100);
+    const cursor = await tab.ui(`getComputedStyle(q('.over')).cursor`);
+    ok(cursor === 'crosshair', `the cursor of ${shape}`, cursor);
+  }
+});
+
 /* ---------- run ---------- */
 
 // An argument is the start of a name, or "2/3" for the second third of all

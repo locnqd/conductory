@@ -79,7 +79,7 @@ const WORDS = {
   newerWork: 'Newer work arrived while the question was open; here is the question again.', clash: 'There is other work on this page, from another tab or window. Nothing has been written over it. Which should stay?',
   clashShort: 'there is other work, choose above',
   leftStored: 'This tab keeps nothing in this browser now: copy or save your work.', fileLeft: 'The file was left as it is. Press "{save}" to choose where to save.', undone: 'Undone', redone: 'Redone', wasReset: 'Everything is back to the original. Undo takes it back.',
-  many: '{n} parts chosen', align: 'Line up', left: 'Left', centre: 'Centre', right: 'Right', top: 'Top', middle: 'Middle', bottom: 'Bottom', gapx: 'Equal gaps across', gapy: 'Equal gaps down', mixed: 'mixed', duplicate: 'Duplicate', copyOf: 'copy of {name}', drop: 'Remove this copy', askTitle: '"{name}" repeats. Which ones get this change?', one: 'This one only', some: 'These:', all: 'All {n}', which: 'Numbers, such as 1, 3, 5-7, or click them', say: 'Or say it in your own words', ok: 'OK', scopeOne: 'This change: this one only', scopeSome: 'This change: {list}', scopeAll: 'This change: all {n}', change: 'Change', likely: 'These look like repeats. Do the others get it too?', addTablet: 'Add tablet', tablet: 'Tablet', before: 'Before', beforeKey: 'Show the page as before (hold \\)', snap: 'Snap', held: '{parent} holds this part, so this would change nothing you can see. Move that one instead.', alone: 'Nothing overlaps it here, so you see no difference yet.', stuck: 'The page holds this part where it is in depth, so this would change nothing you can see.', pick: 'Select {name}', olderPage: 'It was made on another version of this page', moved: 'Moved by you', colour: 'Colour',
+  many: '{n} parts chosen', align: 'Line up', left: 'Left', centre: 'Centre', right: 'Right', top: 'Top', middle: 'Middle', bottom: 'Bottom', gapx: 'Equal gaps across', gapy: 'Equal gaps down', mixed: 'mixed', duplicate: 'Duplicate', copyOf: 'copy of {name}', drop: 'Remove this copy', askTitle: '"{name}" repeats. Which ones get this change?', one: 'This one only', some: 'These:', all: 'All {n}', which: 'Numbers, such as 1, 3, 5-7, or click them', say: 'Or say it in your own words', ok: 'OK', scopeOne: 'This change: this one only', scopeSome: 'This change: {list}', scopeAll: 'This change: all {n}', change: 'Change', likely: 'These look like repeats. Do the others get it too?', addTablet: 'Add tablet', tablet: 'Tablet', before: 'Before', beforeKey: 'Show the page as before (hold \\)', snap: 'Snap', held: '{parent} holds this part, so this would change nothing you can see. Move that one instead.', alone: 'Nothing overlaps it here, so you see no difference yet.', already: 'It is already there: nothing to change.', stuck: 'The page holds this part where it is in depth, so this would change nothing you can see.', pick: 'Select {name}', olderPage: 'It was made on another version of this page', moved: 'Moved by you', colour: 'Colour',
   fill: 'Fill colour', kept: 'Kept in this browser. Not yet copied since the last change.', keptHere: 'Kept in this browser.', atCopy: 'Copied at {time}.', atSave: 'Saved at {time}.', editHint: 'Enter: done · Shift+Enter: new line · Esc: cancel', kHeading: 'Heading', kText: 'Text', kLink: 'Link', kButton: 'Button', kImage: 'Image', kTable: 'Table', kRows: 'Rows', kRow: 'Row', kCell: 'Cell', kList: 'List', kItem: 'Item', kForm: 'Form', kLabel: 'Label', kField: 'Field', kMenu: 'Menu', kHeader: 'Header', kFooter: 'Footer', kDrawing: 'Drawing', kVideo: 'Video', kShape: 'Shape', kGroup: 'Group', kBox: 'Box',
   askWords: 'The words of "{name}": change which ones?', wordsOne: 'Words: this one only', wordsSome: 'Words: {list}', wordsAll: 'Words: all {n}', scopeSay: 'Your own words: "{say}"', untouched: 'This is the untouched page. Press "Before" again, or let go of \\, to come back.', snapped: '{axis} {d}, on the line of {part}', pageMiddle: 'the middle of the page', addShort: 'Add', copyWords: 'Words inside a copy cannot be changed here. Write the new words in its note.', moreBelow: 'More of the page below: scroll', liesOver: 'The copy lies over "{name}". Drag it away.',
 };
@@ -983,24 +983,6 @@ function cloneOf(v, original) {
   return e;
 }
 
-// The size that a duplicate has by itself: what its source would have here with the duplicate's words,
-// letter size and looks, and with a measure that was set for it. The source is put back
-function fitted(v, copy, edit) {
-  const source = copy.originalPart, now = source.getAttribute('style'), was = v.plain.get(source);
-  const changed = [copy, source].some(root => [root, ...root.querySelectorAll('*')].some(x => v.reshaped.has(x)));
-  const kids = [...source.childNodes], set = (name, value) => source.style.setProperty(name, value, 'important');
-  if (was === null) source.removeAttribute('style'); else source.setAttribute('style', was);
-  if (changed) source.replaceChildren(...[...copy.childNodes].map(n => n.cloneNode(true)));
-  if (edit.size) set('font-size', `${edit.size}px`);
-  if (copy.style.whiteSpace === 'nowrap') set('white-space', 'nowrap');
-  if ((edit.w ?? edit.h) !== undefined && isInline(v, source)) set('display', 'inline-block');
-  if (edit.w !== undefined) for (const [n, val] of [['box-sizing', 'border-box'], ['flex', 'none'], ['width', `${edit.w}px`], ['min-width', '0'], ['max-width', 'none']]) set(n, val);
-  const [w, h] = ownSize(v, source);
-  if (changed) source.replaceChildren(...kids);
-  if (now === null) source.removeAttribute('style'); else source.setAttribute('style', now);
-  return { w, h };
-}
-
 // A part and what is in it, without the copies that a page part holds: the same order as in a clone of it
 const itself = source => [source, ...[...source.querySelectorAll('*')].filter(x => !x.closest('[data-edit-copy]') || source.closest('[data-edit-copy]'))];
 // What a clone holds, without the copies that were made again inside it
@@ -1008,8 +990,38 @@ const asMade = copy => [...copy.querySelectorAll('*')].filter(x => { for (let p 
 // The clone's place and size are its own; two more follow from the size
 const OWN_PLACE = /^(position|top|left|right|bottom|inset|margin|width|height|inline-size|block-size|min-|max-|box-sizing)/, FROM_SIZE = /^(transform|perspective)-origin$/;
 const flows = css => /^(block|list-item)$/.test(css.display) && css.float === 'none' && css.overflowX === 'visible' && css.overflowY === 'visible';
-// Makes a clone on the page look as its source does, where rules tell the two apart: what differs in the
-// computed style is written on it, from the outside in
+// How an element and all in it stand, to be put back: the style and the children of each
+const standing = root => [root, ...root.querySelectorAll('*')].map(x => [x, x.getAttribute('style'), [...x.childNodes]]);
+// ... and how the page had it, before any change of this pass
+const pristine = (v, x) => [[x, ...v.plain.get(x)], ...v.plain.get(x)[1].filter(n => n.nodeType === 1).flatMap(n => pristine(v, n))];
+function stand(list) {
+  for (const [x, style, kids] of list) {
+    if (x.getAttribute('style') !== style) style === null ? x.removeAttribute('style') : x.setAttribute('style', style);
+    // Nodes that already stand there are left: taking them off would start what moves in them anew
+    if (x.childNodes.length !== kids.length || kids.some((k, i) => x.childNodes[i] !== k)) x.replaceChildren(...kids);
+  }
+}
+
+// A duplicate is its source with the duplicate's edits, those of the parts inside included, on the page as
+// it stands now. For a moment the source gives up its own changes and wears these, as any part of the page
+// would; the clone is made and dressed from that, and the source put back. Nothing read is kept
+function duplicateOf(v, source, edit, text, inner, place) {
+  const now = standing(source), from = v.undo.length, unwritten = v.unwritten.length;
+  stand(pristine(v, source));
+  const wear = (e, { dx, dy, hidden, order, ...own }, words) => restyle(v, null, e, styler(v, e), own, words);
+  wear(source, { ...edit }, text);
+  for (const { of, add, text: words, ...own } of inner || []) if (!add && v.el.get(of)) wear(v.el.get(of), own, words);
+  const worn = v.undo.length, copy = cloneOf(v, source);
+  place(copy);
+  // Makes it look as the worn source does, where rules tell the two apart
+  dress(v, copy, source);
+  inherit(v, copy, source);
+  for (const undo of v.undo.splice(from, worn - from).reverse()) undo();
+  v.unwritten.length = unwritten;   // words that cannot be written are named for the duplicate itself
+  stand(now);
+  return copy;
+}
+// What differs in the computed style is written on the clone, from the outside in
 function dress(v, copy, source) {
   const to = [copy, ...asMade(copy)];
   itself(source).forEach((x, i) => {
@@ -1021,8 +1033,6 @@ function dress(v, copy, source) {
   // Words that stood in a line of text have no line of their own around them
   if (css.display === 'inline' && textual(source) && source.getClientRects().length === 1) {
     const around = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((sum, n) => sum + (parseFloat(css[n]) || 0), 0);
-    // With a size set, the source is a box with lines of its own again, and so is the copy
-    copy.lined = [['line-height', css.lineHeight], ['white-space', css.whiteSpace]];
     copy.style.setProperty('line-height', `${source.getBoundingClientRect().height - around}px`, 'important');
     copy.style.setProperty('white-space', 'nowrap', 'important');
     return;
@@ -1043,12 +1053,16 @@ function unfold(v, copy, source, list, prefix, edits, words, keyed) {
   const from = itself(source).slice(1);
   const to = asMade(copy);
   list.forEach(({ of, add, inner, text, ...edit }, i) => {
+    const key = `${prefix}/${i}`;
     const src = v.el.get(of);
     let e = to[from.indexOf(src)];
     if (!e) return;
     // A copy inside a copy lies beside the part that stands for its source there
-    if (add) { const extra = cloneOf(v, src); extra.beside = e; e.parentElement.append(extra); dress(v, extra, src); dress(v, copy, source); e = extra; }
-    const key = `${prefix}/${i}`;
+    if (add) {
+      const beside = e;
+      e = duplicateOf(v, src, edit, text, inner, extra => { extra.beside = beside; beside.parentElement.append(extra); });
+      dress(v, copy, source);   // rules may tell the others apart by the newcomer
+    }
     v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(src)); v.inner.set(key, e); v.source.set(e, src); v.item.set(key, list[i]); keyed.push(e);
     if (add || Object.keys(edit).length) edits.set(key, edit);
     if (text !== undefined) words.set(key, text);
@@ -1110,14 +1124,14 @@ function inherit(v, copy, source) {
   for (const [n, val] of [['rotate', 'none'], ['scale', 'none'], ['transform', whole.toString()]]) copy.style.setProperty(n, val, 'important');
 }
 
-function addCopy(v, c) {
+function addCopy(v, c, { edits, words }) {
   const original = v.el.get(c.of);
   if (!original) return;
-  const e = cloneOf(v, original), key = `copy:${c.id}`;
-  e.setAttribute('data-edit-copy', key);
-  layerFor(v, original).append(e);
-  dress(v, e, original);
-  inherit(v, e, original);
+  const key = `copy:${c.id}`;
+  const e = duplicateOf(v, original, edits.get(key), words.get(key), c.inner, copy => {
+    copy.setAttribute('data-edit-copy', key);
+    layerFor(v, original).append(copy);
+  });
   v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(original)); v.quote.set(e, v.quote.get(original));
   v.copies.push(e);
   v.undo.push(() => { e.remove(); v.key.delete(e); v.el.delete(key); v.base.delete(e); v.quote.delete(e); v.copies = v.copies.filter(x => x !== e); });
@@ -1130,25 +1144,33 @@ function apply(v, st = before ? empty() : state) {
   for (const undo of v.undo.reverse()) undo();
   v.undo = []; v.inner = new Map(); v.item = new Map(); v.source = new Map(); v.unwritten = []; v.unordered = new Map();
   atTop(v, () => {
-    for (const c of st.copies) if (c.view === v.name) addCopy(v, c);
     const { edits, words } = effective(v, st), keyed = [];
-    for (const c of st.copies) {
-      const e = c.view === v.name && c.inner && v.el.get(`copy:${c.id}`);
-      if (e) unfold(v, e, e.originalPart, c.inner, `copy:${c.id}`, edits, words, keyed);
-    }
+    const copies = st.copies.filter(c => c.view === v.name && v.el.get(c.of));
+    v.plain = new Map(copies.flatMap(c => standing(v.el.get(c.of))).map(([x, ...was]) => [x, was]));
+    const set = new Map();
+    // Parts by depth, so that the boxes around a part come before it
+    const change = keys => keys.map(k => [k, v.el.get(k)]).filter(([, e]) => e).sort((a, b) => depth(a[1].originalPart || a[1]) - depth(b[1].originalPart || b[1])).map(([key, e]) => {
+      // A duplicate, and a part inside it, was made with its looks and size
+      const src = e.originalPart || v.source.get(e), edit = edits.get(key) || {}, text = words.get(key);
+      // Its words may be none at all, and are still its words
+      if (src && text !== undefined && textual(src)) { reworded.add(e); v.undo.push(() => reworded.delete(e)); }
+      set.set(e, styler(v, e));
+      // ... and a duplicate takes a size set for it also where its source could not
+      restyle(v, st, e, set.get(e), src ? { order: edit.order, hidden: edit.hidden, ...(e.originalPart && { w: edit.w, h: edit.h }) } : edit, text);
+      return [key, e];
+    });
+    // First everything that can move the others, such as new words, then the places. A duplicate takes
+    // the page as it stands, so it is made after the parts of the page are changed
+    const all = () => [...new Set([...edits.keys(), ...words.keys()])];
+    const list = change(all().filter(k => v.el.has(k)));
+    for (const c of copies) addCopy(v, c, { edits, words });
+    for (const c of copies) if (c.inner) unfold(v, v.el.get(`copy:${c.id}`), v.el.get(c.of), c.inner, `copy:${c.id}`, edits, words, keyed);
     for (const [parent, keys] of Object.entries(st.stacks[v.name] || {})) lay(v, v.el.get(parent), keys);
-    // A copy is counted from where its source lies, so it comes after what can move that
+    const done = new Set(list.map(([key]) => key));
+    list.push(...change([...new Set([...all(), ...v.copies.map(e => v.key.get(e))])].filter(k => !done.has(k))));
+    // A duplicate is counted from where its source lies, so it comes after what can move that
     const rank = e => depth(e.originalPart || e) + (e.originalPart ? 0.5 : 0);
-    const list = [...new Set([...edits.keys(), ...words.keys(), ...v.copies.map(e => v.key.get(e))])]
-      .map(k => [k, v.el.get(k)]).filter(([, e]) => e).sort((a, b) => rank(a[1]) - rank(b[1]));
-    // First everything that can move the others, such as new words, then the places
-    const set = new Map(list.map(([, e]) => [e, styler(v, e)]));
-    // A duplicate takes its size from its source, so it comes after all else, one inside a card before the card
-    v.reshaped = new Set();
-    v.plain = new Map(list.flatMap(([, e]) => e.originalPart ? [[e.originalPart, e.originalPart.getAttribute('style')]] : []));
-    for (const [key, e] of [...list].sort(([, a], [, b]) => !!a.originalPart - !!b.originalPart || (a.originalPart ? depth(b) - depth(a) : 0))) {
-      restyle(v, st, e, set.get(e), edits.get(key) || {}, words.get(key));
-    }
+    list.sort(([, a], [, b]) => rank(a) - rank(b));
     arrange(v, edits);
     v.home = new Map(); v.unlanded = new Map(v.unordered);
     for (const [key, e] of list) position(v, e, set.get(e), edits.get(key) || {});
@@ -1197,7 +1219,6 @@ function restyle(v, st, e, set, edit, text) {
     e.replaceChildren(...text.split('\n').flatMap((l, i) => i && !svg ? [v.doc.createElement('br'), l] : [l]));
   }
   if (edit.size) set('font-size', `${edit.size}px`);
-  if (text !== undefined || edit.size || edit.w !== undefined || edit.h !== undefined) v.reshaped.add(e);
   if (edit.color) {
     set(svg ? 'fill' : 'color', edit.color);
     for (const c of e.querySelectorAll('*')) styler(v, c)(svg ? 'fill' : 'color', edit.color);
@@ -1215,11 +1236,8 @@ function restyle(v, st, e, set, edit, text) {
       if (edit.order < 0) styler(v, e.parentElement)('isolation', 'isolate');   // stays above what holds it
     }
   }
-  if ((edit.w ?? edit.h) !== undefined) for (const [n, val] of e.lined || []) set(n, val);
-  const fit = e.originalPart && !svg && fitted(v, e, edit);
-  if (fit) { set('width', `${fit.w}px`); set('height', `${fit.h}px`); }
   if (edit.w !== undefined || edit.h !== undefined) {
-    const base = fit || v.base.get(e), css = v.win.getComputedStyle(e);
+    const base = v.base.get(e), css = v.win.getComputedStyle(e);
     const before = svg ? null : ownSize(v, e), mr = parseFloat(css.marginRight) || 0, mb = parseFloat(css.marginBottom) || 0;
     const was = e.getAttribute('style'), size = sizer(v, e, set);
     const rule = sizeRule(v, e, size);
@@ -2516,12 +2534,20 @@ function order(step) {
   const layered = isLayered(e);
   let others = overlapping(v, e);
   // A duplicate goes behind other duplicates only: below the page it would be lost
-  const under = layered && step < 0 ? others.filter(x => !x.closest('[data-edit-copy]')) : [];
+  let under = layered && step < 0 ? others.filter(x => !x.closest('[data-edit-copy]')) : [];
   if (under.length) others = others.filter(x => !under.includes(x));
-  if (under.length && !others.length) {
+  // What of the page lies under it now stays there
+  under = under.filter(x => !wrongSide(v, e, [x], 1));
+  const moves = !layered || others.some(x => wrongSide(v, e, [x], step));
+  if (under.length && !moves) {
     // The other way is named only where it works
     const front = under.filter(x => !under.some(y => y !== x && x.contains(y))).every(x => comesInFront(v, v.key.get(x), sel));
     orderNote = { key: sel, holder: null, text: t(front ? 'copyAbove' : 'copyStays') };
+    say(orderNote.text);
+    return render();
+  }
+  if (!moves) {
+    orderNote = { key: sel, holder: null, text: t(others.length || overlapping(v, e).length ? 'already' : 'alone') };
     say(orderNote.text);
     return render();
   }
@@ -2529,12 +2555,10 @@ function order(step) {
   const levels = others.map(x => parseInt(layered && step < 0 ? orders.get(v.key.get(x.closest('[data-edit-copy]')))?.order : v.win.getComputedStyle(x).zIndex, 10) || 0);
   const next = step > 0 ? Math.max(now, 0, ...levels) + 1 : Math.min(now, 0, ...levels) - 1;
   const kept = JSON.stringify(state), wasAsking = asking, keys = others.map(x => v.key.get(x));
-  // What of the page lies under it now stays there
-  const below = under.filter(x => !wrongSide(v, e, [x], 1));
   setEdit(sel, { order: next || undefined });
   apply(v);
   const me = v.el.get(sel);
-  const blocker = wrongSide(v, me, keys.map(k => v.el.get(k)).filter(Boolean), step) || wrongSide(v, me, below, 1);
+  const blocker = wrongSide(v, me, keys.map(k => v.el.get(k)).filter(Boolean), step) || wrongSide(v, me, under, 1);
   if (blocker) {
     // Nothing to be seen: nothing is changed, and the person is told what holds it
     state = parseState(kept); asking = wasAsking; apply(v);
@@ -2713,7 +2737,8 @@ function looksSame(v, source, copy, wasHidden) {
   const seen = root => {
     const all = [root, ...root.querySelectorAll('*')], at = measure(v, root), o = root.getBoundingClientRect(), range = v.doc.createRange();
     range.selectNodeContents(root);
-    const boxes = [...all.slice(1).map(x => x.getBoundingClientRect()), ...range.getClientRects()].map(r => [r.left - o.left, r.top - o.top, r.width, r.height]);
+    // A range gives the empty rect at a line's end or not, by what the browser last laid out
+    const boxes = [...all.slice(1).map(x => x.getBoundingClientRect()), ...[...range.getClientRects()].filter(r => r.width)].map(r => [r.left - o.left, r.top - o.top, r.width, r.height]);
     // What takes no room lies nowhere in particular
     boxes.forEach(b => { if (!b[2] && !b[3]) b.fill(0); });
     boxes.push([0, 0, at.w, at.h]);
@@ -2989,7 +3014,7 @@ function move(event) {
     const p = inFrame(event), e = event.pointerType === 'mouse' && !drawing && event.target !== $.grip ? partAt(p) : null;
     $.hov.hidden = !e || before;
     const press = e && pressOn(v, e, v.key.get(e), p, event.shiftKey);
-    $.over.style.cursor = !e ? '' : press.type === 'frame' ? 'crosshair' : press.key === sel && v.el.get(sel) === e && writable(v, e) && textual(e) ? 'text' : 'grab';
+    $.over.style.cursor = !e ? (drawing ? 'crosshair' : '') : press.type === 'frame' ? 'crosshair' : press.key === sel && v.el.get(sel) === e && writable(v, e) && textual(e) ? 'text' : 'grab';
     // Outlined is what the press takes
     if (e) { const r = v.el.get(press.key).getBoundingClientRect(); place($.hov, r.left * z, r.top * z, r.width * z, r.height * z); }
     return;

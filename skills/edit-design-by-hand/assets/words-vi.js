@@ -157,6 +157,7 @@ window.editLayerWords = {
  "snap": "Bắt dính",
  "held": "{parent} đang giữ phần này, nên đổi trước sau sẽ không thấy gì. Hãy đổi chính khung đó.",
  "alone": "Ở đây không có gì chồng lên nó, nên chưa thấy khác.",
+ "already": "Nó đã ở đó rồi: không có gì để đổi.",
  "pick": "Chọn {name}",
  "olderPage": "Nó được làm trên một phiên bản khác của trang này",
  "stuck": "Trang đang giữ thứ tự trước sau của phần này, nên đổi cũng không thấy gì.",
