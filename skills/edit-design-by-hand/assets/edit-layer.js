@@ -151,7 +151,7 @@ aside.right{overflow:hidden}
   background:linear-gradient(var(--panel) 40%,#0000) top/100% 32px no-repeat local,linear-gradient(#0000,var(--panel) 60%) bottom/100% 32px no-repeat local,
   linear-gradient(#0004,#0000) top/100% 10px no-repeat scroll,linear-gradient(#0000,#0004) bottom/100% 10px no-repeat scroll,var(--panel)}
 .ask{flex:none;max-height:60%;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:8px;padding:10px;border:2px solid var(--accent);border-radius:10px}
-.line3{display:grid;grid-template-columns:74px 68px 1fr;gap:8px;align-items:center;color:var(--soft)}
+.line3{display:grid;grid-template-columns:74px 66px 1fr;gap:6px;align-items:center;color:var(--soft)}
 .line3>*{color:var(--text)}
 .line3>span{color:var(--soft)}
 .six{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
@@ -324,11 +324,14 @@ function openFrame(v, holder) {
   });
 }
 
-// Scroll 0 while measuring: sticky and fixed parts then stand where the agent will measure them
-function atTop(v, fn) {
-  const se = v.doc.scrollingElement, x = se.scrollLeft, y = se.scrollTop;
-  se.scrollTo(0, 0);
-  try { return fn(); } finally { se.scrollTo(x, y); }
+// Scroll 0 while measuring: sticky and fixed parts then stand where the agent will measure them.
+// Boxes that scroll inside the page go back too, or their scroll would count as a move (`boxes`)
+function atTop(v, fn, boxes = true) {
+  const se = v.doc.scrollingElement;
+  const was = [se, ...(boxes ? [...v.doc.querySelectorAll('body, body *')].filter(e => e !== se) : [])]
+    .filter(e => e.scrollLeft || e.scrollTop).map(e => [e, e.scrollLeft, e.scrollTop]);
+  for (const [e] of was) e.scrollTo(0, 0);
+  try { return fn(); } finally { for (const [e, x, y] of was) e.scrollTo(x, y); }
 }
 
 // Call inside atTop
@@ -827,7 +830,8 @@ function result() {
         if (gap <= 0 && !(r.x <= box.x && r.y <= box.y && r.x + r.w >= box.x + box.w && r.y + r.h >= box.y + box.h && r.w * r.h > 20 * box.w * box.h)) touches.push(nameOf(v, e));
         else if (gap > 0 && gap <= 48) near.push([gap, nameOf(v, e)]);
       }
-    });
+      // A block does not move with a box that scrolls, so this names what lay under it on the screen
+    }, false);
     o.touches = touches.slice(0, 20);
     o.near = near.sort((a, b) => a[0] - b[0]).slice(0, 5).map(n => n[1]);
     return o;
@@ -1635,8 +1639,10 @@ function setDistance(axis, value) {
 // Where a copy hides nothing: beside its source, else on the free ground nearest to it. Without any,
 // a little off the place under it, so that it is plainly lying there, with `over` naming what it covers
 function freePlace(v, original, r) {
-  const others = candidates(v).filter(x => x.isConnected && (x === original || !x.contains(original))).map(x => ({ e: x, ...measure(v, x) }));
   const page = { w: v.width, h: Math.max(v.height, v.doc.scrollingElement.scrollHeight) };
+  // A background that covers nearly all of the page is ground, not something a copy could hide
+  const ground = o => Math.max(0, Math.min(o.x + o.w, page.w) - Math.max(o.x, 0)) * Math.max(0, Math.min(o.y + o.h, page.h) - Math.max(o.y, 0)) >= 0.95 * page.w * page.h;
+  const others = atTop(v, () => candidates(v).filter(x => x.isConnected && (x === original || !x.contains(original))).map(x => ({ e: x, ...measure(v, x) }))).filter(o => o.e === original || !ground(o));
   const inPage = (x, y) => x >= 0 && y >= 0 && x + r.w <= page.w && y + r.h <= page.h;
   const hit = (x, y) => others.filter(o => o.x < x + r.w - 0.5 && o.x + o.w > x + 0.5 && o.y < y + r.h - 0.5 && o.y + o.h > y + 0.5);
   // Free, and clearly apart from the source
@@ -2283,7 +2289,7 @@ function wire() {
   for (const [slider, key] of [['dxSlider', 'dx'], ['dySlider', 'dy']]) {
     $[slider].addEventListener('input', () => {
       // By pointer one step of the track is many pixels: near the middle it takes hold of 0
-      if (sliding && Math.abs($[slider].value) <= $[slider].max / 25) $[slider].value = 0;
+      if (sliding && Math.abs($[slider].value) <= Math.min(8, $[slider].max / 50)) $[slider].value = 0;
       setNumber(key, Number($[slider].value)); draw(); panel(); changed();
     });
     $[slider].addEventListener('change', () => { tidy(); endSlide(); done(); });
