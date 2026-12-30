@@ -1,15 +1,30 @@
 # Domain checklist: marketing
 
-Load when the objective is how something is described, found, chosen or sold: positioning, messaging, channels, launches. It feeds your research and your questions; it never replaces them. Follow the selected intensity's question rules.
+Load when the objective is how something is described, found, chosen or sold: positioning, messaging, channels, launches. It feeds your research and your questions; it never replaces them.
 
-## Key questions to settle
+The level decides what you do with it. `normal`: read it in silence, and ask only what the level allows. `thorough`: ask every open question of the first list. `hardcore` and `extreme`: ask every open question of both lists. Turn each into a question with two to four options for this very work. Leave out what is answered or does not fit, and settle the rest as the level says.
+
+## Questions that need no special knowledge
 
 - Who is the audience, and what do they already believe, use or fear?
 - What is the one thing you want them to understand, feel or do next?
 - What makes this different from the alternatives they already have, including doing nothing?
-- Which channels does that audience already use, and what can you sustain on them?
-- What is the goal (awareness, sign-ups, sales, retention), and what number tells you it worked?
+- Where does that audience already look, and what can you keep up there every week or month?
+- What is the goal (being known, sign-ups, sales, people who stay), and what number tells you it worked?
 - What claims will you make, and what proves each one?
+- How should it sound, and how never? Who speaks: you, the team or the product?
+- What may it cost in money and time, when must it be out, and who approves the text?
+- Who answers when people write back, and what if it goes badly?
+
+## Questions for a professional
+
+- Which category do you place it in, and which competitor do you want to be compared with?
+- Which one benefit leads, which points support it, and which proof stands beside each?
+- What does each stage need (hearing of it, considering, deciding, staying), and where do people drop out today?
+- Which channel gets which share, what does one customer cost there, and at which number do you stop?
+- What is tested first, with which single change, how many people, and which result decides?
+- How is success attributed, with which data, consent and period?
+- Which searches or questions should lead to you, and which page answers each?
 
 ## Frameworks to draw on
 

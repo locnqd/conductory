@@ -4,7 +4,7 @@ checked: 2026-12-25
 ---
 # Hardcore and extreme
 
-The user wants to decide the technical part too. Ask as many questions as the work can use, small ones included, and explain every term. Decide none alone: show the default, and recommend another way if yours is better.
+The user knows the field, as a programmer or another professional does, and wants to decide the technical part too. Ask as many questions as the work can use, small ones included, in the terms of the field. Explain one when they ask, or when it is rare. Decide none alone: show the default, and recommend another way if yours is better.
 
 **The way out, once:** the first technical question of the session has one more answer, "Settle all technical choices yourself and show me the list". If they pick it, the level stays and only the technical questions stop, who builds and who checks included. Settle those choices and put them into "My own choices". Whatever `thorough` would ask is still asked, and always what touches a limit, money, private data, access or permanent loss. "Ask me again", in any words, turns the questions back on.
 
@@ -13,7 +13,7 @@ The user wants to decide the technical part too. Ask as many questions as the wo
 **Up to six options** where several may be ticked: split five or six into "1/2" and "2/2" in one box, same words, two to four each. They count as two questions.
 
 1. **The three opening questions, and the limits that are not settled yet,** each in its own question, as [thorough](thorough.md) says.
-2. **"Where should I look hardest?"** Several answers allowed, at most six risks in plain words that fit this work, the ones you recommend marked. For a salon's booking page: "two customers get the same hour", "a reminder does not arrive". A tick means: dig deep there and show me. No tick means a normal look, and you still report what is serious. Say in the box that the five limits are always checked.
+2. **"Where should I look hardest?"** Several answers allowed, at most six risks that fit this work, the ones you recommend marked. For a salon's booking page: "two customers get the same hour", "a reminder does not arrive". A tick means: dig deep there and show me. No tick means a normal look, and you still report what is serious. Say in the box that the five limits are always checked.
 3. **The technical choices.** Write how sure you are on the recommended option: "(Recommended, high)", "medium" or "low". For the last two, say what would settle it. Look it up first, then ask all the same, with one line: "Looked at: <source>" or "Not looked up".
    - For each method: how it works on one real example, what it costs, where it fails, what is hard to undo, and what it is like to look after in a year.
    - For a library: two to four candidates with version, licence, upkeep and known holes.

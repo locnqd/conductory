@@ -1,17 +1,32 @@
 # Domain checklist: design and UX
 
-Load when the objective is how something looks, reads or is used: interfaces, flows, documents, visual identity. It feeds your research and your questions; it never replaces them. Follow the selected intensity's question rules.
+Load when the objective is how something looks, reads or is used: interfaces, flows, documents, visual identity. It feeds your research and your questions; it never replaces them.
 
-## Key questions to settle
+The level decides what you do with it. `normal`: read it in silence, and ask only what the level allows. `thorough`: ask every open question of the first list. `hardcore` and `extreme`: ask every open question of both lists. Turn each into a question with two to four options for this very work. Leave out what is answered or does not fit, and settle the rest as the level says.
+
+## Questions that need no special knowledge
 
 - Who uses it, in what situation, on what device or medium, and with what ability or constraint?
-- Which details must be legible at each viewing distance and in grayscale or photocopies? What weather or wear must it withstand outdoors?
-- Which production defects should the maker check for, such as generated-image artifacts or text clipped during export?
 - What is the one task it must make easy, and what does failure look like for the end user?
-- Is there an existing design system, brand guide or convention to follow, or is this a first decision?
-- What must be accessible, and to which level of standard?
-- How will you test it with real end users, and what would make you change it?
-- What states exist beyond the happy path: empty, loading, error, long text, no network?
+- What should people see first, second and third? What may be left out?
+- Which existing things do they like or dislike, and what exactly about them? Which mood should it have, and which never?
+- Which colours, logo, pictures and texts exist already, and which must be made? Is there a brand guide or convention to follow, or is this a first decision?
+- Which details must be legible at each viewing distance and in grayscale or photocopies? What weather or wear must it withstand outdoors?
+- What do people see when there is nothing yet, while it loads, when something fails, with a very long text, or without a network?
+- Who must be able to use it, such as people with poor eyesight, without a mouse, or in another language?
+- Who tries it before it is finished, and what would make you change it?
+
+## Questions for a professional
+
+**Ask first how much they want to take part in the design,** once: "Do you want to take part in the design?" The advisor chooses / show me the finished draft / I pick among two or three rough drafts / I decide with you step by step: arrangement, then type and colour, then details. Offer it for a new or largely changed design, not for a small repair. Rough drafts carry the real content and differ in the arrangement, not only in colour.
+
+- Which screens or pages, how do they lead to each other, and what does each take over from the one before?
+- Which grid, breakpoints and density? What moves, shrinks or disappears on a small screen?
+- Which type scale, colour roles, spacing and corner values, and are they kept as shared named values? Light, dark or both?
+- Which components are reused, which are new, and which states does each have (hover, focus, disabled, loading, error)?
+- Which level of WCAG, and how are keyboard, focus order, contrast and screen reader checked?
+- What moves, for how long, and what happens for people who asked for less motion?
+- For print: format, bleed, colour space, resolution, fonts and paper? Which production defects should the maker check for, such as generated-image artifacts or text clipped during export?
 
 ## Frameworks to draw on
 
