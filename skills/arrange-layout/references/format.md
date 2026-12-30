@@ -45,6 +45,7 @@ The person saves `<id>-layout.json` into the project folder, or pastes it in the
    "touches":[],"near":["hero"]}]}
 ```
 
+- `name` is for people, in the interface's words; find the part by `selector` and `quote`.
 - Only what changed is listed. **Untouched does not mean approved.** `set` says what the person changed: `position dimensions size color background hidden order text note keep`.
 - `from` and `to`: what the browser renders at that view's width, in CSS pixels from the top left of the page (of the picture). Compare with `getBoundingClientRect()` plus the scroll. `to` is what they saw, also where new words moved other things.
 - `size` is the letter size. `order` is a `z-index`; in SVG, steps among the neighbours. `keep`: keep this part exactly like this.

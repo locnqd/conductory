@@ -38,7 +38,7 @@ const WORDS = {
   rect: 'Rectangle', round: 'Rounded', circle: 'Circle', arrow: 'Arrow', line: 'Line', add: 'Add in the middle',
   canvas: 'The page. Choose a part, then move it with the arrow keys; Shift moves 16 pixels, Alt changes the size.',
   hint: 'Drag to move, drag the corner to resize, double-click to change words. Shift-click or drag over empty space: several. Hold \\ to see it as before. Alt: no snapping.',
-  none: 'Nothing chosen. Click a part of the page, or one in the list.', parent: 'Select outer box', chosen: '{name} chosen',
+  none: 'Nothing chosen. Click a part of the page, or one in the list.', parent: 'Select parent', chosen: '{name} chosen',
   place: 'Place and size, in pixels', x: 'From the left', y: 'From the top', width: 'Width', height: 'Height',
   dx: 'Sideways', dy: 'Up/down',
   home: 'Reset position',
@@ -47,10 +47,10 @@ const WORDS = {
   keep: 'Keep exactly like this', notes: 'Notes', hiddenParts: 'Hidden parts', comments: 'Comment blocks',
   comment: 'What should come here', shape: 'Shape', remove: 'Remove this block', block: 'Block {n}',
   chip: 'x {x}, y {y} ({dx}, {dy})',
-  hand: 'Hand over', save: 'Save to the project folder', copy: 'Copy for the agent', download: 'Download',
+  hand: 'Save and send', save: 'Save to the project folder', copy: 'Copy for the agent', download: 'Download',
   outLabel: 'Select all of this text, copy it, and paste it in the chat', loadTitle: 'Load a saved result',
   pasteLabel: 'Paste a saved or copied result', load: 'Load', fileLabel: 'Or choose a file',
-  notYet: 'Not saving to a file yet.', afterReload: 'After the reload nothing is saved to the file by itself. Press "Save to the project folder" again.',
+  notYet: 'No file saved yet.', afterReload: 'After the reload nothing is saved to the file by itself. Press "Save to the project folder" again.',
   pending: 'Changes not saved yet…', saved: 'Saved to {name}, {time}', notSaved: 'NOT saved: {reason}',
   noStorage: 'This browser keeps nothing for this page: save or copy your work before you close it.',
   copied: 'Copied. Paste it in the chat.', copyFail: 'Copying was refused. Select the text below yourself.',
@@ -62,6 +62,7 @@ const WORDS = {
   clashShort: 'there is other work, choose above', theirs: 'Open the other work', mine: 'Keep what is on this screen',
   undone: 'Undone', redone: 'Redone', wasReset: 'Everything is back to the original. Undo takes it back.',
   many: '{n} parts chosen', align: 'Line up', left: 'Left', centre: 'Centre', right: 'Right', top: 'Top', middle: 'Middle', bottom: 'Bottom', gapx: 'Equal gaps across', gapy: 'Equal gaps down', mixed: 'mixed', duplicate: 'Duplicate', copyOf: 'copy of {name}', drop: 'Remove this copy', askTitle: '"{name}" repeats. Which ones get this change?', one: 'This one only', some: 'These:', all: 'All {n}', which: 'Numbers, such as 1, 3, 5-7, or click them', say: 'Or say it in your own words', ok: 'OK', scopeOne: 'This change: this one only', scopeSome: 'This change: {list}', scopeAll: 'This change: all {n}', change: 'Change', likely: 'These look like repeats. Do the others get it too?', addTablet: 'Add tablet', tablet: 'Tablet', before: 'Before', beforeKey: 'Show the page as before (hold \\)', snap: 'Snap', held: '{parent} holds this part, so this would change nothing you can see. Move that one instead.', alone: 'Nothing overlaps it here, so you see no difference yet.', stuck: 'The page holds this part where it is in depth, so this would change nothing you can see.', pick: 'Select {name}', olderPage: 'This work was made on another version of this page. Check that it still fits.', moved: 'Moved from the original', colour: 'Colour',
+  fill: 'Fill colour', kept: 'Kept in this browser. No file saved yet.', editHint: 'Enter: done · Shift+Enter: new line · Esc: cancel', kHeading: 'Heading', kText: 'Text', kLink: 'Link', kButton: 'Button', kImage: 'Image', kTable: 'Table', kRows: 'Rows', kRow: 'Row', kCell: 'Cell', kList: 'List', kItem: 'Item', kForm: 'Form', kLabel: 'Label', kField: 'Field', kMenu: 'Menu', kHeader: 'Header', kFooter: 'Footer', kDrawing: 'Drawing', kVideo: 'Video', kShape: 'Shape', kGroup: 'Group', kBox: 'Box',
 };
 
 const SHAPES = ['rect', 'round', 'circle', 'arrow', 'line'];
@@ -109,12 +110,15 @@ svg.icon{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-w
 input[type=number]{width:100%}
 input[type=range]{width:100%;padding:0;background:transparent;accent-color:var(--accent);min-height:20px}
 input[type=color]{width:32px;height:28px;padding:2px}
+input.mixed::-webkit-color-swatch{background-image:repeating-linear-gradient(45deg,#888 0 4px,#fff 4px 8px)}
+input.mixed::-moz-color-swatch{background-image:repeating-linear-gradient(45deg,#888 0 4px,#fff 4px 8px)}
 input[type=file],textarea{width:100%}
 textarea{min-height:64px;resize:vertical}
 main{flex:1;display:flex;min-height:0}
 .stage{flex:1;overflow:auto;padding:16px;min-width:0}
-.view{position:relative;margin:0 auto;box-shadow:0 2px 16px #0003;background:#fff}
+.view{position:relative;overflow:hidden;margin:0 auto;box-shadow:0 2px 16px #0003;background:#fff}
 .view iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff;color-scheme:normal}
+.more{position:absolute;left:0;right:0;bottom:0;height:20px;pointer-events:none;background:linear-gradient(#0000,#0002)}
 .over{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:default;user-select:none;-webkit-user-select:none}
 .under{position:absolute;left:0;top:0;pointer-events:none;max-width:none}
 .sel,.hov{position:absolute;border:1.5px solid var(--accent);pointer-events:none}
@@ -127,7 +131,8 @@ main{flex:1;display:flex;min-height:0}
 .over svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .over svg *{fill:#8a2be222;stroke:#8a2be2;stroke-width:2;stroke-dasharray:7 4}
 .over svg .on{stroke-width:4}
-.edit{position:absolute;z-index:4;background:#fff;color:#111;border-color:var(--accent);min-width:160px}
+.edit{position:absolute;z-index:4;background:#fff;color:#111;border-color:var(--accent)}
+::placeholder{color:var(--soft);opacity:1}
 aside{width:272px;flex:none;overflow:auto;background:var(--panel);display:flex;flex-direction:column}
 aside.right{overflow:hidden}
 .scroll{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;
@@ -157,14 +162,17 @@ ul button{width:100%;justify-content:flex-start;text-align:left;overflow:hidden}
 ul button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bad{color:var(--warn);font-weight:700}
 .small{font-size:12px;color:var(--soft)}
+.guideline{padding:4px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .alert{margin:8px 12px;padding:8px 12px;border:2px solid var(--warn);border-radius:8px;background:var(--panel)}
 .hand{margin-top:auto;max-height:45%;overflow:auto;background:var(--panel);border-top:1px solid var(--line);gap:6px}
 .hand button{min-height:28px}
+.hand .bar{align-items:stretch}
+.hand .bar button{flex:1 1 110px}
 .bar input[type=range]{width:96px}
-.over:focus-visible{outline-offset:4px}
+.over:focus-visible{outline:1px solid var(--soft);outline-offset:2px}
 .live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .wait{margin:auto;padding:24px}
-@media (prefers-color-scheme:dark){.app{--bg:#131417;--panel:#1e2025;--field:#282b32;--line:#33363f;--text:#e8eaee;--soft:#9aa1ad;--accent:#8b85ff;--on:#2f2d55;--warn:#ff8a9a}.solid{color:#131417}}
+@media (prefers-color-scheme:dark){.app{--bg:#131417;--panel:#1e2025;--field:#282b32;--line:#33363f;--text:#e8eaee;--soft:#9aa1ad;--accent:#aeaaff;--on:#2f2d55;--warn:#ff8a9a}.solid,.num.on{color:#131417}.seg button[aria-pressed=true]{background:#3a3e49;color:#fff}.edit{background:#282b32;color:#e8eaee}}
 `;
 
 // Small icons, 16 by 16
@@ -173,8 +181,8 @@ const ICONS = {
   reset: 'M3 8a5 5 0 1 0 1.5-3.500L3 6M3 2.500V6h3.500', rect: 'M2.500 3.500h11v9h-11z', round: 'M5.500 3.500h5a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3z',
   circle: 'M8 2.500a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11z', arrow: 'M3 13 13 3M6 3h7v7', line: 'M3 13 13 3', add: 'M8 3v10M3 8h10',
   desktop: 'M2 3h12v8H2zM6 14h4M8 11v3', phone: 'M5 1.500h6v13H5zM7 12.500h2', save: 'M3 3h8l2 2v8H3zM5 3v3h5V3M5 13V9h6v4',
-  copy: 'M6 6h7v7H6zM3 10V3h7', download: 'M8 2v8M4.500 7 8 10.500 11.500 7M3 13.500h10', front: 'M6 6h7v7H6zM3 10V3h7', behind: 'M3 3h7v7H3zM13 6v7H6',
-  hide: 'M2 8s2-4 6-4 6 4 6 4-2 4-6 4-6-4-6-4zM3 13 13 3', home: 'M3 8a5 5 0 1 0 1.500-3.500L3 6M3 2.500V6h3.500', parent: 'M8 13V3M4 7l4-4 4 4',
+  copy: 'M6 6h7v7H6zM3 10V3h7', download: 'M8 2v8M4.500 7 8 10.500 11.500 7M3 13.500h10', front: 'M8 2l6 3-6 3-6-3zM2 8.500l6 3 6-3', behind: 'M8 8l6 3-6 3-6-3zM2 7.500l6-3 6 3',
+  hide: 'M2 8s2-4 6-4 6 4 6 4-2 4-6 4-6-4-6-4zM3 13 13 3', home: 'M2.500 8 8 3l5.500 5M4 7v6h8V7', parent: 'M8 13V3M4 7l4-4 4 4',
   duplicate: 'M6 6h7v7H6zM3 10V3h7M9.500 8v3M8 9.500h3', tablet: 'M3 1.500h10v13H3zM7 12.500h2', before: 'M2 8s2-4 6-4 6 4 6 4-2 4-6 4-6-4-6-4zM8 6.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z',
   snap: 'M3 2v6a5 5 0 0 0 10 0V2h-3v6a2 2 0 0 1-4 0V2zM3 5h3M10 5h3',
   left: 'M2.500 2v12M5 4h8v3H5zM5 9h5v3H5z', centre: 'M8 2v12M4 4h8v3H4zM5.500 9h5v3h-5z', right: 'M13.500 2v12M3 4h8v3H3zM6 9h5v3H6z',
@@ -398,8 +406,29 @@ function nameOf(v, e) {
   if (mark) return typeof settings.names[mark] === 'string' ? settings.names[mark] : mark;
   const key = v.key.get(e);
   if (typeof settings.names[key] === 'string') return settings.names[key];
-  const quote = v.quote.get(e) || e.getAttribute('alt') || e.getAttribute('aria-label') || '';
-  return `${e.localName}${e.id ? '#' + e.id : ''}${quote ? ` "${quote.length > 30 ? quote.slice(0, 30) + '…' : quote}"` : ''}`;
+  const quote = spoken(e) || e.getAttribute('alt') || e.getAttribute('aria-label') || '';
+  const kind = KINDS.find(([, tags]) => tags.includes(` ${e.localName.toLowerCase()} `));
+  return `${t(kind ? kind[0] : 'kBox')}${quote ? ` "${quote.length > 30 ? quote.slice(0, 30) + '…' : quote}"` : ''}`;
+}
+
+// What an unmarked element is, in plain words
+const KINDS = Object.entries({
+  kHeading: 'h1 h2 h3 h4 h5 h6', kText: 'p span strong em b i small blockquote text tspan', kLink: 'a', kButton: 'button', kImage: 'img picture image',
+  kTable: 'table', kRows: 'thead tbody tfoot', kRow: 'tr', kCell: 'td th', kList: 'ul ol', kItem: 'li', kForm: 'form', kLabel: 'label', kField: 'input textarea select',
+  kMenu: 'nav', kHeader: 'header', kFooter: 'footer', kDrawing: 'svg', kVideo: 'video', circle: 'circle ellipse', rect: 'rect', kShape: 'path polygon polyline', line: 'line', kGroup: 'g',
+}).map(([k, tags]) => [k, ` ${tags} `]);
+
+// The words of an element as one reads them: a space between blocks and cells
+function spoken(e) {
+  let out = '', last = null;
+  const walk = e.ownerDocument.createTreeWalker(e, 4);
+  for (let n = walk.nextNode(); n && out.length < 80; n = walk.nextNode()) {
+    let box = n.parentElement;
+    while (box !== e && box.matches(INLINE)) box = box.parentElement;
+    if (last && (box !== last || n.previousSibling?.nodeName === 'BR')) out += ' ';
+    out += n.data; last = box;
+  }
+  return out.replace(/\s+/g, ' ').trim();
 }
 
 // Text can be changed where there is nothing but words and inline formatting
@@ -628,6 +657,7 @@ function stopGesture() {
   if (!gesture) return;
   const g = gesture;
   gesture = null;
+  clearInterval(g.timer);
   if (g.was) { state = parseState(g.was); apply(cur()); }
 }
 
@@ -779,9 +809,10 @@ let lastFile = null;   // what this page last wrote to the chosen file
 let written = null;    // the last text this page wrote to any file, also before a reload
 let conflict = null;   // other work met in storage or in the file; nothing is written until the person chooses
 let storageBad = false, locked = false, latest = '';
+let kept = false;      // the latest state really is in this browser
 
 const revisionOf = raw => { try { return JSON.parse(raw).rev; } catch (e) { return raw; } };
-const storageFailed = () => { storageBad = true; $.storage.hidden = false; };
+const storageFailed = () => { storageBad = true; $.storage.hidden = false; if (kept) { kept = false; unsaved(); } };
 
 function storedElsewhere(raw) {
   if (raw === null || revisionOf(raw) === seen) return false;
@@ -796,13 +827,17 @@ function keepLocally() {
     const rev = `${Date.now()}-${Math.random()}`;
     localStorage.setItem(KEY(), JSON.stringify({ rev, result: JSON.parse(latest) }));
     seen = rev; storageBad = false; $.storage.hidden = true;
+    kept = true; unsaved();
   } catch (e) { storageFailed(); }
 }
+// No file is chosen: say so, and where the work is meanwhile
+const unsaved = () => { if (!handle && !hadFile) status(t(kept ? 'kept' : 'notYet')); };
 const remember = (part, value) => { try { localStorage.setItem(`${KEY()}:${part}`, value); } catch (e) { storageFailed(); } };
 function status(text, bad) { $.status.textContent = text; $.status.className = bad ? 'bad' : 'small'; }
 
 function clash(found) {
   conflict = found;
+  kept = false; unsaved();
   clearTimeout(timer);
   $.clash.hidden = false;
   if (handle) status(t('notSaved', { reason: t('clashShort') }), true);
@@ -969,6 +1004,10 @@ const chosen = () => (many.length ? many : sel ? [sel] : []).filter(k => cur().e
 const askedScope = () => (asking && asking === sel && sharedOf(state, asking)?.scope) || null;
 
 // Everything drawn over the page: outline, corner, label, guides, marks and comment blocks
+// Keeps a box of w by h inside the canvas
+const inside = (x, y, w, ht) => ({ left: `${Math.max(2, Math.min(cur().width * z - w - 2, x))}px`, top: `${Math.max(2, Math.min(cur().height * z - ht - 2, y))}px` });
+const keepIn = (node, x, y) => Object.assign(node.style, inside(x, y, node.offsetWidth, node.offsetHeight));
+
 function draw() {
   const v = cur();
   if (!v?.doc || !state) return;
@@ -1007,6 +1046,7 @@ function draw() {
     const full = `${t('block', { n: i + 1 })}${x.text ? ': ' + x.text : ''}`;
     const tag = h('div', { className: 'tag', textContent: room.w < 70 ? String(i + 1) : full });
     place(tag, room.x, room.y, room.w, Math.max(20, room.h));
+    Object.assign(tag.style, inside(room.x, room.y, room.w, Math.max(20, room.h)));
     const lines = Math.max(1, Math.floor((Math.max(20, room.h) - 8) / 16));
     tag.style.webkitLineClamp = lines; tag.style.maxHeight = `${lines * 16 + 8}px`;
     tags.push(tag);
@@ -1019,7 +1059,7 @@ function draw() {
   $.marks.replaceChildren(...(before ? [] : notes()).map((key, i) => {
     const r = v.el.get(key).getBoundingClientRect();
     const m = h('button', { type: 'button', className: 'mark', textContent: i + 1, title: state.shared[key].note, tabIndex: -1 });
-    Object.assign(m.style, { left: `${r.right * z - 10}px`, top: `${r.top * z - 10}px` });
+    Object.assign(m.style, inside(r.right * z - 10, r.top * z - 10, 24, 20));
     m.onclick = () => choose(key);
     return m;
   }));
@@ -1028,20 +1068,23 @@ function draw() {
     const group = v.groupOf.get(e), reach = new Set([sel, ...covered(v, sel, scope)]);
     $.marks.append(...group.keys.filter(k => v.el.has(k)).map(k => {
       const r = v.el.get(k).getBoundingClientRect(), n = h('div', { className: reach.has(k) ? 'num on' : 'num', textContent: group.keys.indexOf(k) + 1 });
-      Object.assign(n.style, { left: `${r.right * z - 2}px`, top: `${r.top * z + 2}px`, transform: 'translateX(-100%)' });
+      Object.assign(n.style, inside(r.right * z - 26, r.top * z + 2, 24, 20));
       return n;
     }));
   }
-  $.guides.replaceChildren(...guides.map(([axis, value]) => {
-    const g = h('div', { className: 'guide' });
+  const by = gesture?.scroll ? { x: v.doc.scrollingElement.scrollLeft - gesture.scroll.x, y: v.doc.scrollingElement.scrollTop - gesture.scroll.y } : { x: 0, y: 0 };
+  $.guides.replaceChildren(...guides.map(([axis, line]) => {
+    const g = h('div', { className: 'guide' }), value = line - by[axis];
     place(g, ...(axis === 'x' ? [value * z, 0, 1, v.height * z] : [0, value * z, v.width * z, 1]));
     return g;
   }));
+  const se = v.doc.scrollingElement;
+  $.more.hidden = se.scrollTop + se.clientHeight >= se.scrollHeight - 1;
   $.chip.hidden = !(gesture?.moved && e && (gesture.type === 'move' || gesture.type === 'size'));
   if (!$.chip.hidden && pointerAt) {
     const g = geometry(e);
     $.chip.textContent = gesture.type === 'size' ? `${g.to.w} × ${g.to.h}` : t('chip', { x: g.to.x, y: g.to.y, dx: signed(g.dx), dy: signed(g.dy) });
-    Object.assign($.chip.style, { left: `${pointerAt.x * z + 14}px`, top: `${pointerAt.y * z - 30}px` });
+    keepIn($.chip, pointerAt.x * z + 14, pointerAt.y * z - 30);
   }
 }
 const signed = n => n > 0 ? `+${n}` : String(n);
@@ -1054,7 +1097,7 @@ function geometry(e) {
 
 function layout() {
   const v = cur();
-  const fit = Math.min(1, ($.stage.clientWidth - 30) / v.width, ($.stage.clientHeight - 30) / v.height);
+  const fit = Math.min(1, ($.stage.clientWidth - 33) / v.width, ($.stage.clientHeight - 33) / v.height);
   z = zoomChoice === 'fit' ? Math.max(0.05, fit) : Number(zoomChoice);
   Object.assign($.view.style, { width: `${v.width * z}px`, height: `${v.height * z}px` });
   for (const other of Object.values(views)) {
@@ -1074,12 +1117,13 @@ function kindOf(e) {
 
 function partList() {
   const v = cur(), e = part();
-  const list = candidates(v).filter(x => x.isConnected);
+  const usual = candidates(v).filter(x => x.isConnected), list = [...usual];
   if (e && !list.includes(e)) list.push(e);
+  list.sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1);
   const sig = view + list.map(x => v.key.get(x)).join('|');
   if (sig !== listed) {
     listed = sig;
-    const inList = new Set(list);
+    const inList = new Set(usual);   // one more part, chosen from outside the list, shifts no other
     $.partList.replaceChildren(...list.map(x => {
       let level = 0;
       for (let p = x.parentElement; p; p = p.parentElement) if (inList.has(p)) level++;
@@ -1090,6 +1134,25 @@ function partList() {
   }
   const on = new Set(chosen());
   for (const b of $.partList.querySelectorAll('button')) b.setAttribute('aria-current', on.has(b.dataset.key));
+}
+
+// Which colour controls make sense: none on a picture, one "fill" on a shape
+function colours(v, e) {
+  const media = e.matches('img,video,canvas,picture,image,iframe'), svg = isSvg(e);
+  const words = !!e.textContent.trim(), shape = svg && !/^(text|tspan)$/.test(e.localName);
+  const drawn = !svg && !!e.querySelector('svg');
+  const style = x => v.win.getComputedStyle(x);
+  const photo = !svg && /url\(/.test(style(e).backgroundImage);
+  $.colorLabel.hidden = media || (!svg && !words && !drawn);
+  $.backgroundLabel.hidden = media || svg || photo;
+  $.colorName.textContent = shape ? t('fill') : words ? t('color') : t('colour');
+  $.backgroundName.textContent = words || drawn ? t('background') : t('fill');
+  // Several fills in one group: none of them may pass for the colour of all
+  const fills = shape && e.childElementCount ? new Set([...e.querySelectorAll('*')].filter(x => !x.childElementCount && x.getBBox).map(x => style(x).fill)) : null;
+  const mixed = !!fills && fills.size > 1;
+  $.color.classList.toggle('mixed', mixed);
+  if (mixed) $.colorName.textContent += `: ${t('mixed')}`;
+  return fills?.size === 1 ? [...fills][0] : null;
 }
 
 function panel() {
@@ -1137,10 +1200,9 @@ function panel() {
     if (textIt) fill($.text, now.words.get(sel) ?? textOf(e));
     const size = edit.size ?? r1(parseFloat(css.fontSize));
     fill($.size, size); fill($.sizeSlider, size);
-    $.colorName.textContent = e.textContent.trim() ? t('color') : t('colour');
-    fill($.color, edit.color ?? hex(isSvg(e) ? css.fill : css.color, '#000000'));
+    const one = colours(v, e);
+    fill($.color, edit.color ?? hex(one || (isSvg(e) ? css.fill : css.color), '#000000'));
     fill($.background, edit.background ?? hex(css.backgroundColor, '#ffffff'));
-    $.backgroundLabel.hidden = isSvg(e);
     $.hide.disabled = !!edit.hidden;
     fill($.note, shared.note || '');
     $.keep.checked = !!shared.keep;
@@ -1462,7 +1524,7 @@ function snap(lines, start, size, delta) {
   let best = null;
   for (const line of lines) for (const mine of [start, start + size / 2, start + size]) {
     const off = line - mine - delta;
-    if (Math.abs(off) <= 6 / z && (!best || Math.abs(off) < Math.abs(best.off))) best = { off, line };
+    if (Math.abs(off) <= 4 / z && (!best || Math.abs(off) < Math.abs(best.off))) best = { off, line };
   }
   return best;
 }
@@ -1497,22 +1559,62 @@ function down(event) {
       }
     }
     if (c) { chooseBlock(c.id); const now = comment(); Object.assign(g, { type: 'blockMove', from: { ...now }, was: JSON.stringify(state) }); }
-    else if (e && !event.shiftKey) {
-      const together = many.includes(key);
-      if (!together) choose(key); else commit();
-      const list = offsets(chosen()), rects = list.map(x => v.el.get(x.key).getBoundingClientRect());
-      const left = Math.min(...rects.map(r => r.left)), top = Math.min(...rects.map(r => r.top));
-      const rect = { left, top, width: Math.max(...rects.map(r => r.right)) - left, height: Math.max(...rects.map(r => r.bottom)) - top };
-      Object.assign(g, { type: 'move', key, together, list, rect, lines: snapLines(v, list.map(x => v.el.get(x.key))), was: JSON.stringify(state) });
+    else if (e) {
+      // Shift on a part: a click adds or takes it, a drag moves along one axis
+      if (event.shiftKey) Object.assign(g, { type: 'shift', key }); else startMove(g, key);
     } else {
-      // Empty ground, or Shift: a frame that chooses what it touches; a plain click there chooses nothing
+      // Empty ground: a frame that chooses what it touches; a plain click there chooses nothing
       commit();
-      Object.assign(g, { type: 'frame', key, add: event.shiftKey ? chosen() : [] });
+      Object.assign(g, { type: 'frame', add: event.shiftKey ? chosen() : [] });
     }
   }
   g.o = { left: o.left, top: o.top };
+  const se = v.doc.scrollingElement;
+  Object.assign(g, { scroll: { x: se.scrollLeft, y: se.scrollTop }, pane: { x: $.stage.scrollLeft, y: $.stage.scrollTop },
+    end: { x: se.scrollWidth - se.clientWidth, y: se.scrollHeight - se.clientHeight } });
   gesture = g;
   $.over.setPointerCapture(event.pointerId);
+  g.timer = setInterval(edgeScroll, 30);
+}
+
+// Lines and the dragged box are kept as they stood when the drag began
+function startMove(g, key) {
+  const v = cur(), together = many.includes(key);
+  if (!together) choose(key); else commit();
+  const list = offsets(chosen()), rects = list.map(x => v.el.get(x.key).getBoundingClientRect());
+  const left = Math.min(...rects.map(r => r.left)), top = Math.min(...rects.map(r => r.top));
+  const rect = { left, top, width: Math.max(...rects.map(r => r.right)) - left, height: Math.max(...rects.map(r => r.bottom)) - top };
+  Object.assign(g, { type: 'move', key, together, list, rect, lines: snapLines(v, list.map(x => v.el.get(x.key))), was: JSON.stringify(state) });
+}
+
+// How far the page has scrolled under the pointer since the drag began, in page pixels
+const scrolled = g => {
+  const se = cur().doc.scrollingElement;
+  return { x: se.scrollLeft - g.scroll.x + ($.stage.scrollLeft - g.pane.x) / z, y: se.scrollTop - g.scroll.y + ($.stage.scrollTop - g.pane.y) / z };
+};
+
+// Near an edge of what is visible, a drag scrolls by itself: first the canvas, then the page
+function edgeScroll() {
+  const g = gesture;
+  if (!g?.moved || !g.last) return;
+  const v = cur(), se = v.doc.scrollingElement, a = $.over.getBoundingClientRect(), b = $.stage.getBoundingClientRect();
+  const speed = (at, low, high) => at < low + 32 ? -Math.ceil(Math.min(32, low + 32 - at) / 3) : at > high - 32 ? Math.ceil(Math.min(32, at - high + 32) / 3) : 0;
+  let moved = false;
+  for (const [axis, client, from, to, side] of [['x', g.last.clientX, 'left', 'right', 'scrollLeft'], ['y', g.last.clientY, 'top', 'bottom', 'scrollTop']]) {
+    // Only towards where the person is dragging
+    const d = speed(client, Math.max(a[from], b[from]), Math.min(a[to], b[to]));
+    if (!d || Math.sign(client - g[axis]) !== Math.sign(d)) { delete g['near' + axis]; continue; }
+    // Only after resting there a moment, so letting go close to an edge scrolls nothing
+    if (Date.now() - (g['near' + axis] ||= Date.now()) < 300) continue;
+    const before = $.stage[side];
+    $.stage[side] += d;
+    if ($.stage[side] !== before) { moved = true; continue; }
+    const was = se[side];
+    // Never past where the page ended when the drag began, so a part cannot push the end away for ever
+    se[side] = d > 0 ? Math.max(was, Math.min(g.end[axis], was + d / z)) : was + d / z;
+    if (se[side] !== was) moved = true;
+  }
+  if (moved) move(g.last);
 }
 
 function move(event) {
@@ -1520,6 +1622,7 @@ function move(event) {
   if (!g) {
     const e = event.pointerType === 'mouse' && !drawing && event.target !== $.grip ? partAt(inFrame(event)) : null;
     $.hov.hidden = !e;
+    $.over.style.cursor = !e ? '' : v.key.get(e) === sel && writable(v, e) && textual(e) ? 'text' : 'grab';
     if (e) { const r = e.getBoundingClientRect(); place($.hov, r.left * z, r.top * z, r.width * z, r.height * z); }
     return;
   }
@@ -1527,24 +1630,33 @@ function move(event) {
   const dx = event.clientX - g.x, dy = event.clientY - g.y;
   if (!g.moved && Math.hypot(dx, dy) < g.slack) return;
   g.moved = true;
+  if (g.type === 'move' || g.type === 'shift' || g.type === 'blockMove') $.over.style.cursor = 'grabbing';
+  g.last = { pointerId: event.pointerId, clientX: event.clientX, clientY: event.clientY, shiftKey: event.shiftKey, altKey: event.altKey };
   $.hov.hidden = true;
   pointerAt = inFrame(event);
-  let mx = dx / z, my = dy / z;
+  // Choosing ends whatever gesture is under way, so this one steps aside for it
+  if (g.type === 'shift') { gesture = null; startMove(g, g.key); gesture = g; }
+  const by = scrolled(g);
+  let mx = dx / z + by.x, my = dy / z + by.y;
   if (g.type === 'move') {
-    // An axis that the pointer did not really move along keeps its number; Alt: no snapping
-    const alongX = Math.abs(dx) >= g.slack, alongY = Math.abs(dy) >= g.slack;
-    if (!alongX) mx = 0;
-    if (!alongY) my = 0;
+    // Shift locks the axis; Alt: no snapping
+    const lockX = event.shiftKey && Math.abs(mx) < Math.abs(my), lockY = event.shiftKey && !lockX;
+    if (lockX) mx = 0;
+    if (lockY) my = 0;
+    // Snapping touches an axis only once the pointer has clearly gone that way
+    g.farX ||= Math.abs(mx * z) > 8;
+    g.farY ||= Math.abs(my * z) > 8;
     guides = [];
     if (snapping && !event.altKey) {
-      const a = alongX && snap(g.lines.x, g.rect.left, g.rect.width, mx), b = alongY && snap(g.lines.y, g.rect.top, g.rect.height, my);
+      const a = !lockX && g.farX && snap(g.lines.x, g.rect.left, g.rect.width, mx), b = !lockY && g.farY && snap(g.lines.y, g.rect.top, g.rect.height, my);
       if (a) { mx += a.off; guides.push(['x', a.line]); }
       if (b) { my += b.off; guides.push(['y', b.line]); }
     }
-    for (const o of g.list) setEdit(o.key, { dx: alongX ? r1(o.dx + mx) : o.dx, dy: alongY ? r1(o.dy + my) : o.dy });
+    for (const o of g.list) setEdit(o.key, { dx: r1(o.dx + mx), dy: r1(o.dy + my) });
     apply(v);
   } else if (g.type === 'frame') {
-    g.box = { x: Math.min(g.start.x, pointerAt.x), y: Math.min(g.start.y, pointerAt.y), w: Math.abs(mx), h: Math.abs(my) };
+    const x = g.start.x - by.x, y = g.start.y - by.y;
+    g.box = { x: Math.min(x, pointerAt.x), y: Math.min(y, pointerAt.y), w: Math.abs(mx), h: Math.abs(my) };
   } else if (g.type === 'size') {
     setEdit(sel, { dx: g.offset.dx, dy: g.offset.dy, w: Math.max(4, Math.round(g.from.w + mx)), h: Math.max(4, Math.round(g.from.h + my)) });
     apply(v);
@@ -1564,6 +1676,9 @@ function up(event) {
   const g = gesture;
   if (!g || event.pointerId !== g.pointer) return;
   gesture = null; guides = [];
+  clearInterval(g.timer);
+  $.over.style.cursor = '';
+  if (g.type === 'shift') return toggle(g.key);
   if (g.type === 'draw') {
     let c = g.moved ? state.comments.at(-1) : null;
     state = JSON.parse(g.was);
@@ -1572,7 +1687,7 @@ function up(event) {
     addBlock(tiny ? { x, y, w: 160, h: thin(drawShape) ? 0 : 100 } : { x: c.x, y: c.y, w: c.w, h: c.h });
   } else if (g.type === 'frame') {
     const v = cur(), b = g.box;
-    if (!g.moved) { if (g.key) toggle(g.key); else { if (!g.add.length) { sel = block = null; many = []; asking = null; } render(); } return; }
+    if (!g.moved) { if (!g.add.length) { sel = block = null; many = []; asking = null; } render(); return; }
     // What the frame touches; a box that holds the whole frame is the ground, not a part
     const hit = candidates(v).filter(e => {
       const r = e.getBoundingClientRect();
@@ -1610,8 +1725,12 @@ function writeInPlace(e) {
   const r = e.getBoundingClientRect();
   $.edit.hidden = false;
   $.edit.value = sharedOf(state, key)?.text ?? textOf(e);
-  place($.edit, r.left * z, r.top * z, Math.max(140, r.width * z), Math.max(44, r.height * z));
+  const w = Math.min(Math.max(160, r.width * z), v.width * z - 4), ht = Math.min(Math.max(44, r.height * z), v.height * z - 28);
+  place($.edit, 0, 0, w, ht);
+  Object.assign($.edit.style, inside(r.left * z, r.top * z, w, ht + 24));
   $.edit.dataset.key = key;
+  $.editHint.hidden = false;
+  keepIn($.editHint, parseFloat($.edit.style.left), parseFloat($.edit.style.top) + ht + 2);
   $.edit.focus(); $.edit.select();
 }
 function setText(key, value) {
@@ -1736,7 +1855,7 @@ function build() {
         b.dataset.shape = shape;
         return b;
       })),
-      button('addButton', 'add', addInMiddle, { glyph: 'add', bare: true })),
+      button('addButton', 'add', addInMiddle, { glyph: 'add', className: 'line' })),
     ...(settings.underlay ? [h('div', { className: 'bar' },
       button('originalButton', 'original', () => { showOriginal = !showOriginal; render(); }, { glyph: 'original' }),
       make('strength', 'input', { type: 'range', min: 10, max: 100, value: 50, ariaLabel: t('strength'), oninput: () => render() }))] : []));
@@ -1752,7 +1871,8 @@ function build() {
   if (settings.underlay) over.append(make('under', 'img', { className: 'under', src: settings.underlay, alt: '', hidden: true }));
   over.append(shapes, make('tags', 'div'), make('others', 'div'), make('hov', 'div', { className: 'hov', hidden: true }), make('sel', 'div', { className: 'sel', hidden: true }), make('guides', 'div'),
     make('marks', 'div'), make('grip', 'div', { className: 'grip', hidden: true }), make('chip', 'div', { className: 'chip', hidden: true }),
-    make('edit', 'textarea', { className: 'edit', hidden: true, maxLength: 5000, ariaLabel: t('text') }));
+    make('edit', 'textarea', { className: 'edit', hidden: true, maxLength: 5000, ariaLabel: t('text') }),
+    make('editHint', 'div', { className: 'chip', textContent: t('editHint'), hidden: true }), make('more', 'div', { className: 'more', hidden: true }));
 
   const left = h('aside', { className: 'left', ariaLabel: t('parts') },
     group('parts', make('partList', 'ul')), list('notes', 'notes'), list('comments', 'comments'), list('hidden', 'hiddenParts'),
@@ -1760,7 +1880,7 @@ function build() {
       h('label', {}, t('pasteLabel'), make('paste', 'textarea')),
       button('load', 'load', () => load($.paste.value), { className: 'line' }),
       h('label', {}, t('fileLabel'), make('file', 'input', { type: 'file', accept: '.json,application/json' }))),
-    h('section', {}, h('p', { className: 'small', textContent: t('hint') })));
+    );
 
   const partFields = make('partFields', 'div', { hidden: true },
     h('section', {}, make('name', 'h2'),
@@ -1774,8 +1894,8 @@ function build() {
     group('looks', make('textLabel', 'div', {}, area('text', 'text')),
       make('sizeLabel', 'div', { className: 'line3' }, h('span', { textContent: t('size') }), make('size', 'input', { type: 'number', min: 1, max: 1000, step: 'any', ariaLabel: t('size') }),
         make('sizeSlider', 'input', { type: 'range', min: 6, max: 160, step: 1, ariaLabel: t('size') })),
-      h('label', { className: 'row' }, make('color', 'input', { type: 'color' }), make('colorName', 'span')),
-      make('backgroundLabel', 'label', { className: 'row' }, make('background', 'input', { type: 'color' }), t('background')),
+      make('colorLabel', 'label', { className: 'row' }, make('color', 'input', { type: 'color' }), make('colorName', 'span')),
+      make('backgroundLabel', 'label', { className: 'row' }, make('background', 'input', { type: 'color' }), make('backgroundName', 'span')),
       h('div', { className: 'bar' },
         button('front', 'front', () => order(1), { glyph: 'front', className: 'line' }), button('behind', 'behind', () => order(-1), { glyph: 'behind', className: 'line' }),
         button('hide', 'hide', () => { commit(); setEdit(sel, { hidden: true }); apply(cur()); done(); $.over.focus(); }, { glyph: 'hide', className: 'line' }),
@@ -1823,7 +1943,7 @@ function build() {
     h('label', {}, t('say'), make('sayIt', 'input', { type: 'text', maxLength: 5000 })),
     button('askOk', 'ok', () => { asking = null; done(); $.over.focus(); }, { className: 'solid' }));
 
-  app.replaceChildren(bar, clashBox, callBox, h('main', {}, left, h('div', { className: 'middle' }, make('stage', 'div', { className: 'stage' }, make('view', 'div', { className: 'view' })), ask), right),
+  app.replaceChildren(bar, h('p', { className: 'guideline', textContent: t('hint'), title: t('hint') }), clashBox, callBox, h('main', {}, left, h('div', { className: 'middle' }, make('stage', 'div', { className: 'stage' }, make('view', 'div', { className: 'view' })), ask), right),
     make('live', 'div', { className: 'live', ariaLive: 'polite' }));
 }
 
@@ -1851,9 +1971,11 @@ function wire() {
     if (scrollPage(inFrame(event), event.deltaX * k / z, event.deltaY * k / z)) event.preventDefault();
   }, { passive: false });
   $.edit.addEventListener('input', () => setText($.edit.dataset.key, $.edit.value));
+  // Enter finishes and Shift+Enter makes a line; while an input method is composing, Enter is its own
+  $.edit.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $.edit.blur(); } });
   $.edit.addEventListener('blur', () => {
     if ($.edit.hidden) return;
-    $.edit.hidden = true;
+    $.edit.hidden = $.editHint.hidden = true;
     if ($.edit.dataset.cancel) { delete $.edit.dataset.cancel; state = JSON.parse(last); applyAll(); }
     done();
   });
@@ -1930,7 +2052,7 @@ function restore() {
   let lost = [], older = false;
   try {
     const stored = JSON.parse(raw), out = fromResult(stored.result);
-    state = out.state; seen = stored.rev; lost = out.lost; older = out.older;
+    state = out.state; seen = stored.rev; lost = out.lost; older = out.older; kept = !lost.length;
     unread = lost.length > 0;
     applyAll();
   } catch (e) { unread = true; seen = revisionOf(raw); }
@@ -1968,7 +2090,7 @@ async function start() {
     latest = JSON.stringify(result());
     const canSave = typeof window.showSaveFilePicker === 'function';
     $.save.hidden = !canSave;
-    status(canSave ? t(hadFile ? 'afterReload' : 'notYet') : '', hadFile);
+    if (canSave && hadFile) status(t('afterReload'), true); else { hadFile = false; unsaved(); }
     wire();
     warnCalls = () => { $.callBox.hidden = !calls.length; $.callList.replaceChildren(...calls.map(c => h('li', { textContent: c }))); };
     warnCalls();
