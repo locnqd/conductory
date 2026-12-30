@@ -1,15 +1,29 @@
 # Domain checklist: product
 
-Load when the objective is what to build, for whom, or in what order. It feeds your research and your questions; it never replaces them. Follow the selected intensity's question rules, including clarifying questions about intent.
+Load when the objective is what to build, for whom, or in what order. It feeds your research and your questions; it never replaces them.
 
-## Key questions to settle
+The level decides what you do with it. `normal`: read it in silence, and ask only what the level allows. `thorough`: ask every open question of the first list. `hardcore` and `extreme` (`advisor-partner` only): ask every open question of both lists. What the user handed back to you, or chose not to take part in, you settle and list instead, in both lists; the choices that always go to the user stay questions. Two or more of these pages are open? The second list only of the one closest to the subject; of the code or design page beside it, first its question whether they want to take part, then only what they chose there. Do they leave out all of it? Then you also settle the tools and methods of that subject. Ask nothing twice in other words, also not what the opening questions or another list already asked. Turn each into a question with two to four options for this very work. Leave out what is answered or does not fit, and settle the rest as the level says.
 
-- Who are the end users, and what job are they trying to get done today? What do they use now?
+## Questions that need no special knowledge
+
+- Who are the end users, and what job are they trying to get done today? What do they use now, and what annoys them about it?
 - What problem is worth solving, and what is the evidence it is real (observed behaviour, not opinion)?
 - What outcome tells you it worked, and how will you measure it?
-- What is the smallest version that tests the riskiest assumption?
-- What is out of scope for now, and what does saying no to it cost?
-- What does it commit the project to in 6 to 12 months (support, data, migrations)?
+- What must be in the first version, what can wait, and what will it never do? What does saying no to it cost?
+- What happens from the first moment to the last: how do people find it, start, get help, and leave?
+- What do they pay, agree to or give away, and what do they get for it?
+- Who else is touched, such as staff, partners or people who do not use it? Who could object?
+- What does it commit you to in 6 to 12 months (support, data, moving old data over)? What would make you stop?
+
+## Questions for a professional
+
+- Which assumption is the riskiest, and what is the smallest version or trial that tests it? Which result would prove it wrong?
+- Which segment comes first, and which is left out on purpose?
+- How are the candidates ordered: by risk, by effect against effort, or by a score, and with which weights?
+- Which measure leads, which one guards against harm, what is the value today, and how long must it run to mean something?
+- Which parts are basic, which improve with more, and which only delight?
+- How is it rolled out: to whom first, how can it be switched off, and what happens to people who used the old way?
+- Which price model, plan limits and terms, and how can each be changed later?
 
 ## Frameworks to draw on
 

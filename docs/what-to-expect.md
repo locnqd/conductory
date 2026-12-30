@@ -9,13 +9,13 @@ What the skills take on, what stays with you, and where their limits are.
 | Level | Your part | What the advisor settles, and shows you |
 |---|---|---|
 | `normal` | You say one sentence, and the advisor aims for a finished, tried result; what it could not try, it tells you. Few questions: only about what you alone know, what falls under the limits below, or two possible meanings when a wrong guess is hard to undo | How it is built, with which tools and in which order |
-| `thorough` | You decide what people see, pay and agree to, what they must do or could lose, and what binds you later. Many questions, none of them technical | The technical part and small visible details, as a list that you can change |
-| `hardcore` | You decide the technical part too. There is more to answer, and every term is explained | Nothing alone: it shows its usual choice, and recommends another way if that is better. You can hand the technical part back at the first technical question |
+| `thorough` | You decide what people see, down to small details, what they pay and agree to, what they must do or could lose, and what binds you later. Many questions, none of which needs special knowledge | The technical part, as a list that you can change |
+| `hardcore` | For programmers and other professionals: you decide the technical part too, such as the structure of the code, its flow and its tests. There is more to answer, in the terms of the field; ask, and a term is explained | Nothing alone: it shows its usual choice, and recommends another way if that is better. You can hand the technical part back at the first technical question |
 | `extreme` | As `hardcore`, and you plan the work together | Nothing alone. It also tries to break the plan before you start |
 
 `advisor-light` is for small everyday work. It has two levels: `normal`, which asks only what would change the result, and `thorough`, which asks until no open end is left. The level goes behind the name, as in `advisor-light thorough`.
 
-[README](../README.md#which-one-fits-your-work) sorts the levels by kind of work instead. Its advice to take `hardcore` for a serious product is the author's recommendation. The quality of the results was not measured at any level.
+[README](../README.md#which-one-fits-your-work) sorts the levels by kind of work instead. Which level suits which work is the author's recommendation. The quality of the results was not measured at any level.
 
 ## What stays with you
 
