@@ -31,7 +31,7 @@ Means of the runs:
 | Tokens | 95,700 | 116,100 | 177,100, the reading agent alone |
 | **Way back:** runs | 4 | 4 | not tried |
 | Changes missing or more than 1 px off | 0 | 0 | |
-| Broken functions, new overlaps or sideways scrolling | 0 | 0 | |
+| Broken functions, or overlaps and sideways scrolling that the wanted design does not have itself | 0 | 0 | |
 | Steps | 24 | 24 | |
 | Tokens | 116,500 | 122,800 | |
 | Time | 5 min 32 s | 5 min 25 s | |
