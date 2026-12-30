@@ -56,20 +56,24 @@ const WORDS = {
   copied: 'Copied. Paste it in the chat.', copyFail: 'Copying was refused. Select the text below yourself.',
   downloaded: 'Downloaded {name}.', loaded: 'Loaded. Undo takes it back.', loadedPart: 'Loaded what still fits. Not loaded:',
   refused: 'Not loaded, nothing changed: {reason}', badJson: 'this is not a result of this tool', otherPage: 'it belongs to another page',
-  missing: '{name}: the part is no longer there', inexact: '{name}: its place or size cannot be set exactly here',
-  oldVersion: 'it was made by an older version of this tool', incomplete: 'it is incomplete: a view of this page is not in it',
-  differs: 'This work does not match this page. Nothing has been loaded or written over. Load it all the same?', diffRev: 'Version of the page (rev): {theirs} in the work, {mine} here',
-  diffView: '{view}: {theirs} in the work, {mine} here', diffGone: '{view}: the work has nothing for it', loadAnyway: 'Load it anyway', dontLoad: 'Do not load',
+  missing: '{name}: the part is no longer there', inexact: '{name}: its place or size cannot be set exactly here', wordsHere: '{name}: its words cannot be changed here',
+  oldVersion: 'it was made by an older version of this tool and cannot be loaded', byHand: 'The file was changed by hand: only its "work" is read, not the rest',
+  differs: 'This work does not match this page. Nothing has been changed.', differsKept: 'Work kept in this browser does not match this page. Nothing has been loaded or written over.', diffRev: 'Version of the page (rev): {theirs} in the work, {mine} here',
+  diffView: '{view}: {theirs} in the work, {mine} here', diffGone: '{view}: the work has nothing for it', takeOther: 'Take the other', keepMine: 'Keep mine', close: 'Close',
+  keptChoices: 'Take the other loads what fits of it; Keep mine goes on without it. Either way a copy of it is set aside first. Close leaves it as it is, and nothing is then kept in this browser.',
+  clashChoices: 'What gives way is set aside first. Close leaves both as they are, and this tab stops saving there.', noRoom: 'No copy could be kept in this browser, so nothing was changed.',
   cantMove: 'This part cannot be moved or sized exactly here (a 3D transform, or a piece of text in a drawing). Write what you want in the note.',
   cantSize: 'The size of a turned or skewed part cannot be set exactly. Write what you want in the note.',
+  cantLayout: 'The layout of the page decides the size of this part, so it cannot be set here. Write what you want in the note.',
   someHeld: 'These cannot be moved exactly here and stay where they are:',
   stayed: 'Repeats that did not follow: {n} ({names}). Turned, skewed, under a 3D transform or drawing text, they cannot be moved or sized exactly.',
+  wordsStayed: 'Repeats that did not take the words: {n} ({names}). Their words cannot be changed here.', cantCopy: 'The order inside this part of the drawing was changed, so it cannot be copied exactly. Write what you want in the note.',
   unreadStays: 'Work kept in this browser did not fit the page any more, and no copy could be set aside. It stays in this browser as it was; nothing will be written over it.', changedText: '{name}: its words have changed since',
   unread: 'Work kept in this browser did not fit the page any more. A copy of it has been set aside.', setAside: 'Download the work set aside',
   clash: 'There is other work on this page, from another tab or window. Nothing has been written over it. Which should stay?',
-  clashShort: 'there is other work, choose above', theirs: 'Open the other work', mine: 'Keep what is on this screen',
-  undone: 'Undone', redone: 'Redone', wasReset: 'Everything is back to the original. Undo takes it back.',
-  many: '{n} parts chosen', align: 'Line up', left: 'Left', centre: 'Centre', right: 'Right', top: 'Top', middle: 'Middle', bottom: 'Bottom', gapx: 'Equal gaps across', gapy: 'Equal gaps down', mixed: 'mixed', duplicate: 'Duplicate', copyOf: 'copy of {name}', drop: 'Remove this copy', askTitle: '"{name}" repeats. Which ones get this change?', one: 'This one only', some: 'These:', all: 'All {n}', which: 'Numbers, such as 1, 3, 5-7, or click them', say: 'Or say it in your own words', ok: 'OK', scopeOne: 'This change: this one only', scopeSome: 'This change: {list}', scopeAll: 'This change: all {n}', change: 'Change', likely: 'These look like repeats. Do the others get it too?', addTablet: 'Add tablet', tablet: 'Tablet', before: 'Before', beforeKey: 'Show the page as before (hold \\)', snap: 'Snap', held: '{parent} holds this part, so this would change nothing you can see. Move that one instead.', alone: 'Nothing overlaps it here, so you see no difference yet.', stuck: 'The page holds this part where it is in depth, so this would change nothing you can see.', pick: 'Select {name}', olderPage: 'This work was made on another version of this page. Check that it still fits.', moved: 'Moved from the original', colour: 'Colour',
+  clashShort: 'there is other work, choose above',
+  leftStored: 'This tab keeps nothing in this browser now: save or copy your work.', fileLeft: 'The file was left as it is. Press "Save as a file …" to choose where to save.', undone: 'Undone', redone: 'Redone', wasReset: 'Everything is back to the original. Undo takes it back.',
+  many: '{n} parts chosen', align: 'Line up', left: 'Left', centre: 'Centre', right: 'Right', top: 'Top', middle: 'Middle', bottom: 'Bottom', gapx: 'Equal gaps across', gapy: 'Equal gaps down', mixed: 'mixed', duplicate: 'Duplicate', copyOf: 'copy of {name}', drop: 'Remove this copy', askTitle: '"{name}" repeats. Which ones get this change?', one: 'This one only', some: 'These:', all: 'All {n}', which: 'Numbers, such as 1, 3, 5-7, or click them', say: 'Or say it in your own words', ok: 'OK', scopeOne: 'This change: this one only', scopeSome: 'This change: {list}', scopeAll: 'This change: all {n}', change: 'Change', likely: 'These look like repeats. Do the others get it too?', addTablet: 'Add tablet', tablet: 'Tablet', before: 'Before', beforeKey: 'Show the page as before (hold \\)', snap: 'Snap', held: '{parent} holds this part, so this would change nothing you can see. Move that one instead.', alone: 'Nothing overlaps it here, so you see no difference yet.', stuck: 'The page holds this part where it is in depth, so this would change nothing you can see.', pick: 'Select {name}', olderPage: 'It was made on another version of this page', moved: 'Moved from the original', colour: 'Colour',
   fill: 'Fill colour', kept: 'Kept in this browser. No file saved yet.', editHint: 'Enter: done · Shift+Enter: new line · Esc: cancel', kHeading: 'Heading', kText: 'Text', kLink: 'Link', kButton: 'Button', kImage: 'Image', kTable: 'Table', kRows: 'Rows', kRow: 'Row', kCell: 'Cell', kList: 'List', kItem: 'Item', kForm: 'Form', kLabel: 'Label', kField: 'Field', kMenu: 'Menu', kHeader: 'Header', kFooter: 'Footer', kDrawing: 'Drawing', kVideo: 'Video', kShape: 'Shape', kGroup: 'Group', kBox: 'Box',
   askWords: 'The words of "{name}": change which ones?', wordsOne: 'Words: this one only', wordsSome: 'Words: {list}', wordsAll: 'Words: all {n}', scopeSay: 'Your own words: "{say}"', untouched: 'This is the untouched page. Press "Before" again, or let go of \\, to come back.', snapped: '{axis} {d}, on the line of {part}', pageMiddle: 'the middle of the page', addShort: 'Add', copyWords: 'Words inside a copy cannot be changed here. Write the new words in its note.', moreBelow: 'More of the page below: scroll', liesOver: 'The copy lies over "{name}". Drag it away.',
 };
@@ -341,6 +345,7 @@ function openFrame(v, holder) {
     f.setAttribute('sandbox', 'allow-same-origin');
     f.dataset.editFrame = '1';
     f.style.width = `${v.width}px`; f.style.height = `${v.height}px`;
+    f.style.visibility = 'hidden';
     const timer = setTimeout(() => fail(new Error('the page did not load into the frame')), 30000);
     f.onload = async () => {
       if (!f.contentDocument?.body?.childNodes.length) return;
@@ -393,11 +398,13 @@ function measure(v, e) {
 // A part is moved and sized in its own measures, which every box around it may scale, turn or skew.
 // `put(a, b)` sets two of them; the rule is how the rendered box answers, measured rather than worked
 // out, so that transforms, zoom and SVG view boxes all count. Null where the answer is no straight line,
-// as under a 3D transform: then the layer does not act, instead of being nearly right
-function ruleOf(v, e, put, at, step) {
+// as under a 3D transform: then the layer does not act, instead of being nearly right. `keys` are the
+// sides that have to answer so: a new size may throw a centred or wrapped part anywhere, and it is put
+// back by a move afterwards
+function ruleOf(v, e, put, at, step, keys = ['x', 'y', 'w', 'h']) {
   const box = (i, j) => { put(at[0] + i * step, at[1] + j * step); return measure(v, e); };
   const o = box(0, 0), a = box(1, 0), b = box(0, 1), far = box(2, 3);
-  if (['x', 'y', 'w', 'h'].some(k => Math.abs(o[k] + 2 * (a[k] - o[k]) + 3 * (b[k] - o[k]) - far[k]) > 0.5)) return null;
+  if (keys.some(k => Math.abs(o[k] + 2 * (a[k] - o[k]) + 3 * (b[k] - o[k]) - far[k]) > 0.5)) return null;
   const by = k => [(a[k] - o[k]) / step, (b[k] - o[k]) / step];
   return { at, o, x: by('x'), y: by('y'), w: by('w'), h: by('h') };
 }
@@ -411,6 +418,9 @@ function solve(rule, want, [p, q], from = rule.o, at = rule.at) {
 const none = x => Math.abs(x) < 1e-3;
 // A move shifts the box and leaves its size; both directions must be reachable
 const movable = r => !!r && [...r.w, ...r.h].every(none) && !!solve(r, [0, 0], ['x', 'y']);
+const sizeRule = (v, e, s) => ruleOf(v, e, s.put, s.at, s.step, ['w', 'h']);
+// One side of the box answers both measures: the part is turned or skewed
+const slanted = r => !!r && [r.w, r.h].some(side => !side.some(none));
 // A size answers one side of the box each: straight, or turned by a quarter
 const sizable = r => !!r && ((none(r.w[1]) && none(r.h[0])) || (none(r.w[0]) && none(r.h[1]))) && !!solve(r, [0, 0], ['w', 'h']);
 
@@ -447,9 +457,9 @@ function able(v, e) {
     if (inline && !e.originalPart) set('position', 'relative');
     const move = movable(ruleOf(v, e, mover(set, inline && !e.originalPart), [0, 0], 100));
     back();
-    const s = sizer(v, e, set), size = sizable(ruleOf(v, e, s.put, s.at, s.step));
+    const rule = sizeRule(v, e, sizer(v, e, set));
     back();
-    a = { move, size: move && size };
+    a = { move, size: move && sizable(rule), turned: slanted(rule) };
   });
   v.able.set(e, a);
   return a;
@@ -579,9 +589,9 @@ function spoken(e) {
 const textual = e => !!e && (isSvg(e) ? /^(text|tspan)$/.test(e.localName) && ![...e.children].length
   : !e.matches('img,input,select,textarea,br,hr,video,canvas,iframe') && !!e.textContent.trim() && [...e.querySelectorAll('*')].every(c => c.matches(INLINE)));
 // New words replace all that is inside: not where a part inside is marked or has a change, in any view
-const hasWork = key => !!state && (Object.hasOwn(state.shared, key) || Object.values(state.edits).some(x => Object.hasOwn(x, key)));
-const writable = (v, e) => textual(e) && !(e.originalPart || e).querySelector(MARKS)
-  && ![...e.querySelectorAll('*')].some(c => c.originalPart || (v.key.has(c) && hasWork(v.key.get(c))));
+const hasWork = (st, key) => !!st && (Object.hasOwn(st.shared, key) || Object.values(st.edits).some(x => Object.hasOwn(x, key)));
+const writable = (v, e, st = state) => textual(e) && !(e.originalPart || e).querySelector(MARKS)
+  && ![...e.querySelectorAll('*')].some(c => c.originalPart || (v.key.has(c) && hasWork(st, v.key.get(c))));
 const textOf = e => {
   const walk = n => n.nodeType === 3 ? n.textContent.replace(/\s+/g, ' ') : n.localName === 'br' ? '\n' : [...n.childNodes].map(walk).join('');
   return walk(e).split('\n').map(l => l.trim()).join('\n').trim();
@@ -589,14 +599,20 @@ const textOf = e => {
 
 /* ---------- the changes ---------- */
 
-// edits[view][selector] = {dx,dy,w,h,size,color,background,hidden,order}; shared[selector] = {text,note,keep,scope,wordScope}
+// edits[view][selector] = {dx,dy,w,h,size,color,background,hidden,order}; shared[selector] = {text,note,keep,wordScope}
+// reach[view][selector] = whom a change of place, size or looks to a repeated part covers, in that view
+// stacks[view][parent] = [selectors]: how the parts of a drawing lie in it, back to front, where that was changed
 // comments = [{id,view,shape,x,y,w,h,text,touches,near}]
 // copies = [{id,view,of,inner}]: a duplicate is edited as the part "copy:id"; inner holds how the parts
 // inside its source stood when it was made: [{of,add,inner,text, and fields as in edits}]
-// scope = {mode:'one'|'some'|'all', which:[numbers], say}: whom a change of place or looks to a repeated part covers;
-// wordScope is the same for its words, which are never carried over by the other
-const empty = () => ({ edits: Object.fromEntries(Object.keys(views).map(v => [v, {}])), shared: {}, comments: [], copies: [] });
-const parseState = text => { const st = JSON.parse(text); for (const v of Object.keys(views)) st.edits[v] ??= {}; st.copies ??= []; return st; };
+// A reach = {mode:'one'|'some'|'all', which:[numbers], say}; wordScope is one for the words, which hold in every view
+const PER_VIEW = ['edits', 'reach', 'stacks'];
+const perView = () => Object.fromEntries(Object.keys(views).map(v => [v, {}]));
+const empty = () => ({ edits: perView(), reach: perView(), stacks: perView(), shared: {}, comments: [], copies: [] });
+const fillViews = st => { for (const m of PER_VIEW) for (const v of Object.keys(views)) st[m][v] ??= {}; return st; };
+const parseState = text => fillViews(JSON.parse(text));
+const viewWork = (st, name) => PER_VIEW.some(m => Object.keys(st[m][name] || {}).length) || [...st.comments, ...st.copies].some(c => c.view === name);
+const blank = st => !st.comments.length && !st.copies.length && !Object.keys(st.shared).length && PER_VIEW.every(m => Object.values(st[m]).every(x => !Object.keys(x).length));
 let state, past = [], future = [], last = '';
 let sel = null, block = null;   // the chosen part (selector) and comment block (id)
 let many = [];                  // several chosen parts instead of one
@@ -606,18 +622,23 @@ let askBase = null;             // the words as they stood when the question ope
 let sliding = false;            // a slider is held: the question waits until it is let go
 let before = false;             // showing the untouched page
 let orderNote = null;           // why "in front" or "behind" did nothing
+let held = false;               // a question is open: nothing can be edited
 
-const editOf = (st, v, key) => (Object.hasOwn(st.edits[v], key) ? st.edits[v][key] : null);
-const sharedOf = (st, key) => (Object.hasOwn(st.shared, key) ? st.shared[key] : null);
+const own = (map, key) => (Object.hasOwn(map, key) ? map[key] : null);
+const editOf = (st, v, key) => own(st.edits[v], key);
+const sharedOf = (st, key) => own(st.shared, key);
+// The reach of one kind: 'scope' for place, size and looks, of this view; 'wordScope' for the words
+const reachOf = (st, key, kind, name = view) => kind === 'scope' ? own(st.reach[name], key) : sharedOf(st, key)?.wordScope;
+const setReach = (key, kind, value) => { if (kind === 'scope') state.reach[view][key] = value; else state.shared[key] = { ...state.shared[key], wordScope: value }; };
 
 // What a part has is stored on the part itself, also what a change to a repeated part gave it: the order
 // of the changes, a reload and another view then cannot alter it. A reach says whom a later change takes along
 const put = (map, key, value) => { if (Object.keys(value).length) map[key] = value; else delete map[key]; };
 const assign = (object, key, value) => { if (value === undefined) delete object[key]; else object[key] = value; };
-// Whether a part can take a change of this name
-const takes = (v, key, name) => name === 'dx' || name === 'dy' ? able(v, v.el.get(key)).move : name === 'w' || name === 'h' ? able(v, v.el.get(key)).size : true;
+// Whether a part can take a change of this name; one that new words have taken off the page takes none
+const takes = (v, key, name) => { const e = v.el.get(key); return e.isConnected && (name === 'dx' || name === 'dy' ? able(v, e).move : name === 'w' || name === 'h' ? able(v, e).size : true); };
 // The parts that the reach of `key` names
-const reached = (v, key, kind) => { const reach = sharedOf(state, key)?.[kind]; return reach && v.el.has(key) ? covered(v, key, reach) : []; };
+const reached = (v, key, kind) => { const reach = reachOf(state, key, kind); return reach && v.el.has(key) ? covered(v, key, reach) : []; };
 
 function setEdit(key, values) {
   const v = cur(), e = v.el.get(key);
@@ -672,11 +693,11 @@ function narrow(key, got) {
 // `st` is the state before the change that is being asked about
 function askOnce(key, kind = 'scope', st = state) {
   const v = cur(), group = v.groupOf.get(v.el.get(key));
-  if (!group || sharedOf(state, key)?.[kind]) return false;
+  if (!group || reachOf(state, key, kind)) return false;
   // All, unless the group is only likely. Else: a part with changes of its own already, or words that differ
   const one = group.likely || (kind === 'scope' ? !!editOf(st, v.name, key) : new Set(group.keys.map(k => sharedOf(st, k)?.text ?? v.originalText(v.el.get(k)))).size > 1);
   askBase = JSON.stringify(st);
-  state.shared[key] = { ...state.shared[key], [kind]: { mode: one ? 'one' : 'all', which: [], say: '' } };
+  setReach(key, kind, { mode: one ? 'one' : 'all', which: [], say: '' });
   asking = key; askKind = kind;
   return true;
 }
@@ -688,16 +709,14 @@ function claim(kind) {
   const taken = reached(v, key, kind);
   for (const other of group.keys.filter(k => k !== key)) {
     if (kind === 'scope') {
-      for (const name of Object.keys(views)) {
-        const was = editOf(base, name, key) || {}, now = editOf(state, name, key) || {}, own = { ...editOf(base, name, other) };
-        if (taken.includes(other)) for (const k of new Set([...Object.keys(was), ...Object.keys(now)])) if (was[k] !== now[k] && (name !== view || takes(v, other, k))) assign(own, k, now[k]);
-        put(state.edits[name], other, own);
-      }
+      const was = editOf(base, view, key) || {}, now = editOf(state, view, key) || {}, next = { ...editOf(base, view, other) };
+      if (taken.includes(other)) for (const k of new Set([...Object.keys(was), ...Object.keys(now)])) if (was[k] !== now[k] && takes(v, other, k)) assign(next, k, now[k]);
+      put(state.edits[view], other, next);
     } else {
-      const own = { ...sharedOf(state, other) }, before = sharedOf(base, other) || {};
-      assign(own, 'text', before.text); assign(own, 'wordScope', before.wordScope);
-      if (taken.includes(other) && writable(v, v.el.get(other))) { assign(own, 'text', sharedOf(state, key).text); delete own.wordScope; }
-      put(state.shared, other, own);
+      const next = { ...sharedOf(state, other) }, had = sharedOf(base, other) || {};
+      assign(next, 'text', had.text); assign(next, 'wordScope', had.wordScope);
+      if (taken.includes(other) && writable(v, v.el.get(other))) { assign(next, 'text', sharedOf(state, key).text); delete next.wordScope; }
+      put(state.shared, other, next);
     }
   }
   if (kind === 'wordScope') narrow(key, taken);
@@ -707,15 +726,13 @@ function claim(kind) {
 function alone(kind) {
   const v = cur(), st = JSON.parse(JSON.stringify(state)), others = reached(v, sel, kind);
   if (kind === 'scope') {
-    for (const name of Object.keys(views)) {
-      const source = editOf(state, name, sel) || {};
-      for (const other of others) {
-        const own = { ...editOf(st, name, other) };
-        for (const k in source) if (own[k] === source[k]) delete own[k];
-        put(st.edits[name], other, own);
-      }
-      delete st.edits[name][sel];
+    const source = editOf(state, view, sel) || {};
+    for (const other of others) {
+      const next = { ...editOf(st, view, other) };
+      for (const k in source) if (next[k] === source[k]) delete next[k];
+      put(st.edits[view], other, next);
     }
+    delete st.edits[view][sel];
   } else {
     const text = sharedOf(state, sel)?.text;
     for (const k of [sel, ...others]) if (st.shared[k]?.text === text) delete st.shared[k].text;
@@ -733,10 +750,16 @@ function covered(v, key, scope) {
 // The repeats that the reach of `key` names but that cannot take its move or size. Worked out from what
 // is stored, so that the panel and the result still name them after a reload
 function stayed(v, st, key) {
-  const reach = sharedOf(st, key)?.scope, own = editOf(st, v.name, key);
-  if (!reach || !own || !v.el.has(key)) return [];
-  const move = !!(own.dx || own.dy), size = own.w !== undefined || own.h !== undefined;
+  const reach = reachOf(st, key, 'scope', v.name), edit = editOf(st, v.name, key);
+  if (!reach || !edit || !v.el.has(key)) return [];
+  const move = !!(edit.dx || edit.dy), size = edit.w !== undefined || edit.h !== undefined;
   return covered(v, key, reach).filter(other => (move && !takes(v, other, 'dx')) || (size && !takes(v, other, 'w')));
+}
+// ... and those that the reach of the words names but that cannot take them
+function wordsStayed(v, st, key) {
+  const sh = sharedOf(st, key);
+  if (!sh?.wordScope || sh.text === undefined || !v.el.has(key)) return [];
+  return covered(v, key, sh.wordScope).filter(other => sharedOf(st, other)?.text !== sh.text && !writable(v, v.el.get(other), st));
 }
 
 // What each part gets in this view
@@ -784,7 +807,7 @@ function unfold(v, copy, source, list, prefix, edits, words, keyed) {
     if (!e) return;
     if (add) { const extra = cloneOf(v, src); e.parentElement.append(extra); e = extra; }
     const key = `${prefix}/${i}`;
-    v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(src)); keyed.push(e);
+    v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(src)); v.inner.set(key, e); keyed.push(e);
     if (add || Object.keys(edit).length) edits.set(key, edit);
     if (text !== undefined) words.set(key, text);
     if (inner) unfold(v, e, src, inner, key, edits, words, keyed);
@@ -797,8 +820,7 @@ function innerOf(v, original, now) {
   for (const d of original.querySelectorAll('*')) {
     const key = v.key.get(d);
     if (!key) continue;
-    const { dx, dy, ...edit } = now.edits.get(key) || {};
-    if (dx || dy) Object.assign(edit, { dx: dx || 0, dy: dy || 0 });
+    const edit = { ...now.edits.get(key) };   // also a move by 0, which was set on purpose
     const text = now.words.get(key);
     if (text !== undefined) edit.text = text;
     const inner = d.originalPart && state.copies.find(c => `copy:${c.id}` === key)?.inner;
@@ -822,7 +844,7 @@ function addCopy(v, c) {
 // Puts the frame back to the original, then applies everything in `st`
 function apply(v, st = before ? empty() : state) {
   for (const undo of v.undo.reverse()) undo();
-  v.undo = [];
+  v.undo = []; v.inner = new Map();
   atTop(v, () => {
     for (const c of st.copies) if (c.view === v.name) addCopy(v, c);
     const { edits, words } = effective(v, st), keyed = [];
@@ -830,14 +852,35 @@ function apply(v, st = before ? empty() : state) {
       const e = c.view === v.name && c.inner && v.el.get(`copy:${c.id}`);
       if (e) unfold(v, e, e.originalPart, c.inner, `copy:${c.id}`, edits, words, keyed);
     }
+    for (const [parent, keys] of Object.entries(st.stacks[v.name] || {})) lay(v, v.el.get(parent), keys);
     const list = [...new Set([...edits.keys(), ...words.keys(), ...v.copies.map(e => v.key.get(e))])]
       .map(k => [k, v.el.get(k)]).filter(([, e]) => e).sort((a, b) => depth(a[1]) - depth(b[1]));
     // First everything that can move the others, such as new words, then the places
     const set = new Map(list.map(([, e]) => [e, styler(v, e)]));
-    for (const [key, e] of list) restyle(v, e, set.get(e), edits.get(key) || {}, words.get(key));
+    for (const [key, e] of list) restyle(v, st, e, set.get(e), edits.get(key) || {}, words.get(key));
     for (const [key, e] of list) position(v, e, set.get(e), { ...(e.originalPart && { dx: 0, dy: 0 }), ...edits.get(key) }, edits);
     for (const e of keyed) { v.el.delete(v.key.get(e)); v.key.delete(e); v.base.delete(e); }
   });
+}
+
+/* SVG has no z-index: where the order among the parts of a drawing was changed, the order itself is kept */
+function lay(v, parent, keys) {
+  if (!parent) return;
+  const want = keys.map(k => v.el.get(k)).filter(e => e?.parentElement === parent);
+  const kids = [...parent.childNodes];
+  v.undo.push(() => parent.replaceChildren(...kids));
+  const spots = [...parent.children].filter(e => want.includes(e)).map(e => { const spot = v.doc.createTextNode(''); e.before(spot); return spot; });
+  want.forEach((e, i) => spots[i].replaceWith(e));
+}
+// Puts a part of a drawing at another place among its neighbours
+function restack(v, key, to) {
+  const parent = v.el.get(key)?.parentElement, above = parent && v.key.get(parent);
+  if (!above) return;
+  const list = [...parent.children].filter(c => v.key.has(c)).map(c => v.key.get(c)), i = list.indexOf(key);
+  list.splice(i, 1);
+  list.splice(to(i, list.length), 0, key);
+  const first = [...v.el.keys()], home = [...list].sort((a, b) => first.indexOf(a) - first.indexOf(b));
+  if (JSON.stringify(list) === JSON.stringify(home)) delete state.stacks[v.name][above]; else state.stacks[v.name][above] = list;
 }
 
 function styler(v, e) {
@@ -846,9 +889,9 @@ function styler(v, e) {
   return (name, value) => e.style.setProperty(name, value, 'important');
 }
 
-function restyle(v, e, set, edit, text) {
+function restyle(v, st, e, set, edit, text) {
   const svg = isSvg(e);
-  if (text !== undefined && writable(v, e) && e.isConnected) {
+  if (text !== undefined && writable(v, e, st) && e.isConnected) {
     const kids = [...e.childNodes];
     v.undo.push(() => e.replaceChildren(...kids));
     e.replaceChildren(...text.split('\n').flatMap((l, i) => i && !svg ? [v.doc.createElement('br'), l] : [l]));
@@ -860,24 +903,16 @@ function restyle(v, e, set, edit, text) {
   }
   if (edit.background && !svg) { set('background-color', edit.background); set('background-image', 'none'); }
   if (edit.hidden) { set('visibility', 'hidden'); for (const c of e.querySelectorAll('*')) styler(v, c)('visibility', 'hidden'); }
-  if (edit.order) {
-    if (svg) {   // SVG has no z-index: the order among its neighbours decides
-      const parent = e.parentNode, next = e.nextSibling;
-      v.undo.push(() => parent.insertBefore(e, next));
-      const kids = [...parent.children], i = kids.indexOf(e);
-      const to = Math.max(0, Math.min(kids.length - 1, i + edit.order));
-      parent.insertBefore(e, edit.order > 0 ? kids[to].nextSibling : kids[to]);
-    } else {
-      if (v.win.getComputedStyle(e).position === 'static') set('position', 'relative');
-      set('z-index', String(edit.order));
-      if (edit.order < 0) styler(v, e.parentElement)('isolation', 'isolate');   // stays above what holds it
-    }
+  if (edit.order && !svg) {
+    if (v.win.getComputedStyle(e).position === 'static') set('position', 'relative');
+    set('z-index', String(edit.order));
+    if (edit.order < 0) styler(v, e.parentElement)('isolation', 'isolate');   // stays above what holds it
   }
   if (edit.w !== undefined || edit.h !== undefined) {
     const base = v.base.get(e), css = v.win.getComputedStyle(e);
     const before = svg ? null : ownSize(v, e), mr = parseFloat(css.marginRight) || 0, mb = parseFloat(css.marginBottom) || 0;
     const was = e.getAttribute('style'), size = sizer(v, e, set);
-    const rule = ruleOf(v, e, size.put, size.at, size.step);
+    const rule = sizeRule(v, e, size);
     const own = sizable(rule) && solve(rule, [edit.w ?? base.w, edit.h ?? base.h], ['w', 'h']);
     if (!own) return void (was === null ? e.removeAttribute('style') : e.setAttribute('style', was));
     size.put(...own);
@@ -918,14 +953,14 @@ function commit() {
   stopGesture();
   const now = JSON.stringify(state);
   if (now === last) return false;
-  past.push(last); if (past.length > 200) past.shift();
+  past.push(last); if (past.length > 1000) past.shift();
   future.length = 0; last = now;
   return true;
 }
 function done(message) {
   // A reach without any change left is forgotten
+  for (const [name, map] of Object.entries(state.reach)) for (const [key, reach] of Object.entries(map)) if (!reach.say && !editOf(state, name, key)) delete map[key];
   for (const [key, shared] of Object.entries(state.shared)) {
-    if (shared.scope && !shared.scope.say && !Object.keys(views).some(v => editOf(state, v, key))) delete shared.scope;
     if (shared.wordScope && !shared.wordScope.say && shared.text === undefined) delete shared.wordScope;
     if (!Object.keys(shared).length) delete state.shared[key];
   }
@@ -949,49 +984,68 @@ function stopGesture() {
 
 const rounded = r => ({ x: r1(r.x), y: r1(r.y), w: r1(r.w), h: r1(r.h) });
 
-// The parts inside a copy, as the result tells them
-const told = (v, list) => list.map(({ of, add, inner, dx, dy, w, h: ht, text, ...looks }) => {
-  const e = v.el.get(of);
-  return { name: nameOf(v, e), selector: of, quote: v.quote.get(e), ...(add && { add }), ...((dx || dy) && { distance: { x: dx, y: dy }, ownDistance: { x: dx, y: dy } }),
-    ...(w !== undefined && { w }), ...(ht !== undefined && { h: ht }), ...looks, ...(text !== undefined && { text }), ...(inner && { inside: told(v, inner) }) };
+const LOOKS = ['size', 'color', 'background', 'hidden', 'order'];
+// What of a part the person set
+const setOf = edit => [...(edit.dx !== undefined || edit.dy !== undefined ? ['position'] : []), ...(edit.w !== undefined || edit.h !== undefined ? ['dimensions'] : []), ...LOOKS.filter(k => edit[k])];
+const looksOf = edit => Object.fromEntries(LOOKS.filter(k => edit[k]).map(k => [k, edit[k]]));
+
+// The parts inside a copy, told by where they are rendered in it. Call inside atTop
+const told = (v, copy, list, prefix) => list.flatMap(({ of, add, inner, text, ...edit }, i) => {
+  const key = `${prefix}/${i}`, e = v.inner.get(key), src = v.el.get(of);
+  if (!e || !src) return [];
+  const r = measure(v, e), c = measure(v, copy);
+  return [{ name: nameOf(v, src), selector: of, quote: v.quote.get(src), ...(add && { add }), set: [...setOf(edit), ...(text !== undefined ? ['text'] : [])],
+    at: rounded({ x: r.x - c.x, y: r.y - c.y, w: r.w, h: r.h }), ...looksOf(edit), ...(text !== undefined && { text }), ...(inner && { inside: told(v, copy, inner, key) }) }];
 });
 
-// The differences only, read from what the frames really render
+// The work as the layer holds it, which is all that is loaded again, with the words of every part it names
+function workOf(st) {
+  const quotes = {};
+  const note = key => {
+    const v = Object.values(views).find(x => x.el.has(key));
+    if (v && !key.startsWith('copy:')) quotes[key] = v.quote.get(v.el.get(key));
+  };
+  for (const m of ['edits', 'reach']) for (const map of Object.values(st[m])) Object.keys(map).forEach(note);
+  for (const map of Object.values(st.stacks)) for (const [parent, keys] of Object.entries(map)) [parent, ...keys].forEach(note);
+  Object.keys(st.shared).forEach(note);
+  const walk = list => { for (const c of list) { note(c.of); walk(c.inner || []); } };
+  walk(st.copies);
+  return { views: Object.fromEntries(Object.values(views).map(v => [v.name, { width: v.width, height: v.height }])), state: st, quotes };
+}
+
+// For the agent: the differences only, read from what the frames really render. Beside it `work`, and a
+// check value over both
 function result() {
   const st = settled();
-  const out = { format: 'edit-layer', version: 2, id: settings.id, page: pageId };
+  const out = { format: 'edit-layer', version: 3, id: settings.id, page: pageId };
   if (settings.rev !== undefined) out.rev = settings.rev;
   out.views = {};
   for (const v of Object.values(views)) {
+    // A view that is not shown may stand as it was before the last change
     const temporary = gesture?.was || before;
-    if (temporary) apply(v, st);
-    const keys = [...new Set([...Object.keys(st.edits[v.name]), ...Object.keys(st.shared), ...v.copies.map(e => v.key.get(e))])].filter(k => v.el.has(k)).sort();
+    if (temporary || v !== cur()) apply(v, st);
+    const keys = [...new Set([...Object.keys(st.edits[v.name]), ...Object.keys(st.reach[v.name]), ...Object.keys(st.shared), ...v.copies.map(e => v.key.get(e))])].filter(k => v.el.has(k)).sort();
     // A reach alone says nothing about a view where nothing was changed
-    const said = key => { const sh = sharedOf(st, key); return !sh || ['text', 'note', 'keep'].some(k => sh[k] !== undefined) || sh.scope?.say || sh.wordScope?.say || editOf(st, v.name, key) || key.startsWith('copy:'); };
+    const said = key => { const sh = sharedOf(st, key) || {}; return ['text', 'note', 'keep'].some(k => sh[k] !== undefined) || sh.wordScope?.say || reachOf(st, key, 'scope', v.name)?.say || editOf(st, v.name, key) || key.startsWith('copy:'); };
+    const named = k => ({ name: nameOf(v, v.el.get(k)), selector: k });
     const parts = atTop(v, () => keys.filter(said).map(key => {
       const e = v.el.get(key), edit = editOf(st, v.name, key) || {}, shared = sharedOf(st, key) || {};
-      const set = [];
-      if (e.originalPart) set.push('copy');
-      if (edit.dx !== undefined || edit.dy !== undefined) set.push('position');
-      if (edit.w !== undefined || edit.h !== undefined) set.push('dimensions');
-      for (const k of ['size', 'color', 'background', 'hidden', 'order']) if (edit[k]) set.push(k);
-      for (const k of ['text', 'note', 'keep']) if (shared[k] !== undefined) set.push(k);
-      const from = rounded(v.base.get(e)), to = rounded(measure(v, e));
-      const p = { name: nameOf(v, e), selector: key, quote: v.quote.get(e), set, from, to, distance: { x: r1(to.x - from.x), y: r1(to.y - from.y) }, ownDistance: { x: edit.dx || 0, y: edit.dy || 0 } };
+      const set = [...(e.originalPart ? ['copy'] : []), ...setOf(edit), ...['text', 'note', 'keep'].filter(k => shared[k] !== undefined)];
+      const p = { name: nameOf(v, e), selector: key, quote: v.quote.get(e), set, from: rounded(v.base.get(e)), to: rounded(measure(v, e)) };
       const inner = e.originalPart && st.copies.find(c => `copy:${c.id}` === key)?.inner;
-      if (inner) { set.push('inside'); p.inside = told(v, inner); }
-      if (e.originalPart) p.copyOf = { name: nameOf(v, e.originalPart), selector: v.key.get(e.originalPart) };
-      for (const k of ['size', 'color', 'background', 'hidden', 'order']) if (edit[k]) p[k] = edit[k];
+      if (inner) { set.push('inside'); p.inside = told(v, e, inner, key); }
+      if (e.originalPart) p.copyOf = named(v.key.get(e.originalPart));
+      Object.assign(p, looksOf(edit));
       for (const k of ['text', 'note', 'keep']) if (shared[k] !== undefined) p[k] = shared[k];
-      const group = v.groupOf.get(e);
-      if (group && (shared.scope || shared.wordScope)) {
-        const reach = ({ mode, which, say }) => ({ scope: mode, which: mode === 'some' ? which : [], say });
-        const missed = stayed(v, st, key).map(k => ({ name: nameOf(v, v.el.get(k)), selector: k }));
-        p.group = { name: group.name, number: group.keys.indexOf(key) + 1, count: group.keys.length, ...(shared.scope && reach(shared.scope)), ...(shared.wordScope && { words: reach(shared.wordScope) }), ...(missed.length && { notFollowed: missed }) };
+      const group = v.groupOf.get(e), scope = reachOf(st, key, 'scope', v.name), words = shared.wordScope;
+      if (group && (scope || words)) {
+        const reach = ({ mode, which, say }, missed) => ({ scope: mode, which: mode === 'some' ? which : [], say, ...(missed.length && { notFollowed: missed.map(named) }) });
+        p.group = { name: group.name, number: group.keys.indexOf(key) + 1, count: group.keys.length, ...(scope && reach(scope, stayed(v, st, key))), ...(words && { words: reach(words, wordsStayed(v, st, key)) }) };
       }
       return p;
     }));
-    out.views[v.name] = { width: v.width, height: v.height, parts };
+    const stacks = Object.entries(st.stacks[v.name]).filter(([parent]) => v.el.has(parent)).map(([parent, order]) => ({ ...named(parent), order }));
+    out.views[v.name] = { width: v.width, height: v.height, parts, ...(stacks.length && { stacks }) };
     if (temporary) apply(v);
   }
   out.comments = st.comments.map(c => {
@@ -1000,6 +1054,8 @@ function result() {
     o.touches = c.touches; o.near = c.near;
     return o;
   });
+  out.work = workOf(st);
+  out.check = hashOf(JSON.stringify(out));
   return out;
 }
 const boxOf = c => ({ x: Math.min(c.x, c.x + c.w), y: Math.min(c.y, c.y + c.h), w: Math.abs(c.w), h: Math.abs(c.h) });
@@ -1023,144 +1079,204 @@ function nameAround(c) {
   c.near = near.sort((a, b) => a[0] - b[0]).slice(0, 5).map(n => n[1]);
 }
 
-// The parts inside a copy, read back and checked; `source` is the element the copy was made from
-function untold(v, source, list, lost, where, level = 0) {
-  const bad = () => { throw new Error(t('badJson')); };
-  const str = (s, max) => typeof s === 'string' && s.length <= max;
-  if (!Array.isArray(list) || list.length > 500 || level > 5) bad();
-  const out = [];
-  for (const q of list) {
-    if (!isObj(q) || !str(q.selector, 2000) || !str(q.name, 400) || !str(q.quote, 100)) bad();
-    const item = {};
-    for (const k of ['w', 'h', 'size', 'order']) if (q[k] !== undefined) { if (!num(q[k]) || Math.abs(q[k]) >= 1e6) bad(); item[k] = q[k]; }
-    for (const k of ['color', 'background']) if (q[k] !== undefined) { if (!/^#[0-9a-f]{6}$/i.test(q[k])) bad(); item[k] = q[k]; }
-    if (q.distance !== undefined) { if (!isObj(q.distance) || !num(q.distance.x) || !num(q.distance.y)) bad(); item.dx = q.distance.x; item.dy = q.distance.y; }
-    if (q.hidden !== undefined) item.hidden = q.hidden === true;
-    if (q.text !== undefined) { if (!str(q.text, 5000)) bad(); item.text = q.text; }
-    const fits = x => x && x !== source && source.contains(x) && !x.originalPart && v.quote.get(x) === q.quote;
-    let e = v.el.get(q.selector);
-    if (!fits(e)) { const same = [...source.querySelectorAll('*')].filter(x => v.key.has(x) && fits(x) && (!e || x.localName === e.localName)); e = same.length === 1 ? same[0] : undefined; }
-    if (!e) { lost.push(`${where}, ${t('missing', { name: q.name })}`); continue; }
-    const inner = q.inside === undefined ? [] : untold(v, e, q.inside, lost, where, level + 1);
-    out.push({ of: v.key.get(e), ...(q.add === true && { add: true }), ...item, ...(inner.length && { inner }) });
-  }
-  return out;
-}
+/* ---------- work that comes in ---------- */
 
-// Checks all of a pasted, loaded or stored result first; throws before anything changes.
-// Returns the new state and what no longer fits.
-function fromResult(r) {
+const isStr = (v, max) => typeof v === 'string' && v.length <= max;
+const HEX = v => /^#[0-9a-f]{6}$/i.test(v);
+const isReach = r => isObj(r) && ['one', 'some', 'all'].includes(r.mode) && Array.isArray(r.which) && r.which.length <= 2000 && r.which.every(n => Number.isInteger(n) && n > 0) && isStr(r.say, 5000);
+// What a part and the words of a part may hold
+const FIELDS = { dx: num, dy: num, w: num, h: num, size: v => num(v) && v > 0 && v <= 1000, color: HEX, background: HEX, hidden: v => v === true, order: Number.isInteger };
+const SHARED = { text: v => isStr(v, 5000), note: v => isStr(v, 5000), keep: v => v === true, wordScope: isReach };
+
+// Reads the `work` of a result and nothing else of it, all of it checked, and nothing here is changed.
+// Returns the state, what differs from this page, and what of it cannot be applied here. `spare` is a
+// frame for a tablet view that the page does not have yet
+function inspect(r, spare) {
   const fail = key => { throw new Error(t(key)); };
-  const str = (v, max) => typeof v === 'string' && v.length <= max;
-  const box = b => isObj(b) && ['x', 'y', 'w', 'h'].every(k => num(b[k])) && b.w >= 0 && b.h >= 0;
-  if (isObj(r) && r.format === 'edit-layer' && r.version === 1) fail('oldVersion');
-  if (!isObj(r) || r.format !== 'edit-layer' || r.version !== 2 || !isObj(r.views) || !Array.isArray(r.comments) || r.comments.length > 200) fail('badJson');
+  const need = x => { if (!x) fail('badJson'); return x; };
+  if (isObj(r) && r.format === 'edit-layer' && (r.version === 1 || r.version === 2)) fail('oldVersion');
+  need(isObj(r) && r.format === 'edit-layer' && r.version === 3);
   if (!samePage(r.id)) fail('otherPage');
-  // Every view of the page must be there: a result that leaves one out would empty it
-  if (Object.keys(views).some(name => name !== 'tablet' && !Object.hasOwn(r.views, name))) fail('incomplete');
-  const st = empty(), lost = [], differs = [];
+  const work = need(isObj(r.work) && r.work), from = need(isObj(work.state) && work.state), quotes = need(isObj(work.quotes) && work.quotes);
+  const at = name => (name === 'tablet' && spare) || (Object.hasOwn(views, name) ? views[name] : null);
+  need(isObj(work.views) && PER_VIEW.every(m => isObj(from[m]) && Object.keys(from[m]).every(n => Object.hasOwn(work.views, n) && isObj(from[m][n]))));
+  need(isObj(from.shared) && Array.isArray(from.comments) && from.comments.length <= 200 && Array.isArray(from.copies) && from.copies.length <= 500);
+
+  // How this page differs from the one the work was made on
+  const differs = [], lost = [], { check, ...rest } = r;
+  if (check !== hashOf(JSON.stringify(rest))) differs.push(t('byHand'));
   const said = x => x === undefined || x === '' ? '–' : String(x).slice(0, 40);
-  if (said(r.rev) !== said(settings.rev)) differs.push(t('diffRev', { theirs: said(r.rev), mine: said(settings.rev) }));
-  for (const [name, entry] of Object.entries(r.views)) {
-    if (!Object.hasOwn(views, name) || !isObj(entry) || !num(entry.width) || !num(entry.height)) fail('badJson');
-    const v = views[name];
-    if (entry.width !== v.width || entry.height !== v.height) differs.push(t('diffView', { view: viewName(name), theirs: `${entry.width} × ${entry.height}`, mine: `${v.width} × ${v.height}` }));
+  if (String(r.rev ?? '') !== String(settings.rev ?? '')) differs.push(t('diffRev', { theirs: said(r.rev), mine: said(settings.rev) }));
+  const older = !isObj(r.page) || r.page.hash !== pageId.hash;
+  if (older) differs.push(t('olderPage'));
+  for (const [name, size] of Object.entries(work.views)) {
+    const v = need(at(name));
+    need(isObj(size) && num(size.width) && num(size.height));
+    if (size.width !== v.width || size.height !== v.height) differs.push(t('diffView', { view: viewName(name), theirs: `${size.width} × ${size.height}`, mine: `${v.width} × ${v.height}` }));
   }
-  if (views.tablet && !Object.hasOwn(r.views, 'tablet') && state && Object.keys(state.edits.tablet || {}).length) differs.push(t('diffGone', { view: viewName('tablet') }));
-  for (const [name, entry] of Object.entries(r.views)) {
-    if (!Array.isArray(entry.parts) || entry.parts.length > 2000) fail('badJson');
-    const v = views[name], found = [];
-    const seen = new Set();
-    for (const p of entry.parts) {
-      if (!isObj(p) || !str(p.selector, 2000) || !str(p.name, 400) || !str(p.quote, 100) || !Array.isArray(p.set) || !box(p.from) || !box(p.to)
-        || !isObj(p.distance) || !num(p.distance.x) || !num(p.distance.y) || !isObj(p.ownDistance) || !num(p.ownDistance.x) || !num(p.ownDistance.y) || seen.has(p.selector)) fail('badJson');
-      const has = k => p.set.includes(k);
-      if (!p.set.every(k => ['copy', 'position', 'dimensions', 'size', 'color', 'background', 'hidden', 'order', 'text', 'note', 'keep', 'inside'].includes(k))) fail('badJson');
-      if ((has('size') && !(num(p.size) && p.size > 0 && p.size <= 1000)) || (has('order') && !(Number.isInteger(p.order) && Math.abs(p.order) < 1e6))
-        || (has('color') && !/^#[0-9a-f]{6}$/i.test(p.color)) || (has('background') && !/^#[0-9a-f]{6}$/i.test(p.background))
-        || (has('hidden') && p.hidden !== true) || (has('keep') && p.keep !== true) || (has('text') && !str(p.text, 5000)) || (has('note') && !str(p.note, 5000))) fail('badJson');
-      seen.add(p.selector);
-      const g = p.group;
-      const reach = r => isObj(r) && ['one', 'some', 'all'].includes(r.scope) && Array.isArray(r.which) && r.which.length <= 2000 && r.which.every(n => Number.isInteger(n) && n > 0) && str(r.say, 5000);
-      if (g !== undefined && !(isObj(g) && (g.scope === undefined || reach(g)) && (g.words === undefined || reach(g.words)))) fail('badJson');
-      // A copy is looked for by what it was made from
-      let id = null, source = p.selector;
-      if (has('copy')) {
-        id = Number(/^copy:(\d{1,6})$/.exec(p.selector)?.[1]);
-        if (!id || !isObj(p.copyOf) || !str(p.copyOf.selector, 2000) || st.copies.some(c => c.id === id)) fail('badJson');
-        source = p.copyOf.selector;
-      }
-      // By selector, and the words must still be the same; else by the words alone
-      let e = v.el.get(source);
-      if (e && p.quote && v.quote.get(e) !== p.quote) e = undefined;
-      if (!e && p.quote) { const same = [...v.key.keys()].filter(x => !x.originalPart && v.quote.get(x) === p.quote && x.localName === source.match(/([a-z][\w-]*)(?::nth-of-type\(\d+\))?$/i)?.[1]); if (same.length === 1) e = same[0]; }
-      if (!e || e === v.doc.body || (e.originalPart && id === null)) { lost.push(`${viewName(name)}, ${t(v.el.has(source) ? 'changedText' : 'missing', { name: p.name })}`); continue; }
-      if (id !== null) {
-        const inner = has('inside') ? untold(v, e, p.inside, lost, viewName(name)) : [];
-        st.copies.push({ id, view: name, of: v.key.get(e), ...(inner.length && { inner }) });
-      }
-      found.push([e, p, has, id]);
+  // A tablet view that was only switched on here, and holds nothing, is not missed
+  for (const v of Object.values(views)) if (!Object.hasOwn(work.views, v.name) && !(v.added && !viewWork(state, v.name))) differs.push(t('diffGone', { view: viewName(v.name) }));
+
+  const first = Object.values(views)[0];
+  const tagOf = selector => selector.match(/([a-z][\w-]*)(?::nth-of-type\(\d+\))?$/i)?.[1];
+  // A part by its selector, its words still the same; else by the words alone, among `among`
+  const find = (v, selector, among) => {
+    need(isStr(selector, 2000));
+    const quote = own(quotes, selector), inside = x => !among || (x !== among && among.contains(x));
+    need(isStr(quote, 100));
+    const e = v.el.get(selector);
+    if (e && !e.originalPart && v.quote.get(e) === quote && inside(e)) return e;
+    const same = quote ? [...v.base.keys()].filter(x => v.key.has(x) && !x.originalPart && v.quote.get(x) === quote && x.localName === tagOf(selector) && inside(x)) : [];
+    if (same.length === 1) return same[0];
+    lost.push(`${viewName(v.name)}, ${t(e ? 'changedText' : 'missing', { name: quote || selector })}`);
+    return null;
+  };
+  const fields = (q, table, skip = []) => Object.fromEntries(Object.entries(need(isObj(q) && q)).filter(([k]) => !skip.includes(k)).map(([k, val]) => [k, need(Object.hasOwn(table, k) && table[k](val)) && val]));
+  const st = empty();
+  for (const name of Object.keys(work.views)) for (const m of PER_VIEW) st[m][name] = {};
+  const inner = (v, source, list, level) => {
+    need(Array.isArray(list) && list.length <= 500 && level <= 5);
+    return list.flatMap(q => {
+      const item = fields(q, { ...FIELDS, text: SHARED.text }, ['of', 'add', 'inner']), e = find(v, q.of, source);
+      if (!e) return [];
+      const within = q.inner === undefined ? [] : inner(v, e, q.inner, level + 1);
+      return [{ of: v.key.get(e), ...(q.add === true && { add: true }), ...item, ...(within.length && { inner: within }) }];
+    });
+  };
+  const copies = new Map();
+  for (const c of from.copies) {
+    need(isObj(c) && Number.isInteger(c.id) && c.id > 0 && c.id < 1e6 && !copies.has(`copy:${c.id}`) && Object.hasOwn(work.views, c.view));
+    const v = at(c.view), e = find(v, c.of);
+    copies.set(`copy:${c.id}`, e ? c.view : null);
+    if (!e || e === v.doc.body) continue;
+    const within = c.inner === undefined ? [] : inner(v, e, c.inner, 0);
+    st.copies.push({ id: c.id, view: c.view, of: v.key.get(e), ...(within.length && { inner: within }) });
+  }
+  // The key that a part has here, or null: a copy by its number, anything else by selector and words
+  const keyIn = (v, key, name) => {
+    if (/^copy:\d+$/.test(key)) { need(copies.has(key) && (!name || copies.get(key) === null || copies.get(key) === name)); return copies.get(key) && key; }
+    const e = find(v, key);
+    return e && v.key.get(e);
+  };
+  const take = (map, key, value) => { if (Object.hasOwn(map, key)) lost.push(t('missing', { name: quotes[key] || key })); else map[key] = value; };
+  for (const name of Object.keys(work.views)) {
+    const v = at(name);
+    for (const [key, q] of Object.entries(from.edits[name] || {})) {
+      const edit = fields(q, FIELDS), now = keyIn(v, key, name);
+      if (now) take(st.edits[name], now, edit);
     }
-    for (const [e, p, has, id] of found) {
-      const key = id === null ? v.key.get(e) : `copy:${id}`, edit = {};
-      const part = has('position') || has('dimensions') ? able(v, e) : null;
-      if (has('position') && part.move) { edit.dx = p.ownDistance.x; edit.dy = p.ownDistance.y; }
-      for (const [kind, r] of [['scope', p.group?.scope && p.group], ['wordScope', p.group?.words]]) if (r) st.shared[key] = { ...st.shared[key], [kind]: { mode: r.scope, which: r.which, say: r.say } };
-      if (has('dimensions') && part.size) { edit.w = p.to.w; edit.h = p.to.h; }
-      if ((has('position') && !part.move) || (has('dimensions') && !part.size)) lost.push(`${viewName(name)}, ${t('inexact', { name: p.name })}`);
-      for (const k of ['size', 'color', 'background', 'hidden', 'order']) if (has(k)) edit[k] = p[k];
-      if (Object.keys(edit).length) st.edits[name][key] = edit;
-      for (const k of ['text', 'note', 'keep']) if (has(k)) st.shared[key] = { ...st.shared[key], [k]: p[k] };
+    for (const [key, q] of Object.entries(from.reach[name] || {})) {
+      need(isReach(q));
+      const now = keyIn(v, key, name);
+      if (now) take(st.reach[name], now, { mode: q.mode, which: [...q.which], say: q.say });
+    }
+    for (const [key, list] of Object.entries(from.stacks[name] || {})) {
+      need(Array.isArray(list) && list.length <= 2000 && list.every(k => isStr(k, 2000)));
+      const parent = keyIn(v, key, name);
+      if (parent) take(st.stacks[name], parent, list.map(k => keyIn(v, k, name)).filter(Boolean));
     }
   }
-  let n = 0;
-  const older = isObj(r.page) && r.page.hash !== pageId.hash;
-  const names = list => Array.isArray(list) && list.length <= 20 && list.every(x => str(x, 2000));
-  for (const c of r.comments) {
-    if (!isObj(c) || !Object.hasOwn(views, c.view) || !SHAPES.includes(c.shape) || !box(c) || !str(c.text, 5000)) fail('badJson');
-    let { x, y, w, h: ht } = c;
-    if (c.shape === 'arrow' || c.shape === 'line') {
-      if (!isObj(c.start) || !isObj(c.end) || ![c.start.x, c.start.y, c.end.x, c.end.y].every(num)) fail('badJson');
-      x = c.start.x; y = c.start.y; w = r1(c.end.x - x); ht = r1(c.end.y - y);
-    }
-    // On the same version of the page the block keeps its names; else they are taken anew
-    st.comments.push({ id: ++n, view: c.view, shape: c.shape, x, y, w, h: ht, text: c.text, ...(!older && names(c.touches) && names(c.near) && { touches: c.touches, near: c.near }) });
+  for (const [key, q] of Object.entries(from.shared)) {
+    const value = fields(q, SHARED), now = keyIn(first, key);
+    if (now) take(st.shared, now, value);
   }
-  return { state: st, lost, older, differs };
+  const ids = new Set(), names = list => Array.isArray(list) && list.length <= 20 && list.every(x => isStr(x, 2000));
+  for (const c of from.comments) {
+    need(isObj(c) && Number.isInteger(c.id) && !ids.has(c.id) && Object.hasOwn(work.views, c.view) && SHAPES.includes(c.shape) && [c.x, c.y, c.w, c.h].every(num) && isStr(c.text, 5000));
+    ids.add(c.id);
+    // On the same version of the page a block keeps its names; else they are taken anew
+    st.comments.push({ id: c.id, view: c.view, shape: c.shape, x: c.x, y: c.y, w: c.w, h: c.h, text: c.text, ...(!older && names(c.touches) && names(c.near) && { touches: [...c.touches], near: [...c.near] }) });
+  }
+  // What this page cannot show exactly is not taken. Measured on the untouched page
+  for (const name of Object.keys(work.views)) {
+    const v = at(name);
+    apply(v, empty());
+    for (const [key, edit] of Object.entries(st.edits[name])) {
+      const e = v.el.get(key);
+      if (!e) continue;
+      const moves = edit.dx !== undefined || edit.dy !== undefined, sizes = edit.w !== undefined || edit.h !== undefined, can = moves || sizes ? able(v, e) : null;
+      if (moves && !can.move) { delete edit.dx; delete edit.dy; }
+      if (sizes && !can.size) { delete edit.w; delete edit.h; }
+      if (can && ((moves && !can.move) || (sizes && !can.size))) lost.push(`${viewName(name)}, ${t('inexact', { name: nameOf(v, e) })}`);
+    }
+    if (v === first) for (const [key, shared] of Object.entries(st.shared)) {
+      const e = v.el.get(key);
+      if (e && shared.text !== undefined && !writable(v, e, st)) { delete shared.text; lost.push(t('wordsHere', { name: nameOf(v, e) })); }
+    }
+    if (v !== spare) apply(v);
+  }
+  return { state: st, differs, lost, spare, raw: asKept(r) };
 }
 
-// The third width is switched on before work that has it is read
-const tabletFor = r => isObj(r?.views) && Object.hasOwn(r.views, 'tablet') && !picture ? addTablet() : null;
+// A frame for a tablet view that is not yet part of the work
+async function spareView() {
+  const v = { name: 'tablet', width: 768, height: 1024, added: true };
+  await openView(v);
+  return v;
+}
+function adopt(v) {
+  if (!v) return;
+  if (views.tablet) return void (views.tablet === v || v.frame.remove());
+  const idle = JSON.stringify(state) === last;
+  views.tablet = v;
+  fillViews(state);
+  if (idle) last = JSON.stringify(state);
+  remember('tablet', '1');
+  viewButtons();
+}
+// Reads a result; a tablet frame that it needs is made first, and dropped again where it is refused
+async function read(r) {
+  const spare = !views.tablet && !picture && isObj(r?.work?.views) && Object.hasOwn(r.work.views, 'tablet') ? await spareView() : null;
+  try { return inspect(r, spare); } catch (e) { spare?.frame.remove(); throw e; }
+}
 
-// Asks before work of another version or another size is taken
-function ask(differs, yes, no) {
-  $.differs.hidden = false;
-  $.differsList.replaceChildren(...differs.map(x => h('li', { textContent: x })));
-  $.loadAnyway.onclick = () => { $.differs.hidden = true; yes(); };
-  $.dontLoad.onclick = () => { $.differs.hidden = true; no?.(); };
-  say([t('differs'), ...differs].join(' '));
+// One question at a time, and nothing can be edited while it is open. An answer that returns false
+// leaves it open
+function question(title, lines, choices) {
+  stopGesture();
+  if (!$.edit.hidden) $.edit.blur();
+  held = true;
+  for (const e of [$.header, $.main]) e.inert = true;
+  $.question.hidden = false;
+  $.questionTitle.textContent = title;
+  $.questionList.replaceChildren(...lines.map(x => h('li', { textContent: x })));
+  $.choices.replaceChildren(...choices.map(([key, act]) => h('button', { type: 'button', className: 'line', textContent: t(key), onclick: async () => {
+    if (await act() === false) return;
+    held = false;
+    for (const e of [$.header, $.main]) e.inert = false;
+    $.question.hidden = true;
+  } })));
+  say([title, ...lines].join(' '));
 }
 
 function use(out) {
   setBefore(false); commit();
-  state = out.state; sel = block = null; many = []; asking = null;
+  adopt(out.spare);
+  state = fillViews(out.state); sel = block = null; many = []; asking = null; orderNote = null;
   applyAll();
 }
+const asKept = r => JSON.stringify({ result: r });
+const noRoom = () => { report(t('noRoom'), [], true); return false; };
+// Takes work that was read, once the work on screen, and what of it would not be applied, are surely kept
+function takeIn(out) {
+  commit();
+  if (!blank(state) && !putAside(asKept(result()))) return noRoom();
+  if (out.lost.length && !putAside(out.raw)) return noRoom();
+  // The file holds all of it: only a part is taken, so the file is left until the person chooses again
+  if (out.lost.length && handle) leaveFile();
+  use(out); done();
+  report(t(out.lost.length ? 'loadedPart' : 'loaded'), out.lost, out.lost.length > 0);
+}
+const clean = out => !out.differs.length && !out.lost.length;
 
 async function load(text) {
-  const refused = e => report(t('refused', { reason: e.message }), [], true);
-  const go = out => {
-    use(out); done();
-    report([t(out.lost.length ? 'loadedPart' : 'loaded'), out.older ? t('olderPage') : ''].join(' ').trim(), out.lost, out.lost.length > 0 || out.older);
-  };
   try {
     let r;
     try { r = JSON.parse(text.length > 2e7 ? '' : text); } catch (e) { throw new Error(t('badJson')); }
-    await tabletFor(r);
-    const out = fromResult(r);
-    if (!out.differs.length) return go(out);
-    ask(out.differs, () => { try { go(fromResult(r)); } catch (e) { refused(e); } });
-  } catch (e) { refused(e); }
+    const out = await read(r);
+    if (clean(out)) return void takeIn(out);
+    question(t('differs'), [...out.differs, ...out.lost], [['takeOther', () => takeIn(out)], ['keepMine', () => out.spare?.frame.remove()]]);
+  } catch (e) { report(t('refused', { reason: e.message }), [], true); }
 }
 
 /* ---------- keeping and handing over ---------- */
@@ -1198,41 +1314,56 @@ const unsaved = () => { if (!handle && !hadFile) status(t(kept ? 'kept' : 'notYe
 const remember = (part, value) => { try { localStorage.setItem(`${KEY()}:${part}`, value); } catch (e) { storageFailed(); } };
 function status(text, bad) { $.status.textContent = text; $.status.className = bad ? 'bad' : 'small'; }
 
+// Other work where this page would write. Nothing is written until the person has chosen
 function clash(found) {
+  if (held) return;
   conflict = found;
   kept = false; unsaved();
   clearTimeout(timer);
-  $.clash.hidden = false;
   if (handle) status(t('notSaved', { reason: t('clashShort') }), true);
+  question(t('clash'), [t('clashChoices')], [['takeOther', () => resolve(true)], ['keepMine', () => resolve(false)], ['close', leave]]);
 }
-async function resolve(takeOther, sure) {
+const leaveFile = () => { handle = null; lastFile = written = null; status(t('fileLeft'), true); };
+// Both stay as they are, and this tab writes there no more
+function leave() {
+  const { file } = conflict;
+  conflict = null;
+  if (file === undefined) { locked = true; report(t('leftStored'), [], true); } else leaveFile();
+  latest = ''; changed(); render();
+}
+async function resolve(takeOther) {
   if (!conflict) return;
   commit();
   const { raw, file } = conflict;
-  let out;
+  let out, other;
   try {
     const stored = raw === undefined ? null : localStorage.getItem(KEY()) ?? raw;
-    const other = () => file !== undefined ? JSON.parse(file) : JSON.parse(stored).result;
-    if (takeOther) {
-      const r = other();
-      await tabletFor(r);
-      out = fromResult(r);
-      if (out.differs.length && !sure) return ask(out.differs, () => resolve(true, true));
-      // What does not fit this page would be gone with the next save: it is set aside first
-      if (out.lost.length) putAside(JSON.stringify({ result: r }));
-      use(out);
-    } else {
-      // The work that gives way is set aside, where the browser can keep it
-      try { putAside(file !== undefined ? JSON.stringify({ result: other() }) : stored); } catch (e) { /* not readable, or no room */ }
-    }
-    if (raw !== undefined) seen = revisionOf(localStorage.getItem(KEY()));
-  } catch (e) { return report(t('refused', { reason: e.message }), [], true); }
-  if (file !== undefined) lastFile = file;
-  conflict = null; $.clash.hidden = true; $.differs.hidden = true;
-  latest = ''; savedVersion = -1;
-  commit(); changed(); render();
-  if (out?.lost.length) report(t('loadedPart'), out.lost, true);
-  else if (out?.older) report(t('olderPage'), [], true);
+    if (takeOther) out = await read(file !== undefined ? JSON.parse(file) : JSON.parse(stored).result);
+    else try { other = file !== undefined ? asKept(JSON.parse(file)) : stored; } catch (e) { other = file; }
+  } catch (e) { report(t('refused', { reason: e.message }), [], true); return false; }
+  const settle = () => {
+    if (raw !== undefined) try { seen = revisionOf(localStorage.getItem(KEY())); } catch (e) { storageFailed(); }
+    if (file !== undefined) lastFile = file;
+    conflict = null; latest = ''; savedVersion = -1;
+    commit(); changed(); render();
+  };
+  if (!takeOther) {
+    // What gives way is set aside first
+    if (!putAside(other)) return noRoom();
+    return settle();
+  }
+  const take = () => {
+    commit();
+    if (!blank(state) && !putAside(asKept(result()))) return noRoom();
+    if (out.lost.length && !putAside(out.raw)) return noRoom();
+    use(out);
+    if (out.lost.length && handle) leaveFile();
+    settle(); done();
+    if (out.lost.length) report(t('loadedPart'), out.lost, true);
+  };
+  if (clean(out)) return take();
+  question(t('differs'), [...out.differs, ...out.lost], [['takeOther', take], ['keepMine', () => resolve(false)], ['close', leave]]);
+  return false;
 }
 
 // Call after every change; does nothing when the result is still the same
@@ -1256,7 +1387,7 @@ function otherWork(found, mine) {
   if (lastFile !== null) return true;
   try {
     const r = JSON.parse(found);
-    return !(r.format === 'edit-layer' && r.version === 2 && samePage(r.id) && !r.comments.length && Object.values(r.views).every(v => !v.parts.length)) && JSON.stringify(r) !== latest;
+    return !(r.format === 'edit-layer' && r.version === 3 && samePage(r.id) && blank(r.work.state)) && JSON.stringify(r) !== latest;
   } catch (e) { return true; }
 }
 
@@ -1282,6 +1413,9 @@ async function replace(target, text) {
     try { await stream.abort(); } catch (ignored) { /* already closed */ }
     throw e;
   }
+  // No browser can lock other programs out: read once more, and say so where the file is not what was written
+  const after = await read();
+  if (after !== text) { clash({ file: after }); return false; }
   return true;
 }
 
@@ -1331,7 +1465,7 @@ function pickWordless() {
 const fileName = () => `${settings.id}-layout.json`;
 async function pickFile() {
   if (commit()) { changed(); render(); }
-  if (conflict) return $.theirs.focus();
+  if (conflict) return;
   try {
     // With an id the dialog opens in the folder last chosen for it; an id holds at most 32 of these characters
     handle = await window.showSaveFilePicker({ id: settings.id.replace(/[^\w-]/g, '_').slice(0, 32), suggestedName: fileName(), types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }] });
@@ -1365,11 +1499,15 @@ function download() {
 
 // Work that did not fit the page: every copy is kept, also over several changes of the page
 const setAside = () => { try { const a = JSON.parse(localStorage.getItem(`${KEY()}:unread`) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
-// Throws where the browser cannot keep it
+// True only once the browser surely holds it
 function putAside(raw) {
-  const all = setAside();
-  if (!all.includes(raw)) localStorage.setItem(`${KEY()}:unread`, JSON.stringify([...all, raw]));
+  try {
+    const all = setAside();
+    if (!all.includes(raw)) localStorage.setItem(`${KEY()}:unread`, JSON.stringify([...all, raw]));
+    if (!setAside().includes(raw)) return false;
+  } catch (e) { return false; }
   $.setAside.hidden = false;
+  return true;
 }
 function downloadSetAside() {
   // One list, so that the file is JSON; what cannot be read is in it as text
@@ -1425,11 +1563,11 @@ function commentAt(p) {
   });
 }
 
-const notes = () => Object.keys(state.shared).filter(k => noteOf(state.shared[k]) && cur().el.has(k));
-const chosen = () => (many.length ? many : sel ? [sel] : []).filter(k => cur().el.has(k));
-const askedScope = () => (asking && asking === sel && sharedOf(state, asking)?.[askKind]) || null;
 // What the person wrote about a part, their own words on its reach among it
-const noteOf = sh => [sh.note, sh.scope?.say, sh.wordScope?.say].filter(Boolean).join(' · ');
+const noteOf = key => { const sh = sharedOf(state, key) || {}; return [sh.note, reachOf(state, key, 'scope')?.say, sh.wordScope?.say].filter(Boolean).join(' · '); };
+const notes = () => [...new Set([...Object.keys(state.shared), ...Object.keys(state.reach[view])])].filter(k => noteOf(k) && cur().el.has(k));
+const chosen = () => (many.length ? many : sel ? [sel] : []).filter(k => cur().el.has(k));
+const askedScope = () => (asking && asking === sel && reachOf(state, asking, askKind)) || null;
 
 // Keeps a box of w by h inside the canvas
 const inside = (x, y, w, ht) => ({ left: `${Math.max(2, Math.min(cur().width * z - w - 2, x))}px`, top: `${Math.max(2, Math.min(cur().height * z - ht - 2, y))}px` });
@@ -1487,7 +1625,7 @@ function draw() {
   if (grip) place($.grip, grip.x - 8, grip.y - 8, 16, 16);
   $.marks.replaceChildren(...(before ? [] : notes()).map((key, i) => {
     const r = v.el.get(key).getBoundingClientRect();
-    const m = h('button', { type: 'button', className: 'mark', textContent: i + 1, title: noteOf(state.shared[key]), tabIndex: -1 });
+    const m = h('button', { type: 'button', className: 'mark', textContent: i + 1, title: noteOf(key), tabIndex: -1 });
     Object.assign(m.style, inside(r.right * z - 10, r.top * z - 16, 24, 20));
     m.onclick = () => choose(key);
     return m;
@@ -1631,20 +1769,20 @@ function panel() {
     for (const k of ['x', 'y', 'dx', 'dy', 'dxSlider', 'dySlider']) $[k].disabled = !can.move;
     for (const k of ['w', 'h']) $[k].disabled = !can.size;
     $.cant.hidden = can.size;
-    $.cant.textContent = t(can.move ? 'cantSize' : 'cantMove');
+    $.cant.textContent = t(!can.move ? 'cantMove' : can.turned ? 'cantSize' : 'cantLayout');
     const g = geometry(e), now = effective(v, state), edit = now.edits.get(sel) || {}, shared = sharedOf(state, sel) || {};
     const group = v.groupOf.get(e);
     for (const [kind, one, some, every] of [['scope', 'scopeOne', 'scopeSome', 'scopeAll'], ['wordScope', 'wordsOne', 'wordsSome', 'wordsAll']]) {
-      const reach = shared[kind], here = group?.keys.indexOf(sel) + 1;
+      const reach = reachOf(state, sel, kind), here = group?.keys.indexOf(sel) + 1;
       $[`${kind}Row`].hidden = !(reach && group);
       if (!reach || !group) continue;
       // Own words outrank the choice, so they stand in its place
       $[`${kind}Text`].textContent = reach.say ? t('scopeSay', { say: reach.say })
         : t(reach.mode === 'one' ? one : reach.mode === 'all' ? every : some, { n: group.keys.length, list: [...new Set([here, ...reach.which])].sort((a, b) => a - b).join(', ') });
     }
-    const missed = stayed(v, state, sel);
+    const missed = [['stayed', stayed(v, state, sel)], ['wordsStayed', wordsStayed(v, state, sel)]].filter(([, list]) => list.length);
     $.stayed.hidden = !missed.length;
-    $.stayed.textContent = missed.length ? t('stayed', { n: missed.length, names: missed.map(k => nameOf(v, v.el.get(k))).join(', ') }) : '';
+    $.stayed.textContent = missed.map(([key, list]) => t(key, { n: list.length, names: list.map(k => nameOf(v, v.el.get(k))).join(', ') })).join(' ');
     const held = orderNote?.key === sel ? orderNote : null;
     $.held.hidden = !held;
     if (held) {
@@ -1697,7 +1835,7 @@ function hex(color, fallback) {
 let listSig = '';
 function lists() {
   const v = cur();
-  const note = notes().map((key, i) => [`${i + 1}. ${nameOf(v, v.el.get(key))}: ${noteOf(state.shared[key])}`, () => choose(key, true)]);
+  const note = notes().map((key, i) => [`${i + 1}. ${nameOf(v, v.el.get(key))}: ${noteOf(key)}`, () => choose(key, true)]);
   const hidden = Object.keys(state.edits[view]).filter(k => state.edits[view][k].hidden && v.el.has(k))
     .map(key => [t('show', { name: nameOf(v, v.el.get(key)) }), () => { commit(); choose(key); setEdit(key, { hidden: undefined }); apply(v); done(); $.over.focus(); }]);
   const blocks = state.comments.filter(c => c.view === view).map((c, i) => [`${t('block', { n: i + 1 })} (${t(c.shape)}): ${c.text}`, () => chooseBlock(c.id)]);
@@ -1829,17 +1967,16 @@ function order(step) {
   if (!e) return;
   commit();
   orderNote = null;
+  // In a drawing a step is one place among the neighbours, for this part alone
+  if (isSvg(e)) { restack(v, sel, (i, n) => Math.max(0, Math.min(n, i + step))); apply(v); return done(); }
   const now = effective(v, state).edits.get(sel)?.order || 0;
-  let next = now + step, others = [];
-  if (!isSvg(e)) {   // past everything it lies on
-    others = overlapping(v, e);
-    const levels = others.map(x => parseInt(v.win.getComputedStyle(x).zIndex, 10) || 0);
-    next = step > 0 ? Math.max(now, 0, ...levels) + 1 : Math.min(now, 0, ...levels) - 1;
-  }
+  // past everything it lies on
+  const others = overlapping(v, e), levels = others.map(x => parseInt(v.win.getComputedStyle(x).zIndex, 10) || 0);
+  const next = step > 0 ? Math.max(now, 0, ...levels) + 1 : Math.min(now, 0, ...levels) - 1;
   const kept = JSON.stringify(state), wasAsking = asking;
   setEdit(sel, { order: next || undefined });
   apply(v);
-  const blocker = !isSvg(e) && wrongSide(v, e, others, step);
+  const blocker = wrongSide(v, e, others, step);
   if (blocker) {
     // Nothing to be seen: nothing is changed, and the person is told what holds it
     state = parseState(kept); asking = wasAsking; apply(v);
@@ -1849,7 +1986,7 @@ function order(step) {
     say(orderNote.holder ? t('held', { parent: nameOf(v, holder) }) : t('stuck'));
     return render();
   }
-  done(!isSvg(e) && !others.length ? t('alone') : '');
+  done(others.length ? '' : t('alone'));
 }
 
 /* ---------- several parts ---------- */
@@ -1938,6 +2075,7 @@ function duplicate() {
   if (!e) return;
   commit();
   const original = e.originalPart || e, now = effective(v, state);
+  if (Object.keys(state.stacks[view]).some(k => original.contains(v.el.get(k)))) return report(t('cantCopy'), [], true);
   const id = 1 + Math.max(0, ...state.copies.map(c => c.id)), key = `copy:${id}`;
   const a = around(v, original, now.edits), g = geometry(e), edit = { ...now.edits.get(sel) };
   delete edit.hidden; delete edit.order;
@@ -1959,7 +2097,10 @@ function dropCopy(key) {
   const id = Number(key.slice(5));
   commit();
   state.copies = state.copies.filter(c => c.id !== id);
-  for (const name of Object.keys(views)) delete state.edits[name][key];
+  for (const name of Object.keys(views)) {
+    delete state.edits[name][key]; delete state.reach[name][key];
+    for (const [parent, list] of Object.entries(state.stacks[name])) state.stacks[name][parent] = list.filter(k => k !== key);
+  }
   delete state.shared[key];
   sel = null; applyAll(); done(); $.over.focus();
 }
@@ -1975,9 +2116,9 @@ const parseNumbers = (text, count) => {
   return [...out].sort((a, b) => a - b);
 };
 function setScope(values) {
-  const shared = sharedOf(state, sel);
-  if (!shared?.[askKind]) return;
-  state.shared[sel] = { ...shared, [askKind]: { ...shared[askKind], ...values } };
+  const reach = reachOf(state, sel, askKind);
+  if (!reach) return;
+  setReach(sel, askKind, { ...reach, ...values });
   if (values.mode || values.which) claim(askKind);
   applyAll();
 }
@@ -2273,7 +2414,7 @@ function keys(event) {
   const a = root.activeElement, typing = a && a.matches('textarea,input:not([type=checkbox]):not([type=range]),select');
   const key = event.key.toLowerCase();
   // The same key can reach both listeners; take it once
-  if (event.defaultPrevented) return;
+  if (event.defaultPrevented || held) return;
   if (event.key === '\\' && !(a && a.matches('textarea,input[type=text],input:not([type])'))) {
     event.preventDefault();
     if (!event.repeat) setBefore(true);
@@ -2336,15 +2477,10 @@ function viewButtons() {
   }));
 }
 
-let tabletComing = null;
-function addTablet() {
-  if (views.tablet) return tabletComing;
-  const idle = JSON.stringify(state) === last;
-  views.tablet = { name: 'tablet', width: 768, height: 1024 };
-  state.edits.tablet = {};
-  if (idle) last = JSON.stringify(state);
-  remember('tablet', '1');
-  return tabletComing = openView(views.tablet).then(() => { apply(views.tablet); viewButtons(); changed(); render(); });
+async function addTablet() {
+  if (views.tablet) return;
+  adopt(await spareView());
+  apply(views.tablet); changed(); render();
 }
 
 function show(name) {
@@ -2400,8 +2536,8 @@ function build() {
       make('strength', 'input', { type: 'range', min: 10, max: 100, value: 50, ariaLabel: t('strength'), oninput: () => render() }))] : []));
   if (!settings.underlay) delete $.under;
 
-  const clashBox = make('clash', 'div', { className: 'alert', role: 'alert', hidden: true }, h('p', { textContent: t('clash') }),
-    h('div', { className: 'bar' }, button('theirs', 'theirs', () => resolve(true), { className: 'line' }), button('mine', 'mine', () => resolve(false), { className: 'line' })));
+  const questionBox = make('question', 'div', { className: 'alert', role: 'alert', hidden: true }, make('questionTitle', 'p', { className: 'bad' }), make('questionList', 'ul'),
+    make('choices', 'div', { className: 'bar' }));
   const callBox = make('callBox', 'div', { className: 'alert', role: 'alert', hidden: true }, h('p', { className: 'bad', textContent: t('calls') }), make('callList', 'ul'));
 
   const over = make('over', 'div', { className: 'over', tabIndex: 0, role: 'application', ariaLabel: t('canvas') });
@@ -2454,9 +2590,12 @@ function build() {
           put(state.edits[view], other, own);
         }
         for (const other of reached(v, sel, 'wordScope')) if (words !== undefined && state.shared[other]?.text === words) delete state.shared[other].text;
-        delete state.edits[view][sel];
-        const reach = Object.values(state.edits).some(x => Object.hasOwn(x, sel)) && sharedOf(state, sel)?.scope;
-        put(state.shared, sel, reach ? { scope: reach } : {});
+        delete state.edits[view][sel]; delete state.reach[view][sel]; delete state.shared[sel];
+        const e = part();
+        if (e && isSvg(e)) {   // back to its own place among the neighbours
+          const first = [...v.el.keys()];
+          restack(v, sel, () => [...e.parentElement.children].filter(c => v.key.has(c) && first.indexOf(v.key.get(c)) < first.indexOf(sel)).length);
+        }
         asking = null; applyAll(); done();
       }, { glyph: 'reset', className: 'line' })));
 
@@ -2499,9 +2638,7 @@ function build() {
   const right = make('values', 'aside', { className: 'right', ariaLabel: t('values') }, ask,
     h('div', { className: 'scroll' }, beforeNote, make('empty', 'section', {}, h('p', { className: 'small', textContent: t('none') })), partFields, commentFields, manyFields), hand);
 
-  const differsBox = make('differs', 'div', { className: 'alert', role: 'alert', hidden: true }, h('p', { textContent: t('differs') }), make('differsList', 'ul'),
-    h('div', { className: 'bar' }, button('loadAnyway', 'loadAnyway', null, { className: 'line' }), button('dontLoad', 'dontLoad', null, { className: 'line' })));
-  app.replaceChildren(bar, h('p', { className: 'guideline', textContent: t('hint'), title: t('hint') }), clashBox, differsBox, callBox, h('main', {}, left, make('stage', 'div', { className: 'stage' }, make('sheet', 'div', { className: 'sheet' }, make('view', 'div', { className: 'view' }),
+  app.replaceChildren(bar, h('p', { className: 'guideline', textContent: t('hint'), title: t('hint') }), questionBox, callBox, make('main', 'main', {}, left, make('stage', 'div', { className: 'stage' }, make('sheet', 'div', { className: 'sheet' }, make('view', 'div', { className: 'view' }),
     make('track', 'div', { className: 'track', ariaHidden: 'true' }, make('thumb', 'div', { className: 'thumb' })), make('below', 'div', { className: 'below', textContent: t('moreBelow') }))), right),
     make('live', 'div', { className: 'live', ariaLive: 'polite' }));
 }
@@ -2620,12 +2757,12 @@ function wire() {
   addEventListener('resize', render);
   addEventListener('storage', e => { if (e.key === KEY() && !conflict && !locked && storedElsewhere(e.newValue)) clash({ raw: e.newValue }); });
   addEventListener('beforeunload', e => {
-    if ((handle && savedVersion !== version) || ((conflict || storageBad) && exported !== version)) e.preventDefault();
+    if ((handle && savedVersion !== version) || ((conflict || storageBad || locked) && exported !== version)) e.preventDefault();
   });
 }
 
 function restore() {
-  let raw = null, unread = false;
+  let raw = null;
   try {
     raw = localStorage.getItem(KEY());
     const kept = localStorage.getItem(`${KEY()}:view`);
@@ -2635,33 +2772,31 @@ function restore() {
   } catch (e) { storageFailed(); }
   try { localStorage.setItem(`${KEY()}:probe`, '1'); localStorage.removeItem(`${KEY()}:probe`); } catch (e) { storageFailed(); }
   if (raw === null) return;
-  // Set it aside before anything can replace it; if that fails, never write over it
-  // The file may hold what this page does not show now: it then counts as other work
-  const aside = lost => {
-    written = null;
-    let kept_ = true;
-    try { putAside(raw); } catch (e) { kept_ = false; locked = true; storageFailed(); }
-    report(t(kept_ ? 'unread' : 'unreadStays'), lost, true);
-  };
+  let out;
   try {
-    const stored = JSON.parse(raw), out = fromResult(stored.result);
+    const stored = JSON.parse(raw);
     seen = stored.rev;
-    if (out.differs.length) {
-      // Nothing is written over it until the person has chosen
-      locked = true; written = null;
-      return ask(out.differs, () => {
-        locked = false; use(out); done(); latest = ''; changed(); render();
-        if (out.lost.length) aside(out.lost); else if (out.older) report(t('olderPage'), [], true);
-      }, () => {
-        locked = false;
-        try { putAside(raw); } catch (e) { locked = true; return storageFailed(); }
-        latest = ''; changed();
-      });
-    }
-    state = out.state; kept = !out.lost.length;
-    applyAll();
-    if (out.lost.length) aside(out.lost); else if (out.older) report(t('olderPage'), [], true);
-  } catch (e) { seen = revisionOf(raw); aside([]); }
+    out = inspect(stored.result);
+  } catch (e) {
+    // Not readable: a copy is set aside, or else it is never written over. The file may hold what this
+    // page does not show: it then counts as other work
+    seen = revisionOf(raw); written = null;
+    if (!putAside(raw)) { locked = true; storageFailed(); }
+    return report(t(locked ? 'unreadStays' : 'unread'), [e.message], true);
+  }
+  if (clean(out)) { state = out.state; kept = true; return applyAll(); }
+  // Nothing is written over it until the person has chosen
+  locked = true; written = null;
+  const free = () => {
+    if (!putAside(raw)) return noRoom();
+    locked = false; latest = '';
+    return true;
+  };
+  question(t('differsKept'), [...out.differs, ...out.lost, t('keptChoices')], [
+    ['takeOther', () => { if (!free()) return false; use(out); done(); changed(); render(); if (out.lost.length) report(t('loadedPart'), out.lost, true); }],
+    ['keepMine', () => { if (!free()) return false; changed(); render(); }],
+    ['close', () => report(t('leftStored'), [], true)],
+  ]);
 }
 
 async function start() {
@@ -2672,7 +2807,7 @@ async function start() {
     // A third width that the person switched on before, or that kept work has
     try {
       const flag = localStorage.getItem(`${KEY()}:tablet`) === '1' || !!JSON.parse(localStorage.getItem(KEY()) || 'null')?.result?.views?.tablet;
-      if (flag && !picture && !views.tablet) views.tablet = { name: 'tablet', width: 768, height: 1024 };
+      if (flag && !picture && !views.tablet) views.tablet = { name: 'tablet', width: 768, height: 1024, added: true };
       snapping = localStorage.getItem(`${KEY()}:snap`) !== '0';
     } catch (e) { /* storage is reported by restore() */ }
     mount();
