@@ -1103,6 +1103,63 @@ test('R8-6 a repeat dragged back to where the others are not asks who is meant, 
   ok(await tab.has('OK'), 'asked', await lefts(tab, ['one', 'two']));
 });
 
+/* ---------- several parts by press, hold and drag ---------- */
+
+// A real drag of the mouse between two points of the page
+async function sweep(tab, from, to, modifiers = 0) {
+  const at = await tab.ev(`(() => { const f = [...document.querySelector('edit-layer-ui').shadowRoot.querySelectorAll('iframe')].find(f => f.style.visibility === 'visible'),
+    F = f.getBoundingClientRect(); return { x: F.x, y: F.y, z: F.width / f.offsetWidth }; })()`);
+  const send = (type, [x, y], more) => tab.send('Input.dispatchMouseEvent', { type, x: at.x + x * at.z, y: at.y + y * at.z, button: 'left', modifiers, ...more });
+  await send('mousePressed', from, { clickCount: 1, buttons: 1 });
+  for (const k of [0.5, 1]) await send('mouseMoved', [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k], { buttons: 1 });
+  await send('mouseReleased', to, { clickCount: 1 });
+  await sleep(150);
+}
+const chosenNames = tab => tab.ui(`[...R.querySelectorAll('aside.left li button')].filter(b => b.getAttribute('aria-current') === 'true' || b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on')).map(b => b.textContent).sort().join()`);
+// A section with two cards, each with a title and words; 40 px of margin around
+const SHELF = [`<div data-edit="shelf">${[1, 2].map(i => `<div data-edit="card${i}"><p data-edit="name${i}">Name</p><p data-edit="price${i}">Price</p></div>`).join('')}</div>`, {
+  css: 'body{padding:40px}[data-edit=shelf]{display:flex;gap:20px;padding:20px;width:300px}[data-edit^=card]{width:100px;padding:20px;background:#ddd}p{width:80px;height:20px}' }];
+
+test('F-1 a press on the ground of a box draws a frame, a click there chooses it, a chosen box moves', async b => {
+  const tab = await b.first();
+  await tab.open(page('shelf', ...SHELF));
+  const box = async name => (await tab.boxes([`[data-edit=${name}]`]))[0];
+  const was = await box('card1');
+  // Inside card1, from its ground over both its lines
+  await sweep(tab, [180, 70], [90, 110]);
+  ok(await chosenNames(tab) === 'name1,price1', 'the parts inside', await chosenNames(tab));
+  same(await box('card1'), was, 'the card stayed');
+  await sweep(tab, [180, 70], [180, 70]);
+  ok(await chosenNames(tab) === 'card1', 'a click chooses the box', await chosenNames(tab));
+  await sweep(tab, [180, 70], [210, 100]);
+  same(await box('card1'), [was[0] + 30, was[1] + 30, was[2], was[3]], 'a chosen box moves');
+  // Words inside an unchosen card move at once
+  const name = await box('name2');
+  await sweep(tab, [name[0] + 40, name[1] + 10], [name[0] + 70, name[1] + 30]);
+  same(await box('name2'), [name[0] + 30, name[1] + 20, name[2], name[3]], 'words move');
+});
+
+test('F-2 a frame takes the parts at the level it is drawn over, never a part with one inside it', async b => {
+  const tab = await b.first();
+  for (const view of ['desktop', 'phone', 'zoomed']) {
+    await tab.open(page(`level-${view}`, ...SHELF));
+    if (view === 'phone') await tab.view('phone');
+    if (view === 'zoomed') await tab.ui(`(() => { const s = q('select[aria-label="Zoom"]'); s.value = '0.5'; s.dispatchEvent(new Event('change')); return 1; })()`);
+    await sleep(150);
+    const boxes = await tab.boxes(['[data-edit=card1]', '[data-edit=card2]', '[data-edit=shelf]']);
+    // From the margin of the page into both cards: the cards, not the section around them
+    await sweep(tab, [10, 10], [boxes[1][0] + 30, boxes[1][1] + 30]);
+    ok(await chosenNames(tab) === 'card1,card2', `${view}: the cards`, await chosenNames(tab));
+    // Around the whole section: the section
+    await sweep(tab, [10, 10], [boxes[2][0] + boxes[2][2] + 10, boxes[2][1] + boxes[2][3] + 10]);
+    ok(await chosenNames(tab) === 'shelf', `${view}: the section`, await chosenNames(tab));
+    // From the section's ground, once it is not chosen, into the second card
+    await sweep(tab, [2, 2], [2, 2]);
+    await sweep(tab, [boxes[2][0] + 5, boxes[2][1] + 5], [boxes[1][0] + 30, boxes[1][1] + 30]);
+    ok(await chosenNames(tab) === 'card1,card2', `${view}: from the ground of the section`, await chosenNames(tab));
+  }
+});
+
 /* ---------- rules for every page, on random ones (rules.mjs) ---------- */
 
 for (const from of [1, 11]) {

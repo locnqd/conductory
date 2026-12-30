@@ -37,7 +37,7 @@ const WORDS = {
   undo: 'Undo', redo: 'Redo', reset: 'Reset all', draw: 'Comment block',
   rect: 'Rectangle', round: 'Rounded', circle: 'Circle', arrow: 'Arrow', line: 'Line', add: 'Add in the middle',
   canvas: 'The page. Choose a part, then move it with the arrow keys; Shift moves 16 pixels, Alt changes the size.',
-  hint: 'Drag to move, drag the corner to resize, double-click to change words. Shift-click or drag over empty space: several. Hold \\ to see it as before. Alt: no snapping.',
+  hint: 'Drag to move, drag the corner to resize, double-click to change words. Drag on the page or on a box’s own ground: choose several; to move a box, click it first. Shift-click: add one. Hold \\ to see it as before. Alt: no snapping.',
   none: 'Nothing chosen. Click a part of the page, or one in the list.', parent: 'Select parent', chosen: '{name} chosen',
   x: 'From the left', y: 'From the top', width: 'Width', height: 'Height',
   dx: 'Sideways', dy: 'Up/down',
@@ -2337,6 +2337,32 @@ function order(step) {
 
 /* ---------- several parts ---------- */
 
+// Whether a press on a part's own ground draws a frame: it holds parts to choose, it is not chosen, and
+// what lies under the press is not words of its own
+function isGround(v, e, key) {
+  if (chosen().includes(key) || !candidates(v).some(o => o !== e && e.contains(o))) return false;
+  return !(textual(e) && (!marked(v) || [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())));
+}
+// What a frame means: what it touches of the parts right inside the box that holds it. A box that holds the
+// whole frame, or that alone only surrounds what was hit, is looked into; no part comes with one inside it
+function framed(v, b) {
+  const set = new Set(candidates(v)), inside = new Map();
+  for (const e of set) {
+    let p = e.parentElement;
+    while (p && !set.has(p)) p = p.parentElement;
+    if (!inside.has(p)) inside.set(p, []);
+    inside.get(p).push(e);
+  }
+  const touches = (e, r = e.getBoundingClientRect()) => v.win.getComputedStyle(e).visibility !== 'hidden' && r.left < b.x + b.w && r.right > b.x && r.top < b.y + b.h && r.bottom > b.y;
+  const holds = r => r.left <= b.x && r.top <= b.y && r.right >= b.x + b.w && r.bottom >= b.y + b.h;
+  const within = r => r.left >= b.x && r.top >= b.y && r.right <= b.x + b.w && r.bottom <= b.y + b.h;
+  // Also under a box that the frame does not touch: a part may stick out of it
+  const level = list => (list || []).flatMap(e => touches(e) && !holds(e.getBoundingClientRect()) ? [e] : level(inside.get(e)));
+  let hit = level(inside.get(null));
+  while (hit.length === 1 && !within(hit[0].getBoundingClientRect()) && level(inside.get(hit[0])).length) hit = level(inside.get(hit[0]));
+  return hit.map(e => v.key.get(e));
+}
+
 // Without the parts that lie inside another chosen one: they go with it
 const outermost = (v, keys) => keys.filter(k => !keys.some(o => o !== k && v.el.get(o).contains(v.el.get(k))));
 function chooseMany(keys) {
@@ -2579,7 +2605,9 @@ function down(event) {
     if (c) { chooseBlock(c.id); const now = comment(); Object.assign(g, { type: 'blockMove', from: { ...now }, was: JSON.stringify(state) }); }
     else if (e) {
       // Shift on a part: a click adds or takes it, a drag moves along one axis
-      if (event.shiftKey) Object.assign(g, { type: 'shift', key }); else startMove(g, key);
+      if (event.shiftKey) Object.assign(g, { type: 'shift', key });
+      else if (isGround(v, e, key)) { commit(); Object.assign(g, { type: 'frame', add: [], click: key }); }
+      else startMove(g, key);
     } else {
       // Empty ground: a frame that chooses what it touches; a plain click there chooses nothing
       commit();
@@ -2640,7 +2668,7 @@ function move(event) {
   if (!g) {
     const e = event.pointerType === 'mouse' && !drawing && event.target !== $.grip ? partAt(inFrame(event)) : null;
     $.hov.hidden = !e || before;
-    $.over.style.cursor = !e ? '' : v.key.get(e) === sel && writable(v, e) && textual(e) ? 'text' : 'grab';
+    $.over.style.cursor = !e ? '' : v.key.get(e) === sel && writable(v, e) && textual(e) ? 'text' : isGround(v, e, v.key.get(e)) ? 'crosshair' : 'grab';
     if (e) { const r = e.getBoundingClientRect(); place($.hov, r.left * z, r.top * z, r.width * z, r.height * z); }
     return;
   }
@@ -2707,14 +2735,12 @@ function up(event) {
     addBlock(tiny ? { x, y, w: 160, h: thin(drawShape) ? 0 : 100 } : { x: c.x, y: c.y, w: c.w, h: c.h });
   } else if (g.type === 'frame') {
     const v = cur(), b = g.box;
-    if (!g.moved) { if (!g.add.length) { sel = block = null; many = []; asking = null; } render(); return; }
-    // What the frame touches; a box that holds the whole frame is the ground, not a part
-    const hit = candidates(v).filter(e => {
-      const r = e.getBoundingClientRect();
-      return v.win.getComputedStyle(e).visibility !== 'hidden' && r.left < b.x + b.w && r.right > b.x && r.top < b.y + b.h && r.bottom > b.y
-        && !(r.left <= b.x && r.top <= b.y && r.right >= b.x + b.w && r.bottom >= b.y + b.h);
-    }).map(e => v.key.get(e));
-    chooseMany([...new Set([...g.add, ...hit])]);
+    if (!g.moved) {
+      if (g.click) choose(g.click);
+      else { if (!g.add.length) { sel = block = null; many = []; asking = null; } render(); }
+      return;
+    }
+    chooseMany([...new Set([...g.add, ...framed(v, b)])]);
   } else {
     if (g.moved && g.was) askAfter(g.was);
     if (g.moved && g.type === 'size') { sizeNote = null; fit(sel); pin(g.from); }

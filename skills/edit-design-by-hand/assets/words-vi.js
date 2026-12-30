@@ -55,7 +55,7 @@ window.editLayerWords = {
  "line": "Đường thẳng",
  "add": "Thêm vào giữa",
  "canvas": "Trang. Chọn một phần rồi dời bằng phím mũi tên; Shift dời 16 pixel, Alt đổi kích thước.",
- "hint": "Kéo để dời, kéo góc để đổi kích thước, bấm đúp để sửa chữ. Shift-bấm hoặc kéo trên chỗ trống: chọn nhiều phần. Giữ \\ để xem lúc chưa sửa. Alt: không bắt dính.",
+ "hint": "Kéo để dời, kéo góc để đổi kích thước, bấm đúp để sửa chữ. Kéo trên nền trang hay nền trống của một khối: chọn nhiều phần; muốn dời khối, bấm chọn nó trước. Shift-bấm: chọn thêm. Giữ \\ để xem lúc chưa sửa. Alt: không bắt dính.",
  "none": "Chưa chọn gì. Bấm vào một phần trên trang hoặc trong danh sách.",
  "parent": "Chọn phần cha",
  "chosen": "Đã chọn {name}",
