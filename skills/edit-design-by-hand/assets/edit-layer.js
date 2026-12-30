@@ -151,9 +151,12 @@ aside.right{overflow:hidden}
   background:linear-gradient(var(--panel) 40%,#0000) top/100% 32px no-repeat local,linear-gradient(#0000,var(--panel) 60%) bottom/100% 32px no-repeat local,
   linear-gradient(#0004,#0000) top/100% 10px no-repeat scroll,linear-gradient(#0000,#0004) bottom/100% 10px no-repeat scroll,var(--panel)}
 .ask{flex:none;max-height:60%;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:8px;padding:10px;border:2px solid var(--accent);border-radius:10px}
-.line3{display:grid;grid-template-columns:74px 66px 1fr;gap:6px;align-items:center;color:var(--soft)}
-.line3 .unit input{padding-left:3px;padding-right:15px}
-.line3 .unit::after{right:3px}
+.line3{display:grid;grid-template-columns:74px 68px 1fr;gap:8px;align-items:center;color:var(--soft)}
+/* A distance: its slider on a line of its own, with a mark where the original place is */
+.line3.far{grid-template-columns:1fr 96px}
+.rail{grid-column:1/-1;position:relative;display:block}
+.rail::before{content:'';position:absolute;left:calc(8px + (100% - 16px) * var(--at,.5));top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--soft);pointer-events:none}
+.rail input{position:relative;display:block}
 .line3>*{color:var(--text)}
 .line3>span{color:var(--soft)}
 .six{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
@@ -391,7 +394,12 @@ function prepare(v, frame) {
     }
   };
   add(doc.body, 'body');
-  atTop(v, () => { for (const e of v.key.keys()) v.base.set(e, measure(v, e)); });
+  atTop(v, () => {
+    for (const e of v.key.keys()) v.base.set(e, measure(v, e));
+    // The whole page as it was: how far the distance sliders reach
+    const se = doc.scrollingElement;
+    v.page = v.picture ? { w: v.width, h: v.height } : { w: Math.max(v.width, se.scrollWidth), h: se.scrollHeight };
+  });
   // Words as they were, for finding the part in the source
   v.quote = new Map([...v.key.keys()].map(e => [e, e.textContent.replace(/\s+/g, ' ').trim().slice(0, 60)]));
   groups(v);
@@ -1410,10 +1418,13 @@ function panel() {
     const css = v.win.getComputedStyle(e);
     $.name.textContent = nameOf(v, e);
     for (const k of ['x', 'y', 'w', 'h']) fill($[k], g.to[k]);
-    // A slider reaches half the view to each side. Further off, it stands at its end and the number tells the truth
-    for (const [k, size] of [['dx', v.width], ['dy', v.height]]) {
-      const slider = $[`${k}Slider`], reach = Math.floor(size / 2);
-      slider.min = -reach; slider.max = reach;
+    // A slider takes the part from just off one side of the page to just off the other, seen from its
+    // original place, so the range stays while it moves. Further off, it stands at its end and the number tells the truth
+    for (const [k, p, size] of [['dx', 'x', 'w'], ['dy', 'y', 'h']]) {
+      const slider = $[`${k}Slider`];
+      const min = Math.min(0, Math.round(-g.to[size] - g.from[p])), max = Math.max(0, Math.round(v.page[size] + g.to[size] - g.from[p]));
+      slider.min = min; slider.max = max;
+      slider.parentElement.style.setProperty('--at', max > min ? -min / (max - min) : 0);
       // Also while it has the focus, so that no key starts from an old place; not while it is held
       if (!sliding) slider.value = g[k];
       fill($[k], g[k]);
@@ -2120,7 +2131,7 @@ function build() {
   const number = (name, key) => h('label', {}, t(key), px(make(name, 'input', { type: 'number', step: 'any' })));
   const area = (name, key) => h('label', {}, t(key), make(name, 'textarea', { maxLength: 5000 }));
   // Name, number and slider in one row
-  const slide = (name, key) => h('div', { className: 'line3' }, h('span', { textContent: t(key) }), px(make(name, 'input', { type: 'number', step: 'any', ariaLabel: t(key) })), make(`${name}Slider`, 'input', { type: 'range', step: 1, ariaLabel: t(key) }));
+  const slide = (name, key) => h('div', { className: 'line3 far' }, h('span', { textContent: t(key) }), px(make(name, 'input', { type: 'number', step: 'any', ariaLabel: t(key) })), h('span', { className: 'rail' }, make(`${name}Slider`, 'input', { type: 'range', step: 1, ariaLabel: t(key) })));
   const group = (title, ...kids) => h('section', {}, h('h2', { textContent: t(title) }), ...kids);
   const list = (name, key) => make(`${name}Box`, 'section', { hidden: true }, h('h2', { textContent: t(key) }), make(name, 'ul'));
 
@@ -2310,11 +2321,19 @@ function wire() {
   });
   for (const [slider, key] of [['dxSlider', 'dx'], ['dySlider', 'dy']]) {
     $[slider].addEventListener('input', () => {
-      // By pointer one step of the track is many pixels: near the middle it takes hold of 0
-      if (sliding && Math.abs($[slider].value) <= Math.min(8, $[slider].max / 50)) $[slider].value = 0;
+      // By pointer one step of the track is many pixels: near the mark it takes hold of 0
+      if (sliding && Math.abs($[slider].value) <= Math.min(8, ($[slider].max - $[slider].min) / 100)) $[slider].value = 0;
       setNumber(key, Number($[slider].value)); draw(); panel(); changed();
     });
     $[slider].addEventListener('change', () => { tidy(); endSlide(); done(); });
+    // The arrow keys step by 1 by themselves; with Shift by 16
+    $[slider].addEventListener('keydown', e => {
+      const d = { ArrowLeft: -16, ArrowDown: -16, ArrowRight: 16, ArrowUp: 16 }[e.key], was = $[slider].value;
+      if (!d || !e.shiftKey) return;
+      e.preventDefault();
+      $[slider].value = Number(was) + d;
+      if ($[slider].value !== was) for (const type of ['input', 'change']) $[slider].dispatchEvent(new Event(type));
+    });
   }
   const style = (input, key, read) => {
     input.addEventListener('input', () => { const value = read(input.value); if (value === null || !part()) return; setEdit(sel, { [key]: value }); apply(cur()); draw(); panel(); changed(); });
