@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launch, sleep } from './browser.mjs';
 import { walk, WALK_BODY, WALK_CSS } from './walk.mjs';
-import { groupRules, GROUP_BODY, GROUP_CSS } from './group.mjs';
+import { groupRules } from './group.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LAYER = process.env.LAYER || path.join(HERE, '../../skills/edit-design-by-hand/assets');
@@ -921,12 +921,77 @@ test('R5-5 saving and copying wait for a font that is on its way', async b => {
   ok(JSON.parse(await tab.ev('window.got')).format === 'edit-layer' && await tab.ui(`!!button('Copy for the agent')`), 'copied', (await tab.ev('window.got'))?.slice(0, 80));
 });
 
+/* ---------- the sixth code review ---------- */
+
+const ROWS = names => [`<h1 data-edit="head">Shop</h1>${names.map(n => `<p data-edit="${n}" data-edit-group="x">Row</p>`).join('')}`, { css: 'h1,p{margin:0;font:14px/20px sans-serif}p{width:100px}' }];
+const tops = async (tab, names) => (await tab.boxes(names.map(n => `[data-edit=${n}]`))).map(x => x[1]);
+const lefts = async (tab, names) => (await tab.boxes(names.map(n => `[data-edit=${n}]`))).map(x => x[0]);
+
+test('R6-1 rows moved and moved back flow again with the words above them', async b => {
+  const tab = await b.first();
+  for (const back of ['typed', 'button', 'keys', 'undo and redo']) {
+    await tab.open(page(`home-${back.split(' ')[0]}`, ...ROWS(['one', 'two', 'three'])));
+    await tab.choose('one'); await tab.field('Sideways', 16); await all(tab);
+    if (back === 'button') await tab.press('Reset position');
+    else if (back === 'keys') await tab.key('ArrowLeft', 8);
+    else await tab.field('Sideways', 0);
+    if (back === 'undo and redo') { await tab.press('Undo'); await tab.press('Redo'); }
+    const left = (await tab.result()).work.state;
+    ok(!Object.keys(left.edits.desktop).length && !Object.keys(left.marks.desktop).length, `${back}: left behind`, [left.edits.desktop, left.marks.desktop]);
+    await tab.choose('head'); await tab.field('Words', 'Shop\nis\nopen');
+    same(await tops(tab, ['one', 'two', 'three']), [60, 80, 100], `${back}: flowing`);
+  }
+});
+
+test('R6-2 a size or colour set back to what the part has leaves nothing on any repeat', async b => {
+  const tab = await b.first();
+  await tab.open(page('nothing', ...ROWS(['one', 'two'])));
+  await tab.choose('one'); await tab.field('Letter size', 20); await all(tab);
+  await tab.field('Letter size', 14); await tab.field('Width', 150); await tab.field('Width', 100);
+  const left = (await tab.result()).work.state;
+  ok(!Object.keys(left.edits.desktop).length && !Object.keys(left.marks.desktop).length, 'left behind', [left.edits.desktop, left.marks.desktop]);
+});
+
+test('R6-3 after another order of the repeats, what one gave is still its', async b => {
+  const tab = await b.first();
+  await tab.send('Network.setCacheDisabled', { cacheDisabled: true });
+  const url = page('reorder', ...ROWS(['one', 'two', 'three']));
+  await tab.open(url);
+  await tab.choose('one'); await tab.field('Sideways', 16); await all(tab);
+  await tab.field('Words', 'Line'); await all(tab);
+  page('reorder', ...ROWS(['two', 'one', 'three']));
+  await tab.reload(); await tab.press('Take the other'); await sleep(300);
+  await tab.choose('two'); await tab.press('Reset this part');
+  const state = (await tab.result()).work.state;
+  same(await lefts(tab, ['two', 'one', 'three']), [0, 16, 16], 'only the one that was reset goes home');
+  ok(state.shared['[data-edit="three"]']?.text === 'Line', 'the words stay', state.shared);
+  page('reorder', ...ROWS(['two', 'three']));
+  await tab.reload();
+  ok(/three: the repeat that its changes came from is not here/.test(await alertText(tab)), 'the question says so', await alertText(tab));
+  await tab.press('Take the other'); await sleep(300);
+  const now = (await tab.result()).work.state;
+  ok(own(await tab.result(), 'three').dx === 16 && !now.marks.desktop['[data-edit="three"]'] && now.wordFrom['[data-edit="three"]'] === undefined, 'kept as its own', now);
+});
+
+test('R6-4 a width typed back to what the words give lets the part grow again, one beside it stays', async b => {
+  const tab = await b.first();
+  await tab.open(page('fit', '<span data-edit="price" style="display:inline-block">270.000</span>'));
+  const width = async () => (await tab.boxes(['[data-edit=price]']))[0][2];
+  await tab.choose('price');
+  const natural = Math.round(await width() * 10) / 10, near = natural + 0.4;
+  await tab.field('Width', near);
+  ok((await tab.result()).work.state.edits.desktop['[data-edit="price"]']?.w !== undefined, 'a width beside the natural one stays', [natural, near]);
+  await tab.field('Width', natural);
+  await tab.field('Words', '270.000 and more');
+  ok(await width() > natural + 20, 'it grows with its words', [natural, await width()]);
+});
+
 /* ---------- the rules of groups, against a second model ---------- */
 
 for (let part = 0; part < 8; part++) {
   test(`group rules, runs ${part * 40 + 1} to ${part * 40 + 40}`, async b => {
-    const most = await groupRules(b, { url: page(`group-${part}`, GROUP_BODY, { css: GROUP_CSS }), from: part * 40 + 1, to: part * 40 + 40 });
-    ok(most.acts > 200 && most.asked > 40, 'the runs did nothing', most);
+    const most = await groupRules(b, { url: page(`group-${part}`, ''), from: part * 40 + 1, to: part * 40 + 40 });
+    ok(most.acts > 200 && most.asked > 40 && most.grown && most.loaded && most.copies && most.phone, 'the runs did nothing', most);
   });
 }
 

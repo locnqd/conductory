@@ -200,6 +200,7 @@ window.editLayerWords = {
  "diffRev": "Phiên bản của trang (rev): trong tệp là {theirs}, ở đây là {mine}",
  "diffView": "{view}: trong tệp là {theirs}, ở đây là {mine}",
  "diffGone": "{view}: trong tệp không có gì cho màn hình này",
+"orphan": "{name}: phần lặp đã đưa thay đổi cho nó không còn ở đây, nên nó giữ các thay đổi đó làm của riêng",
  "cantMove": "Ở đây không dời hay đổi cỡ phần này cho đúng được (biến đổi 3D, hoặc một đoạn chữ trong hình vẽ). Hãy ghi điều bạn muốn vào ghi chú.",
  "cantSize": "Phần bị xoay hoặc bị nghiêng thì không đặt cỡ cho đúng được. Hãy ghi điều bạn muốn vào ghi chú.",
  "someHeld": "Những phần này ở đây không dời cho đúng được và đứng yên:",

@@ -1,109 +1,183 @@
 // What a change to a repeated part does, said a second time, in plain data and apart from the layer:
-// random short runs on a group of an ordinary, a padded and a turned member, and after every act each
-// member has to hold what this model holds, in the work and on the page. The seed says which run
+// random short runs on a group of an ordinary, a padded and a turned member, below a heading in the flow
+// of the page, on desktop and phone, with a duplicate and, in the middle of a run, another page: its
+// members in another order, one more and one fewer. After every act each member has to hold what this
+// model holds, in the work and on the page. The seed says which run
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
+const CSS = 'body{margin:0;font:14px/20px sans-serif}h1{margin:0;font:14px/20px sans-serif}p{margin:0 0 150px 60px;width:200px;background:#ddd;color:#000}[data-edit=b]{padding:0 50px}[data-edit=c]{transform:rotate(30deg)}';
+const NAMES = ['a', 'b', 'c'], VIEWS = ['desktop', 'phone'];
 // What the page gives each member: the padded one is never narrower than its padding, the turned one
 // takes no size
-export const GROUP_BODY = ['a', 'b', 'c'].map((n, i) => `<p data-edit="${n}" data-edit-group="x" style="top:${40 + i * 180}px">Buy</p>`).join('');
-export const GROUP_CSS = 'p{position:absolute;left:60px;width:200px;background:#ddd;margin:0}[data-edit=b]{padding:0 50px}[data-edit=c]{transform:rotate(30deg)}';
-const NAMES = ['a', 'b', 'c'], WIDTH = [200, 300, 200], HEIGHT = 20, ALL = [0, 1, 2];
-const least = (j, p, v) => p === 'w' && j === 1 ? Math.max(v, 100) : v;
+const WIDTH = { a: 200, b: 300, c: 200, d: 200 };
+const ORIGINAL = { h: 20, size: 14, color: '#000000', background: '#dddddd', text: 'Buy' };
+const original = (j, p) => p === 'w' ? WIDTH[j] : ORIGINAL[p];
+const least = (j, p, v) => p === 'w' && j === 'b' ? Math.max(v, 100) : v;
 const sized = p => p === 'w' || p === 'h';
-const can = (j, p) => !(j === 2 && sized(p));
+const can = (j, p) => !(j === 'c' && sized(p));
+// The other pages: who is on them, in this order
+const PAGES = [['b', 'd', 'a'], ['d', 'c', 'a'], ['c', 'b', 'd']];
+// The heading has one line, or three
+const GROWN = 'Shop\nis\nopen', DOWN = 40;
+
+const page = names => `<!doctype html><html><head><meta charset="utf-8"><script src="edit-layer.js"></script><style>${CSS}</style></head><body><h1 data-edit="h">Shop</h1>${
+  names.map(n => `<p data-edit="${n}" data-edit-group="x">Buy</p>`).join('')}
+<script type="application/json" id="edit-layer">{"id":"rules","views":{"desktop":1000,"phone":390}}</script></body></html>`;
 
 /* ---------- the rules ---------- */
 
-// A member holds values (`val`, absent is as on the page) and, for each, from which member it came
-// through the group (`via`, its number, negative where it was not taken). `reach` says whom a member's
-// later changes take along, `wreach` the same for words
-const start = () => ({ mem: ALL.map(() => ({ val: {}, via: {} })), reach: [null, null, null], wreach: [null, null, null] });
+// In each view a member holds values (`val`, absent is as on the page) and, for each, from which member
+// it came through the group (`via`, its name, '!' before it where it was not taken). `reach` says whom a
+// member's later changes take along. The words, and whom they reach, are the same in every view
 const copy = x => JSON.parse(JSON.stringify(x));
-const PLACE = ['dx', 'dy'];
+const fresh = () => ({ val: {}, via: {} });
+const start = () => ({
+  names: [...NAMES], grown: false, copies: [],
+  views: Object.fromEntries(VIEWS.map(v => [v, { mem: Object.fromEntries(NAMES.map(n => [n, fresh()])), reach: {} }])),
+  words: { mem: Object.fromEntries(NAMES.map(n => [n, fresh()])), reach: {} },
+});
+const PLACE = ['dx', 'dy'], GEOMETRY = ['dx', 'dy', 'w', 'h'], LOOKS = ['w', 'h', 'size', 'color', 'background'];
 const changes = (p, a, b) => PLACE.includes(p) ? (a ?? 0) !== (b ?? 0) : a !== b;
-const nothing = (p, x) => PLACE.includes(p) ? !x : x === undefined;
-const follows = (m, j, p, had) => m.mem[j].via[p] !== undefined || (nothing(p, m.mem[j].val[p]) && nothing(p, had));
-const covered = (i, r) => !r || r.mode === 'one' ? [] : ALL.filter(j => j !== i && (r.mode === 'all' || r.which.includes(j + 1)));
 const set = (object, key, value) => { if (value === undefined) delete object[key]; else object[key] = value; };
+const giver = x => x.replace(/^!/, '');
 
-function give(m, j, p, v, n) {
-  const x = m.mem[j];
+// One view as the rules see it: the words lie beside what the view holds
+const flat = (m, view) => ({
+  names: m.names,
+  mem: Object.fromEntries(m.names.map(n => [n, { val: { ...m.views[view].mem[n].val, ...m.words.mem[n].val }, via: { ...m.views[view].mem[n].via, ...m.words.mem[n].via } }])),
+  reach: copy(m.views[view].reach), wreach: copy(m.words.reach),
+});
+function store(m, view, f) {
+  const part = o => { const { text, ...rest } = o; return [rest, text === undefined ? {} : { text }]; };
+  for (const n of m.names) {
+    const [val, words] = part(f.mem[n].val), [via, from] = part(f.mem[n].via);
+    m.views[view].mem[n] = { val, via };
+    m.words.mem[n] = { val: words, via: from };
+  }
+  m.views[view].reach = f.reach;
+  m.words.reach = f.wreach;
+}
+
+const covered = (f, i, r) => !r || r.mode === 'one' ? [] : f.names.filter(j => j !== i && (r.mode === 'all' || r.which.includes(j)));
+// Else than through the group, a member follows where it has nothing and already is where the changed one was
+const follows = (f, j, p, had) => f.mem[j].via[p] !== undefined || (PLACE.includes(p) ? !f.mem[j].val[p] && !had
+  : f.mem[j].val[p] === undefined && (had === undefined || had === original(j, p)));
+function give(f, j, p, v, from) {
+  const x = f.mem[j];
   if (v === undefined) { delete x.val[p]; delete x.via[p]; return; }
   if (can(j, p)) x.val[p] = least(j, p, v);
-  x.via[p] = can(j, p) && x.val[p] === v ? n : -n;
+  x.via[p] = can(j, p) && x.val[p] === v ? from : `!${from}`;
 }
-function takeBack(m, j, n, words) {
-  const x = m.mem[j];
-  for (const p of Object.keys(x.via)) if ((p === 'text') === words && Math.abs(x.via[p]) === n) { delete x.val[p]; delete x.via[p]; }
+function takeBack(f, j, from, words) {
+  const x = f.mem[j];
+  for (const p of Object.keys(x.via)) if ((p === 'text') === words && giver(x.via[p]) === from) { delete x.val[p]; delete x.via[p]; }
 }
-function narrow(m, i, got) {
-  for (const o of ALL) {
-    if (o === i || got.includes(o) || !m.wreach[o]) continue;
-    const was = covered(o, m.wreach[o]), left = was.filter(k => k !== i && !got.includes(k));
-    if (left.length !== was.length) m.wreach[o] = { mode: left.length ? 'some' : 'one', which: left.map(k => k + 1) };
+function narrow(f, i, got) {
+  for (const o of f.names) {
+    if (o === i || got.includes(o) || !f.wreach[o]) continue;
+    const was = covered(f, o, f.wreach[o]), left = was.filter(k => k !== i && !got.includes(k));
+    if (left.length !== was.length) f.wreach[o] = { mode: left.length ? 'some' : 'one', which: left };
   }
 }
 // The chosen reach takes what member i has that `base` had not; everybody else is as in `base`
-function claim(m, base, i, words) {
-  const n = i + 1, taken = covered(i, (words ? m.wreach : m.reach)[i]);
-  for (const j of ALL) {
+function claim(f, base, i, words) {
+  const taken = covered(f, i, (words ? f.wreach : f.reach)[i]);
+  for (const j of f.names) {
     if (j === i) continue;
-    const x = m.mem[j], old = base.mem[j];
+    const x = f.mem[j], old = base.mem[j];
     if (words) {
-      set(x.val, 'text', old.val.text); set(x.via, 'text', old.via.text); m.wreach[j] = copy(base.wreach[j]);
-      if (taken.includes(j)) { set(x.val, 'text', m.mem[i].val.text); set(x.via, 'text', m.mem[i].val.text === undefined ? undefined : n); m.wreach[j] = null; }
+      set(x.val, 'text', old.val.text); set(x.via, 'text', old.via.text); set(f.wreach, j, base.wreach[j] && copy(base.wreach[j]));
+      if (taken.includes(j)) { set(x.val, 'text', f.mem[i].val.text); set(x.via, 'text', f.mem[i].val.text === undefined ? undefined : i); delete f.wreach[j]; }
     } else {
-      const t = x.val.text, tv = x.via.text;
-      m.mem[j] = copy(old); set(m.mem[j].val, 'text', t); set(m.mem[j].via, 'text', tv);
+      const text = x.val.text, via = x.via.text;
+      f.mem[j] = copy(old); set(f.mem[j].val, 'text', text); set(f.mem[j].via, 'text', via);
       if (!taken.includes(j)) continue;
-      const was = base.mem[i].val, now = m.mem[i].val;
-      for (const p of new Set([...Object.keys(was), ...Object.keys(now)])) if (p !== 'text' && changes(p, was[p], now[p])) give(m, j, p, now[p], n);
+      const was = base.mem[i].val, now = f.mem[i].val;
+      for (const p of new Set([...Object.keys(was), ...Object.keys(now)])) if (p !== 'text' && changes(p, was[p], now[p])) give(f, j, p, now[p], i);
     }
   }
-  if (words) narrow(m, i, taken);
+  if (words) narrow(f, i, taken);
 }
 // Had the reach covered member i alone: the others give back what came from it, it keeps what came to it
-function alone(m, i, words) {
-  const base = copy(m), n = i + 1;
-  for (const j of ALL) if (j !== i) takeBack(base, j, n, words);
+function alone(f, i, words) {
+  const base = copy(f);
+  for (const j of f.names) if (j !== i) takeBack(base, j, i, words);
   const x = base.mem[i];
   for (const p of Object.keys(x.val)) if ((p === 'text') === words && x.via[p] === undefined) delete x.val[p];
   return base;
 }
-// A reach without any change left is forgotten
-function prune(m) {
-  for (const i of ALL) {
-    if (!Object.keys(m.mem[i].val).some(p => p !== 'text')) m.reach[i] = null;
-    if (m.mem[i].val.text === undefined) m.wreach[i] = null;
+// What comes to nothing goes: a size or look that the member has on the untouched page anyway, unless
+// others hold it from this one; and a place of 0, 0 that was set just now and shows no difference
+function prune(f, before, delta) {
+  const drop = (i, p) => {
+    delete f.mem[i].val[p]; delete f.mem[i].via[p];
+    for (const j of f.names) if (f.mem[j].via[p] === `!${i}` && f.mem[j].val[p] === undefined) delete f.mem[j].via[p];
+  };
+  const held = (i, p) => f.names.some(j => f.mem[j].via[p] === i);
+  for (const theirs of [true, false]) for (const i of f.names) for (const p of [...LOOKS, 'text']) {
+    const x = f.mem[i];
+    if ((x.via[p] !== undefined) === theirs && x.val[p] !== undefined && x.val[p] === original(i, p) && (theirs || !held(i, p))) drop(i, p);
+  }
+  if (before) for (const i of f.names) {
+    const { val } = f.mem[i], geometry = o => JSON.stringify({ ...o, text: undefined }, Object.keys(o).sort());
+    if ((val.dx === 0 || val.dy === 0) && !val.dx && !val.dy && geometry(val) !== geometry(before.mem[i].val)
+      && (!delta || val.w !== undefined || val.h !== undefined)) for (const p of PLACE) drop(i, p);
+  }
+  // A reach without any change left is forgotten
+  for (const i of f.names) {
+    if (!Object.keys(f.mem[i].val).some(p => p !== 'text')) delete f.reach[i];
+    if (f.mem[i].val.text === undefined) delete f.wreach[i];
   }
 }
-// The person sets `values` on member i, whose own they are from then on; `typed` is what was asked for
-// where the page gives i itself something else. Returns the state from before where a question opens
-function own(m, i, values, typed = values) {
-  const words = 'text' in values, reach = words ? m.wreach : m.reach, base = copy(m), had = { ...m.mem[i].val }, n = i + 1;
-  const asked = !reach[i];
+// Where a member without a place of its own stands, after the heading above it
+const shown = (val, p, delta) => val[p] ?? (p === 'dy' && GEOMETRY.every(q => val[q] === undefined) ? delta : 0);
+// The person sets `values` on member i, whose own they are from then on. Returns the state from before
+// where a question opens
+function own(f, i, values, delta) {
+  const words = 'text' in values, reach = words ? f.wreach : f.reach, base = copy(f), had = { ...f.mem[i].val };
+  // Words taken away again ask nothing
+  const asked = !reach[i] && !(words && values.text === undefined);
   if (asked) {
-    const one = words ? new Set(ALL.map(j => m.mem[j].val.text ?? 'Buy')).size > 1 : Object.keys(had).some(p => p !== 'text');
+    const one = words ? new Set(f.names.map(j => f.mem[j].val.text ?? 'Buy')).size > 1 : Object.keys(had).some(p => p !== 'text');
     reach[i] = { mode: one ? 'one' : 'all', which: [] };
   }
-  const geometry = ['dx', 'dy', 'w', 'h'], own = Object.keys(values).filter(p => !geometry.includes(p) || changes(p, had[p], typed[p]));
-  for (const p of Object.keys(values)) set(m.mem[i].val, p, values[p]);
-  for (const p of own) delete m.mem[i].via[p];
+  const changed = Object.keys(values).filter(p => !GEOMETRY.includes(p) || changes(p, had[p] ?? (PLACE.includes(p) ? shown(had, p, delta) : undefined), values[p]));
+  const moved = changed.some(p => PLACE.includes(p));
+  const told = Object.keys(values).filter(p => !GEOMETRY.includes(p) || changes(p, had[p], values[p]) || (PLACE.includes(p) && moved));
+  for (const p of Object.keys(values)) set(f.mem[i].val, p, values[p]);
+  for (const p of changed) delete f.mem[i].via[p];
   const got = [];
-  if (asked) claim(m, base, i, words);
+  if (asked) claim(f, base, i, words);
   else {
-    for (const j of covered(i, reach[i])) for (const p of own) {
-      if (changes(p, had[p], typed[p]) && follows(m, j, p, had[p])) { give(m, j, p, values[p], n); got.push(j); }
-    }
-    if (words) narrow(m, i, got);
+    for (const j of covered(f, i, reach[i])) for (const p of told) if (follows(f, j, p, had[p])) { give(f, j, p, values[p], i); got.push(j); }
+    if (words && reach[i]) narrow(f, i, got);
   }
   return asked ? base : null;
 }
 // Picks a reach, as the radio buttons and the field for numbers do
-function pick(m, base, i, words, mode, which, step) {
-  const reach = words ? m.wreach : m.reach;
+function pick(f, base, i, words, mode, which, step) {
+  const reach = words ? f.wreach : f.reach;
   if (!reach[i]) return;   // forgotten meanwhile: there was no change left to give
-  if (mode !== reach[i].mode) { reach[i] = { mode, which: reach[i].which }; claim(m, base, i, words); step(); }
-  if (mode === 'some' && reach[i]) { reach[i] = { mode, which }; claim(m, base, i, words); step(); }
+  if (mode !== reach[i].mode) { reach[i] = { mode, which: reach[i].which }; claim(f, base, i, words); step(); }
+  if (mode === 'some' && reach[i]) { reach[i] = { mode, which }; claim(f, base, i, words); step(); }
+}
+// The work on another page: what names a member that is not there goes, what it gave stays where it is
+function load(m, names) {
+  const gone = m.names.filter(n => !names.includes(n));
+  const strip = (mem, reach) => {
+    for (const n of gone) { delete mem[n]; delete reach[n]; }
+    for (const n of names) {
+      mem[n] ??= fresh();
+      for (const [p, from] of Object.entries(mem[n].via)) if (gone.includes(giver(from))) delete mem[n].via[p];
+    }
+    for (const r of Object.values(reach)) r.which = r.which.filter(n => !gone.includes(n));
+  };
+  for (const v of VIEWS) strip(m.views[v].mem, m.views[v].reach);
+  strip(m.words.mem, m.words.reach);
+  m.copies = m.copies.filter(c => names.includes(c.of));
+  m.names = [...names];
+  for (const v of VIEWS) { const f = flat(m, v); prune(f, null, 0); store(m, v, f); }
 }
 
 /* ---------- a run ---------- */
@@ -115,18 +189,20 @@ const rng = seed => () => {
   return ((t ^ t >>> 14) >>> 0) / 4294967296;
 };
 
+const sorted = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined).sort(([a], [b]) => a < b ? -1 : 1));
+const reachSaid = r => r ? (r.mode === 'some' ? `some ${[...r.which].sort()}` : r.mode) : '';
 // What the model holds, in the shape that is compared
-const said = m => ALL.map(i => {
-  const { val, via } = m.mem[i], sorted = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined).sort(([a], [b]) => a < b ? -1 : 1));
-  const values = { ...val };
-  for (const p of PLACE) if (!values[p]) delete values[p];
-  const reach = r => r ? (r.mode === 'some' ? `some ${r.which}` : r.mode) : '';
-  return { member: NAMES[i], val: sorted(values), via: sorted(via), reach: reach(m.reach[i]), wreach: reach(m.wreach[i]) };
+const said = m => ({
+  members: VIEWS.flatMap(v => [...m.names].sort().map(n => ({ view: v, member: n, val: sorted({ ...m.views[v].mem[n].val, ...m.words.mem[n].val }),
+    via: sorted({ ...m.views[v].mem[n].via, ...m.words.mem[n].via }), reach: reachSaid(m.views[v].reach[n]), wreach: reachSaid(m.words.reach[n]) }))),
+  copies: m.copies, grown: m.grown,
 });
 
 // Runs in the page: one act by the list, the fields and the buttons, and what the work then holds
-const DRIVER = `window.__do = act => {
-  const R = document.querySelector('edit-layer-ui').shadowRoot, shown = e => e && e.offsetParent && !e.disabled;
+const DRIVER = `window.__R = () => document.querySelector('edit-layer-ui').shadowRoot;
+window.__view = view => __R().querySelector('[data-view="' + view + '"]').click();
+window.__do = act => {
+  const R = __R(), shown = e => e && e.offsetParent && !e.disabled;
   const buttons = n => [...R.querySelectorAll('button')].filter(b => (b.textContent === n || b.ariaLabel === n) && shown(b));
   const press = (n, at = 0) => { const b = buttons(n)[at]; if (!b) throw new Error('no button ' + n); b.click(); };
   const listed = n => [...R.querySelectorAll('aside.left li button')].find(b => b.textContent === n);
@@ -141,6 +217,7 @@ const DRIVER = `window.__do = act => {
     press('OK');
     return true;
   };
+  __view(act.view);
   listed(act.name).click();
   if (act.kind === 'set') {
     const { p, v } = act;
@@ -149,7 +226,9 @@ const DRIVER = `window.__do = act => {
     else if (p === 'color' || p === 'background') send([...R.querySelectorAll('input[type=color]')].filter(shown)[p === 'color' ? 0 : 1], v, 'input', 'change');
     else if (p === 'text') send(labelled('Words'), v, 'input', 'change');
     else send(labelled({ dx: 'Sideways', dy: 'Up/down', w: 'Width', h: 'Height' }[p]), v, 'change');
-  } else if (act.kind === 'scope') press('Change', act.row);
+  } else if (act.kind === 'grow') send(labelled('Words'), act.v, 'input', 'change');
+  else if (act.kind === 'duplicate') press('Duplicate');
+  else if (act.kind === 'scope') press('Change', act.row);
   else if (act.kind === 'reset') press('Reset this part');
   else if (act.kind === 'chosen') {
     listed(act.other).dispatchEvent(new MouseEvent('click', { shiftKey: true, bubbles: true }));
@@ -157,118 +236,170 @@ const DRIVER = `window.__do = act => {
   }
   return answer();
 };
-window.__work = () => {
-  const work = Object.values(localStorage).map(x => { try { return JSON.parse(x).result?.work; } catch (e) { return null; } }).find(Boolean);
-  const st = work?.state, at = n => '[data-edit="' + n + '"]', d = [...document.querySelector('edit-layer-ui').shadowRoot.querySelectorAll('iframe')].find(f => f.style.visibility === 'visible').contentDocument;
+window.__work = (view, names) => {
+  __view(view);
+  const result = Object.values(localStorage).map(x => { try { return JSON.parse(x).result; } catch (e) { return null; } }).find(Boolean);
+  const st = result?.work.state, at = n => '[data-edit="' + n + '"]', d = [...__R().querySelectorAll('iframe')].find(f => f.style.visibility === 'visible').contentDocument;
   const sorted = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a < b ? -1 : 1));
-  const reach = r => r ? (r.mode === 'some' ? 'some ' + r.which : r.mode) : '';
-  return ['a', 'b', 'c'].map(n => {
-    const val = { ...st?.edits.desktop[at(n)] }, via = { ...st?.marks.desktop[at(n)] }, shared = st?.shared[at(n)] || {};
-    for (const p of ['dx', 'dy']) if (!val[p]) delete val[p];
+  const name = s => String(s).replace(/\\[data-edit="(\\w)"\\]/, '$1');
+  const reach = r => r ? (r.mode === 'some' ? 'some ' + r.which.map(name).sort() : r.mode) : '';
+  const wrong = [];
+  const members = ['desktop', 'phone'].flatMap(v => [...names].sort().map(n => {
+    const val = { ...st?.edits[v][at(n)] }, via = { ...st?.marks[v][at(n)] }, shared = st?.shared[at(n)] || {};
     if (shared.text !== undefined) val.text = shared.text;
     if (st?.wordFrom[at(n)] !== undefined) via.text = st.wordFrom[at(n)];
+    for (const p in via) via[p] = name(via[p]);
+    // The readable part tells the same reach in the numbers of this page
+    const said = result?.views[v].parts.find(x => x.selector === at(n))?.group, held = st?.reach[v][at(n)];
+    for (const [r, told] of [[held, said], [shared.wordScope, said?.words]]) if (r?.mode === 'some' && told) {
+      const numbers = r.which.map(k => names.indexOf(name(k)) + 1).sort((a, b) => a - b);
+      if (String(told.which) !== String(numbers)) wrong.push(n + ' is numbered ' + told.which + ' for ' + numbers);
+    }
+    return { view: v, member: n, val: sorted(val), via: sorted(via), reach: reach(held), wreach: reach(shared.wordScope) };
+  }));
+  const copies = (st?.copies || []).map(c => ({ key: 'copy:' + c.id, view: c.view, of: name(c.of), entry: sorted(st.edits[c.view]['copy:' + c.id] || {}) }));
+  const pages = [...names].map(n => {
     const e = d.querySelector(at(n)), r = e.getBoundingClientRect(), css = getComputedStyle(e);
-    return { member: n, val: sorted(val), via: sorted(via), reach: reach(st?.reach.desktop[at(n)]), wreach: reach(shared.wordScope),
-      page: { x: r.x, y: r.y, w: r.width, h: r.height, size: parseFloat(css.fontSize), color: css.color, background: css.backgroundColor, hidden: css.visibility === 'hidden', text: e.textContent } };
+    return { member: n, x: r.x, y: r.y, w: r.width, h: r.height, size: parseFloat(css.fontSize), color: css.color, background: css.backgroundColor, hidden: css.visibility === 'hidden', text: e.textContent };
   });
+  return { said: { members, copies, grown: !!st?.shared[at('h')]?.text }, pages, wrong };
 };`;
 
 const rgb = hex => `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
 // What of the model the page does not show
-function offPage(m, work, untouched) {
-  return ALL.flatMap(i => {
-    const { val } = m.mem[i], was = untouched[i].page, is = work[i].page;
-    const want = { x: was.x + (val.dx || 0), y: was.y + (val.dy || 0), ...(i !== 2 && { w: val.w ?? was.w, h: val.h ?? was.h }), size: val.size ?? was.size,
+function offPage(m, view, pages, untouched) {
+  return pages.flatMap(is => {
+    const j = is.member, val = { ...m.views[view].mem[j].val, ...m.words.mem[j].val }, was = untouched.find(x => x.member === j);
+    const placed = GEOMETRY.some(p => val[p] !== undefined);
+    const want = { x: was.x + (val.dx || 0), y: was.y + (placed ? val.dy || 0 : m.grown ? DOWN : 0), ...(j !== 'c' && { w: val.w ?? was.w, h: val.h ?? was.h }), size: val.size ?? was.size,
       color: val.color ? rgb(val.color) : was.color, background: val.background ? rgb(val.background) : was.background, hidden: !!val.hidden, text: val.text ?? was.text };
     // A turned part moves as one; its box is its own
-    return Object.entries(want).filter(([k, x]) => typeof x === 'number' ? Math.abs(x - is[k]) > 0.6 : x !== is[k]).map(([k, x]) => `${NAMES[i]} ${k}: ${is[k]} for ${x}`);
+    return Object.entries(want).filter(([k, x]) => typeof x === 'number' ? Math.abs(x - is[k]) > 0.6 : x !== is[k]).map(([k, x]) => `${j} ${k}: ${is[k]} for ${x}`);
   });
 }
 
-const VALUES = { dx: [-20, 0, 15, 40], dy: [-10, 0, 25], w: [80, 150, 240], h: [30, 60], size: [10, 16, 30], color: ['#cc0000', '#00aa00', '#0000cc'],
-  background: ['#ffee00', '#99ccff'], hidden: [true, undefined], text: ['Pay', 'Get', 'Take'] };
+const VALUES = { dx: [-20, 0, 0, 15, 40], dy: [-10, 0, 0, 25], w: [80, 150, 200, 240, 300], h: [20, 30, 60], size: [10, 14, 16, 30], color: ['#000000', '#cc0000', '#00aa00'],
+  background: ['#dddddd', '#ffee00', '#99ccff'], hidden: [true, undefined], text: ['Buy', 'Pay', 'Take'] };
 
-export async function groupRules(browser, { url, from, to, acts = 8 }) {
-  const tab = await browser.first();
+export async function groupRules(browser, { url, from, to, acts = 10 }) {
+  const file = fileURLToPath(url), tab = await browser.first();
+  const count = { acts: 0, asked: 0, grown: 0, loaded: 0, copies: 0, phone: 0 };
+  const open = async names => { fs.writeFileSync(file, page(names)); await tab.reload(); await tab.ev(DRIVER); };
+  fs.writeFileSync(file, page(NAMES));
   await tab.open(url);
-  const count = { acts: 0, asked: 0 };
+  // Every page untouched: where its members stand
+  const untouched = new Map();
+  for (const names of [NAMES, ...PAGES]) {
+    await tab.ev('localStorage.clear()'); await open(names);
+    untouched.set(String(names), (await tab.ev(`__work('desktop', ${JSON.stringify(names)})`)).pages);
+  }
   for (let seed = from; seed <= to; seed++) {
-    await tab.ev('localStorage.clear()'); await tab.reload(); await tab.ev(DRIVER);
+    await tab.ev('localStorage.clear()'); await open(NAMES);
     const next = rng(seed), of = list => list[Math.floor(next() * list.length)], log = [];
-    const untouched = await tab.ev('__work()');
-    let m = start(), history = [JSON.stringify(said(m))], states = [copy(m)];
-    const step = () => { prune(m); const now = JSON.stringify(said(m)); if (now !== history.at(-1)) { history.push(now); states.push(copy(m)); } else states[states.length - 1] = copy(m); };
+    let m = start(), view = 'desktop', history = [JSON.stringify(said(m))], states = [copy(m)];
+    const read = () => tab.ev(`__work(${JSON.stringify(view)}, ${JSON.stringify(m.names)})`);
+    const step = () => { const now = JSON.stringify(said(m)); if (now !== history.at(-1)) { history.push(now); states.push(copy(m)); } else states[states.length - 1] = copy(m); };
     for (let k = 0; k < acts; k++) {
-      const roll = next(), i = of(ALL), name = NAMES[i];
+      const roll = next(), i = of(m.names), name = i, delta = m.grown ? DOWN : 0;
+      if (next() < 0.2) view = of(VIEWS);
       const answer = () => { const mode = of([undefined, 'one', 'some', 'all', 'all']); return { mode, ...(mode === 'some' && { which: of([[1], [2], [3], [1, 2], [2, 3], [1, 3]]) }) }; };
-      let act;
-      if (roll < 0.5) {
-        const p = of(Object.keys(VALUES).filter(p => can(i, p))), val = m.mem[i].val;
-        const now = PLACE.includes(p) ? val[p] || 0 : p === 'w' ? val.w ?? WIDTH[i] : p === 'h' ? val.h ?? HEIGHT : p === 'size' ? val.size ?? 14 : val[p];
+      // Numbers as typed, as the members that have them on this page
+      const members = which => which?.map(n => m.names[n - 1]);
+      let f = flat(m, view), act;
+      // Keeps what was done to the view and notes it as one step of the history
+      const done = before => { prune(f, before, delta); store(m, view, f); step(); };
+      if (roll < 0.46) {
+        const p = of(Object.keys(VALUES).filter(p => can(i, p))), val = f.mem[i].val;
+        const now = PLACE.includes(p) ? shown(val, p, delta) : p === 'w' ? val.w ?? WIDTH[i] : p === 'h' ? val.h ?? ORIGINAL.h : p === 'size' ? val.size ?? 14
+          : p === 'hidden' ? val.hidden : val[p] ?? ORIGINAL[p];
         const v = p === 'hidden' ? (val.hidden ? undefined : true) : of(VALUES[p].filter(x => x !== now));
-        act = { kind: 'set', name, p, v, ...answer() };
-      } else if (roll < 0.68) {
-        const words = next() < 0.3, reach = (words ? m.wreach : m.reach)[i];
+        act = { kind: 'set', view, name, p, v, ...answer() };
+      } else if (roll < 0.58) {
+        const words = next() < 0.3, reach = (words ? f.wreach : f.reach)[i];
         if (!reach) continue;
         const a = answer();
-        act = { kind: 'scope', name, words, row: words && m.reach[i] ? 1 : 0, ...a, mode: a.mode || 'one', ...(!a.mode && { mode: 'one' }) };
-      } else if (roll < 0.75) act = { kind: 'reset', name };
-      else if (roll < 0.83) act = { kind: 'chosen', name, other: of(NAMES.filter(n => n !== name)), p: of(PLACE), v: of([-15, 0, 20, 35]) };
-      else if (roll < 0.93) act = { kind: 'undo' };
+        act = { kind: 'scope', view, name, words, row: words && f.reach[i] ? 1 : 0, ...a, mode: a.mode || 'one' };
+      } else if (roll < 0.63) act = { kind: 'reset', view, name };
+      else if (roll < 0.7) act = { kind: 'chosen', view, name, other: of(m.names.filter(n => n !== i)), p: of(PLACE), v: of([-15, 0, 20, 35]) };
+      else if (roll < 0.76) act = { kind: 'grow', view, name: 'h', v: m.grown ? 'Shop' : GROWN };
+      else if (roll < 0.8) { if (m.copies.length) continue; act = { kind: 'duplicate', view, name }; }
+      else if (roll < 0.87) { if (String(m.names) !== String(NAMES)) continue; act = { kind: 'load', names: of(PAGES) }; }
+      else if (roll < 0.95) act = { kind: 'undo' };
       else act = { kind: 'reload' };
       log.push(act);
       count.acts++;
+      count.phone += view === 'phone';
 
-      let asked = false, got;
+      let asked = false;
       if (act.kind === 'undo') {
         if (history.length > 1) {
           history.pop(); states.pop(); m = copy(states.at(-1));
-          const before = JSON.stringify(await tab.ev('__work()'));
+          const before = JSON.stringify((await read()).said);
           // The layer may hold a step that changed nothing anybody can see
-          for (let n = 0; n < 4; n++) { await tab.press('Undo'); if (JSON.stringify(await tab.ev('__work()')) !== before) break; }
+          for (let n = 0; n < 4; n++) { await tab.press('Undo'); if (JSON.stringify((await read()).said) !== before) break; }
         }
       } else if (act.kind === 'reload') {
         await tab.reload(); await tab.ev(DRIVER);
         history = [history.at(-1)]; states = [copy(m)];
+      } else if (act.kind === 'load') {
+        await open(act.names);
+        if (await tab.has('Take the other')) await tab.press('Take the other');
+        // Once more, so that both begin a new history
+        await tab.reload(); await tab.ev(DRIVER);
+        load(m, act.names);
+        history = [JSON.stringify(said(m))]; states = [copy(m)];
+        count.loaded++;
       } else {
         asked = await tab.ev(`__do(${JSON.stringify(act)})`);
         let base = null;
         if (act.kind === 'set') {
-          const { p, v } = act, val = m.mem[i].val;
+          const { p, v } = act, val = f.mem[i].val, before = copy(f);
           let typed = { [p]: v };
-          if (sized(p) || PLACE.includes(p)) typed = { dx: val.dx || 0, dy: val.dy || 0, ...(sized(p) && { w: val.w ?? WIDTH[i], h: val.h ?? HEIGHT }), ...typed };
+          if (sized(p) || PLACE.includes(p)) typed = { dx: shown(val, 'dx', delta), dy: shown(val, 'dy', delta), ...(sized(p) && { w: val.w ?? WIDTH[i], h: val.h ?? ORIGINAL.h }), ...typed };
           const values = Object.fromEntries(Object.entries(typed).map(([q, x]) => [q, sized(q) ? least(i, q, x) : x]));
-          if (i === 2) { delete values.w; delete values.h; delete typed.w; delete typed.h; }
-          base = own(m, i, values, typed);
-          // A move back to where the part stood is no change
-          if (PLACE.includes(p) && !m.mem[i].val.dx && !m.mem[i].val.dy && m.mem[i].val.w === undefined && m.mem[i].val.h === undefined) { delete m.mem[i].val.dx; delete m.mem[i].val.dy; }
-          step();
-          if (base && act.mode) pick(m, base, i, p === 'text', act.mode, act.which, step);
+          if (i === 'c') { delete values.w; delete values.h; }
+          // Words typed as they were, where nobody else follows, are no words of one's own
+          if (p === 'text' && v === 'Buy' && !(f.wreach[i] && f.wreach[i].mode !== 'one')) values.text = undefined;
+          base = own(f, i, values, delta);
+          done(before);
+          if (base && act.mode) { f = flat(m, view); pick(f, base, i, p === 'text', act.mode, members(act.which), () => done(copy(flat(m, view)))); }
         } else if (act.kind === 'scope') {
-          pick(m, alone(m, i, act.words), i, act.words, act.mode, act.which, step);
-          step();
+          const other = alone(f, i, act.words);
+          pick(f, other, i, act.words, act.mode, members(act.which), () => done(copy(flat(m, view))));
+          done(copy(flat(m, view)));
         } else if (act.kind === 'reset') {
-          for (const j of ALL) if (j !== i) { takeBack(m, j, i + 1, false); takeBack(m, j, i + 1, true); }
-          m.mem[i] = { val: {}, via: {} }; m.reach[i] = m.wreach[i] = null;
+          const before = copy(f);
+          for (const j of m.names) if (j !== i) { takeBack(f, j, i, false); takeBack(f, j, i, true); }
+          f.mem[i] = fresh(); delete f.reach[i]; delete f.wreach[i];
+          done(before);
+        } else if (act.kind === 'chosen') {
+          const before = copy(f);
+          for (const j of [i, act.other]) {
+            const x = f.mem[j], values = { dx: shown(x.val, 'dx', delta), dy: shown(x.val, 'dy', delta) };
+            if (changes(act.p, values[act.p], act.v)) delete x.via[act.p];
+            Object.assign(x.val, values, { [act.p]: act.v });
+          }
+          done(before);
+        } else if (act.kind === 'grow') {
+          m.grown = act.v !== 'Shop'; count.grown += m.grown;
           step();
         } else {
-          for (const j of [i, NAMES.indexOf(act.other)]) {
-            const x = m.mem[j], values = { dx: x.val.dx || 0, dy: x.val.dy || 0, [act.p]: act.v };
-            if (changes(act.p, x.val[act.p], act.v)) delete x.via[act.p];
-            Object.assign(x.val, values);
-          }
+          // A duplicate is no member: what it holds is taken as made, and nothing done to the group changes it
+          const got = (await read()).said.copies.at(-1);
+          if (!got || got.of !== i || got.view !== view) fail(`no duplicate of ${i} in ${view}: ${JSON.stringify(got)}`);
+          m.copies.push(got); count.copies++;
           step();
         }
         // The question goes with its reach, which a move back to where the part stood can end at once
-        const wanted = act.kind === 'scope' || (!!base && !!(act.p === 'text' ? m.wreach : m.reach)[i]);
+        const wanted = act.kind === 'scope' || (!!base && !!(act.p === 'text' ? m.words.reach : m.views[view].reach)[i]);
         if (asked !== wanted) fail(`asked: ${asked} for ${wanted}`);
         count.asked += asked;
       }
-      got = await tab.ev('__work()');
-      const mine = said(m), theirs = got.map(({ page, ...x }) => x);
-      const wrong = ALL.filter(j => JSON.stringify(mine[j]) !== JSON.stringify(theirs[j]));
-      if (wrong.length) fail(wrong.map(j => `the model has ${JSON.stringify(mine[j])}, the layer ${JSON.stringify(theirs[j])}`).join('; '));
-      const off = offPage(m, got, untouched);
+      const got = await read(), mine = said(m);
+      const wrong = mine.members.map((x, n) => [x, got.said.members[n]]).filter(([x, y]) => JSON.stringify(x) !== JSON.stringify(y));
+      if (wrong.length) fail(wrong.slice(0, 3).map(([x, y]) => `the model has ${JSON.stringify(x)}, the layer ${JSON.stringify(y)}`).join('; '));
+      if (JSON.stringify([mine.copies, mine.grown]) !== JSON.stringify([got.said.copies, got.said.grown])) fail(`copies or heading: ${JSON.stringify([mine.copies, mine.grown])} for ${JSON.stringify([got.said.copies, got.said.grown])}`);
+      const off = [...got.wrong, ...offPage(m, view, got.pages, untouched.get(String(m.names)))];
       if (off.length) fail(off.slice(0, 3).join('; '));
     }
     function fail(what) { throw new Error(`seed ${seed}: ${what}\n     ${log.map(a => JSON.stringify(a)).join('\n     ')}`); }
