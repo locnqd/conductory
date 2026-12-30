@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- No network: only this file's script (by nonce), inline styles, and data: or local images. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-board'; style-src 'unsafe-inline'; img-src data: file: 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arrange the layout</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f4f6;--panel:#fff;--ink:#1d1f23;--soft:#5b616c;--line:#c6cad2;--accent:#1a5fd0;--warn:#a4161a;--paper:#fff;--block:#fff;--fill:#e8ebf0}
+@media (prefers-color-scheme:dark){:root{--bg:#15171b;--panel:#1f2228;--ink:#eceef2;--soft:#aab0bb;--line:#454a55;--accent:#7fb0ff;--warn:#ff8f8f;--paper:#262a31;--block:#2b2f37;--fill:#3a3f49}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer;min-height:36px}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+button[aria-disabled=true]{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+textarea,input[type=text],#pick{width:100%}
+h1{font-size:18px;margin:0;flex:1 1 200px;overflow-wrap:anywhere}
+h2{font-size:14px;margin:14px 0 6px}
+header,.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+header{padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;padding:12px;align-items:start}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.hint,#status{color:var(--soft);margin:0 0 8px;font-size:13px;overflow-wrap:anywhere}
+.bad{color:var(--warn)!important;font-weight:600}
+#scroll{overflow:auto;padding:4px}
+#canvas{position:relative;margin:0 auto;background:var(--paper);border:1px solid var(--line);-webkit-user-select:none;user-select:none}
+#canvas.sheet{--ink:#1d1f23;--soft:#5b616c;--line:#c6cad2;--block:transparent;--fill:#e8ebf0;--paper:#fff;color:var(--ink)}
+.box{position:absolute;padding:2px;cursor:grab}
+.in{height:100%;overflow:hidden;padding:.4em .6em;background:var(--block);border:1px solid var(--line);border-radius:4px;overflow-wrap:anywhere;white-space:pre-wrap}
+.sheet .box{padding:0}
+.sheet .in{border-style:dotted;line-height:1.3;padding:.2em .3em}
+.box.cut .in{border-bottom:3px dashed var(--warn)}
+.box.sel{touch-action:none}
+#frame{position:absolute;border:2px solid var(--accent);border-radius:4px;pointer-events:none;z-index:10000}
+#grip{position:absolute;right:-11px;bottom:-11px;width:26px;height:26px;border-radius:50%;background:var(--accent);border:3px solid var(--panel);cursor:nwse-resize;pointer-events:auto;touch-action:none}
+.in b{display:block}
+.heading{font-size:1.7em;font-weight:700;line-height:1.2}
+.btn{display:inline-block;background:var(--accent);color:var(--panel);border-radius:6px;padding:.3em 1em;font-weight:600}
+.pic{display:block;width:100%;height:100%;object-fit:cover}
+.nopic{display:flex;height:100%;align-items:center;justify-content:center;text-align:center;background:var(--fill)}
+.field{display:block;margin-bottom:.4em}
+.field i{display:block;height:1.8em;border:1px solid var(--line);border-radius:4px}
+.menu{display:flex;flex-wrap:wrap;gap:.2em 1.2em;font-weight:600}
+.in ul{margin:0;padding-left:1.2em}
+.in table{width:100%;border-collapse:collapse}
+.in td,.in th{border:1px solid var(--line);padding:.2em .4em;text-align:left}
+#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#pad button{padding:4px;font-size:13px;overflow-wrap:anywhere}
+#out,#paste{font:12px ui-monospace,monospace;height:120px}
+summary{cursor:pointer;margin-top:12px;font-weight:600}
+label{display:block;margin:8px 0 2px}
+.check{display:flex;gap:8px;align-items:center}
+#live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#broken{margin:40px auto;max-width:560px;padding:20px;border:2px solid var(--warn);border-radius:8px}
+@media (max-width:800px){
+  main{grid-template-columns:minmax(0,1fr);padding:8px}
+  /* the move buttons stay in reach under the thumb */
+  #padwrap{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:6px;z-index:10001}
+  body.picked{padding-bottom:170px}
+}
+</style>
+</head>
+<body>
+<p id="broken" role="alert">This page did not start. Please tell the agent.</p>
+
+<div id="app" hidden>
+<header>
+  <h1 id="title"></h1>
+  <div class="bar" id="views" role="group" data-label="screen">
+    <button type="button" data-view="desktop" data-t="desktop"></button>
+    <button type="button" data-view="phone" data-t="phone"></button>
+  </div>
+  <div class="bar" id="zooms" role="group" data-label="zoom">
+    <button type="button" id="smaller" aria-label="">−</button>
+    <button type="button" id="bigger" aria-label="">+</button>
+  </div>
+  <button type="button" id="undo" data-t="undo"></button>
+  <button type="button" id="redo" data-t="redo"></button>
+  <button type="button" id="reset" data-t="reset"></button>
+</header>
+<main>
+  <section data-label="canvas">
+    <p class="hint" data-t="hint"></p>
+    <div id="scroll"><div id="canvas"><div id="frame" aria-hidden="true" hidden><div id="grip"></div></div></div></div>
+  </section>
+  <aside data-label="tools">
+    <h2 data-t="hand"></h2>
+    <div class="bar">
+      <button type="button" id="save" data-t="save" hidden></button>
+      <button type="button" id="copy" data-t="copy"></button>
+      <button type="button" id="download" data-t="download"></button>
+    </div>
+    <p id="status" role="status"></p>
+    <p id="storage" class="bad" role="alert" hidden data-t="noStorage"></p>
+    <div id="outwrap" hidden><label for="out" data-t="outLabel"></label><textarea id="out" readonly></textarea></div>
+
+    <label for="pick" data-t="block"></label>
+    <select id="pick"></select>
+    <div id="one" hidden>
+      <div id="padwrap">
+        <div id="pad" role="group" data-label="moveSize">
+          <button type="button" data-d="0,-1" data-t="up"></button>
+          <button type="button" data-d="0,1" data-t="down"></button>
+          <button type="button" data-d="-1,0" data-t="left"></button>
+          <button type="button" data-d="1,0" data-t="right"></button>
+          <button type="button" data-s="1,0" data-t="wider"></button>
+          <button type="button" data-s="-1,0" data-t="narrower"></button>
+          <button type="button" data-s="0,1" data-t="taller"></button>
+          <button type="button" data-s="0,-1" data-t="shorter"></button>
+        </div>
+      </div>
+      <div class="bar" id="stack"><button type="button" id="front" data-t="front"></button><button type="button" id="behind" data-t="behind"></button></div>
+      <div id="namewrap"><label for="name" data-t="name"></label><input type="text" id="name" maxlength="200"></div>
+      <label for="text" id="textlabel"></label><textarea id="text" rows="4" maxlength="5000"></textarea>
+      <label for="note" data-t="note"></label><textarea id="note" rows="2" maxlength="5000"></textarea>
+      <label class="check"><input type="checkbox" id="keep"><span data-t="keep"></span></label>
+      <p><button type="button" id="hide" data-t="hide"></button></p>
+    </div>
+
+    <div id="tray"><h2 data-t="hiddenBlocks"></h2><div class="bar" id="hiddenlist"></div></div>
+
+    <h2 data-t="addTitle"></h2>
+    <div class="bar"><select id="type" data-label="type"></select><button type="button" id="add" data-t="add"></button></div>
+
+    <details>
+      <summary data-t="loadTitle"></summary>
+      <label for="paste" data-t="pasteLabel"></label><textarea id="paste"></textarea>
+      <div class="bar"><button type="button" id="load" data-t="load"></button></div>
+      <label for="file" data-t="fileLabel"></label><input type="file" id="file" accept=".json,application/json">
+    </details>
+    <p id="message" class="hint"></p>
+  </aside>
+</main>
+<div id="live" aria-live="polite"></div>
+</div>
+
+<!-- The agent replaces only the JSON below. Write every < inside it as \u003c. -->
+<script type="application/json" id="draft">
+{
+  "id": "example",
+  "title": "Example page",
+  "canvas": "page",
+  "blocks": [
+    {"id": "menu", "type": "menu", "text": "Home\nProducts\nContact", "desktop": {"column": 1, "row": 1, "span": 12, "rows": 1}},
+    {"id": "title", "type": "heading", "text": "Fresh bread every morning", "desktop": {"column": 1, "row": 2, "span": 7, "rows": 2}},
+    {"id": "intro", "type": "text", "text": "We bake from six o'clock. Order by phone or pass by the shop.", "desktop": {"column": 1, "row": 4, "span": 7, "rows": 2}},
+    {"id": "photo", "type": "image", "text": "Photo of the shop", "desktop": {"column": 8, "row": 2, "span": 5, "rows": 5}},
+    {"id": "order", "type": "button", "text": "Order now", "desktop": {"column": 1, "row": 6, "span": 3, "rows": 1}}
+  ]
+}
+</script>
+
+<script nonce="board">
+'use strict';
+(() => {
+// Words of the interface. A draft replaces any of them in "ui". {x} is filled in.
+const WORDS = {
+  screen: 'Screen', desktop: 'Desktop', phone: 'Phone', zoom: 'Zoom', smaller: 'Smaller view', bigger: 'Bigger view',
+  undo: 'Undo', redo: 'Redo', reset: "Back to the agent's draft", canvas: 'Layout', tools: 'Tools',
+  hint: 'Drag a block to move it, drag the round dot to resize it. On a touch screen, tap a block first. Keys: arrows move, Alt+arrows resize, Shift makes large steps.',
+  hand: 'Hand over', save: 'Save to the project folder', copy: 'Copy for the agent', download: 'Download',
+  outLabel: 'Select all of this text, copy it, and paste it in the chat', block: 'Block', none: 'Choose a block',
+  moveSize: 'Move and resize', up: 'Up', down: 'Down', left: 'Left', right: 'Right', wider: 'Wider', narrower: 'Narrower', taller: 'Taller', shorter: 'Shorter',
+  front: 'Bring forward', behind: 'Send backward', name: 'Name of this block', note: 'Note for the agent', keep: 'Keep exactly like this', hide: 'Hide this block',
+  hiddenBlocks: 'Hidden blocks', back: 'Bring back: {name}', addTitle: 'Add a block', type: 'Kind of block', add: 'Add',
+  loadTitle: 'Load a saved result', pasteLabel: 'Paste a saved or copied result', load: 'Load', fileLabel: 'Or choose a file',
+  textText: 'Text', textImage: 'What the picture shows', textList: 'One entry on each line', textCard: 'Title on the first line, then the text',
+  textForm: 'One field on each line. [Send] in brackets makes a button.', textTable: 'One row on each line, cells split by |. The first row is the heading.',
+  heading: 'Heading', text: 'Text', image: 'Image', button: 'Button', list: 'List', card: 'Card', form: 'Form', menu: 'Menu', table: 'Table', own: 'Own block',
+  newText: 'New text', atPage: 'column {column}, row {row}, {span} wide, {rows} tall', atSheet: '{x} mm from the left, {y} mm from the top, {w} by {h} mm',
+  said: '{name}: {place}', atEdge: '{name} cannot go further', added: '{name} added', hid: '{name} hidden', shown: '{name} is back',
+  undone: 'Undone', redone: 'Redone', wasReset: "Back to the agent's draft. Undo brings your work back.",
+  cutOff: 'The text does not fit in this block', noStorage: 'This browser refuses to keep your work. Hand it over before you close the page.',
+  notYet: 'Not saving to a file yet.', afterReload: 'After the reload this page no longer saves by itself. Press "Save to the project folder" again.',
+  pending: 'Changes not saved yet…', saved: 'Saved to {name}, {time}', notSaved: 'NOT saved: {reason}',
+  copied: 'Copied. Paste it in the chat.', copyFail: 'Copying did not work. Copy the text in the field instead.', downloaded: 'Downloaded {name}.',
+  loaded: 'Loaded. Undo takes it back.', loadedOld: 'Loaded onto a newer draft: only what you had changed was taken over. Undo takes it back.',
+  refused: 'Not loaded, nothing changed: {reason}', badJson: 'this is not a saved result', otherDraft: 'it belongs to another draft', badBlock: 'a block in it is damaged'
+};
+// Rows a new block takes on a page
+const TYPES = { heading: 2, text: 3, image: 5, button: 1, list: 4, card: 4, form: 6, menu: 1, table: 4, own: 3 };
+const ROW = 44, COLS = { desktop: 12, phone: 4 }, MAX_ROWS = 500, MAX_BLOCKS = 200;
+
+const $ = id => document.getElementById(id);
+const t = (key, values = {}) => words[key].replace(/\{(\w+)\}/g, (m, k) => k in values ? values[k] : m);
+const clone = v => JSON.parse(JSON.stringify(v));
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const num = v => typeof v === 'number' && Number.isFinite(v);
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const str = (v, max = 5000) => typeof v === 'string' ? v.slice(0, max) : '';
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+let words = WORDS, draft, hash;
+
+function fnv(s) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
+  return h.toString(16).padStart(8, '0');
+}
+
+/* ---------- reading the draft ---------- */
+
+// Positions are kept as {x, y, w, h}: cells counted from 0 on a page, millimetres on a sheet.
+function fit(p, view) {
+  if (draft.sheet) {
+    const { w: W, h: H } = draft.size;
+    p.w = clamp(p.w, draft.grid, W); p.h = clamp(p.h, draft.grid, H);
+    p.x = clamp(p.x, 0, W - p.w); p.y = clamp(p.y, 0, H - p.h);
+    for (const k in p) p[k] = Math.round(p[k] * 100) / 100;
+  } else {
+    p.w = clamp(Math.round(p.w), 1, COLS[view]); p.h = clamp(Math.round(p.h), 1, 100);
+    p.x = clamp(Math.round(p.x), 0, COLS[view] - p.w); p.y = clamp(Math.round(p.y), 0, MAX_ROWS);
+  }
+  return p;
+}
+
+// A place as written in draft and result, or null
+function readPlace(o, view) {
+  if (!isObj(o)) return null;
+  const keys = draft.sheet ? ['x', 'y', 'w', 'h'] : ['column', 'row', 'span', 'rows'];
+  if (!keys.slice(0, 3).every(k => num(o[k]))) return null;
+  const [a, b, c, d] = keys.map(k => o[k]);
+  if (draft.sheet) return num(d) ? fit({ x: a, y: b, w: c, h: d }, view) : null;
+  return fit({ x: a - 1, y: b - 1, w: c, h: num(d) ? d : 1 }, view);
+}
+
+const writePlace = p => draft.sheet ? { x: p.x, y: p.y, w: p.w, h: p.h } : { column: p.x + 1, row: p.y + 1, span: p.w, rows: p.h };
+const views = () => draft.sheet ? ['place'] : ['desktop', 'phone'];
+const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const reading = (list, view) => [...list].sort((a, b) => a[view].y - b[view].y || a[view].x - b[view].x);
+const bottom = (list, view) => Math.max(0, ...list.filter(b => !b.hidden && b[view]).map(b => b[view].y + b[view].h));
+
+// On a page blocks never overlap: the others give way downwards. `first` stays put, `last` gives way to all.
+function settle(list, view, first, last) {
+  if (draft.sheet) return;
+  const rank = b => b.id === first ? 0 : b.id === last ? 3 : b.keep ? 1 : 2;
+  const placed = [];
+  for (const b of list.filter(b => !b.hidden).sort((a, c) => rank(a) - rank(c) || a[view].y - c[view].y || a[view].x - c[view].x)) {
+    let hit;
+    while ((hit = placed.find(q => overlap(q, b[view])))) b[view].y = hit.y + hit.h;
+    placed.push(b[view]);
+  }
+}
+
+function readDraft(text) {
+  const d = JSON.parse(text);
+  if (!isObj(d) || (d.canvas !== 'page' && d.canvas !== 'sheet')) throw new Error('"canvas" must be "page" or "sheet"');
+  if (!Array.isArray(d.blocks) || d.blocks.length > MAX_BLOCKS) throw new Error('"blocks" must be a list');
+  draft = { id: str(d.id, 100) || 'draft', title: str(d.title, 200), lang: str(d.lang, 20), canvas: d.canvas, sheet: d.canvas === 'sheet' };
+  words = { ...WORDS };
+  if (isObj(d.ui)) for (const k in WORDS) if (typeof d.ui[k] === 'string') words[k] = d.ui[k];
+  if (draft.sheet) {
+    const s = isObj(d.size) ? d.size : {};
+    draft.size = { w: num(s.w) ? clamp(s.w, 20, 2000) : 210, h: num(s.h) ? clamp(s.h, 20, 2000) : 297 };
+    draft.grid = num(d.grid) ? clamp(d.grid, 0.5, 20) : 1;
+  }
+  const seen = new Set();
+  draft.blocks = d.blocks.map((o, i) => {
+    if (!isObj(o) || !TYPES[o.type]) throw new Error(`block ${i + 1}: unknown "type"`);
+    const id = str(o.id, 100);
+    if (!id || seen.has(id)) throw new Error(`block ${i + 1}: "id" is missing or used twice`);
+    seen.add(id);
+    const b = { id, type: o.type, name: str(o.name, 200), text: str(o.text), src: typeof o.src === 'string' ? o.src : '', hidden: o.hidden === true, note: '', keep: false, touched: {} };
+    if (draft.sheet) { b.place = readPlace(o, 'place'); b.z = num(o.z) ? o.z : i + 1; }
+    else for (const v of views()) b[v] = readPlace(o[v], v);
+    return b;
+  });
+  // Blocks without a place go under the others, in the order of the draft (phone: of the desktop).
+  for (const v of views()) {
+    for (const b of v === 'phone' ? reading(draft.blocks, 'desktop') : draft.blocks) {
+      if (b[v]) continue;
+      const y = bottom(draft.blocks, v), h = TYPES[b.type];
+      b[v] = draft.sheet ? fit({ x: 10, y: y ? y + 4 : 10, w: draft.size.w - 20, h: h * 8 }, v) : { x: 0, y, w: COLS[v], h: v === 'phone' && b.desktop.h > h ? b.desktop.h : h };
+    }
+    settle(draft.blocks, v);
+  }
+  if (draft.sheet) restack(draft.blocks);
+}
+
+const restack = list => [...list].sort((a, b) => a.z - b.z).forEach((b, i) => b.z = i + 1);
+
+/* ---------- state and history ---------- */
+
+let blocks, view, sel = null, zoom = 1, past = [], future = [], last, pull = null;
+const find = id => blocks.find(b => b.id === id);
+const label = b => (b.type === 'own' && b.name) || t(b.type);
+const fullName = b => { const first = b.text.split('\n')[0].slice(0, 40); return first ? `${label(b)}: ${first}` : label(b); };
+const where = p => draft.sheet ? t('atSheet', p) : t('atPage', writePlace(p));
+const say = text => { $('live').textContent = ''; $('live').textContent = text; };
+const tell = (text, bad) => { $('message').textContent = text; $('message').className = bad ? 'bad' : 'hint'; say(text); };
+
+// One undo step for whatever changed since the last one
+function commit() {
+  const now = JSON.stringify(blocks);
+  if (now === last) return false;
+  past.push(last); if (past.length > 300) past.shift();
+  future = []; last = now;
+  return true;
+}
+function done(message) { const moved = commit(); if (moved) changed(); render(); if (message) say(message); }
+function travel(from, to, message) {
+  stopPull();
+  if (commit()) changed();
+  if (!from.length) return;
+  to.push(last); last = from.pop(); blocks = JSON.parse(last);
+  changed(); render(); say(message);
+}
+
+/* ---------- keeping and handing over ---------- */
+
+const KEY = () => `arrange-layout:${draft.id}:${hash}`;
+let version = 0, savedVersion = 0, handle = null, writing = false, timer, hadFile = false;
+
+function keepLocally() {
+  try {
+    localStorage.setItem(KEY(), JSON.stringify({ result: result(), view, file: hadFile }));
+    $('storage').hidden = true;
+  } catch (e) { $('storage').hidden = false; }
+}
+function status(text, bad) { $('status').textContent = text; $('status').className = bad ? 'bad' : ''; }
+
+// Call after every change of the blocks; does nothing when the result is still the same
+let latest = '';
+function changed() {
+  const now = JSON.stringify(result());
+  if (now === latest) return;
+  latest = now;
+  version++;
+  keepLocally();
+  if (!$('outwrap').hidden) $('out').value = JSON.stringify(result());
+  if (handle) { status(t('pending')); clearTimeout(timer); timer = setTimeout(write, 800); }
+}
+
+// One writer at a time. It goes on until the file holds the latest state.
+async function write() {
+  if (writing) return;
+  writing = true;
+  while (handle && savedVersion !== version) {
+    const target = handle, v = version;
+    let stream;
+    try {
+      stream = await target.createWritable();
+      await stream.write(JSON.stringify(result(), null, 1) + '\n');
+      await stream.close();
+    } catch (e) {
+      try { await stream.abort(); } catch (ignored) { /* already closed */ }
+      if (target !== handle) continue;
+      status(t('notSaved', { reason: (e && (e.message || e.name)) || '?' }), true);
+      break;
+    }
+    if (target !== handle) continue;
+    savedVersion = v;
+    if (v === version) status(t('saved', { name: target.name, time: new Date().toLocaleTimeString(draft.lang || [], { hour: '2-digit', minute: '2-digit' }) }));
+  }
+  writing = false;
+}
+
+async function pickFile() {
+  if (commit()) { changed(); render(); }
+  // A second press with a file already chosen writes it now; after a failure it asks for the file again.
+  if (handle && !$('status').classList.contains('bad')) { savedVersion = -1; return write(); }
+  try {
+    handle = await window.showSaveFilePicker({ suggestedName: fileName(), types: [{ accept: { 'application/json': ['.json'] } }] });
+  } catch (e) {
+    if (e.name !== 'AbortError') status(t('notSaved', { reason: e.message || e.name }), true);
+    return;
+  }
+  savedVersion = -1; hadFile = true; keepLocally(); status(t('pending')); write();
+}
+
+const fileName = () => `${draft.id.replace(/[^\w.-]+/g, '-')}-layout.json`;
+
+function result() {
+  const out = { format: 'arrange-layout', version: 1, id: draft.id, draft: hash, canvas: draft.canvas };
+  if (draft.sheet) out.size = draft.size;
+  out.blocks = blocks.map(b => {
+    const o = { id: b.id, type: b.type };
+    if (draft.sheet) Object.assign(o, writePlace(b.place), { z: b.z });
+    else for (const v of views()) o[v] = writePlace(b[v]);
+    Object.assign(o, { hidden: b.hidden, note: b.note, keep: b.keep });
+    if (b.touched.added || b.touched.text) o.text = b.text;
+    if (b.type === 'own' && (b.touched.added || b.touched.name)) o.name = b.name;
+    return o;
+  });
+  const shown = blocks.filter(b => !b.hidden);
+  const ids = v => reading(shown, v).map(b => b.id);
+  out.order = draft.sheet ? ids('place') : { desktop: ids('desktop'), phone: ids('phone') };
+  out.changed = blocks.map(b => ({ id: b.id, what: Object.keys(b.touched) })).filter(c => c.what.length);
+  return out;
+}
+
+// Turns a saved result back into blocks. Throws before anything is changed.
+function fromResult(r) {
+  const fail = key => { throw new Error(t(key)); };
+  if (!isObj(r) || r.format !== 'arrange-layout' || r.version !== 1 || !Array.isArray(r.blocks) || !Array.isArray(r.changed) || r.blocks.length > MAX_BLOCKS * 2) fail('badJson');
+  if (r.id !== draft.id || r.canvas !== draft.canvas) fail('otherDraft');
+  const same = r.draft === hash;
+  const touched = new Map(r.changed.map(c => (isObj(c) && typeof c.id === 'string' && Array.isArray(c.what)) ? [c.id, c.what] : fail('badJson')));
+  const list = clone(draft.blocks), seen = new Set();
+  for (const o of r.blocks) {
+    if (!isObj(o) || typeof o.id !== 'string' || !o.id || o.id.length > 100 || seen.has(o.id) || !TYPES[o.type]) fail('badBlock');
+    seen.add(o.id);
+    if (typeof o.hidden !== 'boolean' || typeof o.keep !== 'boolean' || typeof o.note !== 'string') fail('badBlock');
+    if (('text' in o && typeof o.text !== 'string') || ('name' in o && typeof o.name !== 'string') || (draft.sheet && !num(o.z))) fail('badBlock');
+    const what = (touched.get(o.id) || []).filter(w => ['added', 'text', 'name', 'hidden', 'note', 'keep', 'z', ...views()].includes(w));
+    const places = {};
+    for (const v of views()) places[v] = readPlace(draft.sheet ? o : o[v], v) || fail('badBlock');
+    let b = list.find(x => x.id === o.id);
+    if (b && b.type !== o.type) { if (same) fail('badBlock'); continue; }
+    if (!b) {
+      if (!what.includes('added')) { if (same) fail('badBlock'); continue; }
+      b = { id: o.id, type: o.type, name: '', text: '', src: '', hidden: false, note: '', keep: false, touched: {}, z: 0 };
+      list.push(b);
+      what.push('text', 'name', 'hidden', 'note', 'keep', 'z', ...views());
+    }
+    // Onto a newer draft only what the person touched is taken over.
+    const take = k => same || what.includes(k);
+    for (const v of views()) if (take(v) || !b[v]) b[v] = places[v];
+    for (const k of ['hidden', 'keep']) if (take(k)) b[k] = o[k];
+    if (take('note')) b.note = str(o.note);
+    if (take('z') && draft.sheet) b.z = o.z;
+    if ('text' in o && take('text')) b.text = str(o.text);
+    if ('name' in o && take('name')) b.name = str(o.name, 200);
+    for (const w of touched.get(o.id) || []) if (what.includes(w)) b.touched[w] = true;
+  }
+  for (const v of views()) settle(list, v);
+  if (draft.sheet) restack(list);
+  return { list, same };
+}
+
+function load(text) {
+  try {
+    if (text.length > 2e7) throw new Error(t('badJson'));
+    let data;
+    try { data = JSON.parse(text); } catch (e) { throw new Error(t('badJson')); }
+    const { list, same } = fromResult(data);
+    stopPull(); if (commit()) changed();
+    blocks = list; sel = null; done();
+    tell(t(same ? 'loaded' : 'loadedOld'));
+  } catch (e) { tell(t('refused', { reason: e.message }), true); }
+}
+
+/* ---------- drawing ---------- */
+
+// Only data: images and relative paths are loaded.
+const safeSrc = s => /^data:image\//i.test(s) || (s !== '' && !/[:\\\u0000-\u001f]/.test(s) && !/^[\s/]/.test(s));
+
+function content(b) {
+  const lines = b.text.split('\n');
+  const root = el('div', b.type === 'heading' || b.type === 'menu' ? `in ${b.type}` : 'in');
+  const add = (...items) => root.append(...items);
+  switch (b.type) {
+    case 'heading': case 'text': root.textContent = b.text; break;
+    case 'image': {
+      const none = () => el('div', 'nopic', [b.src.startsWith('data:') ? '' : b.src, b.text || t('image')].filter(Boolean).join('\n'));
+      if (!safeSrc(b.src)) { add(none()); break; }
+      const img = el('img', 'pic'); img.alt = b.text; img.draggable = false; img.onerror = () => img.replaceWith(none()); img.src = b.src;
+      add(img); break;
+    }
+    case 'button': add(el('span', 'btn', b.text)); break;
+    case 'list': { const ul = el('ul'); lines.forEach(l => ul.append(el('li', '', l))); add(ul); break; }
+    case 'card': add(el('b', '', lines[0]), lines.slice(1).join('\n')); break;
+    case 'form':
+      for (const l of lines) {
+        const button = /^\[(.*)\]$/.exec(l);
+        if (button) add(el('span', 'btn', button[1]));
+        else { const f = el('span', 'field', l); f.append(el('i')); add(f); }
+      }
+      break;
+    case 'menu': lines.forEach(l => add(el('span', '', l))); break;
+    case 'table': {
+      const table = el('table');
+      lines.forEach((l, i) => { const tr = el('tr'); l.split('|').forEach(c => tr.append(el(i ? 'td' : 'th', '', c.trim()))); table.append(tr); });
+      add(table); break;
+    }
+    default: add(el('b', '', label(b)), b.text);
+  }
+  return root;
+}
+
+const nodes = new Map();
+let unit = { x: 1, y: 1 };   // pixels per column and row, or per millimetre
+
+function sizeCanvas() {
+  const c = $('canvas'), room = $('scroll').clientWidth - 10;
+  if (draft.sheet) {
+    const scale = Math.min(room / draft.size.w, 3.78) * zoom;
+    unit = { x: scale, y: scale };
+    c.style.width = `${draft.size.w * scale}px`; c.style.height = `${draft.size.h * scale}px`;
+    c.style.fontSize = `${4.2 * scale}px`;
+  } else {
+    const width = (view === 'phone' ? Math.min(360, room) : clamp(room, 660, 1100)) * zoom;
+    unit = { x: width / COLS[view], y: ROW * zoom };
+    c.style.width = `${width}px`; c.style.fontSize = `${14 * zoom}px`;
+    // Do not shrink under the pointer during a drag
+    const height = (bottom(blocks, view) + 3) * unit.y;
+    c.style.height = `${pull ? Math.max(height, parseFloat(c.style.height) || 0) : height}px`;
+  }
+}
+
+function render() {
+  const canvas = $('canvas'), focused = document.activeElement;
+  if (sel && !(find(sel) && !find(sel).hidden)) sel = null;
+  sizeCanvas();
+  const shown = reading(blocks.filter(b => !b.hidden), view);
+  for (const [id, node] of nodes) if (!shown.some(b => b.id === id)) { node.remove(); nodes.delete(id); }
+  let previous = $('frame');
+  for (const b of shown) {
+    let node = nodes.get(b.id);
+    if (!node) {
+      node = el('div', 'box'); node.tabIndex = 0; node.dataset.id = b.id; node.setAttribute('role', 'button');
+      nodes.set(b.id, node);
+    }
+    const sign = JSON.stringify([b.type, b.text, b.name, b.src]);
+    if (node.sign !== sign) { node.sign = sign; node.replaceChildren(content(b)); }
+    const p = b[view];
+    Object.assign(node.style, { left: `${p.x * unit.x}px`, top: `${p.y * unit.y}px`, width: `${p.w * unit.x}px`, height: `${p.h * unit.y}px`, zIndex: draft.sheet ? b.z : 1 });
+    node.classList.toggle('sel', b.id === sel);
+    node.setAttribute('aria-pressed', b.id === sel);
+    // Keyboard order follows reading order
+    if (!pull && previous.nextSibling !== node) previous.after(node);
+    else if (!node.isConnected) canvas.append(node);
+    previous = node;
+    const inner = node.firstChild, cut = inner.scrollHeight > inner.clientHeight + 2;
+    node.classList.toggle('cut', cut);
+    node.title = cut ? t('cutOff') : '';
+    node.setAttribute('aria-label', `${fullName(b)}. ${where(p)}${cut ? '. ' + t('cutOff') : ''}`);
+  }
+  if (focused && focused !== document.activeElement && focused.isConnected) focused.focus({ preventScroll: true });
+  renderPanel();
+}
+
+function renderPanel() {
+  const b = sel && find(sel), frame = $('frame');
+  frame.hidden = !b;
+  if (b) { const s = nodes.get(sel).style; Object.assign(frame.style, { left: s.left, top: s.top, width: s.width, height: s.height }); }
+  document.body.classList.toggle('picked', !!b);
+  $('one').hidden = !b;
+  $('pick').replaceChildren(new Option(t('none'), ''), ...reading(blocks.filter(x => !x.hidden), view).map(x => new Option(fullName(x), x.id)));
+  $('pick').value = sel || '';
+  if (b) {
+    const put = (id, value) => { if ($(id).value !== value) $(id).value = value; };
+    put('text', b.text); put('note', b.note); put('name', b.name);
+    $('keep').checked = b.keep;
+    $('namewrap').hidden = b.type !== 'own';
+    $('textlabel').textContent = t({ image: 'textImage', list: 'textList', menu: 'textList', card: 'textCard', form: 'textForm', table: 'textTable' }[b.type] || 'textText');
+  }
+  const hidden = blocks.filter(x => x.hidden);
+  $('tray').hidden = !hidden.length;
+  $('hiddenlist').replaceChildren(...hidden.map(x => { const button = el('button', '', t('back', { name: fullName(x) })); button.type = 'button'; button.onclick = () => bringBack(x.id); return button; }));
+  $('undo').setAttribute('aria-disabled', !past.length && JSON.stringify(blocks) === last);
+  $('redo').setAttribute('aria-disabled', !future.length);
+  for (const e of $('views').children) e.setAttribute('aria-pressed', e.dataset.view === view);
+}
+
+function select(id, focus) {
+  if (sel !== id) { if (commit()) changed(); sel = id; render(); }
+  if (focus && id) nodes.get(id).focus({ preventScroll: true });
+}
+
+/* ---------- changing blocks ---------- */
+
+// Moves (dx, dy) or resizes (dw, dh) the chosen block by whole steps
+function step(kind, a, b2, large) {
+  const b = sel && find(sel);
+  if (!b) return;
+  stopPull(); commit();
+  const p = b[view], before = { ...p };
+  const n = draft.sheet ? draft.grid * (large ? 10 : 1) : (large ? 3 : 1);
+  if (kind === 'move') { p.x += a * n; p.y += b2 * n; } else { p.w += a * n; p.h += b2 * n; }
+  // A block that grows at the right edge of a page grows to the left
+  if (kind === 'size' && !draft.sheet) p.x = Math.min(p.x, COLS[view] - Math.min(p.w, COLS[view]));
+  fit(p, view);
+  if (['x', 'y', 'w', 'h'].every(k => p[k] === before[k])) { render(); say(t('atEdge', { name: label(b) })); return; }
+  // Going down on a page passes the block below instead of pushing it away
+  if (kind === 'move' && b2 > 0 && !draft.sheet) {
+    const under = reading(blocks.filter(o => o !== b && !o.hidden && overlap(o[view], p)), view).find(o => o[view].y >= before.y);
+    if (under) { under[view].y = before.y; p.y = before.y + under[view].h; }
+  }
+  b.touched[view] = true;
+  settle(blocks, view, b.id);
+  done(t('said', { name: label(b), place: where(p) }));
+  nodes.get(b.id).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+function restackStep(direction) {
+  const b = find(sel);
+  if (!b) return;
+  // The next shown block that lies over or under this one; hidden ones do not count
+  const near = blocks.filter(o => !o.hidden && (o.z - b.z) * direction > 0).sort((x, y) => (x.z - y.z) * direction)[0];
+  if (!near) return say(t('atEdge', { name: label(b) }));
+  [b.z, near.z] = [near.z, b.z];
+  b.touched.z = true;
+  done(t(direction > 0 ? 'front' : 'behind'));
+}
+
+// Typed text, note and switch. A touched mark goes away when the value is the draft's again.
+function edit(key, value) {
+  const b = find(sel);
+  if (!b) return;
+  const origin = draft.blocks.find(o => o.id === b.id) || { note: '', keep: false, text: null, name: null };
+  b[key] = value;
+  if (value === origin[key]) delete b.touched[key]; else b.touched[key] = true;
+  changed(); render();
+}
+
+function setHidden(b, hidden) {
+  b.hidden = hidden;
+  const origin = draft.blocks.find(o => o.id === b.id);
+  if (hidden === (origin ? origin.hidden : false)) delete b.touched.hidden; else b.touched.hidden = true;
+}
+function bringBack(id) {
+  commit();
+  const b = find(id);
+  setHidden(b, false);
+  for (const v of views()) settle(blocks, v, null, id);
+  sel = id; done(t('shown', { name: label(b) })); nodes.get(id).focus();
+}
+
+function addBlock() {
+  commit();
+  const type = $('type').value;
+  let n = 1;
+  while (find(`new-${n}`)) n++;
+  const b = { id: `new-${n}`, type, name: '', text: t('newText'), src: '', hidden: false, note: '', keep: false, touched: { added: true } };
+  if (draft.sheet) {
+    const { w, h } = draft.size;
+    b.place = fit({ x: 10, y: 10, w: w / 2, h: Math.min(TYPES[type] * 8, h / 2) }, 'place');
+    b.z = Math.max(0, ...blocks.map(o => o.z)) + 1;
+  } else for (const v of views()) b[v] = { x: 0, y: bottom(blocks, v), w: v === 'phone' ? 4 : 6, h: TYPES[type] };
+  blocks.push(b); sel = b.id;
+  done(t('added', { name: label(b) })); nodes.get(b.id).focus();
+}
+
+/* ---------- dragging ---------- */
+
+function stopPull() {
+  if (!pull) return;
+  const p = pull; pull = null;
+  if (p.moved) { blocks = JSON.parse(p.was); render(); }
+}
+
+function wireCanvas() {
+  const canvas = $('canvas');
+  canvas.addEventListener('pointerdown', e => {
+    if (e.button || pull) return;
+    const size = e.target.id === 'grip', node = e.target.closest('.box');
+    const id = size ? sel : node && node.dataset.id;
+    if (!id) { select(null); return; }
+    // A finger on a block that is not chosen yet scrolls the page; a tap chooses it (see click).
+    if (e.pointerType === 'touch' && !size && id !== sel) return;
+    e.preventDefault();
+    select(id, true);
+    commit();
+    pull = { id, size, pointer: e.pointerId, x: e.clientX, y: e.clientY, was: JSON.stringify(blocks), from: { ...find(id)[view] }, moved: false, slack: e.pointerType === 'touch' ? 8 : 4 };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!pull || e.pointerId !== pull.pointer) return;
+    const dx = e.clientX - pull.x, dy = e.clientY - pull.y;
+    if (!pull.moved && Math.hypot(dx, dy) < pull.slack) return;
+    pull.moved = true;
+    // Always worked out from the state at the start, so pushed blocks come back
+    blocks = JSON.parse(pull.was);
+    const b = find(pull.id), p = b[view], from = pull.from;
+    const unitStep = draft.sheet ? draft.grid : 1;
+    const snap = (value, u) => Math.round(value / u / unitStep) * unitStep;
+    if (pull.size) {
+      p.w = from.w + snap(dx, unit.x); p.h = from.h + snap(dy, unit.y);
+      p.w = Math.min(p.w, (draft.sheet ? draft.size.w : COLS[view]) - p.x);
+      if (draft.sheet) p.h = Math.min(p.h, draft.size.h - p.y);
+    } else { p.x = from.x + snap(dx, unit.x); p.y = from.y + snap(dy, unit.y); }
+    fit(p, view);
+    if (['x', 'y', 'w', 'h'].some(k => p[k] !== from[k])) b.touched[view] = true;
+    settle(blocks, view, b.id);
+    render();
+  });
+  canvas.addEventListener('pointerup', e => {
+    if (!pull || e.pointerId !== pull.pointer) return;
+    const { id, moved } = pull, b = find(id);
+    pull = null;
+    if (moved) done(t('said', { name: label(b), place: where(b[view]) }));
+  });
+  const cancel = e => { if (pull && e.pointerId === pull.pointer) stopPull(); };
+  canvas.addEventListener('pointercancel', cancel);
+  canvas.addEventListener('lostpointercapture', cancel);
+  canvas.addEventListener('click', e => { const node = e.target.closest('.box'); if (node) select(node.dataset.id, true); });
+  // Choosing by Tab; a pointer chooses in pointerdown or click
+  canvas.addEventListener('focusin', e => { if (e.target.classList.contains('box') && e.target.matches(':focus-visible')) select(e.target.dataset.id); });
+}
+
+/* ---------- start ---------- */
+
+function wire() {
+  wireCanvas();
+  addEventListener('keydown', e => {
+    const a = document.activeElement, typing = a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type === 'text');
+    const key = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (key === 'z' || key === 'y') && !typing) {
+      e.preventDefault();
+      if (key === 'y' || e.shiftKey) travel(future, past, t('redone')); else travel(past, future, t('undone'));
+      return;
+    }
+    if (e.key === 'Escape' && pull) { stopPull(); return; }
+    if (!a.classList.contains('box') || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(a.dataset.id); return; }
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!d) return;
+    e.preventDefault(); select(a.dataset.id);
+    step(e.altKey ? 'size' : 'move', d[0], d[1], e.shiftKey);
+  });
+  $('pad').addEventListener('click', e => {
+    const d = e.target.dataset.d, s = e.target.dataset.s;
+    if (d || s) step(d ? 'move' : 'size', ...(d || s).split(',').map(Number), e.shiftKey);
+  });
+  $('front').onclick = () => restackStep(1);
+  $('behind').onclick = () => restackStep(-1);
+  for (const key of ['text', 'note', 'name']) {
+    $(key).addEventListener('input', () => edit(key, $(key).value));
+    $(key).addEventListener('change', () => done());
+  }
+  $('keep').onchange = () => { commit(); edit('keep', $('keep').checked); done(); };
+  $('hide').onclick = () => { commit(); const b = find(sel); setHidden(b, true); sel = null; done(t('hid', { name: label(b) })); $('pick').focus(); };
+  $('pick').onchange = () => { select($('pick').value || null); if (sel) nodes.get(sel).scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
+  $('add').onclick = addBlock;
+  $('undo').onclick = () => travel(past, future, t('undone'));
+  $('redo').onclick = () => travel(future, past, t('redone'));
+  $('reset').onclick = () => { stopPull(); commit(); blocks = clone(draft.blocks); done(); tell(t('wasReset')); };
+  $('views').onclick = e => { if (!e.target.dataset.view) return; if (commit()) changed(); view = e.target.dataset.view; keepLocally(); render(); };
+  $('smaller').onclick = () => { zoom = Math.max(0.5, zoom / 1.25); render(); };
+  $('bigger').onclick = () => { zoom = Math.min(4, zoom * 1.25); render(); };
+  $('save').onclick = pickFile;
+  $('copy').onclick = async () => {
+    if (commit()) { changed(); render(); }
+    const text = JSON.stringify(result());
+    try {
+      await navigator.clipboard.writeText(text);
+      $('outwrap').hidden = true; tell(t('copied'));
+    } catch (e) {
+      $('outwrap').hidden = false; $('out').value = text; $('out').focus(); $('out').select(); tell(t('copyFail'), true);
+    }
+  };
+  $('download').onclick = () => {
+    if (commit()) { changed(); render(); }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(result(), null, 1) + '\n'], { type: 'application/json' }));
+    const a = el('a'); a.href = url; a.download = fileName(); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    tell(t('downloaded', { name: a.download }));
+  };
+  $('load').onclick = () => load($('paste').value);
+  $('file').onchange = async () => {
+    const f = $('file').files[0];
+    if (f) load(f.size > 2e7 ? '' : await f.text().catch(() => ''));
+    $('file').value = '';
+  };
+  addEventListener('resize', render);
+  addEventListener('beforeunload', e => { if (handle && savedVersion !== version) e.preventDefault(); });
+}
+
+function start() {
+  try {
+    const source = $('draft').textContent.trim();
+    hash = fnv(source);
+    readDraft(source);
+  } catch (e) {
+    $('broken').textContent = `The draft in this page is broken or missing, so there is nothing to arrange. Please tell the agent: ${e ? e.message : 'no draft'}`;
+    return;
+  }
+  $('broken').remove();
+  $('app').hidden = false;
+  if (draft.lang) document.documentElement.lang = draft.lang;
+  document.title = $('title').textContent = draft.title || draft.id;
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.dataset.t);
+  for (const e of document.querySelectorAll('[data-label]')) e.setAttribute('aria-label', t(e.dataset.label));
+  $('smaller').setAttribute('aria-label', t('smaller')); $('bigger').setAttribute('aria-label', t('bigger'));
+  $('type').replaceChildren(...Object.keys(TYPES).map(k => new Option(t(k), k)));
+  $('views').hidden = draft.sheet;
+  $('stack').hidden = !draft.sheet;
+  $('canvas').classList.toggle('sheet', draft.sheet);
+  view = draft.sheet ? 'place' : (innerWidth < 700 ? 'phone' : 'desktop');
+  blocks = clone(draft.blocks);
+
+  // Work kept from before
+  let kept = null;
+  try {
+    localStorage.setItem(`${KEY()}:probe`, '1'); localStorage.removeItem(`${KEY()}:probe`);
+    kept = localStorage.getItem(KEY());
+  } catch (e) { $('storage').hidden = false; }
+  if (kept) {
+    try {
+      const k = JSON.parse(kept);
+      blocks = fromResult(k.result).list;
+      if (views().includes(k.view)) view = k.view;
+      hadFile = k.file === true;
+    } catch (e) { /* damaged: start from the draft */ }
+  }
+  last = JSON.stringify(blocks);
+  latest = JSON.stringify(result());
+  const canSave = typeof window.showSaveFilePicker === 'function';
+  $('save').hidden = !canSave;
+  if (canSave) status(t(hadFile ? 'afterReload' : 'notYet'), hadFile);
+  wire();
+  render();
+}
+
+start();
+})();
+</script>
+</body>
+</html>
