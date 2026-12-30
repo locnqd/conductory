@@ -6,7 +6,8 @@ checked: 2026-12-27
 
 ## The first boxes
 
-Ask all of step 2, the three things before anything about the work itself, each alone, with two to four marked guesses.
+1. **The three things** of step 2, before anything about the work itself: always, each in its own question, with two to four marked guesses.
+2. **The limits that only they know.** Is one settled by what the user said in this session, or by the project's rules on the default branch? Do not ask it again: name all of these in one line, each with where it comes from, and ask them to correct what is wrong. Each of the others is a question of its own, with marked guesses. Nothing else settles one: no other file or source, no guess of yours, however likely, and no silence. A permission, and the five choices that always go to the user, never go into that line. The settled limits belong in the plan like the others.
 
 Only at `thorough`, a small, clear request, such as renaming a page, is an exception: ask only what nothing settles yet, say in one line what you took as settled, and go to Confirm with only the real risks. A large or vague wish is never small.
 
