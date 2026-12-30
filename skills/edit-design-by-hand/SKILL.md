@@ -26,7 +26,8 @@ description: Lets the user change a web page or a picture themselves, by hand in
 6. **Put it into the real thing.**
    - **Website:** change the source, not the copy, which is thrown away with the person's yes. **Where they saw a part is where it has to stand:** at the width of each view, the rendered page shows it at the same x, y and size, to the pixel, with the numbers of the file as they are. How the code gets there is yours: rather another gap, order or column than a fixed position, so that the widths in between work too. Does that fight against the spacing of the project? Keep their place and tell them. Leave the connections to the backend as they are in the source, and try each one that the changed parts use.
    - **Picture:** take the exact values and export it in the size and format they need.
-   - A comment block: build what it says, about where and as large as it was drawn.
+   - A comment block: build what it says, about where and as large as it was drawn. Drawn, or a part duplicated, in one view only? Keep it to that view, and ask about the others.
+   - A duplicate or a block that waits for real content: nothing in it can be bought, ordered or sent until that content is there. Say that it is a placeholder.
 7. **Compare** the result with what they arranged, part by part: measure x, y and size in the rendered page at the width of each view, and hold them against the numbers in the file, and look at both pictures side by side. More than 1 px away is a fault to repair. Report what differs and why, and which width they did not touch and you worked out. More to change? A new copy, and round again.
 
 ## Without the layer
