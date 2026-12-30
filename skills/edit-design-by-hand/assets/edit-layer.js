@@ -56,7 +56,14 @@ const WORDS = {
   copied: 'Copied. Paste it in the chat.', copyFail: 'Copying was refused. Select the text below yourself.',
   downloaded: 'Downloaded {name}.', loaded: 'Loaded. Undo takes it back.', loadedPart: 'Loaded what still fits. Not loaded:',
   refused: 'Not loaded, nothing changed: {reason}', badJson: 'this is not a result of this tool', otherPage: 'it belongs to another page',
-  missing: '{name}: the part is no longer there', changedText: '{name}: its words have changed since',
+  missing: '{name}: the part is no longer there', inexact: '{name}: its place or size cannot be set exactly here',
+  oldVersion: 'it was made by an older version of this tool', incomplete: 'it is incomplete: a view of this page is not in it',
+  differs: 'This work does not match this page. Nothing has been loaded or written over. Load it all the same?', diffRev: 'Version of the page (rev): {theirs} in the work, {mine} here',
+  diffView: '{view}: {theirs} in the work, {mine} here', diffGone: '{view}: the work has nothing for it', loadAnyway: 'Load it anyway', dontLoad: 'Do not load',
+  cantMove: 'This part cannot be moved or sized exactly here (a 3D transform, or a piece of text in a drawing). Write what you want in the note.',
+  cantSize: 'The size of a turned or skewed part cannot be set exactly. Write what you want in the note.',
+  someHeld: 'These cannot be moved exactly here and stay where they are:',
+  unreadStays: 'Work kept in this browser did not fit the page any more, and no copy could be set aside. It stays in this browser as it was; nothing will be written over it.', changedText: '{name}: its words have changed since',
   unread: 'Work kept in this browser did not fit the page any more. A copy of it has been set aside.', setAside: 'Download the work set aside',
   clash: 'There is other work on this page, from another tab or window. Nothing has been written over it. Which should stay?',
   clashShort: 'there is other work, choose above', theirs: 'Open the other work', mine: 'Keep what is on this screen',
@@ -273,6 +280,17 @@ function folderName() {
 }
 const samePage = id => id === settings.id || id === settings.keyId;
 
+// A data: image, or the full address of a file in the page's own folder; else nothing. Read against the
+// page's own address: a <base> in the page must not send it elsewhere
+function beside(address) {
+  if (/^data:image\//i.test(address)) return address;
+  if (!address) return '';
+  try {
+    const at = new URL(address, location.href), here = new URL('.', location.href);
+    return at.protocol === here.protocol && at.host === here.host && at.pathname.startsWith(here.pathname) && !/%(2f|5c)/i.test(at.pathname) ? at.href : '';
+  } catch (e) { return ''; }
+}
+
 function readSettings() {
   const tag = document.getElementById('edit-layer');
   let d = {};
@@ -294,7 +312,7 @@ function readSettings() {
     id: d.id || folderId || fromName, keyId: d.id || fromName, title: typeof d.title === 'string' ? d.title.slice(0, 200) : document.title, names: isObj(d.names) ? d.names : {},
     rev: typeof d.rev === 'string' || num(d.rev) ? d.rev : undefined,
     // The flat original of a rebuilt picture: only a file beside the page or a data: image
-    underlay: /^(data:image\/|(?![a-z][a-z0-9+.-]*:|[\\/]{2}))/i.test(under) ? under : '',
+    underlay: beside(under),
   };
   const kids = [...document.body.children].filter(e => !e.matches('script,style,noscript,link,template,edit-layer-ui'));
   picture = d.picture === true || (d.picture !== false && kids.length === 1 && kids[0].localName === 'svg');
@@ -369,6 +387,73 @@ function measure(v, e) {
   return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
 }
 
+/* ---------- between the page and a part's own measures ---------- */
+
+// A part is moved and sized in its own measures, which every box around it may scale, turn or skew.
+// `put(a, b)` sets two of them; the rule is how the rendered box answers, measured rather than worked
+// out, so that transforms, zoom and SVG view boxes all count. Null where the answer is no straight line,
+// as under a 3D transform: then the layer does not act, instead of being nearly right
+function ruleOf(v, e, put, at, step) {
+  const box = (i, j) => { put(at[0] + i * step, at[1] + j * step); return measure(v, e); };
+  const o = box(0, 0), a = box(1, 0), b = box(0, 1), far = box(2, 3);
+  if (['x', 'y', 'w', 'h'].some(k => Math.abs(o[k] + 2 * (a[k] - o[k]) + 3 * (b[k] - o[k]) - far[k]) > 0.5)) return null;
+  const by = k => [(a[k] - o[k]) / step, (b[k] - o[k]) / step];
+  return { at, o, x: by('x'), y: by('y'), w: by('w'), h: by('h') };
+}
+// The two measures that give `want` for the two sides of the box named, such as 'x' and 'y'
+function solve(rule, want, [p, q], from = rule.o, at = rule.at) {
+  const [a, b] = rule[p], [c, d] = rule[q], det = a * d - b * c;
+  if (Math.abs(det) < 1e-4) return null;
+  const m = want[0] - from[p], n = want[1] - from[q];
+  return [at[0] + (d * m - b * n) / det, at[1] + (a * n - c * m) / det];
+}
+const none = x => Math.abs(x) < 1e-3;
+// A move shifts the box and leaves its size; both directions must be reachable
+const movable = r => !!r && [...r.w, ...r.h].every(none) && !!solve(r, [0, 0], ['x', 'y']);
+// A size answers one side of the box each: straight, or turned by a quarter
+const sizable = r => !!r && ((none(r.w[1]) && none(r.h[0])) || (none(r.w[0]) && none(r.h[1]))) && !!solve(r, [0, 0], ['w', 'h']);
+
+// The own width and height of a box, as its style gives them
+function ownSize(v, e) {
+  const css = v.win.getComputedStyle(e), n = k => parseFloat(css[k]) || 0;
+  const side = (size, a, b) => css.boxSizing === 'border-box' ? n(size) : n(size) + n(`padding${a}`) + n(`padding${b}`) + n(`border${a}Width`) + n(`border${b}Width`);
+  return css.width === 'auto' ? [e.offsetWidth || 0, e.offsetHeight || 0] : [side('width', 'Left', 'Right'), side('height', 'Top', 'Bottom')];
+}
+
+// Writes the two measures of a move: an inline box takes no translate
+const mover = (set, inline) => inline ? (x, y) => { set('left', `${x}px`); set('top', `${y}px`); } : (x, y) => set('translate', `${x}px ${y}px`);
+// ... and of a size; in SVG a size is a scale of the shape
+function sizer(v, e, set) {
+  if (isSvg(e)) {
+    set('transform-box', 'fill-box'); set('transform-origin', '0 0');
+    return { put: (a, b) => set('scale', `${a} ${b}`), at: [1, 1], step: 1 };
+  }
+  const at = ownSize(v, e);
+  if (isInline(v, e)) set('display', 'inline-block');
+  for (const [n, val] of [['box-sizing', 'border-box'], ['flex', 'none'], ['min-width', '0'], ['min-height', '0'], ['max-width', 'none'], ['max-height', 'none'], ['align-self', 'start'], ['justify-self', 'start']]) set(n, val);
+  return { put: (w, ht) => { set('width', `${w}px`); set('height', `${ht}px`); }, at, step: 100 };
+}
+
+// Whether a part can be moved and sized exactly; tried once on each, and the part left as it was
+function able(v, e) {
+  let a = v.able.get(e);
+  if (a) return a;
+  const was = e.getAttribute('style');
+  const back = () => was === null ? e.removeAttribute('style') : e.setAttribute('style', was);
+  const set = (n, val) => e.style.setProperty(n, val, 'important');
+  atTop(v, () => {
+    const inline = isInline(v, e);
+    if (inline && !e.originalPart) set('position', 'relative');
+    const move = movable(ruleOf(v, e, mover(set, inline && !e.originalPart), [0, 0], 100));
+    back();
+    const s = sizer(v, e, set), size = sizable(ruleOf(v, e, s.put, s.at, s.step));
+    back();
+    a = { move, size: move && size };
+  });
+  v.able.set(e, a);
+  return a;
+}
+
 function prepare(v, frame) {
   const doc = frame.contentDocument;
   v.frame = frame; v.doc = doc; v.win = frame.contentWindow;
@@ -383,7 +468,7 @@ function prepare(v, frame) {
   for (const e of doc.querySelectorAll('a,area,button,input,select,textarea,summary,iframe,video,audio,[tabindex],[contenteditable]')) e.setAttribute('tabindex', '-1');
 
   // Every element gets its selector and its original box now, before anything is changed
-  v.key = new Map(); v.el = new Map(); v.base = new Map(); v.undo = [];
+  v.key = new Map(); v.el = new Map(); v.base = new Map(); v.undo = []; v.able = new WeakMap();
   const unique = sel => doc.querySelectorAll(sel).length === 1;
   const add = (e, sel) => {
     v.key.set(e, sel); v.el.set(sel, e);
@@ -492,7 +577,10 @@ function spoken(e) {
 // Text can be changed where there is nothing but words and inline formatting
 const textual = e => !!e && (isSvg(e) ? /^(text|tspan)$/.test(e.localName) && ![...e.children].length
   : !e.matches('img,input,select,textarea,br,hr,video,canvas,iframe') && !!e.textContent.trim() && [...e.querySelectorAll('*')].every(c => c.matches(INLINE)));
-const writable = (v, e) => textual(e) && ![...e.querySelectorAll('*')].some(c => c.hasAttribute('data-edit') || (v.key.has(c) && Object.keys(state?.edits[v.name] || {}).includes(v.key.get(c))));
+// New words replace all that is inside: not where a part inside is marked or has a change, in any view
+const hasWork = key => !!state && (Object.hasOwn(state.shared, key) || Object.values(state.edits).some(x => Object.hasOwn(x, key)));
+const writable = (v, e) => textual(e) && !(e.originalPart || e).querySelector(MARKS)
+  && ![...e.querySelectorAll('*')].some(c => c.originalPart || (v.key.has(c) && hasWork(v.key.get(c))));
 const textOf = e => {
   const walk = n => n.nodeType === 3 ? n.textContent.replace(/\s+/g, ' ') : n.localName === 'br' ? '\n' : [...n.childNodes].map(walk).join('');
   return walk(e).split('\n').map(l => l.trim()).join('\n').trim();
@@ -521,55 +609,117 @@ let orderNote = null;           // why "in front" or "behind" did nothing
 const editOf = (st, v, key) => (Object.hasOwn(st.edits[v], key) ? st.edits[v][key] : null);
 const sharedOf = (st, key) => (Object.hasOwn(st.shared, key) ? st.shared[key] : null);
 
+// What a part has is stored on the part itself, also what a change to a repeated part gave it: the order
+// of the changes, a reload and another view then cannot alter it. A reach says whom a later change takes along
+const put = (map, key, value) => { if (Object.keys(value).length) map[key] = value; else delete map[key]; };
+const assign = (object, key, value) => { if (value === undefined) delete object[key]; else object[key] = value; };
+// Whether a part can take a change of this name
+const takes = (v, key, name) => name === 'dx' || name === 'dy' ? able(v, v.el.get(key)).move : name === 'w' || name === 'h' ? able(v, v.el.get(key)).size : true;
+// The parts that the reach of `key` names
+const reached = (v, key, kind) => { const reach = sharedOf(state, key)?.[kind]; return reach && v.el.has(key) ? covered(v, key, reach) : []; };
+
 function setEdit(key, values) {
+  const v = cur(), e = v.el.get(key);
+  // What this part cannot do exactly is not noted either
+  const can = e && ['dx', 'dy', 'w', 'h'].some(k => values[k] !== undefined) ? able(v, e) : null;
+  values = { ...values };
+  if (can && !can.move) { delete values.dx; delete values.dy; }
+  if (can && !can.size) { delete values.w; delete values.h; }
+  if (!Object.keys(values).length) return;
   // The first change to a repeated part asks, once, whom it covers: after a drag, not during it
-  if (key === sel && !gesture && !sliding) askOnce(key);
-  const e = { ...editOf(state, view, key), ...values };
-  for (const k in e) if (e[k] === undefined) delete e[k];
-  if (Object.keys(e).length) state.edits[view][key] = e; else delete state.edits[view][key];
+  const asked = key === sel && !gesture && !sliding && askOnce(key);
+  const had = editOf(state, view, key) || {}, next = { ...had };
+  for (const k in values) assign(next, k, values[k]);
+  put(state.edits[view], key, next);
+  // A reach just asked for takes every part it names; later changes only those that still follow along
+  if (asked) return claim('scope');
+  for (const other of reached(v, key, 'scope')) {
+    const own = { ...editOf(state, view, other) };
+    for (const k in values) if (own[k] === had[k] && takes(v, other, k)) assign(own, k, next[k]);
+    put(state.edits[view], other, own);
+  }
 }
 function setShared(key, name, value) {
-  const had = sharedOf(state, key), words = name === 'text';
-  if (words && key === sel && value !== undefined) askOnce(key, 'wordScope');
+  const v = cur(), had = sharedOf(state, key)?.[name], words = name === 'text';
+  const asked = words && key === sel && value !== undefined && askOnce(key, 'wordScope');
   const e = { ...sharedOf(state, key) };
-  if (value === undefined) delete e[name]; else e[name] = value;
-  if (Object.keys(e).length) state.shared[key] = e; else delete state.shared[key];
-  // A reach just asked for takes every part it names; later words only those that follow along
-  if (words) claimWords(key, had?.wordScope ? had.text ?? null : undefined);
+  assign(e, name, value);
+  put(state.shared, key, e);
+  if (!words) return;
+  if (asked) return claim('wordScope');
+  const got = [];
+  for (const other of reached(v, key, 'wordScope')) {
+    const own = { ...sharedOf(state, other) };
+    if (own.text !== had || !writable(v, v.el.get(other))) continue;
+    assign(own, 'text', value);
+    put(state.shared, other, own);
+    got.push(other);
+  }
+  if (sharedOf(state, key)?.wordScope) narrow(key, got);
+}
+
+// Parts that now have words from `key` are no longer named by the reach of another
+function narrow(key, got) {
+  const v = cur(), gone = [key, ...got];
+  for (const [other, shared] of Object.entries(state.shared)) {
+    if (other === key || got.includes(other) || !shared.wordScope || !v.el.has(other)) continue;
+    const before = covered(v, other, shared.wordScope), left = before.filter(k => !gone.includes(k)), group = v.groupOf.get(v.el.get(other));
+    if (left.length !== before.length) state.shared[other] = { ...shared, wordScope: { ...shared.wordScope, mode: left.length ? 'some' : 'one', which: left.map(k => group.keys.indexOf(k) + 1) } };
+  }
 }
 
 // `st` is the state before the change that is being asked about
 function askOnce(key, kind = 'scope', st = state) {
   const v = cur(), group = v.groupOf.get(v.el.get(key));
-  if (!group || sharedOf(state, key)?.[kind]) return;
-  const now = effective(v, st);
-  // All, unless the group is only likely. Else: a part that another change covers already, or words that differ
-  const one = group.likely || (kind === 'scope' ? now.edits.has(key) : new Set(group.keys.map(k => now.words.get(k) ?? v.originalText(v.el.get(k)))).size > 1);
-  askBase = JSON.stringify(state.shared);
+  if (!group || sharedOf(state, key)?.[kind]) return false;
+  // All, unless the group is only likely. Else: a part with changes of its own already, or words that differ
+  const one = group.likely || (kind === 'scope' ? !!editOf(st, v.name, key) : new Set(group.keys.map(k => sharedOf(st, k)?.text ?? v.originalText(v.el.get(k)))).size > 1);
+  askBase = JSON.stringify(st);
   state.shared[key] = { ...state.shared[key], [kind]: { mode: one ? 'one' : 'all', which: [], say: '' } };
   asking = key; askKind = kind;
+  return true;
 }
 
-// Gives `key` the parts its words reach: their own words give way. With `follow`, only those that
-// still had the words `key` had before, so that a part worded by itself keeps its words
-function claimWords(key, follow) {
-  const v = cur(), own = sharedOf(state, key);
-  if (!own?.wordScope) return;
-  const taken = covered(v, key, own.wordScope).filter(k => k !== key);
-  for (const [other, shared] of Object.entries(state.shared)) {
-    if (other === key) continue;
-    const next = { ...shared };
-    if (follow !== undefined) {
-      if (taken.includes(other) && follow !== null && next.text === follow) delete next.text;
-    } else if (own.text !== undefined) {
-      if (next.wordScope && v.el.has(other)) {
-        const group = v.groupOf.get(v.el.get(other)), before = covered(v, other, next.wordScope), left = before.filter(k => k !== key && !taken.includes(k));
-        if (left.length !== before.length) next.wordScope = { ...next.wordScope, mode: left.length ? 'some' : 'one', which: left.map(k => group.keys.indexOf(k) + 1) };
+// Gives the parts the chosen reach names what was changed on the chosen part since `askBase`, and the
+// others what they had then, so that nothing is lost by trying one choice after another
+function claim(kind) {
+  const v = cur(), key = sel, group = v.groupOf.get(v.el.get(key)), base = parseState(askBase);
+  const taken = reached(v, key, kind);
+  for (const other of group.keys.filter(k => k !== key)) {
+    if (kind === 'scope') {
+      for (const name of Object.keys(views)) {
+        const was = editOf(base, name, key) || {}, now = editOf(state, name, key) || {}, own = { ...editOf(base, name, other) };
+        if (taken.includes(other)) for (const k of new Set([...Object.keys(was), ...Object.keys(now)])) if (was[k] !== now[k] && (name !== view || takes(v, other, k))) assign(own, k, now[k]);
+        put(state.edits[name], other, own);
       }
-      if (taken.includes(other)) delete next.text;
+    } else {
+      const own = { ...sharedOf(state, other) }, before = sharedOf(base, other) || {};
+      assign(own, 'text', before.text); assign(own, 'wordScope', before.wordScope);
+      if (taken.includes(other) && writable(v, v.el.get(other))) { assign(own, 'text', sharedOf(state, key).text); delete own.wordScope; }
+      put(state.shared, other, own);
     }
-    state.shared[other] = next;
   }
+  if (kind === 'wordScope') narrow(key, taken);
+}
+
+// For a reach that is changed later: the state as it would be had the change covered this part alone
+function alone(kind) {
+  const v = cur(), st = JSON.parse(JSON.stringify(state)), others = reached(v, sel, kind);
+  if (kind === 'scope') {
+    for (const name of Object.keys(views)) {
+      const source = editOf(state, name, sel) || {};
+      for (const other of others) {
+        const own = { ...editOf(st, name, other) };
+        for (const k in source) if (own[k] === source[k]) delete own[k];
+        put(st.edits[name], other, own);
+      }
+      delete st.edits[name][sel];
+    }
+  } else {
+    const text = sharedOf(state, sel)?.text;
+    for (const k of [sel, ...others]) if (st.shared[k]?.text === text) delete st.shared[k].text;
+  }
+  return JSON.stringify(st);
 }
 
 // The numbers, from 1, of the others in its group that a change to `key` covers
@@ -579,19 +729,11 @@ function covered(v, key, scope) {
   return group.keys.filter((k, i) => k !== key && (scope.mode === 'all' || scope.which.includes(i + 1)));
 }
 
-// What each part gets in this view: what covers it from a repeated part, then its own changes
-function effective(v, st) {
-  const edits = new Map(), words = new Map();
-  for (const [key, shared] of Object.entries(st.shared)) {
-    if (!v.el.has(key)) continue;
-    const own = editOf(st, v.name, key);
-    if (shared.scope && own) for (const k of covered(v, key, shared.scope)) edits.set(k, { ...edits.get(k), ...own });
-    if (shared.wordScope && shared.text !== undefined) for (const k of covered(v, key, shared.wordScope)) words.set(k, shared.text);
-  }
-  for (const [key, own] of Object.entries(st.edits[v.name] || {})) edits.set(key, { ...edits.get(key), ...own });
-  for (const [key, shared] of Object.entries(st.shared)) if (shared.text !== undefined) words.set(key, shared.text);
-  return { edits, words };
-}
+// What each part gets in this view
+const effective = (v, st) => ({
+  edits: new Map(Object.entries(st.edits[v.name] || {})),
+  words: new Map(Object.entries(st.shared).filter(([, s]) => s.text !== undefined).map(([k, s]) => [k, s.text])),
+});
 
 const depth = e => { let n = 0; while ((e = e.parentElement)) n++; return n; };
 // How far the parts around this one were moved: it goes with them
@@ -616,7 +758,7 @@ function cloneOf(v, original) {
   for (const n of [e, ...e.querySelectorAll(MARKS)]) { n.removeAttribute('data-edit'); n.removeAttribute('data-edit-group'); }
   e.originalPart = original;
   if (!isSvg(e)) {
-    const { w, h: ht } = v.base.get(original);
+    const [w, ht] = ownSize(v, original);
     for (const [n, val] of [['position', 'absolute'], ['margin', '0'], ['box-sizing', 'border-box'], ['width', `${w}px`], ['height', `${ht}px`]]) e.style.setProperty(n, val, 'important');
   }
   return e;
@@ -722,19 +864,15 @@ function restyle(v, e, set, edit, text) {
     }
   }
   if (edit.w !== undefined || edit.h !== undefined) {
-    const base = v.base.get(e), css = v.win.getComputedStyle(e), inline = isInline(v, e);
-    const w = edit.w ?? base.w, ht = edit.h ?? base.h;
-    if (svg) {
-      set('transform-box', 'fill-box'); set('transform-origin', '0 0');
-      set('scale', `${w / (base.w || 1)} ${ht / (base.h || 1)}`);
-    } else {
-      if (inline) set('display', 'inline-block');
-      // The margins give back what the size takes, so the others stay where they are
-      const before = e.getBoundingClientRect(), mr = parseFloat(css.marginRight) || 0, mb = parseFloat(css.marginBottom) || 0;
-      for (const [n, val] of [['box-sizing', 'border-box'], ['flex', 'none'], ['min-width', '0'], ['min-height', '0'], ['max-width', 'none'], ['max-height', 'none'], ['align-self', 'start'], ['justify-self', 'start']]) set(n, val);
-      set('width', `${w}px`); set('height', `${ht}px`);
-      set('margin-right', `${mr - (w - before.width)}px`); set('margin-bottom', `${mb - (ht - before.height)}px`);
-    }
+    const base = v.base.get(e), css = v.win.getComputedStyle(e);
+    const before = svg ? null : ownSize(v, e), mr = parseFloat(css.marginRight) || 0, mb = parseFloat(css.marginBottom) || 0;
+    const was = e.getAttribute('style'), size = sizer(v, e, set);
+    const rule = ruleOf(v, e, size.put, size.at, size.step);
+    const own = sizable(rule) && solve(rule, [edit.w ?? base.w, edit.h ?? base.h], ['w', 'h']);
+    if (!own) return void (was === null ? e.removeAttribute('style') : e.setAttribute('style', was));
+    size.put(...own);
+    // The margins give back what the size takes, so the others stay where they are
+    if (!svg) { set('margin-right', `${mr - (own[0] - before[0])}px`); set('margin-bottom', `${mb - (own[1] - before[1])}px`); }
   }
 }
 const isInline = (v, e) => !isSvg(e) && v.win.getComputedStyle(e).display === 'inline' && !e.matches('img,input,select,textarea,video');
@@ -742,26 +880,17 @@ const isInline = (v, e) => !isSvg(e) && v.win.getComputedStyle(e).display === 'i
 function position(v, e, set, edit, edits) {
   const sizing = edit.w !== undefined || edit.h !== undefined, moving = edit.dx !== undefined || edit.dy !== undefined;
   if (!sizing && !moving) return;
-  const base = v.base.get(e), inline = isInline(v, e);
-  // Move until the part is rendered where it was put; a scaled holder is corrected by measuring
-  const a = around(v, e, edits);
-  const want = { x: base.x + a.dx + (edit.dx || 0), y: base.y + a.dy + (edit.dy || 0) };
-  if (inline && !sizing && !e.originalPart) set('position', 'relative');
-  const relative = inline && !sizing && !e.originalPart;
-  let tx = 0, ty = 0, kx = 1, ky = 1;
-  const put = () => { if (relative) { set('left', `${tx}px`); set('top', `${ty}px`); } else set('translate', `${tx}px ${ty}px`); };
-  put();
-  let now = measure(v, e);
-  for (let i = 0; i < 3; i++) {
-    const ex = want.x - now.x, ey = want.y - now.y;
-    if (Math.abs(ex) < 0.03 && Math.abs(ey) < 0.03) break;
-    const sx = ex / kx, sy = ey / ky;
-    tx += sx; ty += sy; put();
-    const next = measure(v, e);
-    if (Math.abs(sx) > 1) kx = (next.x - now.x) / sx || 1;
-    if (Math.abs(sy) > 1) ky = (next.y - now.y) / sy || 1;
-    now = next;
-  }
+  const base = v.base.get(e), inline = isInline(v, e) && !sizing && !e.originalPart;
+  const a = around(v, e, edits), want = [base.x + a.dx + (edit.dx || 0), base.y + a.dy + (edit.dy || 0)];
+  const was = e.getAttribute('style');
+  if (inline) set('position', 'relative');
+  const put = mover(set, inline), rule = ruleOf(v, e, put, [0, 0], 100);
+  let own = movable(rule) && solve(rule, want, ['x', 'y']);
+  if (!own) return void (was === null ? e.removeAttribute('style') : e.setAttribute('style', was));
+  put(...own);
+  // Once more from where it landed: layout snaps to fractions of a pixel
+  own = solve(rule, want, ['x', 'y'], measure(v, e), own);
+  put(...own);
 }
 
 function applyAll() {
@@ -813,14 +942,14 @@ const rounded = r => ({ x: r1(r.x), y: r1(r.y), w: r1(r.w), h: r1(r.h) });
 // The parts inside a copy, as the result tells them
 const told = (v, list) => list.map(({ of, add, inner, dx, dy, w, h: ht, text, ...looks }) => {
   const e = v.el.get(of);
-  return { name: nameOf(v, e), selector: of, quote: v.quote.get(e), ...(add && { add }), ...((dx || dy) && { distance: { x: dx, y: dy } }),
+  return { name: nameOf(v, e), selector: of, quote: v.quote.get(e), ...(add && { add }), ...((dx || dy) && { distance: { x: dx, y: dy }, ownDistance: { x: dx, y: dy } }),
     ...(w !== undefined && { w }), ...(ht !== undefined && { h: ht }), ...looks, ...(text !== undefined && { text }), ...(inner && { inside: told(v, inner) }) };
 });
 
 // The differences only, read from what the frames really render
 function result() {
   const st = settled();
-  const out = { format: 'edit-layer', version: 1, id: settings.id, page: pageId };
+  const out = { format: 'edit-layer', version: 2, id: settings.id, page: pageId };
   if (settings.rev !== undefined) out.rev = settings.rev;
   out.views = {};
   for (const v of Object.values(views)) {
@@ -838,7 +967,7 @@ function result() {
       for (const k of ['size', 'color', 'background', 'hidden', 'order']) if (edit[k]) set.push(k);
       for (const k of ['text', 'note', 'keep']) if (shared[k] !== undefined) set.push(k);
       const from = rounded(v.base.get(e)), to = rounded(measure(v, e));
-      const p = { name: nameOf(v, e), selector: key, quote: v.quote.get(e), set, from, to, distance: { x: r1(to.x - from.x), y: r1(to.y - from.y) } };
+      const p = { name: nameOf(v, e), selector: key, quote: v.quote.get(e), set, from, to, distance: { x: r1(to.x - from.x), y: r1(to.y - from.y) }, ownDistance: { x: edit.dx || 0, y: edit.dy || 0 } };
       const inner = e.originalPart && st.copies.find(c => `copy:${c.id}` === key)?.inner;
       if (inner) { set.push('inside'); p.inside = told(v, inner); }
       if (e.originalPart) p.copyOf = { name: nameOf(v, e.originalPart), selector: v.key.get(e.originalPart) };
@@ -913,16 +1042,27 @@ function fromResult(r) {
   const fail = key => { throw new Error(t(key)); };
   const str = (v, max) => typeof v === 'string' && v.length <= max;
   const box = b => isObj(b) && ['x', 'y', 'w', 'h'].every(k => num(b[k])) && b.w >= 0 && b.h >= 0;
-  if (!isObj(r) || r.format !== 'edit-layer' || r.version !== 1 || !isObj(r.views) || !Array.isArray(r.comments) || r.comments.length > 200) fail('badJson');
+  if (isObj(r) && r.format === 'edit-layer' && r.version === 1) fail('oldVersion');
+  if (!isObj(r) || r.format !== 'edit-layer' || r.version !== 2 || !isObj(r.views) || !Array.isArray(r.comments) || r.comments.length > 200) fail('badJson');
   if (!samePage(r.id)) fail('otherPage');
-  const st = empty(), lost = [];
+  // Every view of the page must be there: a result that leaves one out would empty it
+  if (Object.keys(views).some(name => name !== 'tablet' && !Object.hasOwn(r.views, name))) fail('incomplete');
+  const st = empty(), lost = [], differs = [];
+  const said = x => x === undefined || x === '' ? '–' : String(x).slice(0, 40);
+  if (said(r.rev) !== said(settings.rev)) differs.push(t('diffRev', { theirs: said(r.rev), mine: said(settings.rev) }));
   for (const [name, entry] of Object.entries(r.views)) {
-    if (!Object.hasOwn(views, name) || !isObj(entry) || !Array.isArray(entry.parts) || entry.parts.length > 2000) fail('badJson');
+    if (!Object.hasOwn(views, name) || !isObj(entry) || !num(entry.width) || !num(entry.height)) fail('badJson');
+    const v = views[name];
+    if (entry.width !== v.width || entry.height !== v.height) differs.push(t('diffView', { view: viewName(name), theirs: `${entry.width} × ${entry.height}`, mine: `${v.width} × ${v.height}` }));
+  }
+  if (views.tablet && !Object.hasOwn(r.views, 'tablet') && state && Object.keys(state.edits.tablet || {}).length) differs.push(t('diffGone', { view: viewName('tablet') }));
+  for (const [name, entry] of Object.entries(r.views)) {
+    if (!Array.isArray(entry.parts) || entry.parts.length > 2000) fail('badJson');
     const v = views[name], found = [];
     const seen = new Set();
     for (const p of entry.parts) {
       if (!isObj(p) || !str(p.selector, 2000) || !str(p.name, 400) || !str(p.quote, 100) || !Array.isArray(p.set) || !box(p.from) || !box(p.to)
-        || !isObj(p.distance) || !num(p.distance.x) || !num(p.distance.y) || seen.has(p.selector)) fail('badJson');
+        || !isObj(p.distance) || !num(p.distance.x) || !num(p.distance.y) || !isObj(p.ownDistance) || !num(p.ownDistance.x) || !num(p.ownDistance.y) || seen.has(p.selector)) fail('badJson');
       const has = k => p.set.includes(k);
       if (!p.set.every(k => ['copy', 'position', 'dimensions', 'size', 'color', 'background', 'hidden', 'order', 'text', 'note', 'keep', 'inside'].includes(k))) fail('badJson');
       if ((has('size') && !(num(p.size) && p.size > 0 && p.size <= 1000)) || (has('order') && !(Number.isInteger(p.order) && Math.abs(p.order) < 1e6))
@@ -950,12 +1090,13 @@ function fromResult(r) {
       }
       found.push([e, p, has, id]);
     }
-    found.sort((a, b) => depth(a[0]) - depth(b[0]));
     for (const [e, p, has, id] of found) {
       const key = id === null ? v.key.get(e) : `copy:${id}`, edit = {};
-      if (has('position')) { const a = around(v, e, effective(v, st).edits); edit.dx = r1(p.distance.x - a.dx); edit.dy = r1(p.distance.y - a.dy); }
+      const part = has('position') || has('dimensions') ? able(v, e) : null;
+      if (has('position') && part.move) { edit.dx = p.ownDistance.x; edit.dy = p.ownDistance.y; }
       for (const [kind, r] of [['scope', p.group?.scope && p.group], ['wordScope', p.group?.words]]) if (r) st.shared[key] = { ...st.shared[key], [kind]: { mode: r.scope, which: r.which, say: r.say } };
-      if (has('dimensions')) { edit.w = p.to.w; edit.h = p.to.h; }
+      if (has('dimensions') && part.size) { edit.w = p.to.w; edit.h = p.to.h; }
+      if ((has('position') && !part.move) || (has('dimensions') && !part.size)) lost.push(`${viewName(name)}, ${t('inexact', { name: p.name })}`);
       for (const k of ['size', 'color', 'background', 'hidden', 'order']) if (has(k)) edit[k] = p[k];
       if (Object.keys(edit).length) st.edits[name][key] = edit;
       for (const k of ['text', 'note', 'keep']) if (has(k)) st.shared[key] = { ...st.shared[key], [k]: p[k] };
@@ -974,21 +1115,41 @@ function fromResult(r) {
     // On the same version of the page the block keeps its names; else they are taken anew
     st.comments.push({ id: ++n, view: c.view, shape: c.shape, x, y, w, h: ht, text: c.text, ...(!older && names(c.touches) && names(c.near) && { touches: c.touches, near: c.near }) });
   }
-  return { state: st, lost, older };
+  return { state: st, lost, older, differs };
+}
+
+// The third width is switched on before work that has it is read
+const tabletFor = r => isObj(r?.views) && Object.hasOwn(r.views, 'tablet') && !picture ? addTablet() : null;
+
+// Asks before work of another version or another size is taken
+function ask(differs, yes, no) {
+  $.differs.hidden = false;
+  $.differsList.replaceChildren(...differs.map(x => h('li', { textContent: x })));
+  $.loadAnyway.onclick = () => { $.differs.hidden = true; yes(); };
+  $.dontLoad.onclick = () => { $.differs.hidden = true; no?.(); };
+  say([t('differs'), ...differs].join(' '));
+}
+
+function use(out) {
+  setBefore(false); commit();
+  state = out.state; sel = block = null; many = []; asking = null;
+  applyAll();
 }
 
 async function load(text) {
-  let out;
+  const refused = e => report(t('refused', { reason: e.message }), [], true);
+  const go = out => {
+    use(out); done();
+    report([t(out.lost.length ? 'loadedPart' : 'loaded'), out.older ? t('olderPage') : ''].join(' ').trim(), out.lost, out.lost.length > 0 || out.older);
+  };
   try {
     let r;
     try { r = JSON.parse(text.length > 2e7 ? '' : text); } catch (e) { throw new Error(t('badJson')); }
-    if (isObj(r?.views) && Object.hasOwn(r.views, 'tablet') && !picture) await addTablet();
-    out = fromResult(r);
-  } catch (e) { return report(t('refused', { reason: e.message }), [], true); }
-  setBefore(false); commit();
-  state = out.state; sel = block = null; many = [];
-  applyAll(); done();
-  report([t(out.lost.length ? 'loadedPart' : 'loaded'), out.older ? t('olderPage') : ''].join(' ').trim(), out.lost, out.lost.length > 0 || out.older);
+    await tabletFor(r);
+    const out = fromResult(r);
+    if (!out.differs.length) return go(out);
+    ask(out.differs, () => { try { go(fromResult(r)); } catch (e) { refused(e); } });
+  } catch (e) { refused(e); }
 }
 
 /* ---------- keeping and handing over ---------- */
@@ -1033,23 +1194,30 @@ function clash(found) {
   $.clash.hidden = false;
   if (handle) status(t('notSaved', { reason: t('clashShort') }), true);
 }
-function resolve(takeOther) {
+async function resolve(takeOther, sure) {
   if (!conflict) return;
   commit();
   const { raw, file } = conflict;
   let out;
   try {
+    const stored = raw === undefined ? null : localStorage.getItem(KEY()) ?? raw;
+    const other = () => file !== undefined ? JSON.parse(file) : JSON.parse(stored).result;
     if (takeOther) {
-      const other = file !== undefined ? JSON.parse(file) : JSON.parse(localStorage.getItem(KEY()) ?? raw).result;
-      out = fromResult(other);
+      const r = other();
+      await tabletFor(r);
+      out = fromResult(r);
+      if (out.differs.length && !sure) return ask(out.differs, () => resolve(true, true));
       // What does not fit this page would be gone with the next save: it is set aside first
-      if (out.lost.length) putAside(JSON.stringify({ result: other }));
-      setBefore(false); state = out.state; sel = block = null; many = []; applyAll();
+      if (out.lost.length) putAside(JSON.stringify({ result: r }));
+      use(out);
+    } else {
+      // The work that gives way is set aside, where the browser can keep it
+      try { putAside(file !== undefined ? JSON.stringify({ result: other() }) : stored); } catch (e) { /* not readable, or no room */ }
     }
     if (raw !== undefined) seen = revisionOf(localStorage.getItem(KEY()));
   } catch (e) { return report(t('refused', { reason: e.message }), [], true); }
   if (file !== undefined) lastFile = file;
-  conflict = null; $.clash.hidden = true;
+  conflict = null; $.clash.hidden = true; $.differs.hidden = true;
   latest = ''; savedVersion = -1;
   commit(); changed(); render();
   if (out?.lost.length) report(t('loadedPart'), out.lost, true);
@@ -1070,36 +1238,57 @@ function changed() {
   if (handle && !conflict) { status(t('pending')); clearTimeout(timer); timer = setTimeout(write, 800); }
 }
 
-// Other work in the chosen file: changed since this page wrote it, or, before the first write, other work of this page
+// Other work in the chosen file: changed since this page wrote it, or, before the first write, anything
+// there but this same work or a result of this page without any
 function otherWork(found, mine) {
   if (!found || found === mine || found === written || found === lastFile) return false;
   if (lastFile !== null) return true;
-  try { const r = JSON.parse(found); return samePage(r.id) && (r.comments.length > 0 || Object.values(r.views).some(v => v.parts.length)) && JSON.stringify(r) !== latest; }
-  catch (e) { return false; }
+  try {
+    const r = JSON.parse(found);
+    return !(r.format === 'edit-layer' && r.version === 2 && samePage(r.id) && !r.comments.length && Object.values(r.views).every(v => !v.parts.length)) && JSON.stringify(r) !== latest;
+  } catch (e) { return true; }
 }
 
-// One writer at a time. It goes on until the file holds the latest state.
+// Reads, checks and only then replaces. False where there is other work, to be chosen by the person
+async function replace(target, text) {
+  const read = async () => {
+    try { return await (await target.getFile()).text(); } catch (e) { if (e?.name === 'NotFoundError') return ''; throw e; }
+  };
+  const found = await read();
+  if (target !== handle) return true;
+  let raw = null;
+  try { raw = localStorage.getItem(KEY()); } catch (e) { /* storage refused */ }
+  if (!locked && storedElsewhere(raw)) { clash({ raw }); return false; }
+  if (otherWork(found, text)) { clash({ file: found }); return false; }
+  const stream = await target.createWritable();
+  try {
+    await stream.write(text);
+    // Somebody outside the browser may have written meanwhile
+    const now = await read();
+    if (now !== found) { await stream.abort(); clash({ file: now }); return false; }
+    await stream.close();
+  } catch (e) {
+    try { await stream.abort(); } catch (ignored) { /* already closed */ }
+    throw e;
+  }
+  return true;
+}
+
+// One writer at a time, also across tabs. It goes on until the file holds the latest state.
 async function write() {
   if (writing) return;
   writing = true;
   try {
     while (handle && !conflict && savedVersion !== version) {
-      const target = handle, v = version;
-      const text = JSON.stringify(JSON.parse(latest), null, 1) + '\n';
-      let stream;
+      const target = handle;
+      let v, text;
       try {
-        let found = '';
-        try { found = await (await target.getFile()).text(); } catch (e) { /* no file yet */ }
-        if (target !== handle) continue;
-        let raw = null;
-        try { raw = localStorage.getItem(KEY()); } catch (e) { /* storage refused */ }
-        if (!locked && storedElsewhere(raw)) { clash({ raw }); break; }
-        if (otherWork(found, text)) { clash({ file: found }); break; }
-        stream = await target.createWritable();
-        await stream.write(text);
-        await stream.close();
+        const done = await navigator.locks.request('edit-layer-file', () => {
+          v = version; text = JSON.stringify(JSON.parse(latest), null, 1) + '\n';
+          return replace(target, text);
+        });
+        if (!done) break;
       } catch (e) {
-        try { await stream.abort(); } catch (ignored) { /* already closed */ }
         if (target !== handle) continue;
         status(t('notSaved', { reason: (e && (e.message || e.name)) || '?' }), true);
         break;
@@ -1172,7 +1361,9 @@ function putAside(raw) {
   $.setAside.hidden = false;
 }
 function downloadSetAside() {
-  const url = URL.createObjectURL(new Blob([setAside().map(raw => { try { return JSON.stringify(JSON.parse(raw).result, null, 1); } catch (e) { return raw; } }).join('\n\n')], { type: 'application/json' }));
+  // One list, so that the file is JSON; what cannot be read is in it as text
+  const all = setAside().map(raw => { try { return JSON.parse(raw).result ?? raw; } catch (e) { return raw; } });
+  const url = URL.createObjectURL(new Blob([JSON.stringify(all, null, 1) + '\n'], { type: 'application/json' }));
   const a = h('a', { href: url, download: `${settings.id}-set-aside.json` });
   root.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
@@ -1245,7 +1436,7 @@ function draw() {
   if (e) {
     const r = e.getBoundingClientRect();
     place($.sel, r.left * z, r.top * z, r.width * z, r.height * z);
-    grip = { x: r.right * z, y: r.bottom * z };
+    if (able(v, e).size) grip = { x: r.right * z, y: r.bottom * z };
   }
   const outline = (r, className) => { const d = h('div', { className }); place(d, r.left * z, r.top * z, r.width * z, r.height * z); return d; };
   $.others.replaceChildren(...many.filter(k => !before && v.el.has(k)).map(k => outline(v.el.get(k).getBoundingClientRect(), 'sel')));
@@ -1377,8 +1568,9 @@ function partList() {
     $.partList.replaceChildren(...list.map(x => {
       let level = 0;
       for (let p = x.parentElement; p; p = p.parentElement) if (inList.has(p)) level++;
-      const b = h('button', { type: 'button', onclick: ev => ev.shiftKey ? toggle(v.key.get(x)) : choose(v.key.get(x), true) }, icon(kindOf(x)), h('span', { textContent: nameOf(v, x) }));
-      b.dataset.key = v.key.get(x); b.title = nameOf(v, x); b.style.paddingLeft = `${8 + 12 * Math.min(level, 4)}px`;
+      const key = v.key.get(x);   // now: a copy is made anew at every change
+      const b = h('button', { type: 'button', onclick: ev => ev.shiftKey ? toggle(key) : choose(key, true) }, icon(kindOf(x)), h('span', { textContent: nameOf(v, x) }));
+      b.dataset.key = key; b.title = nameOf(v, x); b.style.paddingLeft = `${8 + 12 * Math.min(level, 4)}px`;
       return h('li', {}, b);
     }));
   }
@@ -1424,6 +1616,11 @@ function panel() {
   $.parent.disabled = !e || !e.parentElement || e.parentElement === v.doc.body || e.parentElement === v.picture;
   partList();
   if (e) {
+    const can = able(v, e);
+    for (const k of ['x', 'y', 'dx', 'dy', 'dxSlider', 'dySlider']) $[k].disabled = !can.move;
+    for (const k of ['w', 'h']) $[k].disabled = !can.size;
+    $.cant.hidden = can.size;
+    $.cant.textContent = t(can.move ? 'cantSize' : 'cantMove');
     const g = geometry(e), now = effective(v, state), edit = now.edits.get(sel) || {}, shared = sharedOf(state, sel) || {};
     const group = v.groupOf.get(e);
     for (const [kind, one, some, every] of [['scope', 'scopeOne', 'scopeSome', 'scopeAll'], ['wordScope', 'wordsOne', 'wordsSome', 'wordsAll']]) {
@@ -1544,7 +1741,7 @@ function tidy() {
   const e = part(), edit = e && editOf(state, view, sel);
   if (!edit || edit.dx !== 0 || edit.dy !== 0 || edit.w !== undefined || edit.h !== undefined) return;
   // Under a change to a repeated part, "where it was" is a change of its own and stays
-  if (e.originalPart || Object.entries(state.shared).some(([k, sh]) => sh.scope && k !== sel && covered(cur(), k, sh.scope).includes(sel))) return;
+  if (e.originalPart) return;
   setEdit(sel, { dx: undefined, dy: undefined }); apply(cur());
   const g = geometry(e);
   if (g.dx || g.dy) { setEdit(sel, { dx: 0, dy: 0 }); apply(cur()); }
@@ -1652,6 +1849,7 @@ function chooseMany(keys) {
   if (list.length < 2) return choose(list[0] || null);
   many = list; sel = block = null; render();
   say(t('many', { n: many.length }));
+  if (list.some(k => !able(cur(), cur().el.get(k)).move)) report(t('someHeld'), list.filter(k => !able(cur(), cur().el.get(k)).move).map(k => nameOf(cur(), cur().el.get(k))), true);
 }
 const toggle = key => chooseMany(chosen().includes(key) ? chosen().filter(k => k !== key) : [...chosen(), key]);
 
@@ -1766,18 +1964,12 @@ function setScope(values) {
   const shared = sharedOf(state, sel);
   if (!shared?.[askKind]) return;
   state.shared[sel] = { ...shared, [askKind]: { ...shared[askKind], ...values } };
-  if (askKind === 'wordScope' && (values.mode || values.which)) {
-    // Another choice starts from what the others had before the question, so nothing is lost by trying one
-    for (const [key, was] of Object.entries(askBase ? JSON.parse(askBase) : {})) {
-      if (key !== sel) state.shared[key] = { ...state.shared[key], ...(was.text !== undefined && { text: was.text }), ...(was.wordScope && { wordScope: was.wordScope }) };
-    }
-    claimWords(sel);
-  }
+  if (values.mode || values.which) claim(askKind);
   applyAll();
 }
 // The reach of a drag or a slide is asked when it is over
 function askAfter(was) {
-  if (sel && editOf(state, view, sel)) askOnce(sel, 'scope', parseState(was));
+  if (sel && editOf(state, view, sel) && askOnce(sel, 'scope', parseState(was))) claim('scope');
   apply(cur());
 }
 function endSlide() {
@@ -2221,8 +2413,8 @@ function build() {
         button('parent', 'parent', () => { const v = cur(), e = part(); if (e) choose(v.key.get((e.originalPart || e).parentElement), true); }, { glyph: 'parent', className: 'line' }),
         button('duplicate', 'duplicate', duplicate, { glyph: 'duplicate', className: 'line' })),
       ...['scope', 'wordScope'].map(kind => make(`${kind}Row`, 'div', { className: 'bar', hidden: true }, make(`${kind}Text`, 'span', { className: 'small' }),
-        button(`${kind}Again`, 'change', () => { asking = sel; askKind = kind; askBase = JSON.stringify(state.shared); render(); }, { className: 'line' })))),
-    group('move', h('div', { className: 'grid' }, number('x', 'x'), number('y', 'y'), number('w', 'width'), number('h', 'height')),
+        button(`${kind}Again`, 'change', () => { asking = sel; askKind = kind; askBase = alone(kind); render(); }, { className: 'line' })))),
+    group('move', make('cant', 'p', { className: 'small', hidden: true }), h('div', { className: 'grid' }, number('x', 'x'), number('y', 'y'), number('w', 'width'), number('h', 'height')),
       h('p', { className: 'small', textContent: t('moved') }), slide('dx', 'dx'), slide('dy', 'dy'),
       button('home', 'home', () => { commit(); setEdit(sel, { dx: 0, dy: 0 }); apply(cur()); tidy(); done(); }, { glyph: 'home', className: 'line' })),
     group('looks', make('textLabel', 'div', {}, area('text', 'text')),
@@ -2239,7 +2431,18 @@ function build() {
     group('about', area('note', 'note'), h('label', { className: 'row' }, make('keep', 'input', { type: 'checkbox' }), t('keep')),
       button('gone', 'gone', () => {
         commit();
-        delete state.edits[view][sel]; delete state.shared[sel]; asking = null; applyAll(); done();
+        const v = cur(), had = editOf(state, view, sel) || {}, words = sharedOf(state, sel)?.text;
+        // Those that follow this part are reset with it, in this view; words and notes hold for every view
+        for (const other of reached(v, sel, 'scope')) {
+          const own = { ...editOf(state, view, other) };
+          for (const k in had) if (own[k] === had[k]) delete own[k];
+          put(state.edits[view], other, own);
+        }
+        for (const other of reached(v, sel, 'wordScope')) if (words !== undefined && state.shared[other]?.text === words) delete state.shared[other].text;
+        delete state.edits[view][sel];
+        const reach = Object.values(state.edits).some(x => Object.hasOwn(x, sel)) && sharedOf(state, sel)?.scope;
+        put(state.shared, sel, reach ? { scope: reach } : {});
+        asking = null; applyAll(); done();
       }, { glyph: 'reset', className: 'line' })));
 
   const tool = (how, key, act) => button(how, key, act, { glyph: how, bare: true, className: 'line' });
@@ -2281,7 +2484,9 @@ function build() {
   const right = make('values', 'aside', { className: 'right', ariaLabel: t('values') }, ask,
     h('div', { className: 'scroll' }, beforeNote, make('empty', 'section', {}, h('p', { className: 'small', textContent: t('none') })), partFields, commentFields, manyFields), hand);
 
-  app.replaceChildren(bar, h('p', { className: 'guideline', textContent: t('hint'), title: t('hint') }), clashBox, callBox, h('main', {}, left, make('stage', 'div', { className: 'stage' }, make('sheet', 'div', { className: 'sheet' }, make('view', 'div', { className: 'view' }),
+  const differsBox = make('differs', 'div', { className: 'alert', role: 'alert', hidden: true }, h('p', { textContent: t('differs') }), make('differsList', 'ul'),
+    h('div', { className: 'bar' }, button('loadAnyway', 'loadAnyway', null, { className: 'line' }), button('dontLoad', 'dontLoad', null, { className: 'line' })));
+  app.replaceChildren(bar, h('p', { className: 'guideline', textContent: t('hint'), title: t('hint') }), clashBox, differsBox, callBox, h('main', {}, left, make('stage', 'div', { className: 'stage' }, make('sheet', 'div', { className: 'sheet' }, make('view', 'div', { className: 'view' }),
     make('track', 'div', { className: 'track', ariaHidden: 'true' }, make('thumb', 'div', { className: 'thumb' })), make('below', 'div', { className: 'below', textContent: t('moreBelow') }))), right),
     make('live', 'div', { className: 'live', ariaLive: 'polite' }));
 }
@@ -2323,7 +2528,8 @@ function wire() {
   $.edit.addEventListener('blur', () => {
     if ($.edit.hidden) return;
     $.edit.hidden = $.editHint.hidden = true;
-    if ($.edit.dataset.cancel) { delete $.edit.dataset.cancel; state = JSON.parse(last); applyAll(); }
+    // Also where nothing is left to commit: what was typed is already kept and may be on its way to the file
+    if ($.edit.dataset.cancel) { delete $.edit.dataset.cancel; state = parseState(last); applyAll(); changed(); }
     done();
   });
   app.addEventListener('keydown', keys);
@@ -2414,18 +2620,33 @@ function restore() {
   } catch (e) { storageFailed(); }
   try { localStorage.setItem(`${KEY()}:probe`, '1'); localStorage.removeItem(`${KEY()}:probe`); } catch (e) { storageFailed(); }
   if (raw === null) return;
-  let lost = [], older = false;
+  // Set it aside before anything can replace it; if that fails, never write over it
+  // The file may hold what this page does not show now: it then counts as other work
+  const aside = lost => {
+    written = null;
+    let kept_ = true;
+    try { putAside(raw); } catch (e) { kept_ = false; locked = true; storageFailed(); }
+    report(t(kept_ ? 'unread' : 'unreadStays'), lost, true);
+  };
   try {
     const stored = JSON.parse(raw), out = fromResult(stored.result);
-    state = out.state; seen = stored.rev; lost = out.lost; older = out.older; kept = !lost.length;
-    unread = lost.length > 0;
+    seen = stored.rev;
+    if (out.differs.length) {
+      // Nothing is written over it until the person has chosen
+      locked = true; written = null;
+      return ask(out.differs, () => {
+        locked = false; use(out); done(); latest = ''; changed(); render();
+        if (out.lost.length) aside(out.lost); else if (out.older) report(t('olderPage'), [], true);
+      }, () => {
+        locked = false;
+        try { putAside(raw); } catch (e) { locked = true; return storageFailed(); }
+        latest = ''; changed();
+      });
+    }
+    state = out.state; kept = !out.lost.length;
     applyAll();
-  } catch (e) { unread = true; seen = revisionOf(raw); }
-  if (unread) {
-    // Set it aside before anything can replace it; if that fails, never write over it
-    try { putAside(raw); } catch (e) { locked = true; storageFailed(); }
-    report(t('unread'), lost, true);
-  } else if (older) report(t('olderPage'), [], true);
+    if (out.lost.length) aside(out.lost); else if (out.older) report(t('olderPage'), [], true);
+  } catch (e) { seen = revisionOf(raw); aside([]); }
 }
 
 async function start() {
@@ -2453,7 +2674,7 @@ async function start() {
     $.setAside.hidden = !setAside().length;
     last = JSON.stringify(state);
     latest = JSON.stringify(result());
-    const canSave = typeof window.showSaveFilePicker === 'function';
+    const canSave = typeof window.showSaveFilePicker === 'function' && !!navigator.locks;
     $.save.hidden = !canSave;
     // A page cannot choose the folder of its save dialog, so it says which one to choose
     const folder = location.protocol === 'file:' ? folderName() : '';

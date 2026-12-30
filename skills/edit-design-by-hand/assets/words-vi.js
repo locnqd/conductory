@@ -171,5 +171,18 @@ window.editLayerWords = {
  "addShort": "Thêm",
  "copyWords": "Chữ bên trong bản sao chưa sửa được ở đây. Hãy ghi chữ mới vào ghi chú của bản sao.",
  "moreBelow": "Trang còn tiếp ở dưới: cuộn để xem",
- "liesOver": "Bản sao đang nằm đè lên \"{name}\". Kéo nó đi chỗ khác."
+ "liesOver": "Bản sao đang nằm đè lên \"{name}\". Kéo nó đi chỗ khác.",
+ "inexact": "{name}: không đặt được đúng chỗ hay đúng cỡ của phần này ở đây",
+ "oldVersion": "tệp này do một bản cũ của công cụ tạo ra",
+ "incomplete": "tệp này thiếu: không có một màn hình của trang",
+ "differs": "Việc đã lưu không khớp với trang này. Chưa mở gì và chưa ghi đè gì. Vẫn mở chứ?",
+ "diffRev": "Phiên bản của trang (rev): trong tệp là {theirs}, ở đây là {mine}",
+ "diffView": "{view}: trong tệp là {theirs}, ở đây là {mine}",
+ "diffGone": "{view}: trong tệp không có gì cho màn hình này",
+ "loadAnyway": "Vẫn mở",
+ "dontLoad": "Không mở",
+ "cantMove": "Ở đây không dời hay đổi cỡ phần này cho đúng được (biến đổi 3D, hoặc một đoạn chữ trong hình vẽ). Hãy ghi điều bạn muốn vào ghi chú.",
+ "cantSize": "Phần bị xoay hoặc bị nghiêng thì không đặt cỡ cho đúng được. Hãy ghi điều bạn muốn vào ghi chú.",
+ "someHeld": "Những phần này ở đây không dời cho đúng được và đứng yên:",
+ "unreadStays": "Việc giữ trong trình duyệt không còn khớp với trang, và không cất được bản sao. Nó vẫn nằm nguyên trong trình duyệt; sẽ không có gì ghi đè lên nó."
 };
