@@ -12,14 +12,14 @@ At Tier 0 of the table below there is nothing to ask: the builder reads the resu
 > - Yes
 > - No, whoever builds it tries it and reads it once more.
 
-From `hardcore` on the same question has several answers: the builder reads it once more / a reviewer who built none of it / a tester who tries it on a real task / nobody else. A tick at the reviewer is the yes, none there is the no. A tester alone replaces no reviewer: the report says "tried by a tester, read by nobody else".
+From `hardcore` on the same question has several answers: a reviewer who built none of it / a tester, an agent that tries the result on a real task / neither, the builder tries it and reads it once more. A tick at the reviewer is the yes, none there is the no. A tester alone replaces no reviewer: the report says "tried by a tester, read by nobody else".
 
-Recommend one, with the reason; at Tier 2 "yes". Name in it every step that cannot be undone and every change to [files that steer agents](#files-that-steer-agents): a no covers these only when the question named them.
+Recommend one, with the reason; at Tier 2 "yes". Name in it every step that cannot be undone, every other case you know of that touches a limit, and every change to [files that steer agents](#files-that-steer-agents): a no covers these only when the question named them.
 
 - **Already answered?** Do not ask when the user said it for this work, or when the project's line "Second reader" names this kind of change, such as `every code change`: then somebody checks it.
 - **Yes:** the table below says who.
 - **No:** no review and no status. The builder still runs the checks and reads it once more, and the report says "No other reader checked it" and what that leaves open. A no to the reader is no yes to anything else: a merge, a known fault, a step that cannot be undone, or more power for agents.
-- **No answer, or nobody asked?** Go on building, and have it checked as the table says. The same when the user handed the decisions to you. Do they want no more questions until it is finished, or are they leaving? Then it belongs in the questions before that.
+- **No answer, or nobody asked?** Where the start waits for the last answers about the plan, as with an advisor from `thorough` on, it waits for this one too. Else go on building, and have it checked as the table says. The same when the user handed the decisions to you. Do they want no more questions until it is finished, or are they leaving? Then it belongs in the questions before that.
 - **A danger turns up later that the question did not name?** Do not ask again: the part it touches is checked, and the report says why. The rest of the answer stands. A new permission is still a question of its own.
 
 ## Who checks, and how closely

@@ -48,7 +48,7 @@ These five always go to the user, each in its own question: who can see or chang
 - **What they type counts.** At most four questions to a box. Keep a typed idea and the answers beside it. "Explain first" or "ask another AI" leaves the question they name open, and all of the box when they name none; for a permission it is no yes. Do it, with the source, then ask again.
 - **They ask back, or did not understand?** Explain it briefly, with an example or a small picture where that helps, such as a sketch, arrows or a before and after. Then ask the same question again.
 - **Two answers contradict each other,** in one box or across rounds? Show both and what each would lead to, and settle it with one clear question before you build on either.
-- No answer? Take a way that can be undone and changes none of their picks, go on, and list the question at the end. Permissions, the five choices and step 6's questions wait.
+- No answer? Take a way that can be undone and changes none of their picks, go on, and list the question at the end. Permissions, the five choices and step 6's questions wait; only the one about another reader does not at `normal`: go on, and have it checked.
 
 ## Steps
 
