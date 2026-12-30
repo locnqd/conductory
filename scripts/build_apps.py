@@ -38,7 +38,8 @@ CHANGES = [
        "<the question with its options, then the user's words>") for skill in ADVISORS),
     # What points at the skills left out
     *((f"{skill}/references/components/advisor-domain-design.md",
-       "with the skill `edit-design-by-hand` (optional integration: edit-design-by-hand), then", "or say in the chat what goes where, then") for skill in ADVISORS),
+       "**I change it myself:** they move and change the parts by hand, with the skill `edit-design-by-hand` (optional integration: edit-design-by-hand), then",
+       "**I say what goes where:** they tell you in the chat, part by part, then") for skill in ADVISORS),
     ("progress-report/references/rules.md", " (optional integration: work-while-away)", ""),
     *((f"{skill}/SKILL.md", "| The user leaves and wants you to go on alone | the skill `work-while-away` (optional integration: work-while-away) |\n", "")
       for skill in ("advisor-partner", "orchestrate-work")),
