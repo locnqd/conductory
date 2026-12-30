@@ -17,12 +17,12 @@ No box asks whether there is anything else.
 
 First the open points from [the user's own choices](components/advisor-user-choices.md), each a question of its own. All other questions of this step stand here. Show the full text in the chat, then ask in this order, up to four to a box, and leave out what does not apply. Each question holds in short numbered lines what it asks about; "as listed above" is not enough:
 
-1. **"How good does it have to be?"**, for Brief and Implement: the four levels in [deliver](components/advisor-deliver.md).
+1. **"How good does it have to be?"**, for Brief and Implement: the four levels in [deliver](components/advisor-deliver.md), the usual one first.
 2. **"Who builds it?"** and
-3. **"Who checks it?"**, each from `hardcore` on, for Brief and Implement, the usual choice first. At `thorough` both stand in "My own choices".
+3. **"Who checks it?"**, each from `hardcore` on, for Brief and Implement, the usual choice first. At `thorough`, and after the user handed the technical choices back to you, do not ask these two: both stand in "My own choices".
 4. **"What could go wrong":** the three to five likeliest things in plain words: what happens, who is hurt, what we do about it. What else worries them? A real choice among these is a question of its own.
 5. **"The merge question"** of [deliver](components/advisor-deliver.md), for Implement, when it applies.
 6. **"My own choices":** numbered, least sure first, with where agents may look things up. One answer: "all" / "all but" (type numbers) / "one by one" (ask again about the unticked). Skipped: ask once more and wait. Asked alone, never in this list: a limit, a change to an idea they named, anything hard to change later.
-7. **"Is this what you want?"**, always last, for Brief and Implement with "Shall I start like this?": what is done, what is not, how they will see it, and what is not checked yet. From `hardcore` on also, in about six plain lines, what they picked, your defaults for the rest, whether [a fresh reader](components/advisor-fresh-reader.md) will compare the result with their wishes, what makes you stop and what happens then.
+7. **"Is this what you want?"**, always last, for Brief and Implement with "Shall I start like this?": what is done, what is not, how each result will be shown to work, what is not checked yet, whether [a fresh reader](components/advisor-fresh-reader.md) will compare the result with their wishes, and what makes you stop and what happens then. From `hardcore` on also, in about six plain lines, what they picked and your defaults for the rest.
 
 Start nothing before the yes to the last one, nor while another of them is open. Only the merge question may stay open: then you show each change first and wait for the yes. If an answer changes what you showed, also one in the same box, show the new version and ask again.

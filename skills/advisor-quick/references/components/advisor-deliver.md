@@ -6,7 +6,7 @@ checked: 2026-12-25
 
 ## Before the start
 
-These five have to be settled. At `normal`, use the defaults and mention only what matters to the user. At `thorough`, ask how good it has to be and put the rest into "My own choices", one question: all, all but (numbers), or one by one. Skipped? Ask once more and wait. From `hardcore` on (`advisor-partner` only), "Confirm" on the page for `thorough` says what is asked:
+These five have to be settled. At `normal`, use the defaults and mention only what matters to the user. From `thorough` on, `advisor-partner` asks only as "Confirm" on its page for `thorough` says. `advisor-quick` at `thorough` asks how good it has to be and puts the rest into "My own choices", one question: all, all but (numbers), or one by one. Skipped? Ask once more and wait:
 
 - who builds: this session, one builder, or several with somebody leading them;
 - who checks it: the more a mistake would cost, the closer;
@@ -29,7 +29,7 @@ Whoever gets it has not seen the talk. Use the builder's or reviewer's template 
 - **What can go wrong:** the cases you found, each with a way to check it.
 - **Bring back:** every choice that only the user makes, and a list of their own.
 
-Compare it once with the user's answers and the project's rules before it goes out. In Brief mode you hand it to the user with its risks and start nobody.
+Compare it once with the user's answers and the project's rules before it goes out. In Brief mode you hand it to the user with its risks and start nobody to build it.
 
 ## While it runs
 
