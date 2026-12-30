@@ -24,7 +24,7 @@ Build it yourself when it is one topic that you can keep in view. Give it to a b
 
 Whoever gets it has not seen the talk. Use the builder's or reviewer's template of `orchestrate-work` when it is there. Otherwise:
 
-- **Must:** the goal and why, "done when" with a check for each, what the user chose, what to leave alone, the limits, and, if they may start agents, [where](advisor-where-agents-start.md).
+- **Must:** the goal and why, "done when" with a check for each, what the user chose, what to leave alone, the limits, for every commit, pull request and issue the skill `describe-change` (optional integration: describe-change), and, if they may start agents, [where](advisor-where-agents-start.md).
 - **Suggested:** where to start, a way to do it, facts with their source; mark the ones you have not verified.
 - **What can go wrong:** the cases you found, each with a way to check it.
 - **Bring back:** every choice that only the user makes, and a list of their own.

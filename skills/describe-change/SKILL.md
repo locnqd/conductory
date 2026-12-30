@@ -1,6 +1,6 @@
 ---
 name: describe-change
-description: Writes what other people read about a change or a fault in a project - the title and text of a pull request, commit message, issue, changelog entry or release notes. Use before you commit, open a pull request or an issue, or prepare a release. Not for a post, an introduction or a message to people (write-post).
+description: Writes the title and text of a commit, pull request, issue, changelog entry or release notes. Open it before every git commit and every pull request, also when your brief does not name it and the change is small. Not for a post, an introduction or a message to people (write-post).
 ---
 # Describe a change
 
