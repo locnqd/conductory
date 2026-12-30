@@ -32,16 +32,16 @@ guard.content = "connect-src data: blob:; form-action 'none'";
 const WORDS = {
   loading: 'Loading the page…', broken: 'The editing layer cannot start: {reason}',
   parts: 'Parts', values: 'Values', calls: 'The page tried to reach the network. It was blocked, but check that this copy has its calls cut out:',
-  original: 'Original', strength: 'Strength of the original', gone: 'Undo all changes to this part', looks: 'Looks', move: 'Position', about: 'Note',
+  original: 'Original', strength: 'Strength of the original', gone: 'Reset this part', looks: 'Looks', move: 'Position', about: 'Note',
   toolbar: 'Editing tools', screen: 'Screen', desktop: 'Desktop', phone: 'Phone', picture: 'Picture', zoom: 'Zoom', fit: 'Fit',
-  undo: 'Undo', redo: 'Redo', reset: 'Everything back', draw: 'Comment block',
+  undo: 'Undo', redo: 'Redo', reset: 'Reset all', draw: 'Comment block',
   rect: 'Rectangle', round: 'Rounded', circle: 'Circle', arrow: 'Arrow', line: 'Line', add: 'Add in the middle',
   canvas: 'The page. Choose a part, then move it with the arrow keys; Shift moves 16 pixels, Alt changes the size.',
-  hint: 'Drag to move, drag the corner to resize, double-click to change words. Alt: no snapping. Arrows: 1 px, with Shift 16 px.',
-  none: 'Nothing chosen. Click a part of the page, or one in the list.', parent: 'Select what holds it', chosen: '{name} chosen',
+  hint: 'Drag to move, drag the corner to resize, double-click to change words. Shift-click or drag over empty space: several. Hold \\ to see it as before. Alt: no snapping.',
+  none: 'Nothing chosen. Click a part of the page, or one in the list.', parent: 'Select outer box', chosen: '{name} chosen',
   place: 'Place and size, in pixels', x: 'From the left', y: 'From the top', width: 'Width', height: 'Height',
-  dx: 'Away from the original place, sideways', dy: 'Away from the original place, up and down',
-  home: 'Back to the original place',
+  dx: 'Sideways', dy: 'Up/down',
+  home: 'Reset position',
   text: 'Words', size: 'Letter size', color: 'Text colour', background: 'Background colour',
   front: 'In front', behind: 'Behind', hide: 'Hide', show: 'Show again: {name}', note: 'Note: what should change here',
   keep: 'Keep exactly like this', notes: 'Notes', hiddenParts: 'Hidden parts', comments: 'Comment blocks',
@@ -61,6 +61,7 @@ const WORDS = {
   clash: 'There is other work on this page, from another tab or window. Nothing has been written over it. Which should stay?',
   clashShort: 'there is other work, choose above', theirs: 'Open the other work', mine: 'Keep what is on this screen',
   undone: 'Undone', redone: 'Redone', wasReset: 'Everything is back to the original. Undo takes it back.',
+  many: '{n} parts chosen', align: 'Line up', left: 'Left', centre: 'Centre', right: 'Right', top: 'Top', middle: 'Middle', bottom: 'Bottom', gapx: 'Equal gaps across', gapy: 'Equal gaps down', mixed: 'mixed', duplicate: 'Duplicate', copyOf: 'copy of {name}', drop: 'Remove this copy', askTitle: '"{name}" repeats. Which ones get this change?', one: 'This one only', some: 'These:', all: 'All {n}', which: 'Numbers, such as 1, 3, 5-7, or click them', say: 'Or say it in your own words', ok: 'OK', scopeOne: 'This change: this one only', scopeSome: 'This change: {list}', scopeAll: 'This change: all {n}', change: 'Change', likely: 'These look like repeats. Do the others get it too?', addTablet: 'Add tablet', tablet: 'Tablet', before: 'Before', beforeKey: 'Show the page as before (hold \\)', snap: 'Snap', held: '{parent} holds this part, so this would change nothing you can see. Move that one instead.', alone: 'Nothing overlaps it here, so you see no difference yet.', stuck: 'The page holds this part where it is in depth, so this would change nothing you can see.', pick: 'Select {name}', olderPage: 'This work was made on another version of this page. Check that it still fits.', moved: 'Moved from the original', colour: 'Colour',
 };
 
 const SHAPES = ['rect', 'round', 'circle', 'arrow', 'line'];
@@ -70,6 +71,14 @@ const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e6;
 const r1 = v => Math.round(v * 10) / 10 || 0;
 const clone = v => JSON.parse(JSON.stringify(v));
+
+const hashOf = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return (h >>> 0).toString(16).padStart(8, '0'); };
+// Which copy the work was made on: when its file was saved, which an agent can compare, and what it held
+let pageId = null;
+const identify = () => {
+  const d = new Date(document.lastModified), two = n => String(n).padStart(2, '0');
+  return { saved: `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`, hash: hashOf(source) };
+};
 
 let settings = {}, lang = '', words = WORDS;
 const t = (key, values = {}) => (Object.hasOwn(words, key) && typeof words[key] === 'string' ? words[key] : WORDS[key]).replace(/\{(\w+)\}/g, (m, k) => k in values ? values[k] : m);
@@ -118,12 +127,25 @@ main{flex:1;display:flex;min-height:0}
 .over svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .over svg *{fill:#8a2be222;stroke:#8a2be2;stroke-width:2;stroke-dasharray:7 4}
 .over svg .on{stroke-width:4}
-.over svg text{fill:#4b0f8a;stroke:#fff;stroke-width:3;paint-order:stroke;stroke-dasharray:none;font:bold 13px system-ui}
 .edit{position:absolute;z-index:4;background:#fff;color:#111;border-color:var(--accent);min-width:160px}
 aside{width:272px;flex:none;overflow:auto;background:var(--panel);display:flex;flex-direction:column}
+aside.right{overflow:hidden}
+.scroll{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;
+  background:linear-gradient(var(--panel) 40%,#0000) top/100% 32px no-repeat local,linear-gradient(#0000,var(--panel) 60%) bottom/100% 32px no-repeat local,
+  linear-gradient(#0004,#0000) top/100% 10px no-repeat scroll,linear-gradient(#0000,#0004) bottom/100% 10px no-repeat scroll,var(--panel)}
+.middle{position:relative;flex:1;display:flex;min-width:0}
+.ask{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;width:340px;max-width:90%;display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px #0005}
+.line3{display:grid;grid-template-columns:64px 68px 1fr;gap:8px;align-items:center;color:var(--soft)}
+.line3>*{color:var(--text)}
+.line3>span{color:var(--soft)}
+.six{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+.tag{position:absolute;overflow:hidden;pointer-events:none;color:#4b0f8a;font:600 12px/16px system-ui;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;padding:4px 6px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical}
+.num{position:absolute;min-width:20px;padding:0 4px;border-radius:4px;background:#fff;color:#111;border:1.5px solid var(--accent);font:bold 11px/17px system-ui;text-align:center;pointer-events:none;z-index:2}
+.num.on{background:var(--accent);color:#fff}
+.frame{position:absolute;border:1px solid var(--accent);background:#4f46e514;pointer-events:none}
 aside.left{width:232px;border-right:1px solid var(--line)}
 aside.right{border-left:1px solid var(--line)}
-section,details{display:flex;flex-direction:column;gap:8px;padding:12px;border-bottom:1px solid var(--line);flex:none}
+section,details{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex:none}
 h2,summary{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
 summary{cursor:pointer}
 label{display:flex;flex-direction:column;gap:4px;color:var(--soft)}
@@ -136,7 +158,7 @@ ul button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bad{color:var(--warn);font-weight:700}
 .small{font-size:12px;color:var(--soft)}
 .alert{margin:8px 12px;padding:8px 12px;border:2px solid var(--warn);border-radius:8px;background:var(--panel)}
-.hand{position:sticky;bottom:0;margin-top:auto;max-height:50%;overflow:auto;background:var(--panel);border-top:1px solid var(--line)}
+.hand{margin-top:auto;max-height:45%;overflow:auto;background:var(--panel);border-top:1px solid var(--line);gap:6px}
 .hand button{min-height:28px}
 .bar input[type=range]{width:96px}
 .over:focus-visible{outline-offset:4px}
@@ -153,6 +175,11 @@ const ICONS = {
   desktop: 'M2 3h12v8H2zM6 14h4M8 11v3', phone: 'M5 1.500h6v13H5zM7 12.500h2', save: 'M3 3h8l2 2v8H3zM5 3v3h5V3M5 13V9h6v4',
   copy: 'M6 6h7v7H6zM3 10V3h7', download: 'M8 2v8M4.500 7 8 10.500 11.500 7M3 13.500h10', front: 'M6 6h7v7H6zM3 10V3h7', behind: 'M3 3h7v7H3zM13 6v7H6',
   hide: 'M2 8s2-4 6-4 6 4 6 4-2 4-6 4-6-4-6-4zM3 13 13 3', home: 'M3 8a5 5 0 1 0 1.500-3.500L3 6M3 2.500V6h3.500', parent: 'M8 13V3M4 7l4-4 4 4',
+  duplicate: 'M6 6h7v7H6zM3 10V3h7M9.500 8v3M8 9.500h3', tablet: 'M3 1.500h10v13H3zM7 12.500h2', before: 'M2 8s2-4 6-4 6 4 6 4-2 4-6 4-6-4-6-4zM8 6.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z',
+  snap: 'M3 2v6a5 5 0 0 0 10 0V2h-3v6a2 2 0 0 1-4 0V2zM3 5h3M10 5h3',
+  left: 'M2.500 2v12M5 4h8v3H5zM5 9h5v3H5z', centre: 'M8 2v12M4 4h8v3H4zM5.500 9h5v3h-5z', right: 'M13.500 2v12M3 4h8v3H3zM6 9h5v3H6z',
+  top: 'M2 2.500h12M4 5h3v8H4zM9 5h3v5H9z', middle: 'M2 8h12M4 4h3v8H4zM9 5.500h3v5H9z', bottom: 'M2 13.500h12M4 3h3v8H4zM9 6h3v5H9z',
+  gapx: 'M2 2v12M14 2v12M6 5h4v6H6z', gapy: 'M2 2h12M2 14h12M5 6h6v4H5z',
   trash: 'M3 4.500h10M6 4.500V3h4v1.500M4.500 4.500l.500 9h6l.500-9', original: 'M2.500 3.500h11v9h-11zM2.500 11l3.500-3.500 3 3 2-2 2.500 2.500',
   text: 'M3 4V3h10v1M8 3v10M6 13h4', image: 'M2.500 3.500h11v9h-11zM2.500 11l3.500-3.500 3 3 2-2 2.500 2.500', part: 'M3 3h10v10H3z',
 };
@@ -239,7 +266,7 @@ function readSettings() {
   if (!picture && isObj(d.views)) {
     sizes = {};
     for (const [name, v] of Object.entries(d.views)) {
-      const [w, ht] = Array.isArray(v) ? v : [v, v < 700 ? 844 : 800];
+      const [w, ht] = Array.isArray(v) ? v : [v, v < 700 ? 844 : v < 1000 ? 1024 : 800];
       if (!/^[\w-]{1,20}$/.test(name) || !(w >= 100 && w <= 10000 && ht >= 100 && ht <= 10000)) throw new Error('"views" must be names with widths');
       sizes[name] = [w, ht];
     }
@@ -314,7 +341,32 @@ function prepare(v, frame) {
   atTop(v, () => { for (const e of v.key.keys()) v.base.set(e, measure(v, e)); });
   // Words as they were, for finding the part in the source
   v.quote = new Map([...v.key.keys()].map(e => [e, e.textContent.replace(/\s+/g, ' ').trim().slice(0, 60)]));
+  groups(v);
+  v.copies = [];
   v.win.addEventListener('scroll', () => draw());
+}
+
+// Repeated parts: what the agent marked with data-edit-group, and, only as a question, siblings of the same build
+function groups(v) {
+  v.groupOf = new Map();
+  const add = (name, list, likely) => {
+    if (list.length < 2 || list.some(e => !v.key.has(e) || v.groupOf.has(e))) return;
+    const g = { name, likely, keys: list.map(e => v.key.get(e)) };
+    for (const e of list) v.groupOf.set(e, g);
+  };
+  const named = new Map();
+  for (const e of v.doc.querySelectorAll('[data-edit-group]')) named.set(e.getAttribute('data-edit-group'), [...named.get(e.getAttribute('data-edit-group')) || [], e]);
+  for (const [name, list] of named) add(name, list, false);
+  for (const p of v.key.keys()) {
+    const same = new Map();
+    for (const c of p.children) {
+      const kind = c.getAttribute('class')?.trim();
+      if (!v.key.has(c) || isSvg(c) || !(kind || /^(li|tr|article)$/.test(c.localName))) continue;
+      const sig = `${c.localName}${kind ? '.' + kind.split(/\s+/).join('.') : ''}`;
+      same.set(sig, [...same.get(sig) || [], c]);
+    }
+    for (const [sig, list] of same) if (list.length >= 3 && (!marked(v) || list.every(c => c.hasAttribute('data-edit')))) add(sig, list, true);
+  }
 }
 const CSS_ESC = v => window.CSS.escape(v);
 
@@ -322,21 +374,26 @@ const CSS_ESC = v => window.CSS.escape(v);
 
 const cur = () => views[view];
 const isSvg = e => e.namespaceURI === SVGNS;
-const marked = v => v.hasMarks ??= !!v.doc.querySelector('[data-edit]');
+const MARKS = '[data-edit],[data-edit-group]';
+const marked = v => v.hasMarks ??= !!v.doc.querySelector(MARKS);
 const sized = r => r.w >= 2 && r.h >= 2;
 
 // The parts that are offered in the list, snapped to and named by comment blocks
 function candidates(v) {
-  return v.parts ??= [...v.key.keys()].filter(e => {
-    if (e === v.doc.body || e === v.picture || !sized(v.base.get(e))) return false;
-    if (marked(v)) return e.hasAttribute('data-edit');
+  v.parts ??= [...v.key.keys()].filter(e => {
+    if (e === v.doc.body || e === v.picture || e.hasAttribute('data-edit-copy') || !sized(v.base.get(e))) return false;
+    if (marked(v)) return e.matches(MARKS);
     if (isSvg(e)) return e.localName !== 'tspan';
     return e.matches('img,svg,button,input,select,textarea,table,video,hr,ul,ol,form,nav,header,footer,section,article,aside,h1,h2,h3,h4,h5,h6,p,a')
-      || [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+      || v.groupOf.has(e) || [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
   });
+  return [...v.parts, ...v.copies];
 }
 
 function nameOf(v, e) {
+  if (e.hasAttribute('data-edit-copy')) return t('copyOf', { name: nameOf(v, e.originalPart) });
+  const group = v.groupOf.get(e);
+  if (group && !group.likely && !e.getAttribute('data-edit')) return `${settings.names[group.name] || group.name} ${group.keys.indexOf(v.key.get(e)) + 1}`;
   const mark = e.getAttribute('data-edit');
   if (mark) return typeof settings.names[mark] === 'string' ? settings.names[mark] : mark;
   const key = v.key.get(e);
@@ -356,47 +413,109 @@ const textOf = e => {
 
 /* ---------- the changes ---------- */
 
-// edits[view][selector] = {dx,dy,w,h,size,color,background,hidden,order}; shared[selector] = {text,note,keep}
-const empty = () => ({ edits: Object.fromEntries(Object.keys(views).map(v => [v, {}])), shared: {}, comments: [] });
+// edits[view][selector] = {dx,dy,w,h,size,color,background,hidden,order}; shared[selector] = {text,note,keep,scope}
+// copies = [{id,view,of}]: a duplicate is edited as the part "copy:id"
+// scope = {mode:'one'|'some'|'all', which:[numbers], say}: whom a change to a repeated part covers
+const empty = () => ({ edits: Object.fromEntries(Object.keys(views).map(v => [v, {}])), shared: {}, comments: [], copies: [] });
+const parseState = text => { const st = JSON.parse(text); for (const v of Object.keys(views)) st.edits[v] ??= {}; st.copies ??= []; return st; };
 let state, past = [], future = [], last = '';
 let sel = null, block = null;   // the chosen part (selector) and comment block (id)
+let many = [];                  // several chosen parts instead of one
+let asking = null;              // the repeated part whose reach is being asked
+let before = false;             // showing the untouched page
+let orderNote = null;           // why "in front" or "behind" did nothing
 
 const editOf = (st, v, key) => (Object.hasOwn(st.edits[v], key) ? st.edits[v][key] : null);
 const sharedOf = (st, key) => (Object.hasOwn(st.shared, key) ? st.shared[key] : null);
 
 function setEdit(key, values) {
+  // The first change to a repeated part asks, once, whom it covers
+  if (key === sel) askOnce(key);
   const e = { ...editOf(state, view, key), ...values };
   for (const k in e) if (e[k] === undefined) delete e[k];
   if (Object.keys(e).length) state.edits[view][key] = e; else delete state.edits[view][key];
 }
 function setShared(key, name, value) {
+  if (key === sel && name === 'text' && value !== undefined) askOnce(key);
   const e = { ...sharedOf(state, key) };
   if (value === undefined) delete e[name]; else e[name] = value;
   if (Object.keys(e).length) state.shared[key] = e; else delete state.shared[key];
 }
 
+function askOnce(key) {
+  const v = cur(), group = v.groupOf.get(v.el.get(key));
+  if (!group || sharedOf(state, key)?.scope) return;
+  // A likely group, or a part that another change already covers: only this one until the person says more
+  const one = group.likely || effective(v, state).edits.has(key);
+  state.shared[key] = { ...state.shared[key], scope: { mode: one ? 'one' : 'all', which: [], say: '' } };
+  asking = key;
+}
+
+// The numbers, from 1, of the others in its group that a change to `key` covers
+function covered(v, key, scope) {
+  const group = v.groupOf.get(v.el.get(key));
+  if (!group || scope.mode === 'one') return [];
+  return group.keys.filter((k, i) => k !== key && (scope.mode === 'all' || scope.which.includes(i + 1)));
+}
+
+// What each part gets in this view: what covers it from a repeated part, then its own changes
+function effective(v, st) {
+  const edits = new Map(), words = new Map();
+  for (const [key, shared] of Object.entries(st.shared)) {
+    if (!shared.scope || !v.el.has(key)) continue;
+    for (const k of covered(v, key, shared.scope)) {
+      const own = editOf(st, v.name, key);
+      if (own) edits.set(k, { ...edits.get(k), ...own });
+      if (shared.text !== undefined) words.set(k, shared.text);
+    }
+  }
+  for (const [key, own] of Object.entries(st.edits[v.name] || {})) edits.set(key, { ...edits.get(key), ...own });
+  for (const [key, shared] of Object.entries(st.shared)) if (shared.text !== undefined) words.set(key, shared.text);
+  return { edits, words };
+}
+
 const depth = e => { let n = 0; while ((e = e.parentElement)) n++; return n; };
 // How far the parts around this one were moved: it goes with them
-function around(v, st, e) {
+function around(v, e, edits) {
   let dx = 0, dy = 0;
   for (let p = e.parentElement; p; p = p.parentElement) {
-    const ed = v.key.has(p) && editOf(st, v.name, v.key.get(p));
+    const ed = v.key.has(p) && edits.get(v.key.get(p));
     if (ed) { dx += ed.dx || 0; dy += ed.dy || 0; }
   }
   return { dx, dy };
 }
 
+// A duplicate lies on the page without taking room, so nothing else moves
+function addCopy(v, c) {
+  const original = v.el.get(c.of);
+  if (!original) return;
+  const e = original.cloneNode(true), key = `copy:${c.id}`;
+  for (const n of [e, ...e.querySelectorAll(MARKS)]) { n.removeAttribute('data-edit'); n.removeAttribute('data-edit-group'); }
+  e.setAttribute('data-edit-copy', key);
+  e.originalPart = original;
+  original.parentElement.append(e);
+  v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(original)); v.quote.set(e, v.quote.get(original));
+  v.copies.push(e);
+  if (!isSvg(e)) {
+    const { w, h: ht } = v.base.get(original);
+    for (const [n, val] of [['position', 'absolute'], ['margin', '0'], ['box-sizing', 'border-box'], ['width', `${w}px`], ['height', `${ht}px`]]) e.style.setProperty(n, val, 'important');
+  }
+  v.undo.push(() => { e.remove(); v.key.delete(e); v.el.delete(key); v.base.delete(e); v.quote.delete(e); v.copies = v.copies.filter(x => x !== e); });
+}
+
 // Puts the frame back to the original, then applies everything in `st`
-function apply(v, st = state) {
+function apply(v, st = before ? empty() : state) {
   for (const undo of v.undo.reverse()) undo();
   v.undo = [];
-  const keys = new Set([...Object.keys(st.edits[v.name]), ...Object.keys(st.shared)]);
-  const list = [...keys].map(k => [k, v.el.get(k)]).filter(([, e]) => e).sort((a, b) => depth(a[1]) - depth(b[1]));
-  // First everything that can move the others, such as new words, then the places
   atTop(v, () => {
-    const set = new Map(list.map(([key, e]) => [e, styler(v, e)]));
-    for (const [key, e] of list) restyle(v, e, set.get(e), editOf(st, v.name, key) || {}, sharedOf(st, key) || {});
-    for (const [key, e] of list) position(v, st, e, set.get(e), editOf(st, v.name, key) || {});
+    for (const c of st.copies) if (c.view === v.name) addCopy(v, c);
+    const { edits, words } = effective(v, st);
+    const list = [...new Set([...edits.keys(), ...words.keys(), ...v.copies.map(e => v.key.get(e))])]
+      .map(k => [k, v.el.get(k)]).filter(([, e]) => e).sort((a, b) => depth(a[1]) - depth(b[1]));
+    // First everything that can move the others, such as new words, then the places
+    const set = new Map(list.map(([, e]) => [e, styler(v, e)]));
+    for (const [key, e] of list) restyle(v, e, set.get(e), edits.get(key) || {}, words.get(key));
+    for (const [key, e] of list) position(v, e, set.get(e), edits.get(key) || (e.originalPart ? { dx: 0, dy: 0 } : {}), edits);
   });
 }
 
@@ -406,12 +525,12 @@ function styler(v, e) {
   return (name, value) => e.style.setProperty(name, value, 'important');
 }
 
-function restyle(v, e, set, edit, shared) {
+function restyle(v, e, set, edit, text) {
   const svg = isSvg(e);
-  if (shared.text !== undefined && writable(v, e) && e.isConnected) {
+  if (text !== undefined && writable(v, e) && e.isConnected) {
     const kids = [...e.childNodes];
     v.undo.push(() => e.replaceChildren(...kids));
-    e.replaceChildren(...shared.text.split('\n').flatMap((l, i) => i && !svg ? [v.doc.createElement('br'), l] : [l]));
+    e.replaceChildren(...text.split('\n').flatMap((l, i) => i && !svg ? [v.doc.createElement('br'), l] : [l]));
   }
   if (edit.size) set('font-size', `${edit.size}px`);
   if (edit.color) {
@@ -451,15 +570,15 @@ function restyle(v, e, set, edit, shared) {
 }
 const isInline = (v, e) => !isSvg(e) && v.win.getComputedStyle(e).display === 'inline' && !e.matches('img,input,select,textarea,video');
 
-function position(v, st, e, set, edit) {
+function position(v, e, set, edit, edits) {
   const sizing = edit.w !== undefined || edit.h !== undefined, moving = edit.dx !== undefined || edit.dy !== undefined;
   if (!sizing && !moving) return;
   const base = v.base.get(e), inline = isInline(v, e);
   // Move until the part is rendered where it was put; a scaled holder is corrected by measuring
-  const a = around(v, st, e);
+  const a = around(v, e, edits);
   const want = { x: base.x + a.dx + (edit.dx || 0), y: base.y + a.dy + (edit.dy || 0) };
-  if (inline && !sizing) set('position', 'relative');
-  const relative = inline && !sizing;
+  if (inline && !sizing && !e.originalPart) set('position', 'relative');
+  const relative = inline && !sizing && !e.originalPart;
   let tx = 0, ty = 0, kx = 1, ky = 1;
   const put = () => { if (relative) { set('left', `${tx}px`); set('top', `${ty}px`); } else set('translate', `${tx}px ${ty}px`); };
   put();
@@ -482,7 +601,7 @@ const applyAll = () => { for (const v of Object.values(views)) apply(v); };
 
 let gesture = null;   // a drag under way: {was: state as JSON, ...}
 // What is finished; a drag under way is left out
-const settled = () => gesture ? JSON.parse(gesture.was) : state;
+const settled = () => gesture?.was ? parseState(gesture.was) : state;
 
 function commit() {
   stopGesture();
@@ -492,18 +611,24 @@ function commit() {
   future.length = 0; last = now;
   return true;
 }
-function done(message) { if (commit()) changed(); render(); if (message) say(message); }
+function done(message) {
+  // A reach without any change left is forgotten
+  for (const [key, shared] of Object.entries(state.shared)) {
+    if (shared.scope && Object.keys(shared).length === 1 && !shared.scope.say && !Object.keys(views).some(v => editOf(state, v, key))) delete state.shared[key];
+  }
+  if (commit()) changed(); render(); if (message) say(message);
+}
 function travel(from, to, message) {
   if (commit()) changed();
   if (!from.length) return;
-  to.push(last); last = from.pop(); state = JSON.parse(last);
+  to.push(last); last = from.pop(); state = parseState(last); orderNote = null;
   applyAll(); changed(); render(); say(message);
 }
 function stopGesture() {
   if (!gesture) return;
   const g = gesture;
   gesture = null;
-  if (g.was) { state = JSON.parse(g.was); apply(cur()); }
+  if (g.was) { state = parseState(g.was); apply(cur()); }
 }
 
 /* ---------- the result ---------- */
@@ -513,27 +638,37 @@ const rounded = r => ({ x: r1(r.x), y: r1(r.y), w: r1(r.w), h: r1(r.h) });
 // The differences only, read from what the frames really render
 function result() {
   const st = settled();
-  const out = { format: 'edit-layer', version: 1, id: settings.id };
+  const out = { format: 'edit-layer', version: 1, id: settings.id, page: pageId };
   if (settings.rev !== undefined) out.rev = settings.rev;
   out.views = {};
   for (const v of Object.values(views)) {
-    if (gesture?.was) apply(v, st);
-    const keys = [...new Set([...Object.keys(st.edits[v.name]), ...Object.keys(st.shared)])].filter(k => v.el.has(k)).sort();
-    const parts = atTop(v, () => keys.map(key => {
+    const temporary = gesture?.was || before;
+    if (temporary) apply(v, st);
+    const keys = [...new Set([...Object.keys(st.edits[v.name]), ...Object.keys(st.shared), ...v.copies.map(e => v.key.get(e))])].filter(k => v.el.has(k)).sort();
+    // A reach alone says nothing about a view where nothing was changed
+    const said = key => { const sh = sharedOf(st, key); return !sh?.scope || Object.keys(sh).length > 1 || sh.scope.say || editOf(st, v.name, key) || key.startsWith('copy:'); };
+    const parts = atTop(v, () => keys.filter(said).map(key => {
       const e = v.el.get(key), edit = editOf(st, v.name, key) || {}, shared = sharedOf(st, key) || {};
       const set = [];
+      if (e.originalPart) set.push('copy');
       if (edit.dx !== undefined || edit.dy !== undefined) set.push('position');
       if (edit.w !== undefined || edit.h !== undefined) set.push('dimensions');
       for (const k of ['size', 'color', 'background', 'hidden', 'order']) if (edit[k]) set.push(k);
       for (const k of ['text', 'note', 'keep']) if (shared[k] !== undefined) set.push(k);
       const from = rounded(v.base.get(e)), to = rounded(measure(v, e));
       const p = { name: nameOf(v, e), selector: key, quote: v.quote.get(e), set, from, to, distance: { x: r1(to.x - from.x), y: r1(to.y - from.y) } };
+      if (e.originalPart) p.copyOf = { name: nameOf(v, e.originalPart), selector: v.key.get(e.originalPart) };
       for (const k of ['size', 'color', 'background', 'hidden', 'order']) if (edit[k]) p[k] = edit[k];
       for (const k of ['text', 'note', 'keep']) if (shared[k] !== undefined) p[k] = shared[k];
+      const group = v.groupOf.get(e);
+      if (group && shared.scope) {
+        const { mode, which, say } = shared.scope;
+        p.group = { name: group.name, number: group.keys.indexOf(key) + 1, count: group.keys.length, scope: mode, which: mode === 'some' ? which : [], say };
+      }
       return p;
     }));
     out.views[v.name] = { width: v.width, height: v.height, parts };
-    if (gesture?.was) apply(v);
+    if (temporary) apply(v);
   }
   out.comments = st.comments.map(c => {
     const v = views[c.view], box = boxOf(c);
@@ -575,22 +710,33 @@ function fromResult(r) {
       if (!isObj(p) || !str(p.selector, 2000) || !str(p.name, 400) || !str(p.quote, 100) || !Array.isArray(p.set) || !box(p.from) || !box(p.to)
         || !isObj(p.distance) || !num(p.distance.x) || !num(p.distance.y) || seen.has(p.selector)) fail('badJson');
       const has = k => p.set.includes(k);
-      if (!p.set.every(k => ['position', 'dimensions', 'size', 'color', 'background', 'hidden', 'order', 'text', 'note', 'keep'].includes(k))) fail('badJson');
+      if (!p.set.every(k => ['copy', 'position', 'dimensions', 'size', 'color', 'background', 'hidden', 'order', 'text', 'note', 'keep'].includes(k))) fail('badJson');
       if ((has('size') && !(num(p.size) && p.size > 0 && p.size <= 1000)) || (has('order') && !(Number.isInteger(p.order) && Math.abs(p.order) < 1e6))
         || (has('color') && !/^#[0-9a-f]{6}$/i.test(p.color)) || (has('background') && !/^#[0-9a-f]{6}$/i.test(p.background))
         || (has('hidden') && p.hidden !== true) || (has('keep') && p.keep !== true) || (has('text') && !str(p.text, 5000)) || (has('note') && !str(p.note, 5000))) fail('badJson');
       seen.add(p.selector);
+      const g = p.group;
+      if (g !== undefined && !(isObj(g) && ['one', 'some', 'all'].includes(g.scope) && Array.isArray(g.which) && g.which.length <= 2000 && g.which.every(n => Number.isInteger(n) && n > 0) && str(g.say, 5000))) fail('badJson');
+      // A copy is looked for by what it was made from
+      let id = null, source = p.selector;
+      if (has('copy')) {
+        id = Number(/^copy:(\d{1,6})$/.exec(p.selector)?.[1]);
+        if (!id || !isObj(p.copyOf) || !str(p.copyOf.selector, 2000) || st.copies.some(c => c.id === id)) fail('badJson');
+        source = p.copyOf.selector;
+      }
       // By selector, and the words must still be the same; else by the words alone
-      let e = v.el.get(p.selector);
+      let e = v.el.get(source);
       if (e && p.quote && v.quote.get(e) !== p.quote) e = undefined;
-      if (!e && p.quote) { const same = [...v.key.keys()].filter(x => v.quote.get(x) === p.quote && x.localName === p.selector.match(/([a-z][\w-]*)(?::nth-of-type\(\d+\))?$/i)?.[1]); if (same.length === 1) e = same[0]; }
-      if (!e || e === v.doc.body) { lost.push(`${viewName(name)}, ${t(v.el.has(p.selector) ? 'changedText' : 'missing', { name: p.name })}`); continue; }
-      found.push([e, p, has]);
+      if (!e && p.quote) { const same = [...v.key.keys()].filter(x => !x.originalPart && v.quote.get(x) === p.quote && x.localName === source.match(/([a-z][\w-]*)(?::nth-of-type\(\d+\))?$/i)?.[1]); if (same.length === 1) e = same[0]; }
+      if (!e || e === v.doc.body || (e.originalPart && id === null)) { lost.push(`${viewName(name)}, ${t(v.el.has(source) ? 'changedText' : 'missing', { name: p.name })}`); continue; }
+      if (id !== null) st.copies.push({ id, view: name, of: v.key.get(e) });
+      found.push([e, p, has, id]);
     }
     found.sort((a, b) => depth(a[0]) - depth(b[0]));
-    for (const [e, p, has] of found) {
-      const key = v.key.get(e), edit = {};
-      if (has('position')) { const a = around(v, st, e); edit.dx = r1(p.distance.x - a.dx); edit.dy = r1(p.distance.y - a.dy); }
+    for (const [e, p, has, id] of found) {
+      const key = id === null ? v.key.get(e) : `copy:${id}`, edit = {};
+      if (has('position')) { const a = around(v, e, effective(v, st).edits); edit.dx = r1(p.distance.x - a.dx); edit.dy = r1(p.distance.y - a.dy); }
+      if (p.group) st.shared[key] = { ...st.shared[key], scope: { mode: p.group.scope, which: p.group.which, say: p.group.say } };
       if (has('dimensions')) { edit.w = p.to.w; edit.h = p.to.h; }
       for (const k of ['size', 'color', 'background', 'hidden', 'order']) if (has(k)) edit[k] = p[k];
       if (Object.keys(edit).length) st.edits[name][key] = edit;
@@ -607,20 +753,21 @@ function fromResult(r) {
     }
     st.comments.push({ id: ++n, view: c.view, shape: c.shape, x, y, w, h: ht, text: c.text });
   }
-  return { state: st, lost };
+  return { state: st, lost, older: isObj(r.page) && r.page.hash !== pageId.hash };
 }
 
-function load(text) {
+async function load(text) {
   let out;
   try {
     let r;
     try { r = JSON.parse(text.length > 2e7 ? '' : text); } catch (e) { throw new Error(t('badJson')); }
+    if (isObj(r?.views) && Object.hasOwn(r.views, 'tablet') && !picture) await addTablet();
     out = fromResult(r);
   } catch (e) { return report(t('refused', { reason: e.message }), [], true); }
   commit();
-  state = out.state; sel = block = null;
+  state = out.state; sel = block = null; many = [];
   applyAll(); done();
-  report(t(out.lost.length ? 'loadedPart' : 'loaded'), out.lost, out.lost.length > 0);
+  report([t(out.lost.length ? 'loadedPart' : 'loaded'), out.older ? t('olderPage') : ''].join(' ').trim(), out.lost, out.lost.length > 0 || out.older);
 }
 
 /* ---------- keeping and handing over (as on the board) ---------- */
@@ -667,7 +814,7 @@ function resolve(takeOther) {
   try {
     if (takeOther) {
       const other = file !== undefined ? JSON.parse(file) : JSON.parse(localStorage.getItem(KEY()) ?? raw).result;
-      state = fromResult(other).state; sel = block = null; applyAll();
+      state = fromResult(other).state; sel = block = null; many = []; applyAll();
     }
     if (raw !== undefined) seen = revisionOf(localStorage.getItem(KEY()));
   } catch (e) { return report(t('refused', { reason: e.message }), [], true); }
@@ -798,7 +945,8 @@ function partAt(p, deepest) {
   let e = v.doc.elementsFromPoint(p.x, p.y).find(x => v.key.has(x) && x !== v.doc.body && x !== v.picture);
   if (!e) return null;
   if (deepest) return e;
-  if (marked(v)) return e.closest('[data-edit]');
+  if (marked(v)) return e.closest(`${MARKS},[data-edit-copy]`);
+  if (e.closest('[data-edit-copy]')) return e.closest('[data-edit-copy]');
   while (e.parentElement && e.parentElement !== v.doc.body && ((e.localName !== 'a' && e.matches(INLINE)) || e.localName === 'tspan') && textual(e.parentElement)) e = e.parentElement;
   return e;
 }
@@ -817,6 +965,8 @@ function commentAt(p) {
 }
 
 const notes = () => Object.keys(state.shared).filter(k => state.shared[k].note && cur().el.has(k));
+const chosen = () => (many.length ? many : sel ? [sel] : []).filter(k => cur().el.has(k));
+const askedScope = () => (asking && asking === sel && sharedOf(state, asking)?.scope) || null;
 
 // Everything drawn over the page: outline, corner, label, guides, marks and comment blocks
 function draw() {
@@ -824,14 +974,23 @@ function draw() {
   if (!v?.doc || !state) return;
   const o = origin(v), e = part(), c = comment();
   const at = (x, y) => ({ x: (x + o.left) * z, y: (y + o.top) * z });
-  $.sel.hidden = !e;
+  $.sel.hidden = !e || before;
   let grip = null;
   if (e) {
     const r = e.getBoundingClientRect();
     place($.sel, r.left * z, r.top * z, r.width * z, r.height * z);
     grip = { x: r.right * z, y: r.bottom * z };
   }
-  $.shapes.replaceChildren(...state.comments.filter(x => x.view === view).flatMap((x, i) => {
+  const outline = (r, className) => { const d = h('div', { className }); place(d, r.left * z, r.top * z, r.width * z, r.height * z); return d; };
+  $.others.replaceChildren(...many.filter(k => v.el.has(k)).map(k => outline(v.el.get(k).getBoundingClientRect(), 'sel')));
+  if (gesture?.type === 'frame' && gesture.moved) {
+    const d = h('div', { className: 'frame' }), b = gesture.box;
+    place(d, b.x * z, b.y * z, b.w * z, b.h * z);
+    $.others.append(d);
+  }
+  const blocks = before ? [] : state.comments.filter(x => x.view === view);
+  const tags = [];
+  $.shapes.replaceChildren(...blocks.map((x, i) => {
     const a = at(x.x, x.y), b = at(x.x + x.w, x.y + x.h), box = boxOf(x), tl = at(box.x, box.y);
     const on = x.id === block ? 'on' : '', w = box.w * z, ht = box.h * z;
     let shape;
@@ -842,20 +1001,37 @@ function draw() {
       shape = s('path', { d: `M${a.x} ${a.y}L${b.x} ${b.y}M${head(0.45)}L${b.x} ${b.y}L${head(-0.45)}`, class: on });
     } else shape = s('rect', { x: tl.x, y: tl.y, width: w, height: ht, rx: x.shape === 'round' ? Math.min(24 * z, w / 2, ht / 2) : 0, class: on });
     shape.dataset.id = x.id;
-    const label = s('text', { x: tl.x + 6, y: tl.y + 16 });
-    label.textContent = `${t('block', { n: i + 1 })}${x.text ? ': ' + (x.text.length > 30 ? x.text.slice(0, 30) + '…' : x.text) : ''}`;
-    return [shape, label];
+    // The words stay inside the shape; an arrow or a line has them beside its start
+    const open = thin(x.shape), inset = x.shape === 'circle' ? 0.15 : 0;
+    const room = open ? { x: a.x, y: a.y, w: 180, h: 44 } : { x: tl.x + w * inset, y: tl.y + ht * inset, w: w * (1 - 2 * inset), h: ht * (1 - 2 * inset) };
+    const full = `${t('block', { n: i + 1 })}${x.text ? ': ' + x.text : ''}`;
+    const tag = h('div', { className: 'tag', textContent: room.w < 70 ? String(i + 1) : full });
+    place(tag, room.x, room.y, room.w, Math.max(20, room.h));
+    const lines = Math.max(1, Math.floor((Math.max(20, room.h) - 8) / 16));
+    tag.style.webkitLineClamp = lines; tag.style.maxHeight = `${lines * 16 + 8}px`;
+    tags.push(tag);
+    return shape;
   }));
+  $.tags.replaceChildren(...tags);
   if (c) grip = at(c.x + c.w, c.y + c.h);
-  $.grip.hidden = !grip;
+  $.grip.hidden = !grip || before;
   if (grip) place($.grip, grip.x - 8, grip.y - 8, 16, 16);
-  $.marks.replaceChildren(...notes().map((key, i) => {
+  $.marks.replaceChildren(...(before ? [] : notes()).map((key, i) => {
     const r = v.el.get(key).getBoundingClientRect();
     const m = h('button', { type: 'button', className: 'mark', textContent: i + 1, title: state.shared[key].note, tabIndex: -1 });
     Object.assign(m.style, { left: `${r.right * z - 10}px`, top: `${r.top * z - 10}px` });
     m.onclick = () => choose(key);
     return m;
   }));
+  const scope = askedScope();
+  if (scope && !before) {
+    const group = v.groupOf.get(e), reach = new Set([sel, ...covered(v, sel, scope)]);
+    $.marks.append(...group.keys.filter(k => v.el.has(k)).map(k => {
+      const r = v.el.get(k).getBoundingClientRect(), n = h('div', { className: reach.has(k) ? 'num on' : 'num', textContent: group.keys.indexOf(k) + 1 });
+      Object.assign(n.style, { left: `${r.right * z - 2}px`, top: `${r.top * z + 2}px`, transform: 'translateX(-100%)' });
+      return n;
+    }));
+  }
   $.guides.replaceChildren(...guides.map(([axis, value]) => {
     const g = h('div', { className: 'guide' });
     place(g, ...(axis === 'x' ? [value * z, 0, 1, v.height * z] : [0, value * z, v.width * z, 1]));
@@ -907,21 +1083,46 @@ function partList() {
     $.partList.replaceChildren(...list.map(x => {
       let level = 0;
       for (let p = x.parentElement; p; p = p.parentElement) if (inList.has(p)) level++;
-      const b = h('button', { type: 'button', onclick: () => choose(v.key.get(x), true) }, icon(kindOf(x)), h('span', { textContent: nameOf(v, x) }));
+      const b = h('button', { type: 'button', onclick: ev => ev.shiftKey ? toggle(v.key.get(x)) : choose(v.key.get(x), true) }, icon(kindOf(x)), h('span', { textContent: nameOf(v, x) }));
       b.dataset.key = v.key.get(x); b.title = nameOf(v, x); b.style.paddingLeft = `${8 + 12 * Math.min(level, 4)}px`;
       return h('li', {}, b);
     }));
   }
-  for (const b of $.partList.querySelectorAll('button')) b.setAttribute('aria-current', b.dataset.key === sel);
+  const on = new Set(chosen());
+  for (const b of $.partList.querySelectorAll('button')) b.setAttribute('aria-current', on.has(b.dataset.key));
 }
 
 function panel() {
   const v = cur(), e = part(), c = comment();
-  $.partFields.hidden = !e; $.empty.hidden = !!(e || c);
+  $.partFields.hidden = !e || before; $.empty.hidden = !!(e || c || many.length);
+  $.manyFields.hidden = many.length < 2 || before;
+  if (!$.manyFields.hidden) {
+    $.manyName.textContent = t('many', { n: many.length });
+    const all = chosen().map(k => geometry(v.el.get(k)));
+    for (const k of ['dx', 'dy']) {
+      const same = all.every(g => g[k] === all[0][k]);
+      $[`m${k}`].placeholder = same ? '' : t('mixed');
+      fill($[`m${k}`], same ? all[0][k] : '');
+    }
+    for (const b of [$.gapx, $.gapy]) b.disabled = many.length < 3;
+  }
+  askBox();
   $.parent.disabled = !e || !e.parentElement || e.parentElement === v.doc.body || e.parentElement === v.picture;
   partList();
   if (e) {
-    const g = geometry(e), edit = editOf(state, view, sel) || {}, shared = sharedOf(state, sel) || {};
+    const g = geometry(e), now = effective(v, state), edit = now.edits.get(sel) || {}, shared = sharedOf(state, sel) || {};
+    const scope = shared.scope, group = v.groupOf.get(e);
+    $.scopeRow.hidden = !(scope && group);
+    if (scope && group) $.scopeText.textContent = t(scope.mode === 'one' ? 'scopeOne' : scope.mode === 'all' ? 'scopeAll' : 'scopeSome', { n: group.keys.length, list: [group.keys.indexOf(sel) + 1, ...scope.which.filter(n => n !== group.keys.indexOf(sel) + 1)].sort((a, b) => a - b).join(', ') });
+    const held = orderNote?.key === sel ? orderNote : null;
+    $.held.hidden = !held;
+    if (held) {
+      $.heldText.textContent = held.holder ? t('held', { parent: nameOf(v, held.holder) }) : t('stuck');
+      $.pickHolder.hidden = !held.holder;
+      if (held.holder) $.pickHolder.textContent = t('pick', { name: nameOf(v, held.holder) });
+    }
+    const copy = !!e.originalPart;
+    $.hide.hidden = copy; $.drop.hidden = !copy; $.home.hidden = copy;
     const css = v.win.getComputedStyle(e);
     $.name.textContent = nameOf(v, e);
     for (const k of ['x', 'y', 'w', 'h']) fill($[k], g.to[k]);
@@ -933,9 +1134,10 @@ function panel() {
     const textIt = writable(v, e);
     $.textLabel.hidden = !textIt;
     $.sizeLabel.hidden = !e.textContent.trim();
-    if (textIt) fill($.text, shared.text ?? textOf(e));
+    if (textIt) fill($.text, now.words.get(sel) ?? textOf(e));
     const size = edit.size ?? r1(parseFloat(css.fontSize));
     fill($.size, size); fill($.sizeSlider, size);
+    $.colorName.textContent = e.textContent.trim() ? t('color') : t('colour');
     fill($.color, edit.color ?? hex(isSvg(e) ? css.fill : css.color, '#000000'));
     fill($.background, edit.background ?? hex(css.backgroundColor, '#ffffff'));
     $.backgroundLabel.hidden = isSvg(e);
@@ -961,7 +1163,7 @@ function lists() {
   const v = cur();
   const note = notes().map((key, i) => [`${i + 1}. ${nameOf(v, v.el.get(key))}: ${state.shared[key].note}`, () => choose(key, true)]);
   const hidden = Object.keys(state.edits[view]).filter(k => state.edits[view][k].hidden && v.el.has(k))
-    .map(key => [t('show', { name: nameOf(v, v.el.get(key)) }), () => { commit(); sel = key; block = null; setEdit(key, { hidden: undefined }); apply(v); done(); $.over.focus(); }]);
+    .map(key => [t('show', { name: nameOf(v, v.el.get(key)) }), () => { commit(); choose(key); setEdit(key, { hidden: undefined }); apply(v); done(); $.over.focus(); }]);
   const blocks = state.comments.filter(c => c.view === view).map((c, i) => [`${t('block', { n: i + 1 })} (${t(c.shape)}): ${c.text}`, () => chooseBlock(c.id)]);
   const sig = view + JSON.stringify([note, hidden, blocks]);
   if (sig === listSig) return;
@@ -975,6 +1177,9 @@ function lists() {
 function render() {
   layout(); draw(); panel();
   for (const b of $.views.children) b.setAttribute('aria-pressed', b.dataset.view === view);
+  $.beforeButton.setAttribute('aria-pressed', before);
+  $.snapButton.setAttribute('aria-pressed', snapping);
+  if ($.tabletButton) $.tabletButton.hidden = !!views.tablet;
   for (const b of $.shapeTools.children) b.setAttribute('aria-pressed', drawing && b.dataset.shape === drawShape);
   if ($.under) {
     $.under.hidden = !showOriginal;
@@ -990,7 +1195,8 @@ function render() {
 
 function choose(key, scroll) {
   if (commit()) changed();
-  sel = key; block = null;
+  if (key !== sel) { asking = null; orderNote = null; }
+  sel = key; block = null; many = [];
   const e = part();
   if (e && scroll) e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   render();
@@ -998,12 +1204,12 @@ function choose(key, scroll) {
 }
 function chooseBlock(id) {
   if (commit()) changed();
-  block = id; sel = null; render();
+  block = id; sel = null; many = []; render();
 }
 
 // The part's own offset now; taken from where it is rendered when it was never moved
 function offset(e) {
-  const v = cur(), edit = editOf(state, view, sel) || {}, a = around(v, state, e), g = geometry(e);
+  const v = cur(), edit = editOf(state, view, sel) || {}, a = around(v, e, effective(v, state).edits), g = geometry(e);
   return { dx: edit.dx ?? r1(g.dx - a.dx), dy: edit.dy ?? r1(g.dy - a.dy), around: a };
 }
 function moveTo(e, dx, dy) { setEdit(sel, { dx: r1(dx), dy: r1(dy) }); apply(cur()); }
@@ -1012,6 +1218,8 @@ function moveTo(e, dx, dy) { setEdit(sel, { dx: r1(dx), dy: r1(dy) }); apply(cur
 function tidy() {
   const e = part(), edit = e && editOf(state, view, sel);
   if (!edit || edit.dx !== 0 || edit.dy !== 0 || edit.w !== undefined || edit.h !== undefined) return;
+  // Under a change to a repeated part, "where it was" is a change of its own and stays
+  if (e.originalPart || Object.entries(state.shared).some(([k, sh]) => sh.scope && k !== sel && covered(cur(), k, sh.scope).includes(sel))) return;
   setEdit(sel, { dx: undefined, dy: undefined }); apply(cur());
   const g = geometry(e);
   if (g.dx || g.dy) { setEdit(sel, { dx: 0, dy: 0 }); apply(cur()); }
@@ -1051,29 +1259,178 @@ function nudge(kind, x, y) {
   done();
 }
 
+// The first part among those that overlap which is still on the wrong side of `e`
+function overlapping(v, e) {
+  const r = e.getBoundingClientRect();
+  return candidates(v).filter(x => {
+    const q = x.getBoundingClientRect();
+    return x !== e && !e.contains(x) && !x.contains(e) && v.win.getComputedStyle(x).visibility !== 'hidden' && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top;
+  });
+}
+function wrongSide(v, e, others, step) {
+  const se = v.doc.scrollingElement, x0 = se.scrollLeft, y0 = se.scrollTop;
+  try {
+    return others.find(x => {
+      se.scrollTo(0, 0);
+      const a = e.getBoundingClientRect(), b = x.getBoundingClientRect();
+      let px = (Math.max(a.left, b.left) + Math.min(a.right, b.right)) / 2, py = (Math.max(a.top, b.top) + Math.min(a.bottom, b.bottom)) / 2;
+      se.scrollTo(Math.max(0, px - v.width / 2), Math.max(0, py - v.height / 2));
+      px -= se.scrollLeft; py -= se.scrollTop;
+      const top = v.doc.elementsFromPoint(px, py).find(n => e.contains(n) || x.contains(n));
+      return !!top && e.contains(top) !== step > 0;
+    });
+  } finally { se.scrollTo(x0, y0); }
+}
+// A box around the part that keeps its own order in depth
+const holds = (v, p) => {
+  const c = v.win.getComputedStyle(p);
+  return (c.position !== 'static' && c.zIndex !== 'auto') || c.position === 'fixed' || c.position === 'sticky' || c.transform !== 'none' || c.translate !== 'none' || c.filter !== 'none' || c.opacity < 1 || c.isolation === 'isolate';
+};
+
 function order(step) {
   const v = cur(), e = part();
   if (!e) return;
   commit();
-  const now = editOf(state, view, sel)?.order || 0;
-  let next = now + step;
+  orderNote = null;
+  const now = effective(v, state).edits.get(sel)?.order || 0;
+  let next = now + step, others = [];
   if (!isSvg(e)) {   // past everything it lies on
-    const r = e.getBoundingClientRect();
-    const others = candidates(v).filter(x => {
-      const q = x.getBoundingClientRect();
-      return x !== e && !e.contains(x) && !x.contains(e) && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top;
-    }).map(x => parseInt(v.win.getComputedStyle(x).zIndex, 10) || 0);
-    next = step > 0 ? Math.max(now, 0, ...others) + 1 : Math.min(now, 0, ...others) - 1;
+    others = overlapping(v, e);
+    const levels = others.map(x => parseInt(v.win.getComputedStyle(x).zIndex, 10) || 0);
+    next = step > 0 ? Math.max(now, 0, ...levels) + 1 : Math.min(now, 0, ...levels) - 1;
   }
+  const kept = JSON.stringify(state), wasAsking = asking;
   setEdit(sel, { order: next || undefined });
-  apply(v); done();
+  apply(v);
+  const blocker = !isSvg(e) && wrongSide(v, e, others, step);
+  if (blocker) {
+    // Nothing to be seen: nothing is changed, and the person is told what holds it
+    state = parseState(kept); asking = wasAsking; apply(v);
+    let holder = e.parentElement;
+    for (let p = e.parentElement; p && p !== v.doc.body; p = p.parentElement) if (!p.contains(blocker) && holds(v, p)) holder = p;
+    orderNote = { key: sel, holder: holder === v.doc.body || holder.contains(blocker) ? null : holder };
+    say(orderNote.holder ? t('held', { parent: nameOf(v, holder) }) : t('stuck'));
+    return render();
+  }
+  done(!isSvg(e) && !others.length ? t('alone') : '');
+}
+
+/* ---------- several parts ---------- */
+
+// Without the parts that lie inside another chosen one: they go with it
+const outermost = (v, keys) => keys.filter(k => !keys.some(o => o !== k && v.el.get(o).contains(v.el.get(k))));
+function chooseMany(keys) {
+  if (commit()) changed();
+  const list = outermost(cur(), keys.filter(k => cur().el.has(k)));
+  asking = null; orderNote = null;
+  if (list.length < 2) return choose(list[0] || null);
+  many = list; sel = block = null; render();
+  say(t('many', { n: many.length }));
+}
+const toggle = key => chooseMany(chosen().includes(key) ? chosen().filter(k => k !== key) : [...chosen(), key]);
+
+// Offsets of several parts, and moving each of them by its own amount
+const offsets = keys => keys.map(key => {
+  const v = cur(), e = v.el.get(key), own = editOf(state, view, key) || {}, a = around(v, e, effective(v, state).edits), g = geometry(e);
+  return { key, dx: own.dx ?? r1(g.dx - a.dx), dy: own.dy ?? r1(g.dy - a.dy), to: g.to, from: g.from, around: a };
+});
+function moveEach(list, by) {
+  for (const o of list) {
+    const [x, y] = by(o);
+    if (x || y) setEdit(o.key, { dx: r1(o.dx + x), dy: r1(o.dy + y) });
+  }
+  apply(cur());
+}
+function align(how) {
+  commit();
+  const list = offsets(chosen()), x = how === 'left' || how === 'centre' || how === 'right';
+  const [p, size] = x ? ['x', 'w'] : ['y', 'h'];
+  const low = Math.min(...list.map(o => o.to[p])), high = Math.max(...list.map(o => o.to[p] + o.to[size]));
+  const part = { left: 0, top: 0, centre: 0.5, middle: 0.5, right: 1, bottom: 1 }[how];
+  moveEach(list, o => { const d = low + (high - low) * part - (o.to[p] + o.to[size] * part); return x ? [d, 0] : [0, d]; });
+  done();
+}
+function spread(p) {
+  commit();
+  const size = p === 'x' ? 'w' : 'h';
+  const list = offsets(chosen()).sort((a, b) => a.to[p] - b.to[p]);
+  if (list.length < 3) return;
+  const span = Math.max(...list.map(o => o.to[p] + o.to[size])) - list[0].to[p];
+  const gap = (span - list.reduce((n, o) => n + o.to[size], 0)) / (list.length - 1);
+  let at = list[0].to[p];
+  for (const o of list) { o.want = at; at += o.to[size] + gap; }
+  moveEach(list, o => p === 'x' ? [o.want - o.to.x, 0] : [0, o.want - o.to.y]);
+  done();
+}
+// The same distance from its own original place, for each
+function setDistance(axis, value) {
+  if (!Number.isFinite(value) || Math.abs(value) >= 1e5) return;
+  commit();
+  for (const o of offsets(chosen())) setEdit(o.key, { dx: o.dx, dy: o.dy, [`d${axis}`]: r1(value - o.around[`d${axis}`]) });
+  apply(cur()); done();
+}
+
+/* ---------- duplicates ---------- */
+
+function duplicate() {
+  const v = cur(), e = part();
+  if (!e) return;
+  commit();
+  const original = e.originalPart || e, now = effective(v, state);
+  const id = 1 + Math.max(0, ...state.copies.map(c => c.id)), key = `copy:${id}`;
+  const a = around(v, original, now.edits), g = geometry(e), edit = { ...now.edits.get(sel) };
+  delete edit.hidden; delete edit.order;
+  state.copies.push({ id, view, of: v.key.get(original) });
+  state.edits[view][key] = { ...edit, dx: r1(g.to.x - g.from.x + 16 - a.dx), dy: r1(g.to.y - g.from.y + 16 - a.dy) };
+  const text = now.words.get(sel);
+  if (text !== undefined) state.shared[key] = { text };
+  apply(v);
+  sel = key; block = null; asking = null;
+  done(t('chosen', { name: nameOf(v, v.el.get(key)) }));
+}
+function dropCopy(key) {
+  const id = Number(key.slice(5));
+  commit();
+  state.copies = state.copies.filter(c => c.id !== id);
+  for (const name of Object.keys(views)) delete state.edits[name][key];
+  delete state.shared[key];
+  sel = null; applyAll(); done(); $.over.focus();
+}
+
+/* ---------- whom a change to a repeated part covers ---------- */
+
+const parseNumbers = (text, count) => {
+  const out = new Set();
+  for (const bit of text.split(/[,;\s]+/)) {
+    const m = /^(\d+)(?:\s*[-–]\s*(\d+))?$/.exec(bit);
+    if (m) for (let n = Math.max(1, +m[1]); n <= Math.min(count, +(m[2] ?? m[1])); n++) out.add(n);
+  }
+  return [...out].sort((a, b) => a - b);
+};
+function setScope(values) {
+  const shared = sharedOf(state, sel);
+  if (!shared?.scope) return;
+  state.shared[sel] = { ...shared, scope: { ...shared.scope, ...values } };
+  applyAll();
+}
+function askBox() {
+  const scope = askedScope();
+  $.ask.hidden = !scope || before;
+  if (!scope) return;
+  const v = cur(), e = part(), group = v.groupOf.get(e);
+  $.askTitle.textContent = t(group.likely ? 'likely' : 'askTitle', { name: settings.names[group.name] || group.name });
+  $.allName.textContent = t('all', { n: group.keys.length });
+  for (const b of [$.one, $.some, $.allOf]) b.checked = b.value === scope.mode;
+  $.whichRow.hidden = scope.mode !== 'some';
+  fill($.which, scope.which.join(', '));
+  fill($.sayIt, scope.say);
 }
 
 function addBlock(box) {
   commit();
   const c = { id: 1 + Math.max(0, ...state.comments.map(x => x.id)), view, shape: drawShape, ...box, text: '' };
   state.comments.push(c);
-  block = c.id; sel = null; drawing = false;
+  block = c.id; sel = null; many = []; drawing = false;
   done();
   $.commentText.focus();
 }
@@ -1092,10 +1449,10 @@ function removeBlock() {
 /* ---------- pointer ---------- */
 
 // The edges and middles of the other parts, to snap to
-function snapLines(v, e) {
+function snapLines(v, moving) {
   const xs = [v.picture ? origin(v).left + v.width / 2 : v.width / 2], ys = [];
   for (const x of candidates(v)) {
-    if (x === e || e.contains(x) || x.contains(e) || v.win.getComputedStyle(x).visibility === 'hidden') continue;
+    if (moving.some(e => x === e || e.contains(x) || x.contains(e)) || v.win.getComputedStyle(x).visibility === 'hidden') continue;
     const r = x.getBoundingClientRect();
     xs.push(r.left, r.left + r.width / 2, r.right); ys.push(r.top, r.top + r.height / 2, r.bottom);
   }
@@ -1113,6 +1470,7 @@ function snap(lines, start, size, delta) {
 function down(event) {
   if (event.button || gesture || event.target === $.edit) return;
   event.preventDefault();
+  if (before) return setBefore(false);
   if (!$.edit.hidden) $.edit.blur();
   $.over.focus({ preventScroll: true });
   const p = inFrame(event), v = cur();
@@ -1128,12 +1486,29 @@ function down(event) {
     g.type = 'draw';
     g.was = JSON.stringify(state);
   } else {
-    const c = commentAt(p), e = c ? null : partAt(p);
+    const c = commentAt(p), e = c ? null : partAt(p), key = e && v.key.get(e);
+    // While "these" are being picked, a click on one of the repeats takes it or leaves it
+    const scope = askedScope();
+    if (e && scope?.mode === 'some') {
+      const group = v.groupOf.get(part()), hit = group.keys.findIndex(k => v.el.get(k)?.contains(e));
+      if (hit >= 0 && group.keys[hit] !== sel) {
+        setScope({ which: scope.which.includes(hit + 1) ? scope.which.filter(n => n !== hit + 1) : [...scope.which, hit + 1].sort((a, b) => a - b) });
+        return done();
+      }
+    }
     if (c) { chooseBlock(c.id); const now = comment(); Object.assign(g, { type: 'blockMove', from: { ...now }, was: JSON.stringify(state) }); }
-    else if (e) {
-      choose(v.key.get(e));
-      Object.assign(g, { type: 'move', offset: offset(e), rect: e.getBoundingClientRect(), lines: snapLines(v, e), was: JSON.stringify(state) });
-    } else { sel = block = null; render(); return; }
+    else if (e && !event.shiftKey) {
+      const together = many.includes(key);
+      if (!together) choose(key); else commit();
+      const list = offsets(chosen()), rects = list.map(x => v.el.get(x.key).getBoundingClientRect());
+      const left = Math.min(...rects.map(r => r.left)), top = Math.min(...rects.map(r => r.top));
+      const rect = { left, top, width: Math.max(...rects.map(r => r.right)) - left, height: Math.max(...rects.map(r => r.bottom)) - top };
+      Object.assign(g, { type: 'move', key, together, list, rect, lines: snapLines(v, list.map(x => v.el.get(x.key))), was: JSON.stringify(state) });
+    } else {
+      // Empty ground, or Shift: a frame that chooses what it touches; a plain click there chooses nothing
+      commit();
+      Object.assign(g, { type: 'frame', key, add: event.shiftKey ? chosen() : [] });
+    }
   }
   g.o = { left: o.left, top: o.top };
   gesture = g;
@@ -1161,13 +1536,15 @@ function move(event) {
     if (!alongX) mx = 0;
     if (!alongY) my = 0;
     guides = [];
-    if (!event.altKey) {
+    if (snapping && !event.altKey) {
       const a = alongX && snap(g.lines.x, g.rect.left, g.rect.width, mx), b = alongY && snap(g.lines.y, g.rect.top, g.rect.height, my);
       if (a) { mx += a.off; guides.push(['x', a.line]); }
       if (b) { my += b.off; guides.push(['y', b.line]); }
     }
-    setEdit(sel, { dx: alongX ? r1(g.offset.dx + mx) : g.offset.dx, dy: alongY ? r1(g.offset.dy + my) : g.offset.dy });
+    for (const o of g.list) setEdit(o.key, { dx: alongX ? r1(o.dx + mx) : o.dx, dy: alongY ? r1(o.dy + my) : o.dy });
     apply(v);
+  } else if (g.type === 'frame') {
+    g.box = { x: Math.min(g.start.x, pointerAt.x), y: Math.min(g.start.y, pointerAt.y), w: Math.abs(mx), h: Math.abs(my) };
   } else if (g.type === 'size') {
     setEdit(sel, { dx: g.offset.dx, dy: g.offset.dy, w: Math.max(4, Math.round(g.from.w + mx)), h: Math.max(4, Math.round(g.from.h + my)) });
     apply(v);
@@ -1193,9 +1570,21 @@ function up(event) {
     const x = r1(g.start.x - g.o.left), y = r1(g.start.y - g.o.top);
     const tiny = !c || Math.hypot(c.w, c.h) < 8;
     addBlock(tiny ? { x, y, w: 160, h: thin(drawShape) ? 0 : 100 } : { x: c.x, y: c.y, w: c.w, h: c.h });
+  } else if (g.type === 'frame') {
+    const v = cur(), b = g.box;
+    if (!g.moved) { if (g.key) toggle(g.key); else { if (!g.add.length) { sel = block = null; many = []; asking = null; } render(); } return; }
+    // What the frame touches; a box that holds the whole frame is the ground, not a part
+    const hit = candidates(v).filter(e => {
+      const r = e.getBoundingClientRect();
+      return v.win.getComputedStyle(e).visibility !== 'hidden' && r.left < b.x + b.w && r.right > b.x && r.top < b.y + b.h && r.bottom > b.y
+        && !(r.left <= b.x && r.top <= b.y && r.right >= b.x + b.w && r.bottom >= b.y + b.h);
+    }).map(e => v.key.get(e));
+    chooseMany([...new Set([...g.add, ...hit])]);
   } else {
-    if (g.moved && g.type === 'move') tidy();
-    if (g.moved) done(); else draw();
+    if (g.moved && g.type === 'move' && sel) tidy();
+    if (g.moved) done();
+    else if (g.type === 'move' && g.together) choose(g.key);
+    else draw();
   }
 }
 const cancel = e => { if (gesture && e.pointerId === gesture.pointer) { stopGesture(); guides = []; render(); } };
@@ -1237,6 +1626,14 @@ function setText(key, value) {
 function keys(event) {
   const a = root.activeElement, typing = a && a.matches('textarea,input:not([type=checkbox]):not([type=range]),select');
   const key = event.key.toLowerCase();
+  // The same key can reach both listeners; take it once
+  if (event.defaultPrevented) return;
+  if (event.key === '\\' && !(a && a.matches('textarea,input[type=text],input:not([type])'))) {
+    event.preventDefault();
+    if (!event.repeat) setBefore(true);
+    return;
+  }
+  if (before) { if (event.key === 'Escape') setBefore(false); return; }
   if ((event.ctrlKey || event.metaKey) && !event.altKey && (key === 'z' || key === 'y') && !(a && a.matches('textarea,input[type=number]'))) {
     event.preventDefault();
     if (key === 'y' || event.shiftKey) travel(future, past, t('redone')); else travel(past, future, t('undone'));
@@ -1244,19 +1641,63 @@ function keys(event) {
   }
   if (event.key === 'Escape') {
     if (a === $.edit) { $.edit.dataset.cancel = '1'; $.edit.blur(); return; }
-    if (gesture) { stopGesture(); guides = []; } else if (drawing) drawing = false; else if (!typing) sel = block = null;
+    if (gesture) { stopGesture(); guides = []; } else if (drawing) drawing = false; else if (askedScope()) asking = null; else if (!typing) { sel = block = null; many = []; }
     render(); return;
   }
   // Also from the list of parts, where a part was just chosen
   if (a && a !== $.over && a !== document.body && !$.partList.contains(a)) return;
   if (event.ctrlKey || event.metaKey) return;
   if ((event.key === 'Delete' || event.key === 'Backspace') && comment()) { event.preventDefault(); return removeBlock(); }
+  if ((event.key === 'Delete' || event.key === 'Backspace') && part()?.originalPart) { event.preventDefault(); return dropCopy(sel); }
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
   if (!d) return;
   event.preventDefault();
   const n = event.shiftKey ? 16 : 1;
-  if (sel || block) nudge(event.altKey ? 'size' : 'move', d[0] * n, d[1] * n);
+  if (many.length) { commit(); moveEach(offsets(chosen()), () => [d[0] * n, d[1] * n]); done(); }
+  else if (sel || block) nudge(event.altKey ? 'size' : 'move', d[0] * n, d[1] * n);
   else scrollPage({ x: cur().width / 2, y: cur().height / 2 }, d[0] * 40, d[1] * 40);
+}
+
+/* ---------- before and after, snapping, the tablet ---------- */
+
+let snapping = true;
+
+// Shows the page as it was, and comes back; nothing is changed by it
+function setBefore(on) {
+  if (on === before) return;
+  if (commit()) changed();
+  if (on && !$.edit.hidden) $.edit.blur();
+  before = on;
+  apply(cur()); render();
+  if (!on) applyAll();
+}
+
+async function openView(v) {
+  await openFrame(v, $.view);
+  v.texts = new Map([...v.key.keys()].filter(textual).map(e => [e, textOf(e)]));
+  v.originalText = e => v.texts.get(e) ?? textOf(e);
+  $.view.append($.over);
+}
+
+function viewButtons() {
+  const rank = n => ({ desktop: 0, tablet: 1, phone: 2 })[n] ?? 3;
+  $.views.replaceChildren(...Object.keys(views).sort((a, b) => rank(a) - rank(b)).map(name => {
+    const w = views[name].width;
+    const b = h('button', { type: 'button' }, icon(name === 'picture' ? 'image' : w < 700 ? 'phone' : w < 1000 ? 'tablet' : 'desktop'), h('span', { textContent: viewName(name) }));
+    b.dataset.view = name;
+    return b;
+  }));
+}
+
+let tabletComing = null;
+function addTablet() {
+  if (views.tablet) return tabletComing;
+  const idle = JSON.stringify(state) === last;
+  views.tablet = { name: 'tablet', width: 768, height: 1024 };
+  state.edits.tablet = {};
+  if (idle) last = JSON.stringify(state);
+  remember('tablet', '1');
+  return tabletComing = openView(views.tablet).then(() => { apply(views.tablet); viewButtons(); changed(); render(); });
 }
 
 /* ---------- building and wiring the interface ---------- */
@@ -1271,18 +1712,19 @@ function build() {
   };
   const number = (name, key) => h('label', {}, t(key), make(name, 'input', { type: 'number', step: 'any' }));
   const area = (name, key) => h('label', {}, t(key), make(name, 'textarea', { maxLength: 5000 }));
-  const slide = (name, key) => h('label', {}, t(key), make(name, 'input', { type: 'number', step: 'any', ariaLabel: t(key) }), make(`${name}Slider`, 'input', { type: 'range', step: 1, ariaLabel: t(key) }));
+  // Name, number and slider in one row
+  const slide = (name, key) => h('div', { className: 'line3' }, h('span', { textContent: t(key) }), make(name, 'input', { type: 'number', step: 'any', ariaLabel: t(key) }), make(`${name}Slider`, 'input', { type: 'range', step: 1, ariaLabel: t(key) }));
   const group = (title, ...kids) => h('section', {}, h('h2', { textContent: t(title) }), ...kids);
   const list = (name, key) => make(`${name}Box`, 'section', { hidden: true }, h('h2', { textContent: t(key) }), make(name, 'ul'));
 
   const bar = make('header', 'header', { role: 'toolbar', ariaLabel: t('toolbar') },
     h('h1', { textContent: settings.title || settings.id }),
-    make('views', 'div', { className: 'bar seg', role: 'group', ariaLabel: t('screen') }, ...Object.keys(views).map(name => {
-      const b = h('button', { type: 'button' }, icon(name === 'picture' ? 'image' : views[name].width < 700 ? 'phone' : 'desktop'), h('span', { textContent: viewName(name) }));
-      b.dataset.view = name;
-      return b;
-    })),
-    make('zoom', 'select', { ariaLabel: t('zoom'), title: t('zoom') }, ...[['fit', t('fit')], ['0.5', '50 %'], ['1', '100 %'], ['2', '200 %']].map(([v, text]) => new Option(text, v))),
+    h('div', { className: 'bar' }, make('views', 'div', { className: 'bar seg', role: 'group', ariaLabel: t('screen') }),
+      ...(picture || views.tablet ? [] : [button('tabletButton', 'addTablet', () => addTablet(), { glyph: 'tablet', bare: true })])),
+    h('div', { className: 'bar' },
+      make('zoom', 'select', { ariaLabel: t('zoom'), title: t('zoom') }, ...[['fit', t('fit')], ['0.5', '50 %'], ['1', '100 %'], ['2', '200 %']].map(([v, text]) => new Option(text, v))),
+      button('snapButton', 'snap', () => { snapping = !snapping; remember('snap', snapping ? '1' : '0'); render(); }, { glyph: 'snap' }),
+      button('beforeButton', 'before', () => setBefore(!before), { glyph: 'before', title: t('beforeKey') })),
     h('div', { className: 'bar' },
       button('undo', 'undo', () => travel(past, future, t('undone')), { glyph: 'undo', bare: true }),
       button('redo', 'redo', () => travel(future, past, t('redone')), { glyph: 'redo', bare: true }),
@@ -1308,7 +1750,7 @@ function build() {
   const shapes = document.createElementNS(SVGNS, 'svg');
   $.shapes = shapes;
   if (settings.underlay) over.append(make('under', 'img', { className: 'under', src: settings.underlay, alt: '', hidden: true }));
-  over.append(shapes, make('hov', 'div', { className: 'hov', hidden: true }), make('sel', 'div', { className: 'sel', hidden: true }), make('guides', 'div'),
+  over.append(shapes, make('tags', 'div'), make('others', 'div'), make('hov', 'div', { className: 'hov', hidden: true }), make('sel', 'div', { className: 'sel', hidden: true }), make('guides', 'div'),
     make('marks', 'div'), make('grip', 'div', { className: 'grip', hidden: true }), make('chip', 'div', { className: 'chip', hidden: true }),
     make('edit', 'textarea', { className: 'edit', hidden: true, maxLength: 5000, ariaLabel: t('text') }));
 
@@ -1321,20 +1763,38 @@ function build() {
     h('section', {}, h('p', { className: 'small', textContent: t('hint') })));
 
   const partFields = make('partFields', 'div', { hidden: true },
-    h('section', {}, make('name', 'h2'), button('parent', 'parent', () => { const v = cur(), e = part(); if (e) choose(v.key.get(e.parentElement), true); }, { glyph: 'parent', className: 'line' })),
+    h('section', {}, make('name', 'h2'),
+      h('div', { className: 'bar' },
+        button('parent', 'parent', () => { const v = cur(), e = part(); if (e) choose(v.key.get((e.originalPart || e).parentElement), true); }, { glyph: 'parent', className: 'line' }),
+        button('duplicate', 'duplicate', duplicate, { glyph: 'duplicate', className: 'line' })),
+      make('scopeRow', 'div', { className: 'bar', hidden: true }, make('scopeText', 'span', { className: 'small' }), button('rescope', 'change', () => { asking = sel; render(); }, { className: 'line' }))),
     group('move', h('div', { className: 'grid' }, number('x', 'x'), number('y', 'y'), number('w', 'width'), number('h', 'height')),
-      slide('dx', 'dx'), slide('dy', 'dy'),
+      h('p', { className: 'small', textContent: t('moved') }), slide('dx', 'dx'), slide('dy', 'dy'),
       button('home', 'home', () => { commit(); setEdit(sel, { dx: 0, dy: 0 }); apply(cur()); tidy(); done(); }, { glyph: 'home', className: 'line' })),
     group('looks', make('textLabel', 'div', {}, area('text', 'text')),
-      make('sizeLabel', 'label', {}, t('size'), h('div', { className: 'grid' }, make('size', 'input', { type: 'number', min: 1, max: 1000, step: 'any', ariaLabel: t('size') }),
-        make('sizeSlider', 'input', { type: 'range', min: 6, max: 160, step: 1, ariaLabel: t('size') }))),
-      h('label', { className: 'row' }, make('color', 'input', { type: 'color' }), t('color')),
+      make('sizeLabel', 'div', { className: 'line3' }, h('span', { textContent: t('size') }), make('size', 'input', { type: 'number', min: 1, max: 1000, step: 'any', ariaLabel: t('size') }),
+        make('sizeSlider', 'input', { type: 'range', min: 6, max: 160, step: 1, ariaLabel: t('size') })),
+      h('label', { className: 'row' }, make('color', 'input', { type: 'color' }), make('colorName', 'span')),
       make('backgroundLabel', 'label', { className: 'row' }, make('background', 'input', { type: 'color' }), t('background')),
       h('div', { className: 'bar' },
         button('front', 'front', () => order(1), { glyph: 'front', className: 'line' }), button('behind', 'behind', () => order(-1), { glyph: 'behind', className: 'line' }),
-        button('hide', 'hide', () => { commit(); setEdit(sel, { hidden: true }); apply(cur()); done(); $.over.focus(); }, { glyph: 'hide', className: 'line' }))),
+        button('hide', 'hide', () => { commit(); setEdit(sel, { hidden: true }); apply(cur()); done(); $.over.focus(); }, { glyph: 'hide', className: 'line' }),
+        button('drop', 'drop', () => dropCopy(sel), { glyph: 'trash', className: 'line' })),
+      make('held', 'div', { hidden: true }, make('heldText', 'p', { className: 'small' }),
+        make('pickHolder', 'button', { type: 'button', className: 'line', onclick: () => { const holder = orderNote?.holder; if (holder) choose(cur().key.get(holder), true); } }))),
     group('about', area('note', 'note'), h('label', { className: 'row' }, make('keep', 'input', { type: 'checkbox' }), t('keep')),
-      button('gone', 'gone', () => { commit(); delete state.edits[view][sel]; delete state.shared[sel]; applyAll(); done(); }, { glyph: 'trash', className: 'line' })));
+      button('gone', 'gone', () => {
+        commit();
+        if (part()?.originalPart) return dropCopy(sel);
+        delete state.edits[view][sel]; delete state.shared[sel]; asking = null; applyAll(); done();
+      }, { glyph: 'reset', className: 'line' })));
+
+  const tool = (how, key, act) => button(how, key, act, { glyph: how, bare: true, className: 'line' });
+  const manyFields = make('manyFields', 'div', { hidden: true },
+    h('section', {}, make('manyName', 'h2')),
+    group('align', h('div', { className: 'six' }, ...['left', 'centre', 'right', 'top', 'middle', 'bottom'].map(how => tool(how, how, () => align(how)))),
+      h('div', { className: 'bar' }, tool('gapx', 'gapx', () => spread('x')), tool('gapy', 'gapy', () => spread('y')))),
+    group('moved', h('div', { className: 'grid' }, number('mdx', 'dx'), number('mdy', 'dy'))));
 
   const commentFields = make('commentFields', 'section', { hidden: true },
     h('h2', { textContent: t('comments') }),
@@ -1352,9 +1812,18 @@ function build() {
     button('setAside', 'setAside', downloadSetAside, { glyph: 'download', className: 'line', hidden: true }));
 
   const right = h('aside', { className: 'right', ariaLabel: t('values') },
-    make('empty', 'section', {}, h('p', { className: 'small', textContent: t('none') })), partFields, commentFields, hand);
+    h('div', { className: 'scroll' }, make('empty', 'section', {}, h('p', { className: 'small', textContent: t('none') })), partFields, commentFields, manyFields), hand);
 
-  app.replaceChildren(bar, clashBox, callBox, h('main', {}, left, make('stage', 'div', { className: 'stage' }, make('view', 'div', { className: 'view' })), right),
+  const radio = (name, value, label) => h('label', { className: 'row' }, make(name, 'input', { type: 'radio', name: 'scope', value }), label);
+  const ask = make('ask', 'div', { className: 'ask', role: 'dialog', ariaLabel: t('change'), hidden: true },
+    make('askTitle', 'strong'),
+    radio('one', 'one', t('one')), radio('some', 'some', t('some')),
+    make('whichRow', 'label', {}, t('which'), make('which', 'input', { type: 'text', maxLength: 500 })),
+    radio('allOf', 'all', make('allName', 'span')),
+    h('label', {}, t('say'), make('sayIt', 'input', { type: 'text', maxLength: 5000 })),
+    button('askOk', 'ok', () => { asking = null; done(); $.over.focus(); }, { className: 'solid' }));
+
+  app.replaceChildren(bar, clashBox, callBox, h('main', {}, left, h('div', { className: 'middle' }, make('stage', 'div', { className: 'stage' }, make('view', 'div', { className: 'view' })), ask), right),
     make('live', 'div', { className: 'live', ariaLive: 'polite' }));
 }
 
@@ -1391,7 +1860,21 @@ function wire() {
   app.addEventListener('keydown', keys);
   root.addEventListener('keydown', e => e.stopPropagation());
   addEventListener('keydown', keys);
-  $.views.onclick = e => { const b = e.target.closest('[data-view]'); if (!b) return; if (commit()) changed(); view = b.dataset.view; block = null; guides = []; remember('view', view); render(); };
+  for (const type of ['keyup', 'blur']) (type === 'keyup' ? app : window).addEventListener(type, e => { if (before && (type === 'blur' || e.key === '\\')) setBefore(false); });
+  addEventListener('keyup', e => { if (before && e.key === '\\') setBefore(false); });
+  for (const axis of ['x', 'y']) $[`md${axis}`].addEventListener('change', () => { const f = $[`md${axis}`]; if (f.value !== '') { const value = Number(f.value); f.blur(); setDistance(axis, value); f.focus(); } });
+  for (const radio of [$.one, $.some, $.allOf]) radio.onchange = () => { commit(); setScope({ mode: radio.value }); done(); };
+  $.which.addEventListener('change', () => { commit(); const n = cur().groupOf.get(part()).keys.length; const which = parseNumbers($.which.value, n); $.which.blur(); setScope({ which }); done(); });
+  $.sayIt.addEventListener('input', () => { setScope({ say: $.sayIt.value }); changed(); });
+  $.sayIt.addEventListener('change', () => done());
+  $.views.onclick = e => {
+    const b = e.target.closest('[data-view]');
+    if (!b) return;
+    if (commit()) changed();
+    before = false; view = b.dataset.view; block = null; many = []; asking = null; guides = [];
+    if (sel && !cur().el.has(sel)) sel = null;
+    remember('view', view); applyAll(); render();
+  };
   $.zoom.onchange = () => { zoomChoice = $.zoom.value; render(); };
   for (const key of ['x', 'y', 'w', 'h', 'dx', 'dy']) $[key].addEventListener('change', () => {
     if ($[key].value === '') return render();
@@ -1444,10 +1927,10 @@ function restore() {
   } catch (e) { storageFailed(); }
   try { localStorage.setItem(`${KEY()}:probe`, '1'); localStorage.removeItem(`${KEY()}:probe`); } catch (e) { storageFailed(); }
   if (raw === null) return;
-  let lost = [];
+  let lost = [], older = false;
   try {
     const stored = JSON.parse(raw), out = fromResult(stored.result);
-    state = out.state; seen = stored.rev; lost = out.lost;
+    state = out.state; seen = stored.rev; lost = out.lost; older = out.older;
     unread = lost.length > 0;
     applyAll();
   } catch (e) { unread = true; seen = revisionOf(raw); }
@@ -1455,25 +1938,28 @@ function restore() {
     // Set it aside before anything can replace it; if that fails, never write over it
     try { const all = setAside(); if (!all.includes(raw)) localStorage.setItem(`${KEY()}:unread`, JSON.stringify([...all, raw])); } catch (e) { locked = true; storageFailed(); }
     report(t('unread'), lost, true);
-  }
+  } else if (older) report(t('olderPage'), [], true);
 }
 
 async function start() {
   try {
     readSettings();
     source = snapshot();
+    pageId = identify();
+    // A third width that the person switched on before, or that kept work has
+    try {
+      const flag = localStorage.getItem(`${KEY()}:tablet`) === '1' || !!JSON.parse(localStorage.getItem(KEY()) || 'null')?.result?.views?.tablet;
+      if (flag && !picture && !views.tablet) views.tablet = { name: 'tablet', width: 768, height: 1024 };
+      snapping = localStorage.getItem(`${KEY()}:snap`) !== '0';
+    } catch (e) { /* storage is reported by restore() */ }
     mount();
     build();
     const wait = h('p', { className: 'wait', textContent: t('loading') });
     $.view.append(wait);
     if (lang) app.lang = lang;
-    for (const v of Object.values(views)) {
-      await openFrame(v, $.view);
-      v.originalText = e => v.texts.get(e) ?? textOf(e);
-      v.texts = new Map([...v.key.keys()].filter(textual).map(e => [e, textOf(e)]));
-    }
+    for (const v of Object.values(views)) await openView(v);
     wait.remove();
-    $.view.append($.over);
+    viewButtons();
     view = Object.keys(views)[0];
     state = empty();
     restore();

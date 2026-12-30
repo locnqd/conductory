@@ -14,6 +14,8 @@ Work on a **copy**: plain HTML with sample data and the calls to the backend cut
 
 The person opens the file by double-click, at a computer (made for 1200 px and wider). Mark what they should move with `data-edit="name"`; without marks any element can be chosen. Marks and `id`s make the parts easy to find again after the page changes.
 
+Give parts that repeat, such as cards the backend makes, a common `data-edit-group="card"`. The person then says once per change whether it covers this one, some or all. Unmarked rows of alike siblings are asked about too, with "this one only" preselected.
+
 Optional settings, anywhere in the page (write every `<` in it as `\u003c`):
 
 ```html
@@ -23,10 +25,10 @@ Optional settings, anywhere in the page (write every `<` in it as `\u003c`):
 
 - `id`: letters, digits, `.`, `_`, `-`; names the saved file. Default: the page's file name.
 - `rev`: your mark for this copy. A new one starts with no kept work.
-- `views`: widths in CSS pixels, or `[width, height]`. Default 1280×800 and 390×844.
+- `views`: widths in CSS pixels, or `[width, height]`. Default 1280×800 and 390×844. Add `"tablet":768` if it matters; the person can also switch it on.
 - `picture`: a page whose body holds only one inline `<svg>` is a picture, with one view in the SVG's own size. `true` or `false` overrides.
 - `underlay`: the flat original of a rebuilt picture, a file beside the page or a `data:image/` address. The person can lay it half transparent over the parts to compare.
-- `names`: by mark or selector. `ui`: your words for the interface; [words-vi.json](words-vi.json) is the whole Vietnamese set, to paste as `ui`.
+- `names`: by mark, selector or group. `ui`: your words for the interface; [words-vi.json](words-vi.json) is the whole Vietnamese set, to paste as `ui`.
 
 ## Result
 
@@ -34,6 +36,7 @@ The person saves `<id>-layout.json` into the project folder, or pastes it in the
 
 ```json
 {"format":"edit-layer","version":1,"id":"shop","rev":1,
+ "page":{"saved":"2026-12-30T09:15:00","hash":"5f0c1a9e"},
  "views":{"desktop":{"width":1280,"height":800,"parts":[
    {"name":"hero","selector":"[data-edit=\"hero\"]","quote":"Fresh bread",
     "set":["position","note"],"from":{"x":32,"y":120,"w":600,"h":80},"to":{"x":48,"y":120,"w":600,"h":80},
@@ -45,6 +48,10 @@ The person saves `<id>-layout.json` into the project folder, or pastes it in the
 - Only what changed is listed. **Untouched does not mean approved.** `set` says what the person changed: `position dimensions size color background hidden order text note keep`.
 - `from` and `to`: what the browser renders at that view's width, in CSS pixels from the top left of the page (of the picture). Compare with `getBoundingClientRect()` plus the scroll. `to` is what they saw, also where new words moved other things.
 - `size` is the letter size. `order` is a `z-index`; in SVG, steps among the neighbours. `keep`: keep this part exactly like this.
+- `page.saved` is when the copy's file was last saved, in local time: compare it with the file (`stat`); a difference means the work was made on another version.
+- `set` with `copy`: a part the person duplicated, a **wish** that is not in the source. `copyOf` names the original; place, size and words are what to build.
+- `group` on a repeated part: `number` is the one that was changed, from 1 in page order; `scope` is `one`, `some` (see `which`) or `all`; `say` is the person's own words. Give each covered part the same change and the same `distance`, not the same place. `say` outranks `scope`.
+- Several parts moved together have one entry each.
 - `text`, `note` and `keep` hold for every view; the rest for its view only.
 - Comment blocks are no part of the design. Arrows and lines also have `start` and `end`. `touches` and `near` name parts.
 
