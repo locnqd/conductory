@@ -63,7 +63,7 @@ const WORDS = {
   undone: 'Undone', redone: 'Redone', wasReset: 'Everything is back to the original. Undo takes it back.',
   many: '{n} parts chosen', align: 'Line up', left: 'Left', centre: 'Centre', right: 'Right', top: 'Top', middle: 'Middle', bottom: 'Bottom', gapx: 'Equal gaps across', gapy: 'Equal gaps down', mixed: 'mixed', duplicate: 'Duplicate', copyOf: 'copy of {name}', drop: 'Remove this copy', askTitle: '"{name}" repeats. Which ones get this change?', one: 'This one only', some: 'These:', all: 'All {n}', which: 'Numbers, such as 1, 3, 5-7, or click them', say: 'Or say it in your own words', ok: 'OK', scopeOne: 'This change: this one only', scopeSome: 'This change: {list}', scopeAll: 'This change: all {n}', change: 'Change', likely: 'These look like repeats. Do the others get it too?', addTablet: 'Add tablet', tablet: 'Tablet', before: 'Before', beforeKey: 'Show the page as before (hold \\)', snap: 'Snap', held: '{parent} holds this part, so this would change nothing you can see. Move that one instead.', alone: 'Nothing overlaps it here, so you see no difference yet.', stuck: 'The page holds this part where it is in depth, so this would change nothing you can see.', pick: 'Select {name}', olderPage: 'This work was made on another version of this page. Check that it still fits.', moved: 'Moved from the original', colour: 'Colour',
   fill: 'Fill colour', kept: 'Kept in this browser. No file saved yet.', editHint: 'Enter: done · Shift+Enter: new line · Esc: cancel', kHeading: 'Heading', kText: 'Text', kLink: 'Link', kButton: 'Button', kImage: 'Image', kTable: 'Table', kRows: 'Rows', kRow: 'Row', kCell: 'Cell', kList: 'List', kItem: 'Item', kForm: 'Form', kLabel: 'Label', kField: 'Field', kMenu: 'Menu', kHeader: 'Header', kFooter: 'Footer', kDrawing: 'Drawing', kVideo: 'Video', kShape: 'Shape', kGroup: 'Group', kBox: 'Box',
-  askWords: 'The words of "{name}": change which ones?', wordsOne: 'Words: this one only', wordsSome: 'Words: {list}', wordsAll: 'Words: all {n}', scopeSay: 'Your own words: "{say}"', untouched: 'This is the untouched page. Press "Before" again, or let go of \\, to come back.', snapped: '{axis} {d}, on the line of {part}', pageMiddle: 'the middle of the page', addShort: 'Add',
+  askWords: 'The words of "{name}": change which ones?', wordsOne: 'Words: this one only', wordsSome: 'Words: {list}', wordsAll: 'Words: all {n}', scopeSay: 'Your own words: "{say}"', untouched: 'This is the untouched page. Press "Before" again, or let go of \\, to come back.', snapped: '{axis} {d}, on the line of {part}', pageMiddle: 'the middle of the page', addShort: 'Add', copyWords: 'Words inside a copy cannot be changed here. Write the new words in its note.', moreBelow: 'More of the page below: scroll',
 };
 
 const SHAPES = ['rect', 'round', 'circle', 'arrow', 'line'];
@@ -109,7 +109,8 @@ button:disabled{opacity:.4;cursor:default}
 .line{border-color:var(--line)}
 svg.icon{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-input[type=number]{width:100%}
+input[type=number]{width:100%;appearance:textfield}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .unit{position:relative;display:block}
 .unit input{padding-right:22px}
 .unit::after{content:'px';position:absolute;right:6px;top:50%;translate:0 -50%;font-size:11px;color:var(--soft);pointer-events:none}
@@ -121,14 +122,18 @@ input[type=file],textarea{width:100%}
 textarea{min-height:64px;resize:vertical}
 main{flex:1;display:flex;min-height:0}
 .stage{flex:1;overflow:auto;padding:16px;min-width:0}
-.view{position:relative;overflow:hidden;margin:0 auto;box-shadow:0 2px 16px #0003;background:#fff}
+.sheet{position:relative;margin:0 auto}
+.view{position:relative;overflow:hidden;box-shadow:0 2px 16px #0003;background:#fff}
+.track{position:absolute;left:100%;top:0;bottom:0;width:10px;margin-left:3px;border-radius:5px;background:var(--line);cursor:pointer;touch-action:none}
+.thumb{position:absolute;left:1px;right:1px;border-radius:4px;background:var(--soft);cursor:grab}
+.below{position:absolute;top:100%;left:0;right:0;text-align:center;font-size:11px;line-height:15px;color:var(--soft);white-space:nowrap}
 .view iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff;color-scheme:normal}
 .more{position:absolute;left:0;right:0;bottom:0;height:20px;pointer-events:none;background:linear-gradient(#0000,#0002)}
 .over{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:default;user-select:none;-webkit-user-select:none}
 .under{position:absolute;left:0;top:0;pointer-events:none;max-width:none}
 .sel,.hov{position:absolute;border:1.5px solid var(--accent);pointer-events:none}
 .hov{border-width:1px;opacity:.6}
-.grip{position:absolute;width:12px;height:12px;border-radius:2px;background:#fff;border:1.5px solid var(--accent);cursor:nwse-resize}
+.grip{position:absolute;width:12px;height:12px;border-radius:2px;background:#fff;border:1.5px solid var(--accent);cursor:nwse-resize;z-index:3}
 .chip{position:absolute;background:#1d1f23;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;white-space:nowrap;pointer-events:none;z-index:3;font-variant-numeric:tabular-nums}
 [class=chip]{white-space:pre;overflow:hidden;text-overflow:ellipsis}
 .guide{position:absolute;background:#e0007a;pointer-events:none}
@@ -450,7 +455,8 @@ const textOf = e => {
 /* ---------- the changes ---------- */
 
 // edits[view][selector] = {dx,dy,w,h,size,color,background,hidden,order}; shared[selector] = {text,note,keep,scope,wordScope}
-// copies = [{id,view,of}]: a duplicate is edited as the part "copy:id"
+// copies = [{id,view,of,inner}]: a duplicate is edited as the part "copy:id"; inner holds how the parts
+// inside its source stood when it was made: [{of,add,inner,text, and fields as in edits}]
 // scope = {mode:'one'|'some'|'all', which:[numbers], say}: whom a change of place or looks to a repeated part covers;
 // wordScope is the same for its words, which are never carried over by the other
 const empty = () => ({ edits: Object.fromEntries(Object.keys(views).map(v => [v, {}])), shared: {}, comments: [], copies: [] });
@@ -551,26 +557,66 @@ function around(v, e, edits) {
   return { dx, dy };
 }
 
-// A duplicate lies on the page without taking room, so nothing else moves
-function addCopy(v, c) {
-  const original = v.el.get(c.of);
-  if (!original) return;
-  const e = original.cloneNode(true), key = `copy:${c.id}`;
+// A clone takes no marks and no copies with it, and lies on the page without taking room, so nothing moves
+function cloneOf(v, original) {
+  const e = original.cloneNode(true);
   // Rows out of their table lose its columns: each cell keeps the width it had
   if (original.matches('tr,thead,tbody,tfoot')) {
     const cells = original.querySelectorAll('td,th');
     e.querySelectorAll('td,th').forEach((cell, i) => { cell.style.setProperty('box-sizing', 'border-box'); cell.style.setProperty('width', `${cells[i].getBoundingClientRect().width}px`, 'important'); });
   }
+  for (const n of e.querySelectorAll('[data-edit-copy]')) n.remove();
   for (const n of [e, ...e.querySelectorAll(MARKS)]) { n.removeAttribute('data-edit'); n.removeAttribute('data-edit-group'); }
-  e.setAttribute('data-edit-copy', key);
   e.originalPart = original;
-  original.parentElement.append(e);
-  v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(original)); v.quote.set(e, v.quote.get(original));
-  v.copies.push(e);
   if (!isSvg(e)) {
     const { w, h: ht } = v.base.get(original);
     for (const [n, val] of [['position', 'absolute'], ['margin', '0'], ['box-sizing', 'border-box'], ['width', `${w}px`], ['height', `${ht}px`]]) e.style.setProperty(n, val, 'important');
   }
+  return e;
+}
+
+// Gives the parts inside a copy their changes, under keys that last for this pass only
+function unfold(v, copy, source, list, prefix, edits, words, keyed) {
+  const from = [...source.querySelectorAll('*')].filter(x => !x.closest('[data-edit-copy]') || source.closest('[data-edit-copy]'));
+  const to = [...copy.querySelectorAll('*')];
+  list.forEach(({ of, add, inner, text, ...edit }, i) => {
+    const src = v.el.get(of);
+    let e = to[from.indexOf(src)];
+    if (!e) return;
+    if (add) { const extra = cloneOf(v, src); e.parentElement.append(extra); e = extra; }
+    const key = `${prefix}/${i}`;
+    v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(src)); keyed.push(e);
+    if (add || Object.keys(edit).length) edits.set(key, edit);
+    if (text !== undefined) words.set(key, text);
+    if (inner) unfold(v, e, src, inner, key, edits, words, keyed);
+  });
+}
+
+// How the parts inside `original` stand now, to be kept by a copy of it
+function innerOf(v, original, now) {
+  const list = [];
+  for (const d of original.querySelectorAll('*')) {
+    const key = v.key.get(d);
+    if (!key) continue;
+    const { dx, dy, ...edit } = now.edits.get(key) || {};
+    if (dx || dy) Object.assign(edit, { dx: dx || 0, dy: dy || 0 });
+    const text = now.words.get(key);
+    if (text !== undefined) edit.text = text;
+    const inner = d.originalPart && state.copies.find(c => `copy:${c.id}` === key)?.inner;
+    if (d.originalPart) list.push({ of: v.key.get(d.originalPart), add: true, ...edit, ...(inner && { inner }) });
+    else if (Object.keys(edit).length) list.push({ of: key, ...edit });
+  }
+  return list;
+}
+
+function addCopy(v, c) {
+  const original = v.el.get(c.of);
+  if (!original) return;
+  const e = cloneOf(v, original), key = `copy:${c.id}`;
+  e.setAttribute('data-edit-copy', key);
+  original.parentElement.append(e);
+  v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(original)); v.quote.set(e, v.quote.get(original));
+  v.copies.push(e);
   v.undo.push(() => { e.remove(); v.key.delete(e); v.el.delete(key); v.base.delete(e); v.quote.delete(e); v.copies = v.copies.filter(x => x !== e); });
 }
 
@@ -580,13 +626,18 @@ function apply(v, st = before ? empty() : state) {
   v.undo = [];
   atTop(v, () => {
     for (const c of st.copies) if (c.view === v.name) addCopy(v, c);
-    const { edits, words } = effective(v, st);
+    const { edits, words } = effective(v, st), keyed = [];
+    for (const c of st.copies) {
+      const e = c.view === v.name && c.inner && v.el.get(`copy:${c.id}`);
+      if (e) unfold(v, e, e.originalPart, c.inner, `copy:${c.id}`, edits, words, keyed);
+    }
     const list = [...new Set([...edits.keys(), ...words.keys(), ...v.copies.map(e => v.key.get(e))])]
       .map(k => [k, v.el.get(k)]).filter(([, e]) => e).sort((a, b) => depth(a[1]) - depth(b[1]));
     // First everything that can move the others, such as new words, then the places
     const set = new Map(list.map(([, e]) => [e, styler(v, e)]));
     for (const [key, e] of list) restyle(v, e, set.get(e), edits.get(key) || {}, words.get(key));
-    for (const [key, e] of list) position(v, e, set.get(e), edits.get(key) || (e.originalPart ? { dx: 0, dy: 0 } : {}), edits);
+    for (const [key, e] of list) position(v, e, set.get(e), { ...(e.originalPart && { dx: 0, dy: 0 }), ...edits.get(key) }, edits);
+    for (const e of keyed) { v.el.delete(v.key.get(e)); v.key.delete(e); v.base.delete(e); }
   });
 }
 
@@ -709,6 +760,13 @@ function stopGesture() {
 
 const rounded = r => ({ x: r1(r.x), y: r1(r.y), w: r1(r.w), h: r1(r.h) });
 
+// The parts inside a copy, as the result tells them
+const told = (v, list) => list.map(({ of, add, inner, dx, dy, w, h: ht, text, ...looks }) => {
+  const e = v.el.get(of);
+  return { name: nameOf(v, e), selector: of, quote: v.quote.get(e), ...(add && { add }), ...((dx || dy) && { distance: { x: dx, y: dy } }),
+    ...(w !== undefined && { w }), ...(ht !== undefined && { h: ht }), ...looks, ...(text !== undefined && { text }), ...(inner && { inside: told(v, inner) }) };
+});
+
 // The differences only, read from what the frames really render
 function result() {
   const st = settled();
@@ -731,6 +789,8 @@ function result() {
       for (const k of ['text', 'note', 'keep']) if (shared[k] !== undefined) set.push(k);
       const from = rounded(v.base.get(e)), to = rounded(measure(v, e));
       const p = { name: nameOf(v, e), selector: key, quote: v.quote.get(e), set, from, to, distance: { x: r1(to.x - from.x), y: r1(to.y - from.y) } };
+      const inner = e.originalPart && st.copies.find(c => `copy:${c.id}` === key)?.inner;
+      if (inner) { set.push('inside'); p.inside = told(v, inner); }
       if (e.originalPart) p.copyOf = { name: nameOf(v, e.originalPart), selector: v.key.get(e.originalPart) };
       for (const k of ['size', 'color', 'background', 'hidden', 'order']) if (edit[k]) p[k] = edit[k];
       for (const k of ['text', 'note', 'keep']) if (shared[k] !== undefined) p[k] = shared[k];
@@ -767,6 +827,30 @@ function result() {
 }
 const boxOf = c => ({ x: Math.min(c.x, c.x + c.w), y: Math.min(c.y, c.y + c.h), w: Math.abs(c.w), h: Math.abs(c.h) });
 
+// The same, read back and checked; `source` is the element the copy was made from
+function untold(v, source, list, lost, where, level = 0) {
+  const bad = () => { throw new Error(t('badJson')); };
+  const str = (s, max) => typeof s === 'string' && s.length <= max;
+  if (!Array.isArray(list) || list.length > 500 || level > 5) bad();
+  const out = [];
+  for (const q of list) {
+    if (!isObj(q) || !str(q.selector, 2000) || !str(q.name, 400) || !str(q.quote, 100)) bad();
+    const item = {};
+    for (const k of ['w', 'h', 'size', 'order']) if (q[k] !== undefined) { if (!num(q[k]) || Math.abs(q[k]) >= 1e6) bad(); item[k] = q[k]; }
+    for (const k of ['color', 'background']) if (q[k] !== undefined) { if (!/^#[0-9a-f]{6}$/i.test(q[k])) bad(); item[k] = q[k]; }
+    if (q.distance !== undefined) { if (!isObj(q.distance) || !num(q.distance.x) || !num(q.distance.y)) bad(); item.dx = q.distance.x; item.dy = q.distance.y; }
+    if (q.hidden !== undefined) item.hidden = q.hidden === true;
+    if (q.text !== undefined) { if (!str(q.text, 5000)) bad(); item.text = q.text; }
+    const fits = x => x && x !== source && source.contains(x) && !x.originalPart && v.quote.get(x) === q.quote;
+    let e = v.el.get(q.selector);
+    if (!fits(e)) { const same = [...source.querySelectorAll('*')].filter(x => v.key.has(x) && fits(x) && (!e || x.localName === e.localName)); e = same.length === 1 ? same[0] : undefined; }
+    if (!e) { lost.push(`${where}, ${t('missing', { name: q.name })}`); continue; }
+    const inner = q.inside === undefined ? [] : untold(v, e, q.inside, lost, where, level + 1);
+    out.push({ of: v.key.get(e), ...(q.add === true && { add: true }), ...item, ...(inner.length && { inner }) });
+  }
+  return out;
+}
+
 // Checks all of a pasted, loaded or stored result first; throws before anything changes.
 // Returns the new state and what no longer fits.
 function fromResult(r) {
@@ -784,7 +868,7 @@ function fromResult(r) {
       if (!isObj(p) || !str(p.selector, 2000) || !str(p.name, 400) || !str(p.quote, 100) || !Array.isArray(p.set) || !box(p.from) || !box(p.to)
         || !isObj(p.distance) || !num(p.distance.x) || !num(p.distance.y) || seen.has(p.selector)) fail('badJson');
       const has = k => p.set.includes(k);
-      if (!p.set.every(k => ['copy', 'position', 'dimensions', 'size', 'color', 'background', 'hidden', 'order', 'text', 'note', 'keep'].includes(k))) fail('badJson');
+      if (!p.set.every(k => ['copy', 'position', 'dimensions', 'size', 'color', 'background', 'hidden', 'order', 'text', 'note', 'keep', 'inside'].includes(k))) fail('badJson');
       if ((has('size') && !(num(p.size) && p.size > 0 && p.size <= 1000)) || (has('order') && !(Number.isInteger(p.order) && Math.abs(p.order) < 1e6))
         || (has('color') && !/^#[0-9a-f]{6}$/i.test(p.color)) || (has('background') && !/^#[0-9a-f]{6}$/i.test(p.background))
         || (has('hidden') && p.hidden !== true) || (has('keep') && p.keep !== true) || (has('text') && !str(p.text, 5000)) || (has('note') && !str(p.note, 5000))) fail('badJson');
@@ -804,7 +888,10 @@ function fromResult(r) {
       if (e && p.quote && v.quote.get(e) !== p.quote) e = undefined;
       if (!e && p.quote) { const same = [...v.key.keys()].filter(x => !x.originalPart && v.quote.get(x) === p.quote && x.localName === source.match(/([a-z][\w-]*)(?::nth-of-type\(\d+\))?$/i)?.[1]); if (same.length === 1) e = same[0]; }
       if (!e || e === v.doc.body || (e.originalPart && id === null)) { lost.push(`${viewName(name)}, ${t(v.el.has(source) ? 'changedText' : 'missing', { name: p.name })}`); continue; }
-      if (id !== null) st.copies.push({ id, view: name, of: v.key.get(e) });
+      if (id !== null) {
+        const inner = has('inside') ? untold(v, e, p.inside, lost, viewName(name)) : [];
+        st.copies.push({ id, view: name, of: v.key.get(e), ...(inner.length && { inner }) });
+      }
       found.push([e, p, has, id]);
     }
     found.sort((a, b) => depth(a[0]) - depth(b[0]));
@@ -1059,6 +1146,7 @@ function draw() {
   const v = cur();
   if (!v?.doc || !state) return;
   const o = origin(v), e = part(), c = comment();
+  scrollBar();
   const at = (x, y) => ({ x: (x + o.left) * z, y: (y + o.top) * z });
   $.sel.hidden = !e || before;
   let grip = null;
@@ -1106,7 +1194,7 @@ function draw() {
   $.marks.replaceChildren(...(before ? [] : notes()).map((key, i) => {
     const r = v.el.get(key).getBoundingClientRect();
     const m = h('button', { type: 'button', className: 'mark', textContent: i + 1, title: noteOf(state.shared[key]), tabIndex: -1 });
-    Object.assign(m.style, inside(r.right * z - 10, r.top * z - 10, 24, 20));
+    Object.assign(m.style, inside(r.right * z - 10, r.top * z - 16, 24, 20));
     m.onclick = () => choose(key);
     return m;
   }));
@@ -1149,10 +1237,31 @@ function layout() {
   const fit = Math.min(1, ($.stage.clientWidth - 33) / v.width, ($.stage.clientHeight - 33) / v.height);
   z = zoomChoice === 'fit' ? Math.max(0.05, fit) : Number(zoomChoice);
   Object.assign($.view.style, { width: `${v.width * z}px`, height: `${v.height * z}px` });
+  $.sheet.style.width = $.view.style.width;
   for (const other of Object.values(views)) {
     other.frame.style.transform = `scale(${z})`;
     other.frame.style.visibility = other === v ? 'visible' : 'hidden';
   }
+}
+
+// The window keeps the height the page was laid out for, so a bar that is always seen says there is more
+function scrollBar() {
+  const v = cur(), se = v.doc.scrollingElement, more = !v.picture && se.scrollHeight > se.clientHeight + 1;
+  $.track.hidden = !more;
+  $.below.hidden = !more || se.scrollTop >= se.scrollHeight - se.clientHeight - 1;
+  if (!more) return;
+  const all = $.track.clientHeight, size = Math.max(24, all * se.clientHeight / se.scrollHeight);
+  Object.assign($.thumb.style, { height: `${size}px`, top: `${(all - size) * se.scrollTop / (se.scrollHeight - se.clientHeight)}px` });
+}
+// A press beside the thumb goes a windowful; the thumb is dragged
+function barDown(event) {
+  event.preventDefault();
+  const se = cur().doc.scrollingElement, box = $.thumb.getBoundingClientRect();
+  if (event.target !== $.thumb) return void se.scrollBy(0, (event.clientY < box.top ? -0.9 : 0.9) * se.clientHeight);
+  const start = event.clientY, was = se.scrollTop, per = (se.scrollHeight - se.clientHeight) / Math.max(1, $.track.clientHeight - box.height);
+  $.thumb.setPointerCapture(event.pointerId);
+  $.thumb.onpointermove = e => se.scrollTop = was + (e.clientY - start) * per;
+  $.thumb.onlostpointercapture = () => $.thumb.onpointermove = null;
 }
 
 /* ---------- the panel ---------- */
@@ -1490,6 +1599,16 @@ function setDistance(axis, value) {
 
 /* ---------- duplicates ---------- */
 
+// Beside the part where the page has room, else under it and under the copies already there
+function freePlace(v, original, r) {
+  const others = candidates(v).filter(x => x.isConnected && !x.contains(original) && !original.contains(x)).map(x => ({ copy: !!x.originalPart, ...measure(v, x) }));
+  const hit = (x, y) => others.filter(o => o.x < x + r.w - 0.5 && o.x + o.w > x + 0.5 && o.y < y + r.h - 0.5 && o.y + o.h > y + 0.5);
+  const x = r.x + r.w + 16;
+  if (x + r.w <= v.width && !hit(x, r.y).length) return { x, y: r.y };
+  let y = r.y + r.h + 16;
+  for (let taken; (taken = hit(r.x, y).filter(o => o.copy)).length;) y = Math.max(...taken.map(o => o.y + o.h)) + 16;
+  return { x: r.x, y };
+}
 function duplicate() {
   const v = cur(), e = part();
   if (!e) return;
@@ -1498,12 +1617,17 @@ function duplicate() {
   const id = 1 + Math.max(0, ...state.copies.map(c => c.id)), key = `copy:${id}`;
   const a = around(v, original, now.edits), g = geometry(e), edit = { ...now.edits.get(sel) };
   delete edit.hidden; delete edit.order;
-  state.copies.push({ id, view, of: v.key.get(original) });
-  state.edits[view][key] = { ...edit, dx: r1(g.to.x - g.from.x + 16 - a.dx), dy: r1(g.to.y - g.from.y + 16 - a.dy) };
+  // As large as it stands now, also when new words made it grow
+  for (const k of ['w', 'h']) if (Math.abs(g.to[k] - g.from[k]) > 0.5) edit[k] = g.to[k];
+  const at = freePlace(v, original, g.to);
+  const inner = e.originalPart ? state.copies.find(c => `copy:${c.id}` === sel)?.inner : innerOf(v, original, now);
+  state.copies.push({ id, view, of: v.key.get(original), ...(inner?.length && { inner }) });
+  state.edits[view][key] = { ...edit, dx: r1(at.x - g.from.x - a.dx), dy: r1(at.y - g.from.y - a.dy) };
   const text = now.words.get(sel);
   if (text !== undefined) state.shared[key] = { text };
   apply(v);
   sel = key; block = null; asking = null;
+  v.el.get(key).scrollIntoView({ block: 'nearest', inline: 'nearest' });
   done(t('chosen', { name: nameOf(v, v.el.get(key)) }));
 }
 function dropCopy(key) {
@@ -1819,7 +1943,7 @@ function setText(key, value) {
   const v = cur(), e = v.el.get(key);
   // The words it had at first are no change, also for a copy, which had those of its original
   setShared(key, 'text', value === v.originalText(e.originalPart || e) ? undefined : value.slice(0, 5000));
-  applyAll(); changed(); draw();
+  applyAll(); changed(); draw(); askBox();
 }
 
 /* ---------- keys ---------- */
@@ -1928,7 +2052,7 @@ function build() {
   const list = (name, key) => make(`${name}Box`, 'section', { hidden: true }, h('h2', { textContent: t(key) }), make(name, 'ul'));
 
   const bar = make('header', 'header', { role: 'toolbar', ariaLabel: t('toolbar') },
-    h('h1', { textContent: settings.title || settings.id }),
+    h('h1', { textContent: settings.title || settings.id, title: settings.title || settings.id }),
     h('div', { className: 'bar' }, make('views', 'div', { className: 'bar seg', role: 'group', ariaLabel: t('screen') }),
       ...(picture || views.tablet ? [] : [button('tabletButton', 'tablet', () => addTablet().then(() => show('tablet')), { glyph: 'add', title: t('addTablet'), ariaLabel: t('addTablet') })])),
     h('div', { className: 'bar' },
@@ -2037,12 +2161,14 @@ function build() {
   const right = make('values', 'aside', { className: 'right', ariaLabel: t('values') }, ask,
     h('div', { className: 'scroll' }, beforeNote, make('empty', 'section', {}, h('p', { className: 'small', textContent: t('none') })), partFields, commentFields, manyFields), hand);
 
-  app.replaceChildren(bar, h('p', { className: 'guideline', textContent: t('hint'), title: t('hint') }), clashBox, callBox, h('main', {}, left, make('stage', 'div', { className: 'stage' }, make('view', 'div', { className: 'view' })), right),
+  app.replaceChildren(bar, h('p', { className: 'guideline', textContent: t('hint'), title: t('hint') }), clashBox, callBox, h('main', {}, left, make('stage', 'div', { className: 'stage' }, make('sheet', 'div', { className: 'sheet' }, make('view', 'div', { className: 'view' }),
+    make('track', 'div', { className: 'track', ariaHidden: 'true' }, make('thumb', 'div', { className: 'thumb' })), make('below', 'div', { className: 'below', textContent: t('moreBelow') }))), right),
     make('live', 'div', { className: 'live', ariaLive: 'polite' }));
 }
 
 function wire() {
   const over = $.over;
+  $.track.addEventListener('pointerdown', barDown);
   over.addEventListener('pointerdown', down);
   over.addEventListener('pointermove', move);
   over.addEventListener('pointerup', up);
@@ -2053,6 +2179,13 @@ function wire() {
     if (drawing || event.target === $.edit) return;
     const p = inFrame(event);
     if (commentAt(p)) return $.commentText.focus();
+    // Inside a copy only a copy that is itself plain text takes new words; else the note is the place
+    const copy = cur().doc.elementFromPoint(p.x, p.y)?.closest('[data-edit-copy]');
+    if (copy) {
+      if (writable(cur(), copy)) return writeInPlace(copy);
+      choose(cur().key.get(copy)); report(t('copyWords'));
+      return $.note.focus();
+    }
     let e = partAt(p, true);
     while (e && !writable(cur(), e)) e = e.parentElement;
     // Words with formatting inside belong to the element around the formatting

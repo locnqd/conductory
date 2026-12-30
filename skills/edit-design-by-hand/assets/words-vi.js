@@ -166,5 +166,7 @@ window.editLayerWords = {
  "untouched": "Đây là trang lúc chưa sửa. Bấm \"Lúc đầu\" lần nữa, hoặc thả phím \\, để quay lại.",
  "snapped": "{axis} {d}, theo đường của {part}",
  "pageMiddle": "giữa trang",
- "addShort": "Thêm"
+ "addShort": "Thêm",
+ "copyWords": "Chữ bên trong bản sao chưa sửa được ở đây. Hãy ghi chữ mới vào ghi chú của bản sao.",
+ "moreBelow": "Trang còn tiếp ở dưới: cuộn để xem"
 };
