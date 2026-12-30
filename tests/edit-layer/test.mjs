@@ -1017,7 +1017,10 @@ test('R7-4 the question stays open while it is answered, whatever the values com
 // A real drag of the mouse from a point of a part, `by` page pixels, through the points on the way
 async function mouse(tab, selector, ...way) {
   const at = await tab.ev(`(() => { const f = [...document.querySelector('edit-layer-ui').shadowRoot.querySelectorAll('iframe')].find(f => f.style.visibility === 'visible'),
-    F = f.getBoundingClientRect(), z = F.width / f.offsetWidth, r = f.contentDocument.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+    F = f.getBoundingClientRect(), z = F.width / f.offsetWidth, e = f.contentDocument.querySelector(${JSON.stringify(selector)});
+    // Words are taken hold of where they are: beside bare words is ground
+    const words = f.contentDocument.createRange(); words.selectNodeContents(e);
+    const r = (!e.children.length && words.getClientRects()[0]) || e.getBoundingClientRect();
     return { x: F.x + (r.x + r.width / 2) * z, y: F.y + (r.y + r.height / 2) * z, z }; })()`);
   const send = (type, [x, y], more) => tab.send('Input.dispatchMouseEvent', { type, x: at.x + x * at.z, y: at.y + y * at.z, button: 'left', modifiers: 1, ...more });
   await send('mousePressed', [0, 0], { clickCount: 1, buttons: 1 });
@@ -1277,6 +1280,128 @@ test('I-1 nothing scrolls a box of the page, and a part that its box cuts off sa
   await tab.ui('(R.activeElement.blur(), 1)'); await tab.choose('head'); await tab.choose('btn'); await sleep(200);
   ok(await inner() === '0,0', 'after choosing it in the list', await inner());
   ok(await tab.ui(`/cuts it off/.test(q('.cut')?.textContent)`), 'and it says that the box cuts it off');
+});
+
+// The frame as it stands, scrolled or not
+const inView = (tab, body) => tab.frame(`(() => { ${body} })()`);
+const spotOf = (tab, selector, x = 0.5, y = 0.5) => tab.frame(`(() => { const F = f.getBoundingClientRect(), z = F.width / f.offsetWidth, r = d.querySelector('${selector}').getBoundingClientRect(); return { x: F.x + (r.x + r.width * ${x}) * z, y: F.y + (r.y + r.height * ${y}) * z, z }; })()`);
+// Presses there and draws by (dx, dy) CSS pixels of the page; `each` looks after every step
+async function pull(tab, at, dx, dy, modifiers = 1, each) {
+  const send = (type, k) => tab.send('Input.dispatchMouseEvent', { type, x: at.x + dx * k * at.z, y: at.y + dy * k * at.z, button: 'left', modifiers, clickCount: 1, buttons: 1 });
+  await send('mousePressed', 0);
+  for (const k of [0.3, 0.6, 1]) { await send('mouseMoved', k); await sleep(60); await each?.(k); }
+  await send('mouseReleased', 1);
+  await sleep(150);
+}
+
+test('J-1 after words above grew, a drag on the scrolled page leaves the scroll, and the part follows the pointer', async b => {
+  const tab = await b.first();
+  await tab.open(page('anchor', `<h1 data-edit="title">Short</h1><div style="height:600px"></div>${[1, 2, 3].map(i => `<h3 data-edit="h${i}">Name ${i}</h3><p>words</p>`).join('')}<div style="height:1500px"></div>`,
+    { css: 'body{padding:20px}h1{width:200px;font-size:40px;line-height:44px}h3{width:200px;margin:0;height:30px;background:#ddd}' }));
+  await tab.choose('title'); await tab.field('Words', 'A title that now runs over five lines of this narrow column');
+  await tab.choose('h2');
+  await inView(tab, 'w.scrollTo(0, 500)');
+  const where = () => inView(tab, `return [w.scrollY, d.querySelector('[data-edit=h2]').getBoundingClientRect().y + w.scrollY]`);
+  const [scroll, y] = await where();
+  await pull(tab, await spotOf(tab, '[data-edit=h2]'), 0, 30, 1, async k => {
+    const [s1, y1] = await where();
+    ok(s1 === scroll, 'the scroll stays', [s1, scroll]);
+    ok(Math.abs(y1 - y - 30 * k) <= 1.5, 'the part follows', [y1 - y, 30 * k]);
+  });
+});
+
+test('J-2 a duplicate changes nothing of the page: not its last child, its numbers or its radios', async b => {
+  const tab = await b.first();
+  await tab.open(page('tied', `<ol data-edit="list"><li data-edit="one">Step one</li><li>Step two</li></ol><table data-edit="table"><tr data-edit="r1"><td>a</td></tr><tr><td>b</td></tr></table>
+<div data-edit="c1"><label><input type="radio" name="n" checked> yes</label></div><div data-edit="c2"><label><input type="radio" name="n"> no</label></div><p data-edit="end">End</p>`,
+    { css: 'body{padding:30px}table{border-collapse:collapse}tr:last-child td{border-bottom:5px solid}li:last-child{color:#f00}body>:last-child{margin-bottom:9px}[data-edit^=c]{width:200px}' }));
+  const state = () => inFrame(tab, `return [...d.body.querySelectorAll('*')].filter(e => !e.closest('[data-edit-copy]')).map(e => { const r = e.getBoundingClientRect(), css = w.getComputedStyle(e);
+    return [e.localName, r.x, r.y, r.width, r.height, css.color, css.borderBottomWidth, css.marginBottom, e.checked || ''].join(); })`);
+  const was = await state();
+  const identical = (a, b, what) => ok(JSON.stringify(a) === JSON.stringify(b), what, a.filter((x, i) => x !== b[i]));
+  for (const name of ['one', 'r1', 'c1', 'table', 'end']) {
+    await tab.choose(name); await tab.press('Duplicate');
+    ok(await copiesIn(tab) === 1, `${name} is duplicated`);
+    identical(await state(), was, `making the duplicate of ${name}`);
+    if (name === 'one') same(await inFrame(tab, `return [d.querySelector('[data-edit-copy]').value, 0]`), [1, 0], 'it has the number of its source');
+    if (name === 'c1') ok(await inFrame(tab, `const i = d.querySelector('[data-edit-copy] input'); return i.checked && !i.name`), 'checked as its source, and in no group');
+    await tab.field('Sideways', 200);
+    identical(await state(), was, `moving the duplicate of ${name}`);
+    await tab.press('Remove this copy');
+    identical(await state(), was, `removing the duplicate of ${name}`);
+  }
+});
+
+test('J-3 from ground Shift frames; the blank in a chosen box moves it; beside bare words stays ground, also behind a clear border', async b => {
+  const tab = await b.first();
+  await tab.open(page('ground', '<div data-edit="card"><h3 data-edit="name">Name</h3><p data-edit="price">Price</p></div><h2 data-edit="h2">Title</h2><p class="clear" data-edit="clear">Words</p>',
+    { css: 'body{padding:30px}[data-edit=card]{width:300px;padding:20px;background:#ddd}h3,h2{margin:0;width:100%}.clear{border:2px solid transparent;width:400px}' }));
+  const at = async name => (await tab.boxes([`[data-edit=${name}]`]))[0];
+  const still = async (name, was, what) => same((await at(name)).map(Math.round), was.map(Math.round), what);
+  const card = await at('card'), title = await at('h2'), clear = await at('clear');
+  await pull(tab, await spotOf(tab, '[data-edit=card]', 0.95, 0.05), -40, 30, 8);
+  await still('card', card, 'Shift and a drag from the ground of a box');
+  await tab.choose('h2');
+  await pull(tab, await spotOf(tab, '[data-edit=h2]', 0.9), 20, 20);
+  await still('h2', title, 'beside the words of chosen bare words');
+  await pull(tab, await spotOf(tab, '[data-edit=clear]', 0.9), 20, 20);
+  await still('clear', clear, 'beside words behind a clear border');
+  await tab.choose('card');
+  await pull(tab, await spotOf(tab, '[data-edit=name]', 0.9), 30, 40);
+  const now = await at('card');
+  ok(Math.abs(now[0] - card[0] - 30) <= 1 && Math.abs(now[1] - card[1] - 40) <= 1, 'the chosen card moved by the blank beside its title', now);
+});
+
+test('J-4 Enter applies a number, and no field shows the number of another part', async b => {
+  const tab = await b.first();
+  await tab.open(page('enter', '<p data-edit="a">A</p><p data-edit="b">B</p>', { css: 'body{padding:30px}p{height:30px;width:100px}' }));
+  const at = async name => (await tab.boxes([`[data-edit=${name}]`]))[0];
+  await tab.choose('a');
+  const y = (await at('a'))[1];
+  const focus = () => tab.ui(`(() => { const i = [...R.querySelectorAll('.line3, label')].find(l => l.firstChild?.textContent === 'Up/down' && l.offsetParent).querySelector('input'); i.scrollIntoView({ block: 'center' }); i.focus(); i.select(); return 1; })()`);
+  await focus(); await tab.type('40'); await tab.key('Enter'); await sleep(100);
+  ok((await at('a'))[1] - y === 40, 'Enter applies');
+  await focus(); await tab.type('55');
+  const item = await tab.ui(`(() => { const r = [...R.querySelectorAll('aside.left li button')].find(x => x.textContent === 'b').getBoundingClientRect(); return [r.x + 20, r.y + r.height / 2]; })()`);
+  for (const type of ['mousePressed', 'mouseReleased']) await tab.send('Input.dispatchMouseEvent', { type, x: item[0], y: item[1], button: 'left', clickCount: 1 });
+  await sleep(150);
+  same((await shownMove(tab)).split(','), ['0', '0'], 'the fields of the part chosen now');
+});
+
+test('J-5 another view lets go only of what it does not show', async b => {
+  const tab = await b.first();
+  await tab.open(page('views', '<h1 data-edit="title">Title</h1><nav data-edit="menu">Menu</nav>', { css: '@media(max-width:600px){nav{display:none}}' }));
+  await tab.choose('title');
+  await tab.ui(`([...R.querySelectorAll('aside.left li button')].find(x => x.textContent === 'menu').dispatchEvent(new MouseEvent('click', { shiftKey: true, bubbles: true })), 1)`);
+  await tab.view('phone');
+  const kept = await tab.ui(`[...R.querySelectorAll('aside.left li button[aria-current=true]')].map(x => x.textContent).join()`);
+  ok(kept === 'title', 'the title stays chosen', kept);
+});
+
+test('J-6 a duplicate takes along what turns, scales and fades the source, also in a drawing', async b => {
+  const tab = await b.first();
+  await tab.open(page('turns', `<div style="transform:scale(0.75);transform-origin:0 0;opacity:0.5"><div data-edit="box">words</div></div>
+<svg width="400" height="300" viewBox="0 0 200 150"><g transform="translate(5 5) scale(1.2)"><rect data-edit="lone" x="10" y="10" width="30" height="20"/></g><g data-edit="grp"><rect data-edit="ga" x="20" y="60" width="30" height="30"/><circle data-edit="gb" cx="90" cy="100" r="15"/></g></svg>`,
+    { css: 'body{padding:30px}[data-edit=box]{width:160px;background:#ddd}svg{display:block}' }));
+  await tab.choose('ga'); await tab.field('Sideways', 10);
+  for (const name of ['box', 'lone', 'grp']) {
+    await tab.choose(name); await tab.press('Duplicate');
+    ok(await copiesIn(tab) === 1, `${name} is duplicated`, await tab.ui(`q('.hand').textContent`));
+    const sizes = await inFrame(tab, `return [d.querySelector('[data-edit=${name}]'), d.querySelector('[data-edit-copy]')].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })`);
+    same(sizes[1], sizes[0], `${name}: as large as its source`);
+    if (name === 'box') ok(await inFrame(tab, `return d.querySelector('[data-edit-copy]').style.filter`) === 'opacity(0.5)', 'as faint');
+    await tab.press('Remove this copy');
+  }
+});
+
+test('J-7 the label of a note that scrolled under a pinned header is not drawn over it', async b => {
+  const tab = await b.first();
+  await tab.open(page('pinned', '<header data-edit="head">Head</header><p data-edit="low">Words</p><div style="height:2000px"></div>', { css: 'header{position:sticky;top:0;height:60px;background:#333;color:#fff}p{margin:40px}' }));
+  await tab.choose('low'); await tab.field('Note: what should change here', 'x');
+  const marks = () => tab.ui(`R.querySelectorAll('.mark').length`);
+  ok(await marks() === 1, 'the badge is there');
+  await inView(tab, 'w.scrollTo(0, 500)'); await sleep(150);
+  ok(await marks() === 0, 'under the header', await marks());
 });
 
 test('I-2 a duplicate of a moved duplicate takes all that is in it along', async b => {

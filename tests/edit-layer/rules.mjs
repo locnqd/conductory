@@ -7,6 +7,8 @@
 // A duplicate looks as its source does, or there is none; none only where something in it is placed against
 // what is outside it, or the source is words over several lines of a text. No box inside the page is scrolled. A part that
 // nobody moved says 0 for its own move. A view does not keep a part chosen that it does not show.
+// Making, moving or removing a duplicate changes no box, look or state of any element of the page itself.
+// Acts begin on a scrolled page now and then; a drag leaves the scroll alone and the part follows the pointer.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -70,10 +72,13 @@ export function makePage(d, kind) {
     ruled: () => el('ul', [0, 1].map(() => el('li', el(d.pick(['a', 'span', 'strong']), words(), { attrs: 'href="#"' }))).join(''), { attrs: 'class="ruled"' })
       + el('div', el('h3', words()) + el('p', words()), { style: `width:260px;${colour()}`, attrs: 'class="stack"' }),
   };
+  // Parts tied to one another: a numbered list, a group of radios, the last of its box
+  kinds.tied = () => el('div', el('ol', [0, 1, 2].map(() => el('li', words())).join(''), { mark: d.chance(0.5) })
+    + el('div', el('label', '<input type="radio" name="size" checked> ' + words(), { attrs: 'for="x"' }) + el('label', '<input type="radio" name="size"> ' + words())), { attrs: 'class="tied"' });
   const list = kind ? [kind, d.pick(Object.keys(kinds))] : Array.from({ length: d.int(2, 3) }, () => d.pick(Object.keys(kinds)));
   const body = list.map(name => kinds[name]()).join('\n');
   return { kinds: list, html: `<!doctype html><html><head><meta charset="utf-8"><script src="edit-layer.js"></script>
-<style>body{margin:0;padding:50px 60px;font:14px/20px sans-serif}p{margin:0}.ruled li{line-height:24px}.ruled li+li>*{color:#900;margin-left:8px}.stack>:first-child{margin:18px 0 6px;color:#060}.stack>:last-child{letter-spacing:1px}[data-edit=n2]{text-transform:uppercase}@media (max-width:500px){.away{display:none}}</style></head><body>${body}
+<style>body{margin:0;padding:50px 60px;font:14px/20px sans-serif}p{margin:0}.ruled li{line-height:24px}.ruled li+li>*{color:#900;margin-left:8px}.stack>:first-child{margin:18px 0 6px;color:#060}.stack>:last-child{letter-spacing:1px}.tied>:last-child,.tied li:last-child{color:#060;border-bottom:3px solid}body>:last-child{outline:1px solid #f0f}[data-edit=n2]{text-transform:uppercase}@media (max-width:500px){.away{display:none}}</style></head><body>${body}<div style="height:900px"></div>
 <script type="application/json" id="edit-layer">{"views":{"desktop":[${WIDTH},${HEIGHT}],"phone":[400,700]}}</script></body></html>` };
 }
 
@@ -87,6 +92,31 @@ const measure = tab => tab.ev(`${IN} w.scrollTo(0, 0);
       up: (() => { const list = []; for (let p = e.parentElement; p; p = p.parentElement) if (p.dataset.k) list.push(p.dataset.k); return list; })(),
       words: !e.children.length && !!e.textContent.trim(), away: !!e.closest('.away') })),
     copies: [...d.querySelectorAll('[data-edit-copy]')].map(box) }; })()`);
+// Every element of the page itself: its box from the top of the page, what it looks like, its state
+const itself = tab => tab.ev(`${IN} w.scrollTo(0, 0); return [...d.body.querySelectorAll('*')].filter(e => !e.closest('[data-edit-copy]') && !/^(script|style)$/i.test(e.tagName)).map(e => {
+    const r = e.getBoundingClientRect(), css = w.getComputedStyle(e);
+    return [e.dataset.edit || e.localName, Math.round(r.x + w.scrollX), Math.round(r.y + w.scrollY), Math.round(r.width), Math.round(r.height), css.color, css.backgroundColor, css.fontWeight, css.borderBottomWidth, css.letterSpacing, css.outlineStyle, css.marginTop, e.checked || ''].join(); }); })()`);
+// Pulls a part down on a page scrolled to it: what is wrong with the scroll or with where the part is
+async function pulled(tab, name, lift) {
+  await tab.ev(`${IN} const e = d.querySelector('[data-edit="${name}"]'); w.scrollTo(0, Math.max(0, e.getBoundingClientRect().y + w.scrollY - ${lift})); })()`);
+  const from = await spot(tab, name, true);
+  if (!from) return null;
+  const at = () => tab.ev(`${IN} const r = d.querySelector('[data-edit="${name}"]').getBoundingClientRect(); return [w.scrollY, r.y + w.scrollY, f.getBoundingClientRect().bottom]; })()`);
+  const [scroll, y, bottom] = await at();
+  if (from.y + 30 * from.z > Math.min(bottom, await tab.ev('innerHeight')) - 40) return null;
+  const ev = (type, dy) => tab.send('Input.dispatchMouseEvent', { type, x: from.x, y: from.y + dy * from.z, button: 'left', modifiers: 1, clickCount: 1, buttons: 1 });
+  await ev('mousePressed', 0);
+  let wrong = null;
+  for (const dy of [12, 20, 26]) {
+    await ev('mouseMoved', dy); await sleep(40);
+    const [s1, y1] = await at();
+    // A part that the page does not let move stays
+    if (s1 !== scroll) wrong ||= `the scroll went from ${scroll} to ${s1}`;
+    else if (Math.abs(y1 - y - dy) > 1.5 && Math.abs(y1 - y) > 1.5) wrong ||= `the pointer went ${dy}, the part ${Math.round(y1 - y)}`;
+  }
+  await ev('mouseReleased', 26); await sleep(60);
+  return wrong;
+}
 const ui = (tab, x) => tab.ui(x);
 const alerted = tab => ui(tab, `[...R.querySelectorAll('[role=alert], .bad')].filter(x => x.offsetParent).map(x => x.textContent).join(' ')`);
 const edits = tab => tab.ev(`(Object.values(localStorage).map(x => { try { return JSON.parse(x).result.work.state.edits.desktop; } catch (e) { return null; } }).find(Boolean) || {})`);
@@ -114,7 +144,7 @@ async function slide(tab, label, value) {
 }
 
 // A point where a press takes hold of this part and no other
-const spot = (tab, name) => tab.ev(`${IN} w.scrollTo(0, 0); const e = d.querySelector('[data-edit="${name}"]'), r = e.getBoundingClientRect(), F = f.getBoundingClientRect(), z = F.width / f.offsetWidth;
+const spot = (tab, name, scrolled) => tab.ev(`${IN} ${scrolled ? '' : 'w.scrollTo(0, 0);'} const e = d.querySelector('[data-edit="${name}"]'), r = e.getBoundingClientRect(), F = f.getBoundingClientRect(), z = F.width / f.offsetWidth;
   for (const fy of [0.3, 0.5, 0.15, 0.7]) for (const fx of [0.3, 0.5, 0.1, 0.7, 0.02, 0.95]) {
     const x = r.x + r.width * fx, y = r.y + r.height * fy, hit = d.elementsFromPoint(x, y)[0], words = d.createRange();
     words.selectNodeContents(e);
@@ -160,6 +190,17 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
     const holds = p => p.svg && target.up.includes(p.k);
     const outside = (after, set) => now.parts.filter(p => !within(p, set) && !holds(p) && !near(p.box, after.parts[at(p)].box));
     await choose(tab, name);
+    if (d.chance(0.25)) {
+      const kept = JSON.stringify(await edits(tab));
+      log.push(`pull ${name} on the scrolled page`);
+      const wrong = await pulled(tab, name, d.int(150, 400));
+      if (wrong) fail('m', `${name}: ${wrong}`);
+      await answer(tab);
+      for (let i = 0; i < 4 && JSON.stringify(await edits(tab)) !== kept; i++) await undo();
+      const bad = differ(await measure(tab), now, 0.5); if (bad) fail('f', `undo after a pull: ${bad}`);
+      await choose(tab, name);
+    }
+    if (d.chance(0.3)) await tab.ev(`${IN} w.scrollTo(0, ${d.int(20, 500)}); })()`);
     if (roll <= 45) {
       const axis = d.int(0, 1), label = AXIS[axis];
       let by = d.pick([-30, -10, 10, 30, 60]);
@@ -273,8 +314,11 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
       // A copy is refused only for what in it is placed against the window or against a box outside it, and for
       // words that run over more than one line of a text: they have no box
       const outward = await tab.ev(`${IN} const e = d.querySelector('[data-edit="${name}"]');
-        return w.getComputedStyle(e).display === 'inline' && e.getClientRects().length > 1 || [...e.querySelectorAll('*')].some(x => { const p = w.getComputedStyle(x).position; return p === 'fixed' || p === 'absolute' && !e.contains(x.offsetParent); }); })()`);
+        return w.getComputedStyle(e).display === 'inline' && (e.getClientRects().length > 1 || e.children.length > 0) || [...e.querySelectorAll('*')].some(x => { const p = w.getComputedStyle(x).position; return p === 'fixed' || p === 'absolute' && !e.contains(x.offsetParent); }); })()`);
+      const whole = await itself(tab);
+      const unchanged = async what => { const now2 = await itself(tab), i = whole.findIndex((x, j) => x !== now2[j]); if (i >= 0 || now2.length !== whole.length) fail('l', `${what} the duplicate of ${name} changed the page: ${whole[i]} to ${now2[i]}`); };
       await tab.press('Duplicate');
+      await unchanged('making');
       const after = await measure(tab), why = await ui(tab, `R.querySelector('.hand').textContent`);
       const made = await tab.ev(`${IN} return [...d.querySelectorAll('[data-edit-copy]')].some(c => !${had}.includes(c.dataset.editCopy)); })()`);
       if (!made && /Not duplicated/.test(why) && !outward && target.box[2] && target.box[3]) fail('k', `${name} is not duplicated`);
@@ -282,7 +326,10 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
         const unlike = await tab.ev(`${IN} w.scrollTo(0, 0);
           const inside = e => { const o = e.getBoundingClientRect(), range = d.createRange(); range.selectNodeContents(e);
             return [o.width, o.height, ...[...e.querySelectorAll('*')].map(x => x.getBoundingClientRect()).concat([...range.getClientRects()]).flatMap(r => [r.x - o.x, r.y - o.y, r.width, r.height])]; };
-          const a = inside(d.querySelector('[data-edit="${name}"]')), b = inside([...d.querySelectorAll('[data-edit-copy]')].find(c => !${had}.includes(c.dataset.editCopy)));
+          const copy = [...d.querySelectorAll('[data-edit-copy]')].find(c => !${had}.includes(c.dataset.editCopy));
+          // What was duplicated inside the source is made again inside the duplicate
+          [...copy.querySelectorAll('*')].filter(x => x.beside).forEach(x => x.remove());
+          const a = inside(d.querySelector('[data-edit="${name}"]')), b = inside(copy);
           return a.length === b.length && a.every((n, i) => Math.abs(n - b[i]) <= 1.2) ? null : [a.map(Math.round), b.map(Math.round)]; })()`);
         if (unlike) fail('i', `the duplicate of ${name} looks different: ${JSON.stringify(unlike).slice(0, 200)}`);
       }
@@ -290,6 +337,11 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
         tally.copies++;
         const others = now.parts.filter(p => !holds(p) && !near(p.box, after.parts[at(p)].box));
         if (others.length) fail('b', `duplicating ${name} moved: ${others.slice(0, 3).map(p => `${p.name || p.k} ${p.box} to ${after.parts[at(p)].box}`).join('; ')}`);
+      }
+      if (made && d.chance(0.5)) {
+        await type(tab, 'Sideways', d.int(-40, 60)); await answer(tab); await unchanged('moving');
+        await tab.press('Remove this copy'); await unchanged('removing');
+        await undo();
       }
       now = await measure(tab);
     }

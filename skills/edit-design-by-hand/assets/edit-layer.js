@@ -59,7 +59,7 @@ const WORDS = {
   missing: '{name}: the part is no longer there', inexact: '{name}: its place or size cannot be set exactly here', wordsHere: '{name}: its words cannot be changed here',
   looksOther: '{view}, {name}: the result has {theirs}, this page shows {mine}', more: '… and {n} more differences',
   seenOther: '{view}, {name}: not as it was when this was saved ({what})', seenPlace: 'place', seenSize: 'size', seenLooks: 'looks', seenCount: '{view}: the work was saved with {theirs} marked parts, this page has {mine}',
-  sizeHeld: 'The page does not let this part be {asked}; it is {real}.', tooMany: 'There is no room for more here: a result holds no more than 200 comment blocks, 500 copies, and copies 5 deep inside one another.',
+  sizeHeld: 'The page does not let this part be {asked}; it is {real}.', tooMany: 'There is no room for more here: a result holds no more than 200 comment blocks, 500 copies, and copies 6 deep inside one another.',
   oldVersion: 'it was made by an older version of this tool and cannot be loaded', byHand: 'The file was changed by hand: only its "work" is read, not the rest',
   differs: 'This work does not match this page. Nothing has been changed.', differsKept: 'Work kept in this browser does not match this page. Nothing has been loaded or written over.', diffRev: 'Version of the page (rev): {theirs} in the work, {mine} here',
   notLanded: 'Not possible exactly here, so the page’s own place or order holds again for:',
@@ -373,7 +373,7 @@ function openFrame(v, holder) {
 // Boxes that scroll inside the page go back too, or their scroll would count as a move (`boxes`)
 function atTop(v, fn, boxes = true) {
   const se = v.doc.scrollingElement;
-  const was = [se, ...(boxes ? [...v.doc.querySelectorAll('body, body *')].filter(e => e !== se) : [])]
+  const was = [se, ...(boxes ? [...v.doc.querySelectorAll('body, body *, edit-copies *')].filter(e => e !== se) : [])]
     .filter(e => e.scrollLeft || e.scrollTop).map(e => [e, e.scrollLeft, e.scrollTop]);
   for (const [e] of was) e.scrollTo(0, 0);
   try { return fn(); } finally { for (const [e, x, y] of was) e.scrollTo(x, y); }
@@ -498,7 +498,7 @@ function prepare(v, frame) {
   v.frame = frame; v.doc = doc; v.win = frame.contentWindow;
   v.source = new Map();   // of the parts inside copies, what each was made from
   const style = doc.createElement('style');
-  style.textContent = '*,*::before,*::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;scroll-behavior:auto!important;caret-color:transparent}';
+  style.textContent = '*,*::before,*::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;scroll-behavior:auto!important;overflow-anchor:none!important;caret-color:transparent}';
   if (picture) {
     v.picture = doc.querySelector('body svg');
     style.textContent += `html,body{margin:0!important;padding:0!important;overflow:hidden!important}`;
@@ -509,7 +509,7 @@ function prepare(v, frame) {
   for (const e of doc.querySelectorAll('a,area,button,input,select,textarea,summary,iframe,video,audio,[tabindex],[contenteditable]')) e.setAttribute('tabindex', '-1');
 
   // Every element gets its selector and its original box now, before anything is changed
-  v.worn = new WeakMap(); v.key = new Map(); v.el = new Map(); v.base = new Map(); v.undo = []; v.able = new WeakMap();
+  v.key = new Map(); v.el = new Map(); v.base = new Map(); v.undo = []; v.able = new WeakMap();
   const unique = sel => doc.querySelectorAll(sel).length === 1;
   const add = (e, sel) => {
     v.key.set(e, sel); v.el.set(sel, e);
@@ -556,6 +556,8 @@ function lookOf(v, e) {
   return hashOf(LOOKED.map(n => css[n]).join('|')).slice(0, 4);
 }
 // The widest side of the border. Kept as a number: a browser makes it fit its own pixels, at every zoom anew
+// Whether a border can be seen: a clear one is only room
+const bordered = css => ['Top', 'Right', 'Bottom', 'Left'].some(side => parseFloat(css[`border${side}Width`]) && !/^rgba\(.*, 0\)$|^transparent$/.test(css[`border${side}Color`]));
 const borderOf = (v, e) => { const css = v.win.getComputedStyle(e); return r1(Math.max(...['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(css[`border${side}Width`]) || 0))); };
 // The marked parts and those to keep, in page order. No names: the same page gives the same list
 function watched(v, st) {
@@ -954,6 +956,11 @@ const effective = (v, st) => ({
 });
 
 const depth = e => { let n = 0; while ((e = e.parentElement)) n++; return n; };
+function ordinal(item) {
+  const list = item.parentElement, items = [...list.children].filter(c => c.matches('li') && !c.hasAttribute('data-edit-copy')), step = list.reversed ? -1 : 1;
+  let n = list.hasAttribute('start') ? list.start : list.reversed ? items.length : 1;
+  for (const c of items) { if (c.hasAttribute('value')) n = c.value; if (c === item) return n; n += step; }
+}
 // A clone takes no marks and no copies with it, and lies on the page without taking room, so nothing moves
 function cloneOf(v, original) {
   const e = original.cloneNode(true);
@@ -964,8 +971,12 @@ function cloneOf(v, original) {
   }
   for (const n of e.querySelectorAll('[data-edit-copy]')) n.remove();
   for (const n of [e, ...e.querySelectorAll(MARKS)]) { n.removeAttribute('data-edit'); n.removeAttribute('data-edit-group'); }
+  // Nothing in it answers to the page: no name a rule or a script looks for, no place in a group of fields
+  for (const n of [e, ...e.querySelectorAll('*')]) for (const a of ['id', 'name', 'for']) n.removeAttribute(a);
+  // An item of a numbered list keeps its number, which it would count anew where it lies
+  if (original.matches('li') && original.parentElement.matches('ol')) e.value = ordinal(original);
   e.originalPart = original;
-  if (!isSvg(e)) {
+  if (!original.ownerSVGElement) {
     const [w, ht] = ownSize(v, original);
     for (const [n, val] of [['position', 'absolute'], ['margin', '0'], ['box-sizing', 'border-box'], ['width', `${w}px`], ['height', `${ht}px`]]) e.style.setProperty(n, val, 'important');
   }
@@ -974,26 +985,20 @@ function cloneOf(v, original) {
 
 // A part and what is in it, without the copies that a page part holds: the same order as in a clone of it
 const itself = source => [source, ...[...source.querySelectorAll('*')].filter(x => !x.closest('[data-edit-copy]') || source.closest('[data-edit-copy]'))];
-// The computed style of an element of the page, read before the first copy changes who is last or next to whom
-function wear(v, e) {
-  if (!v.worn.has(e)) {
-    const css = v.win.getComputedStyle(e);
-    v.worn.set(e, [...css].map(n => [n, css.getPropertyValue(n)]));
-  }
-  return v.worn.get(e);
-}
+// What a clone holds, without the copies that were made again inside it
+const asMade = copy => [...copy.querySelectorAll('*')].filter(x => { for (let p = x; p !== copy; p = p.parentElement) if (p.beside) return false; return true; });
 // The clone's place and size are its own; two more follow from the size
 const OWN_PLACE = /^(position|top|left|right|bottom|inset|margin|width|height|inline-size|block-size|min-|max-|box-sizing)/, FROM_SIZE = /^(transform|perspective)-origin$/;
 const flows = css => /^(block|list-item)$/.test(css.display) && css.float === 'none' && css.overflowX === 'visible' && css.overflowY === 'visible';
 // Makes a clone on the page look as its source does, where rules tell the two apart: what differs in the
 // computed style is written on it, from the outside in
 function dress(v, copy, source) {
-  const to = [copy, ...copy.querySelectorAll('*')];
+  const to = [copy, ...asMade(copy)];
   itself(source).forEach((x, i) => {
-    const css = to[i] && v.win.getComputedStyle(to[i]);
-    if (css) for (const [n, val] of wear(v, x)) if (!FROM_SIZE.test(n) && !(i === 0 && OWN_PLACE.test(n)) && css.getPropertyValue(n) !== val) to[i].style.setProperty(n, val, 'important');
+    const css = to[i] && v.win.getComputedStyle(to[i]), of = css && v.win.getComputedStyle(x);
+    if (css) for (const n of of) { const val = of.getPropertyValue(n); if (!FROM_SIZE.test(n) && !(i === 0 && OWN_PLACE.test(n)) && css.getPropertyValue(n) !== val) to[i].style.setProperty(n, val, 'important'); }
   });
-  if (isSvg(source)) return;
+  if (source.ownerSVGElement) return;
   const css = v.win.getComputedStyle(source);
   // Words that stood in a line of text have no line of their own around them
   if (css.display === 'inline' && textual(source) && source.getClientRects().length === 1) {
@@ -1013,30 +1018,16 @@ function dress(v, copy, source) {
   }
 }
 
-// A copy lies beside its source in the same box, which may change who is last there: the source and what
-// lies next to it keep their looks
-const USED = /^(width|height|inline-size|block-size)$/;
-const around = source => new Set([...itself(source), ...[...source.parentElement.children].filter(x => !x.hasAttribute('data-edit-copy'))]);
-function stay(v, source) {
-  for (const x of around(source)) {
-    const css = v.win.getComputedStyle(x), off = wear(v, x).filter(([n, val]) => !USED.test(n) && !FROM_SIZE.test(n) && css.getPropertyValue(n) !== val);
-    if (!off.length) continue;
-    const was = x.getAttribute('style');
-    for (const [n, val] of off) x.style.setProperty(n, val, 'important');
-    v.undo.push(() => was === null ? x.removeAttribute('style') : x.setAttribute('style', was));
-  }
-}
-
 // Gives the parts inside a copy their changes, under keys that last for this pass only
 function unfold(v, copy, source, list, prefix, edits, words, keyed) {
   const from = itself(source).slice(1);
-  const to = [...copy.querySelectorAll('*')];
+  const to = asMade(copy);
   list.forEach(({ of, add, inner, text, ...edit }, i) => {
     const src = v.el.get(of);
     let e = to[from.indexOf(src)];
     if (!e) return;
     // A copy inside a copy lies beside the part that stands for its source there
-    if (add) { const extra = cloneOf(v, src); extra.beside = e; e.parentElement.append(extra); dress(v, extra, src); e = extra; }
+    if (add) { const extra = cloneOf(v, src); extra.beside = e; e.parentElement.append(extra); dress(v, extra, src); dress(v, copy, source); e = extra; }
     const key = `${prefix}/${i}`;
     v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(src)); v.inner.set(key, e); v.source.set(e, src); v.item.set(key, list[i]); keyed.push(e);
     if (add || Object.keys(edit).length) edits.set(key, edit);
@@ -1047,8 +1038,9 @@ function unfold(v, copy, source, list, prefix, edits, words, keyed) {
 
 // How the parts inside `original` stand now, to be kept by a copy of it
 function innerOf(v, original, now) {
-  const list = [];
-  for (const d of original.querySelectorAll('*')) {
+  // The copies of parts inside it lie elsewhere and belong to it all the same
+  const list = [], made = v.copies.filter(c => c.originalPart !== original && original.contains(c.originalPart) && !original.contains(c));
+  for (const d of [...original.querySelectorAll('*'), ...made]) {
     const key = v.key.get(d);
     if (!key) continue;
     const edit = { ...now.edits.get(key) };   // also a move by 0, which was set on purpose
@@ -1061,14 +1053,51 @@ function innerOf(v, original, now) {
   return list;
 }
 
+// Where a copy lies so that it is nobody's neighbour: after the body, or at the end of its drawing
+function layerFor(v, original) {
+  let root = original.ownerSVGElement;
+  if (root) { while (root.ownerSVGElement) root = root.ownerSVGElement; return root; }
+  let layer = v.doc.querySelector(':root > edit-copies');
+  if (!layer) {
+    layer = v.doc.createElement('edit-copies');
+    layer.setAttribute('style', 'display:contents!important');
+    v.doc.documentElement.append(layer);
+    v.undo.push(() => layer.remove());
+  }
+  return layer;
+}
+
+// What the boxes around the source do to all that is in them, a copy elsewhere has to be told: how they
+// turn and scale it, and how faint they make it
+function inherit(v, copy, source) {
+  const turns = css => new v.win.DOMMatrix([
+    css.rotate !== 'none' && `rotate(${css.rotate})`, css.scale !== 'none' && `scale(${css.scale.replace(' ', ',')})`,
+    css.transform !== 'none' && css.transform].filter(Boolean).join(' ') || undefined);
+  const root = source.ownerSVGElement && copy.parentElement;
+  let all = new v.win.DOMMatrix(), faint = 1;
+  for (let p = source.parentElement; p && p !== root; p = p.parentElement) {
+    const css = v.win.getComputedStyle(p);
+    if (!root) all = turns(css).scale(parseFloat(css.zoom) || 1).multiply(all);
+    faint *= parseFloat(css.opacity);
+  }
+  // In a drawing the boxes also shift what is in them
+  if (root) all = root.getScreenCTM().inverse().multiply(source.parentElement.getScreenCTM());
+  const css = v.win.getComputedStyle(copy), { a, b, c, d, e, f } = all;
+  // As a filter: its own opacity stays the number that is compared with its source
+  if (faint < 1) copy.style.setProperty('filter', `${css.filter === 'none' ? '' : `${css.filter} `}opacity(${faint})`, 'important');
+  if (Math.abs(a - 1) + Math.abs(b) + Math.abs(c) + Math.abs(d - 1) < 0.001) return;
+  const whole = new v.win.DOMMatrix([a, b, c, d, root ? e : 0, root ? f : 0]).multiply(turns(css));
+  for (const [n, val] of [['rotate', 'none'], ['scale', 'none'], ['transform', whole.toString()]]) copy.style.setProperty(n, val, 'important');
+}
+
 function addCopy(v, c) {
   const original = v.el.get(c.of);
   if (!original) return;
   const e = cloneOf(v, original), key = `copy:${c.id}`;
   e.setAttribute('data-edit-copy', key);
-  original.parentElement.append(e);
-  stay(v, original);
+  layerFor(v, original).append(e);
   dress(v, e, original);
+  inherit(v, e, original);
   v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(original)); v.quote.set(e, v.quote.get(original));
   v.copies.push(e);
   v.undo.push(() => { e.remove(); v.key.delete(e); v.el.delete(key); v.base.delete(e); v.quote.delete(e); v.copies = v.copies.filter(x => x !== e); });
@@ -1076,15 +1105,11 @@ function addCopy(v, c) {
 
 // Puts the frame back to the original, then applies everything in `st`
 function apply(v, st = before ? empty() : state) {
+  // A page that is shorter on the way takes the scroll along: it is put back at the end
+  const se = v.doc.scrollingElement, scroll = [se.scrollLeft, se.scrollTop];
   for (const undo of v.undo.reverse()) undo();
   v.undo = []; v.inner = new Map(); v.item = new Map(); v.source = new Map(); v.unwritten = []; v.unordered = new Map();
   atTop(v, () => {
-    const ahead = (of, inner) => {
-      const e = v.el.get(of);
-      if (e) for (const x of around(e)) wear(v, x);
-      for (const i of inner || []) ahead(i.of, i.inner);
-    };
-    for (const c of st.copies) if (c.view === v.name) ahead(c.of, c.inner);
     for (const c of st.copies) if (c.view === v.name) addCopy(v, c);
     const { edits, words } = effective(v, st), keyed = [];
     for (const c of st.copies) {
@@ -1092,15 +1117,22 @@ function apply(v, st = before ? empty() : state) {
       if (e) unfold(v, e, e.originalPart, c.inner, `copy:${c.id}`, edits, words, keyed);
     }
     for (const [parent, keys] of Object.entries(st.stacks[v.name] || {})) lay(v, v.el.get(parent), keys);
+    // A copy is counted from where its source lies, so it comes after what can move that
+    const rank = e => depth(e.originalPart || e) + (e.originalPart ? 0.5 : 0);
     const list = [...new Set([...edits.keys(), ...words.keys(), ...v.copies.map(e => v.key.get(e))])]
-      .map(k => [k, v.el.get(k)]).filter(([, e]) => e).sort((a, b) => depth(a[1]) - depth(b[1]));
+      .map(k => [k, v.el.get(k)]).filter(([, e]) => e).sort((a, b) => rank(a[1]) - rank(b[1]));
     // First everything that can move the others, such as new words, then the places
     const set = new Map(list.map(([, e]) => [e, styler(v, e)]));
     for (const [key, e] of list) restyle(v, st, e, set.get(e), edits.get(key) || {}, words.get(key));
     v.home = new Map(); v.unlanded = new Map(v.unordered);
     for (const [key, e] of list) position(v, e, set.get(e), edits.get(key) || {});
+    // What is hidden takes the copies made inside it along
+    for (const e of v.copies) if ([...edits].some(([k, edit]) => edit.hidden && v.el.get(k) !== e.originalPart && v.el.get(k)?.contains(e.originalPart))) {
+      for (const x of [e, ...e.querySelectorAll('*')]) styler(v, x)('visibility', 'hidden');
+    }
     for (const e of keyed) { v.el.delete(v.key.get(e)); v.key.delete(e); v.base.delete(e); }
   });
+  se.scrollTo(...scroll);
 }
 
 /* SVG has no z-index: where the order among the parts of a drawing was changed, the order itself is kept */
@@ -1985,7 +2017,7 @@ function partAt(p, deepest) {
   if (deepest) return e;
   if (marked(v)) return e.closest(`${MARKS},[data-edit-copy]`);
   if (e.closest('[data-edit-copy]')) return e.closest('[data-edit-copy]');
-  while (e.parentElement && e.parentElement !== v.doc.body && ((e.localName !== 'a' && e.matches(INLINE)) || e.localName === 'tspan') && textual(e.parentElement)) e = e.parentElement;
+  while (e.parentElement && e.parentElement !== v.doc.body && !e.originalPart && ((e.localName !== 'a' && e.matches(INLINE)) || e.localName === 'tspan') && textual(e.parentElement)) e = e.parentElement;
   return e;
 }
 
@@ -2055,7 +2087,9 @@ function draw() {
     const open = thin(x.shape), inset = x.shape === 'circle' ? 0.15 : 0;
     const room = open ? { x: a.x, y: a.y, w: 180, h: 44 } : { x: tl.x + w * inset, y: tl.y + ht * inset, w: w * (1 - 2 * inset), h: ht * (1 - 2 * inset) };
     const full = `${t('block', { n: i + 1 })}${x.text ? ': ' + x.text : ''}`;
-    const tag = h('div', { className: 'tag' }, h('span', { textContent: room.w < 70 ? String(i + 1) : full }));
+    // A label of what has scrolled under a pinned box is not drawn over it
+    const under = pinnedOver(v, room.x / z + 1, room.y / z + 1, p => room.y / z + v.doc.scrollingElement.scrollTop >= p.getBoundingClientRect().bottom - 1);
+    const tag = h('div', { className: 'tag', hidden: under }, h('span', { textContent: room.w < 70 ? String(i + 1) : full }));
     place(tag, room.x, room.y, room.w, Math.max(20, room.h));
     Object.assign(tag.style, inside(room.x, room.y, room.w, Math.max(20, room.h)));
     const lines = Math.max(1, Math.floor((Math.max(20, room.h) - 8) / 16));
@@ -2068,7 +2102,8 @@ function draw() {
   $.grip.hidden = !grip || before;
   if (grip) place($.grip, grip.x - 8, grip.y - 8, 16, 16);
   $.marks.replaceChildren(...(before ? [] : notes()).map((key, i) => {
-    const r = v.el.get(key).getBoundingClientRect();
+    const part = v.el.get(key), r = part.getBoundingClientRect();
+    if (pinnedOver(v, r.right - 1, r.top + 1, p => !p.contains(part))) return '';
     const m = h('button', { type: 'button', className: 'mark', textContent: i + 1, title: noteOf(key), tabIndex: -1 });
     Object.assign(m.style, inside(r.right * z - 10, r.top * z - 16, 24, 20));
     m.onclick = () => choose(key);
@@ -2211,7 +2246,8 @@ function panel() {
     for (const b of [$.gapx, $.gapy]) b.disabled = many.length < 3;
   }
   askBox();
-  $.parent.disabled = !e || !e.parentElement || e.parentElement === v.doc.body || e.parentElement === v.picture;
+  const under = e && (e.originalPart || e).parentElement;
+  $.parent.disabled = !under || under === v.doc.body || under === v.picture;
   partList();
   if (e) {
     const can = able(v, e);
@@ -2465,7 +2501,7 @@ function order(step) {
 const bare = (v, e) => {
   if (isSvg(e) || !textual(e)) return false;
   const css = v.win.getComputedStyle(e);
-  return css.backgroundImage === 'none' && /^(transparent|rgba\(.*, 0\))$/.test(css.backgroundColor) && css.boxShadow === 'none' && !borderOf(v, e);
+  return css.backgroundImage === 'none' && /^(transparent|rgba\(.*, 0\))$/.test(css.backgroundColor) && css.boxShadow === 'none' && !bordered(css);
 };
 // What of a part one sees: its lines of words where it is bare, else its box
 const seenBoxes = (v, e) => {
@@ -2477,7 +2513,8 @@ const seenBoxes = (v, e) => {
 // At the point `p`, a press on a part that is not chosen means the ground: it holds other parts, or the
 // point is beside its words
 function isGround(v, e, key, p) {
-  if (chosen().includes(key)) return false;
+  // Of a chosen box all is the box; beside bare words, chosen or not, is still ground
+  if (chosen().includes(key) && !bare(v, e)) return false;
   if (bare(v, e) && !seenBoxes(v, e).some(r => p.x >= r.left - 6 && p.x <= r.right + 6 && p.y >= r.top - 6 && p.y <= r.bottom + 6)) return true;
   if (!candidates(v).some(o => o !== e && e.contains(o))) return false;
   return !(textual(e) && (!marked(v) || [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())));
@@ -2556,6 +2593,15 @@ function setDistance(axis, value) {
   done();
 }
 
+// Whether a box pinned to the window lies at this point of it, one that `apart` says hides what is asked for
+function pinnedOver(v, x, y, apart) {
+  if (v.picture) return false;
+  const within = (n, most) => Math.min(Math.max(n, 0), most - 1);
+  for (let p = v.doc.elementFromPoint(within(x, v.width), within(y, v.height)); p && p !== v.doc.body; p = p.parentElement) {
+    if (/^(fixed|sticky)$/.test(v.win.getComputedStyle(p).position)) return apart(p);
+  }
+  return false;
+}
 /* ---------- duplicates ---------- */
 
 // Where a copy hides nothing: beside its source, else on the free ground nearest to it. Without any,
@@ -2612,7 +2658,11 @@ function looksSame(v, source, copy, wasHidden) {
     return { boxes, looks: looks.join(), words: root.textContent };
   };
   return atTop(v, () => {
+    // Copies made inside come and go by themselves: compared is what the clone took from its source
+    const extra = [source, copy].flatMap(root => [...root.querySelectorAll('*')].filter(x => x.beside)).map(x => [x, x.parentElement]);
+    for (const [x] of extra) x.remove();
     const a = seen(source), b = seen(copy);
+    for (const [x, parent] of extra) parent.append(x);
     return a.words === b.words && a.looks === b.looks && a.boxes.length === b.boxes.length && a.boxes.every((box, i) => box.every((n, j) => Math.abs(n - b.boxes[i][j]) <= 1));
   });
 }
@@ -2626,8 +2676,9 @@ function duplicate() {
   const id = 1 + Math.max(0, ...state.copies.map(c => c.id)), key = `copy:${id}`;
   const g = geometry(e), edit = { ...now.edits.get(sel) };
   delete edit.hidden; delete edit.order; delete edit.dx; delete edit.dy;
-  // As large as it stands now, also when new words made it grow
-  for (const k of ['w', 'h']) if (Math.abs(g.to[k] - g.from[k]) > 0.5) edit[k] = g.to[k];
+  // As large as it stands now, also when new words made it grow. A box of a drawing grows when what is
+  // in it moves apart, which is no size given to it
+  if (!original.ownerSVGElement) for (const k of ['w', 'h']) if (Math.abs(g.to[k] - g.from[k]) > 0.5) edit[k] = g.to[k];
   const at = freePlace(v, original, g.to);
   const inner = e.originalPart ? state.copies.find(c => `copy:${c.id}` === sel)?.inner : innerOf(v, original, now);
   if (state.copies.length >= MOST.copies || (inner && !fitsIn(inner))) return report(t('tooMany'), [], true);
@@ -2788,9 +2839,14 @@ function down(event) {
     }
     if (c) { chooseBlock(c.id); const now = comment(); Object.assign(g, { type: 'blockMove', from: { ...now }, was: JSON.stringify(state) }); }
     else if (e) {
-      // Shift on a part: a click adds or takes it, a drag moves along one axis
-      if (event.shiftKey) Object.assign(g, { type: 'shift', key });
-      else if (isGround(v, e, key, p)) { commit(); Object.assign(g, { type: 'frame', add: [], click: key }); }
+      const ground = isGround(v, e, key, p), add = event.shiftKey ? chosen() : [];
+      // The blank inside a chosen box, also beside the words of what it holds, is that box
+      const held = ground && chosen().find(k => k !== key && v.el.get(k)?.contains(e) && !bare(v, v.el.get(k)));
+      // Shift on a part: a click adds or takes it, a drag moves along one axis. From ground it frames
+      if (held && !event.shiftKey) startMove(g, held);
+      else if (held) Object.assign(g, { type: 'shift', key: held });
+      else if (ground) { commit(); Object.assign(g, { type: 'frame', add, click: key, toggles: event.shiftKey }); }
+      else if (event.shiftKey) Object.assign(g, { type: 'shift', key });
       else startMove(g, key);
     } else {
       // Empty ground: a frame that chooses what it touches; a plain click there chooses nothing
@@ -2920,7 +2976,7 @@ function up(event) {
   } else if (g.type === 'frame') {
     const v = cur(), b = g.box;
     if (!g.moved) {
-      if (g.click) choose(g.click);
+      if (g.click) (g.toggles ? toggle : choose)(g.click);
       else { if (!g.add.length) { sel = block = null; many = []; asking = null; } render(); }
       return;
     }
@@ -3050,9 +3106,13 @@ async function addTablet() {
 
 function show(name) {
   if (commit()) changed();
-  before = false; view = name; block = null; many = []; asking = null; guides = [];
+  before = false; view = name; block = null; asking = null; guides = [];
   remember('view', view); applyAll();
-  if (sel && (!cur().el.has(sel) || boxless(cur().el.get(sel)))) sel = null;
+  // Only what this view does not show is let go
+  const shown = k => cur().el.has(k) && !boxless(cur().el.get(k));
+  if (sel && !shown(sel)) sel = null;
+  many = many.filter(shown);
+  if (many.length === 1) [sel] = many.splice(0);
   render();
 }
 
@@ -3252,7 +3312,15 @@ function wire() {
   const comeBack = e => { if (before && (e.type === 'blur' || e.key === '\\')) setBefore(false); };
   app.addEventListener('keyup', comeBack);
   for (const type of ['keyup', 'blur']) addEventListener(type, comeBack);
-  for (const axis of ['x', 'y']) $[`md${axis}`].addEventListener('change', () => { const f = $[`md${axis}`]; if (f.value !== '') { const value = Number(f.value); f.blur(); setDistance(axis, value); f.focus(); } });
+  // The focus comes back only to a field that had it: a change may come from the click that leaves it
+  const keeping = (f, fn) => { const had = root.activeElement === f; f.blur(); fn(); if (had) f.focus(); };
+  for (const axis of ['x', 'y']) $[`md${axis}`].addEventListener('change', () => { const f = $[`md${axis}`]; if (f.value !== '') { const value = Number(f.value); keeping(f, () => setDistance(axis, value)); } });
+  app.addEventListener('keydown', e => {
+    const f = root.activeElement;
+    if (e.key !== 'Enter' || e.isComposing || !f?.matches('input[type=number]')) return;
+    e.preventDefault();
+    f.dispatchEvent(new Event('change'));
+  });
   for (const radio of [$.one, $.some, $.allOf]) radio.onchange = () => { commit(); setScope({ mode: radio.value }); done(); };
   $.which.addEventListener('change', () => { if (!askedScope()) return; commit(); const which = chosenOf($.which.value); $.which.blur(); setScope({ which }); done(); });
   $.sayIt.addEventListener('input', () => { setScope({ say: $.sayIt.value }); changed(); });
@@ -3272,7 +3340,7 @@ function wire() {
   $.zoom.onchange = () => { zoomChoice = $.zoom.value; render(); };
   for (const key of ['x', 'y', 'w', 'h', 'dx', 'dy']) $[key].addEventListener('change', () => {
     if ($[key].value === '') return render();
-    commit(); setNumber(key, Number($[key].value)); $[key].blur(); done(); $[key].focus();
+    commit(); setNumber(key, Number($[key].value)); keeping($[key], done);
   });
   for (const [slider, key] of [['dxSlider', 'dx'], ['dySlider', 'dy']]) {
     $[slider].addEventListener('input', () => {

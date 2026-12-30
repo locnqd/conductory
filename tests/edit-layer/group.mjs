@@ -253,7 +253,7 @@ window.__work = (view, names) => {
   const copies = (st?.copies || []).map(c => { const { dx, dy, ...entry } = st.edits[c.view]['copy:' + c.id] || {};
     return { view: c.view, of: name(c.of), entry: sorted(entry), text: st.shared['copy:' + c.id]?.text ?? null }; });
   const look = (member, e) => { const r = e.getBoundingClientRect(), css = d.defaultView.getComputedStyle(e);
-    return { member, x: r.x, y: r.y, w: r.width, h: r.height, size: parseFloat(css.fontSize), color: css.color, background: css.backgroundColor, hidden: css.visibility === 'hidden', text: e.textContent }; };
+    return { member, x: r.x + d.defaultView.scrollX, y: r.y + d.defaultView.scrollY, w: r.width, h: r.height, size: parseFloat(css.fontSize), color: css.color, background: css.backgroundColor, hidden: css.visibility === 'hidden', text: e.textContent }; };
   const pages = [...names].map(n => look(n, d.querySelector(at(n))));
   const made = [...d.querySelectorAll('[data-edit-copy]')].map(e => look('copy', e));
   const boxes = ['desktop', 'phone'].map(v => st?.edits[v][at('box')]?.w ?? null);

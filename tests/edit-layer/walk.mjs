@@ -10,7 +10,7 @@ export const WALK_BODY = `<section data-edit="intro"><h1 data-edit="title">Fresh
 <div class="turned"><p data-edit="slant">Turned</p></div>
 <svg width="360" height="160" viewBox="0 0 180 80" data-edit="art"><g data-edit="pile"><rect data-edit="red" x="10" y="10" width="60" height="40" fill="#c33"/>
 <rect data-edit="green" x="30" y="20" width="60" height="40" fill="#3a3"/><circle data-edit="dot" cx="80" cy="40" r="20" fill="#33c"/></g><text data-edit="sign" x="110" y="40">open</text></svg>
-<table><tr><td data-edit="cell-a">One</td><td data-edit="cell-b">Two</td></tr></table><p data-edit="foot">The end</p>`;
+<table><tr><td data-edit="cell-a">One</td><td data-edit="cell-b">Two</td></tr></table><p data-edit="foot">The end</p><div style="height:700px"></div>`;
 export const WALK_CSS = `section{margin:0 auto;max-width:520px;text-align:center}.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;position:relative}
 .row>div{width:200px;background:#ddd}.mid{display:flex;justify-content:center;align-items:center;gap:8px;margin:20px}.turned{margin:30px;width:120px;transform:rotate(30deg)}
 .turned p{background:#cde;height:30px}table{margin:10px auto}td{border:1px solid #999;padding:4px}`;
@@ -41,6 +41,8 @@ const AGENT = `window.__act = ([kind, i, a, j]) => {
   const button = n => [...R.querySelectorAll('button')].find(b => (b.textContent === n || b.ariaLabel === n) && shown(b));
   const press = n => button(n)?.click();
   const labelled = n => [...R.querySelectorAll('label, .line3')].find(l => l.firstChild?.textContent === n && l.offsetParent)?.querySelector('input, textarea');
+  // Acts begin on a scrolled page now and then
+  if (j % 4 === 0) [...R.querySelectorAll('iframe')].find(f => f.style.visibility === 'visible')?.contentWindow.scrollTo(0, j % 400);
   const set = (f, value, ...events) => { if (!shown(f)) return; f.value = value; for (const e of events) f.dispatchEvent(new Event(e)); };
   if (kind === 'pick') { const list = [...R.querySelector('aside.left ul').querySelectorAll('button')]; list[i % list.length]?.click(); }
   else if (kind === 'move') set(labelled(i % 2 ? 'Sideways' : 'Up/down'), a, 'change');

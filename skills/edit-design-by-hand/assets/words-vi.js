@@ -11,7 +11,7 @@ window.editLayerWords = {
  "seenCount": "{view}: lúc lưu có {theirs} phần được đánh dấu, trang này có {mine}",
  "more": "… và {n} chỗ khác nhau nữa",
  "sizeHeld": "Trang không cho phần này có cỡ {asked}; cỡ thật là {real}.",
- "tooMany": "Ở đây hết chỗ: một kết quả chứa nhiều nhất 200 khối ghi chú và 500 bản sao, và bản sao lồng nhau 5 lớp.",
+ "tooMany": "Ở đây hết chỗ: một kết quả chứa nhiều nhất 200 khối ghi chú và 500 bản sao, và bản sao lồng nhau 6 lớp.",
  "newerWork": "Trong lúc câu hỏi còn mở đã có bản mới hơn; câu hỏi được đặt lại.",
  "byHand": "Tệp đã bị sửa bằng tay: chỉ phần \"work\" được đọc, phần còn lại thì không",
  "differsKept": "Phần làm giữ trong trình duyệt này không khớp với trang. Chưa nạp và chưa ghi đè gì.",
