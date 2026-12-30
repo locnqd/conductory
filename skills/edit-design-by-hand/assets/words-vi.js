@@ -35,7 +35,6 @@ window.editLayerWords = {
  "none": "Chưa chọn gì. Bấm vào một phần trên trang hoặc trong danh sách.",
  "parent": "Chọn phần cha",
  "chosen": "Đã chọn {name}",
- "place": "Vị trí và kích thước, tính bằng pixel",
  "x": "Cách mép trái",
  "y": "Cách mép trên",
  "width": "Chiều rộng",

@@ -39,7 +39,7 @@ const WORDS = {
   canvas: 'The page. Choose a part, then move it with the arrow keys; Shift moves 16 pixels, Alt changes the size.',
   hint: 'Drag to move, drag the corner to resize, double-click to change words. Shift-click or drag over empty space: several. Hold \\ to see it as before. Alt: no snapping.',
   none: 'Nothing chosen. Click a part of the page, or one in the list.', parent: 'Select parent', chosen: '{name} chosen',
-  place: 'Place and size, in pixels', x: 'From the left', y: 'From the top', width: 'Width', height: 'Height',
+  x: 'From the left', y: 'From the top', width: 'Width', height: 'Height',
   dx: 'Sideways', dy: 'Up/down',
   home: 'Reset position',
   text: 'Words', size: 'Letter size', color: 'Text colour', background: 'Background colour',
@@ -72,7 +72,6 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e6;
 const r1 = v => Math.round(v * 10) / 10 || 0;
-const clone = v => JSON.parse(JSON.stringify(v));
 
 const hashOf = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return (h >>> 0).toString(16).padStart(8, '0'); };
 // Which copy the work was made on: when its file was saved, which an agent can compare, and what it held
@@ -154,9 +153,11 @@ aside.right{overflow:hidden}
 .line3{display:grid;grid-template-columns:74px 68px 1fr;gap:8px;align-items:center;color:var(--soft)}
 /* A distance: its slider on a line of its own, with a mark where the original place is */
 .line3.far{grid-template-columns:1fr 96px}
-.rail{grid-column:1/-1;position:relative;display:block}
+.rail{grid-column:1/-1;position:relative;display:block;margin-bottom:8px}
 .rail::before{content:'';position:absolute;left:calc(8px + (100% - 16px) * var(--at,.5));top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--soft);pointer-events:none}
 .rail input{position:relative;display:block}
+.rail .zero{position:absolute;left:calc(8px + (100% - 16px) * var(--at,.5));top:100%;width:18px;height:12px;min-height:0;padding:0;border:0;border-radius:3px;translate:-50% 0}
+.zero::before{content:'';border:5px solid transparent;border-top:0;border-bottom:7px solid var(--soft)}
 .line3>*{color:var(--text)}
 .line3>span{color:var(--soft)}
 .six{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
@@ -286,12 +287,14 @@ function readSettings() {
   for (const source of [file, d.ui]) if (isObj(source)) for (const [k, v] of Object.entries(source)) if (Object.hasOwn(WORDS, k) && typeof v === 'string') own[k] = v;
   words = { ...WORDS, ...own };
   try { lang = Intl.getCanonicalLocales(String(d.lang || file.lang || document.documentElement.lang || '').replace(/_/g, '-'))[0] || ''; } catch (e) { lang = ''; }
+  // An address is read as the browser reads it: without tabs, line ends and leading blanks
+  const under = typeof d.underlay === 'string' ? d.underlay.replace(/[\t\n\r]/g, '').replace(/^[\0- ]+/, '') : '';
   settings = {
     // keyId names the work kept in the browser, and results saved under it still load
     id: d.id || folderId || fromName, keyId: d.id || fromName, title: typeof d.title === 'string' ? d.title.slice(0, 200) : document.title, names: isObj(d.names) ? d.names : {},
     rev: typeof d.rev === 'string' || num(d.rev) ? d.rev : undefined,
     // The flat original of a rebuilt picture: only a file beside the page or a data: image
-    underlay: typeof d.underlay === 'string' && /^(data:image\/|(?![a-z][a-z0-9+.-]*:|\/\/))/i.test(d.underlay) ? d.underlay : '',
+    underlay: /^(data:image\/|(?![a-z][a-z0-9+.-]*:|[\\/]{2}))/i.test(under) ? under : '',
   };
   const kids = [...document.body.children].filter(e => !e.matches('script,style,noscript,link,template,edit-layer-ui'));
   picture = d.picture === true || (d.picture !== false && kids.length === 1 && kids[0].localName === 'svg');
@@ -350,9 +353,11 @@ function uncut(v, e) {
     // An absolute part passes by the boxes that do not hold it
     if (place === 'absolute' && css.position === 'static' && css.transform === 'none') continue;
     place = css.position;
-    if (css.overflowX === 'visible' && css.overflowY === 'visible') continue;
-    const c = measure(v, p), right = Math.min(x + w, c.x + c.w), bottom = Math.min(y + ht, c.y + c.h);
-    x = Math.max(x, c.x); y = Math.max(y, c.y); w = right - x; ht = bottom - y;
+    const clipX = css.overflowX !== 'visible', clipY = css.overflowY !== 'visible';
+    if (!clipX && !clipY) continue;
+    const c = measure(v, p);
+    if (clipX) { w = Math.min(x + w, c.x + c.w) - Math.max(x, c.x); x = Math.max(x, c.x); }
+    if (clipY) { ht = Math.min(y + ht, c.y + c.h) - Math.max(y, c.y); y = Math.max(y, c.y); }
     if (w <= 0 || ht <= 0) return null;
   }
   return { x, y, w, h: ht };
@@ -398,7 +403,7 @@ function prepare(v, frame) {
     for (const e of v.key.keys()) v.base.set(e, measure(v, e));
     // The whole page as it was: how far the distance sliders reach
     const se = doc.scrollingElement;
-    v.page = v.picture ? { w: v.width, h: v.height } : { w: Math.max(v.width, se.scrollWidth), h: se.scrollHeight };
+    v.page = v.picture ? { w: v.width, h: v.height } : { w: Math.max(v.width, se.scrollWidth), h: Math.max(v.height, se.scrollHeight) };
   });
   // Words as they were, for finding the part in the source
   v.quote = new Map([...v.key.keys()].map(e => [e, e.textContent.replace(/\s+/g, ' ').trim().slice(0, 60)]));
@@ -496,6 +501,7 @@ const textOf = e => {
 /* ---------- the changes ---------- */
 
 // edits[view][selector] = {dx,dy,w,h,size,color,background,hidden,order}; shared[selector] = {text,note,keep,scope,wordScope}
+// comments = [{id,view,shape,x,y,w,h,text,touches,near}]
 // copies = [{id,view,of,inner}]: a duplicate is edited as the part "copy:id"; inner holds how the parts
 // inside its source stood when it was made: [{of,add,inner,text, and fields as in edits}]
 // scope = {mode:'one'|'some'|'all', which:[numbers], say}: whom a change of place or looks to a repeated part covers;
@@ -758,7 +764,10 @@ function position(v, e, set, edit, edits) {
   }
 }
 
-const applyAll = () => { for (const v of Object.values(views)) apply(v); };
+function applyAll() {
+  for (const v of Object.values(views)) apply(v);
+  for (const c of state.comments) if (!c.touches) nameAround(c);   // loaded without names
+}
 
 /* ---------- history ---------- */
 
@@ -846,31 +855,35 @@ function result() {
     if (temporary) apply(v);
   }
   out.comments = st.comments.map(c => {
-    const v = views[c.view], box = boxOf(c);
-    const o = { view: c.view, shape: c.shape, ...rounded(box), text: c.text };
+    const o = { view: c.view, shape: c.shape, ...rounded(boxOf(c)), text: c.text };
     if (c.shape === 'arrow' || c.shape === 'line') { o.start = { x: r1(c.x), y: r1(c.y) }; o.end = { x: r1(c.x + c.w), y: r1(c.y + c.h) }; }
-    const touches = [], near = [];
-    atTop(v, () => {
-      for (const e of candidates(v)) {
-        if (v.win.getComputedStyle(e).visibility === 'hidden') continue;
-        const r = uncut(v, e);
-        if (!r) continue;
-        const gap = Math.max(r.x - box.x - box.w, box.x - r.x - r.w, r.y - box.y - box.h, box.y - r.y - r.h);
-        // A part that holds the whole block is where it stands, not what it covers
-        if (gap <= 0 && !(r.x <= box.x && r.y <= box.y && r.x + r.w >= box.x + box.w && r.y + r.h >= box.y + box.h && r.w * r.h > 20 * box.w * box.h)) touches.push(nameOf(v, e));
-        else if (gap > 0 && gap <= 48) near.push([gap, nameOf(v, e)]);
-      }
-      // A block does not move with a box that scrolls, so this names what lay under it on the screen
-    }, false);
-    o.touches = touches.slice(0, 20);
-    o.near = near.sort((a, b) => a[0] - b[0]).slice(0, 5).map(n => n[1]);
+    o.touches = c.touches; o.near = c.near;
     return o;
   });
   return out;
 }
 const boxOf = c => ({ x: Math.min(c.x, c.x + c.w), y: Math.min(c.y, c.y + c.h), w: Math.abs(c.w), h: Math.abs(c.h) });
 
-// The same, read back and checked; `source` is the element the copy was made from
+// What lies under and beside a comment block, as it is on the screen now. A block takes these names when
+// it is drawn, moved, resized or loaded, and keeps them: it does not move with parts or a box that scrolls
+function nameAround(c) {
+  const v = views[c.view], box = boxOf(c), touches = [], near = [];
+  atTop(v, () => {
+    for (const e of candidates(v)) {
+      if (v.win.getComputedStyle(e).visibility === 'hidden') continue;
+      const r = uncut(v, e);
+      if (!r) continue;
+      const gap = Math.max(r.x - box.x - box.w, box.x - r.x - r.w, r.y - box.y - box.h, box.y - r.y - r.h);
+      // A part that holds the whole block is where it stands, not what it covers
+      if (gap <= 0 && !(r.x <= box.x && r.y <= box.y && r.x + r.w >= box.x + box.w && r.y + r.h >= box.y + box.h && r.w * r.h > 20 * box.w * box.h)) touches.push(nameOf(v, e));
+      else if (gap > 0 && gap <= 48) near.push([gap, nameOf(v, e)]);
+    }
+  }, false);
+  c.touches = touches.slice(0, 20);
+  c.near = near.sort((a, b) => a[0] - b[0]).slice(0, 5).map(n => n[1]);
+}
+
+// The parts inside a copy, read back and checked; `source` is the element the copy was made from
 function untold(v, source, list, lost, where, level = 0) {
   const bad = () => { throw new Error(t('badJson')); };
   const str = (s, max) => typeof s === 'string' && s.length <= max;
@@ -949,6 +962,8 @@ function fromResult(r) {
     }
   }
   let n = 0;
+  const older = isObj(r.page) && r.page.hash !== pageId.hash;
+  const names = list => Array.isArray(list) && list.length <= 20 && list.every(x => str(x, 2000));
   for (const c of r.comments) {
     if (!isObj(c) || !Object.hasOwn(views, c.view) || !SHAPES.includes(c.shape) || !box(c) || !str(c.text, 5000)) fail('badJson');
     let { x, y, w, h: ht } = c;
@@ -956,9 +971,10 @@ function fromResult(r) {
       if (!isObj(c.start) || !isObj(c.end) || ![c.start.x, c.start.y, c.end.x, c.end.y].every(num)) fail('badJson');
       x = c.start.x; y = c.start.y; w = r1(c.end.x - x); ht = r1(c.end.y - y);
     }
-    st.comments.push({ id: ++n, view: c.view, shape: c.shape, x, y, w, h: ht, text: c.text });
+    // On the same version of the page the block keeps its names; else they are taken anew
+    st.comments.push({ id: ++n, view: c.view, shape: c.shape, x, y, w, h: ht, text: c.text, ...(!older && names(c.touches) && names(c.near) && { touches: c.touches, near: c.near }) });
   }
-  return { state: st, lost, older: isObj(r.page) && r.page.hash !== pageId.hash };
+  return { state: st, lost, older };
 }
 
 async function load(text) {
@@ -969,13 +985,13 @@ async function load(text) {
     if (isObj(r?.views) && Object.hasOwn(r.views, 'tablet') && !picture) await addTablet();
     out = fromResult(r);
   } catch (e) { return report(t('refused', { reason: e.message }), [], true); }
-  commit();
+  setBefore(false); commit();
   state = out.state; sel = block = null; many = [];
   applyAll(); done();
   report([t(out.lost.length ? 'loadedPart' : 'loaded'), out.older ? t('olderPage') : ''].join(' ').trim(), out.lost, out.lost.length > 0 || out.older);
 }
 
-/* ---------- keeping and handing over (as on the board) ---------- */
+/* ---------- keeping and handing over ---------- */
 
 const KEY = () => `edit-layer:${location.pathname}:${settings.keyId}:${settings.rev ?? ''}`;
 let version = 0, savedVersion = 0, exported = 0, handle = null, writing = false, timer, hadFile = false;
@@ -1021,10 +1037,14 @@ function resolve(takeOther) {
   if (!conflict) return;
   commit();
   const { raw, file } = conflict;
+  let out;
   try {
     if (takeOther) {
       const other = file !== undefined ? JSON.parse(file) : JSON.parse(localStorage.getItem(KEY()) ?? raw).result;
-      state = fromResult(other).state; sel = block = null; many = []; applyAll();
+      out = fromResult(other);
+      // What does not fit this page would be gone with the next save: it is set aside first
+      if (out.lost.length) putAside(JSON.stringify({ result: other }));
+      setBefore(false); state = out.state; sel = block = null; many = []; applyAll();
     }
     if (raw !== undefined) seen = revisionOf(localStorage.getItem(KEY()));
   } catch (e) { return report(t('refused', { reason: e.message }), [], true); }
@@ -1032,6 +1052,8 @@ function resolve(takeOther) {
   conflict = null; $.clash.hidden = true;
   latest = ''; savedVersion = -1;
   commit(); changed(); render();
+  if (out?.lost.length) report(t('loadedPart'), out.lost, true);
+  else if (out?.older) report(t('olderPage'), [], true);
 }
 
 // Call after every change; does nothing when the result is still the same
@@ -1143,6 +1165,12 @@ function download() {
 
 // Work that did not fit the page: every copy is kept, also over several changes of the page
 const setAside = () => { try { const a = JSON.parse(localStorage.getItem(`${KEY()}:unread`) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+// Throws where the browser cannot keep it
+function putAside(raw) {
+  const all = setAside();
+  if (!all.includes(raw)) localStorage.setItem(`${KEY()}:unread`, JSON.stringify([...all, raw]));
+  $.setAside.hidden = false;
+}
 function downloadSetAside() {
   const url = URL.createObjectURL(new Blob([setAside().map(raw => { try { return JSON.stringify(JSON.parse(raw).result, null, 1); } catch (e) { return raw; } }).join('\n\n')], { type: 'application/json' }));
   const a = h('a', { href: url, download: `${settings.id}-set-aside.json` });
@@ -1201,11 +1229,11 @@ const askedScope = () => (asking && asking === sel && sharedOf(state, asking)?.[
 // What the person wrote about a part, their own words on its reach among it
 const noteOf = sh => [sh.note, sh.scope?.say, sh.wordScope?.say].filter(Boolean).join(' · ');
 
-// Everything drawn over the page: outline, corner, label, guides, marks and comment blocks
 // Keeps a box of w by h inside the canvas
 const inside = (x, y, w, ht) => ({ left: `${Math.max(2, Math.min(cur().width * z - w - 2, x))}px`, top: `${Math.max(2, Math.min(cur().height * z - ht - 2, y))}px` });
 const keepIn = (node, x, y) => Object.assign(node.style, inside(x, y, node.offsetWidth, node.offsetHeight));
 
+// Everything drawn over the page: outline, corner, label, guides, marks and comment blocks
 function draw() {
   const v = cur();
   if (!v?.doc || !state) return;
@@ -1545,6 +1573,7 @@ function nudge(kind, x, y) {
   if (c) {
     if (kind === 'move') { c.x = r1(c.x + x); c.y = r1(c.y + y); }
     else { c.w = r1(c.w + x); c.h = r1(c.h + y); }
+    nameAround(c);
   } else if (kind === 'move') {
     const o = offset(e);
     moveTo(e, o.dx + x, o.dy + y);
@@ -1772,9 +1801,10 @@ function askBox() {
 }
 
 function addBlock(box) {
-  commit();
+  setBefore(false); commit();
   const c = { id: 1 + Math.max(0, ...state.comments.map(x => x.id)), view, shape: drawShape, ...box, text: '' };
   state.comments.push(c);
+  nameAround(c);
   block = c.id; sel = null; many = []; drawing = false;
   done();
   $.commentText.focus();
@@ -1984,6 +2014,7 @@ function up(event) {
   } else {
     if (g.moved && g.type === 'move' && sel) tidy();
     if (g.moved && g.was) askAfter(g.was);
+    if (g.moved && (g.type === 'blockMove' || g.type === 'blockSize')) nameAround(comment());
     if (g.moved) done();
     else if (g.type === 'move' && g.together) choose(g.key);
     else draw();
@@ -2130,8 +2161,11 @@ function build() {
   const px = input => h('span', { className: 'unit' }, input);
   const number = (name, key) => h('label', {}, t(key), px(make(name, 'input', { type: 'number', step: 'any' })));
   const area = (name, key) => h('label', {}, t(key), make(name, 'textarea', { maxLength: 5000 }));
-  // Name, number and slider in one row
-  const slide = (name, key) => h('div', { className: 'line3 far' }, h('span', { textContent: t(key) }), px(make(name, 'input', { type: 'number', step: 'any', ariaLabel: t(key) })), h('span', { className: 'rail' }, make(`${name}Slider`, 'input', { type: 'range', step: 1, ariaLabel: t(key) })));
+  // A distance: name and number, under them the slider. Where the track is long its pointer steps pass
+  // over 0, so the mark under the original place can be pressed
+  const slide = (name, key) => h('div', { className: 'line3 far' }, h('span', { textContent: t(key) }), px(make(name, 'input', { type: 'number', step: 'any', ariaLabel: t(key) })),
+    h('span', { className: 'rail' }, make(`${name}Slider`, 'input', { type: 'range', step: 1, ariaLabel: t(key) }),
+      make(`${name}Mark`, 'button', { type: 'button', className: 'zero', tabIndex: -1, title: `${t(key)}: 0`, ariaLabel: `${t(key)}: 0`, onclick: () => { commit(); setNumber(name, 0); tidy(); done(); } })));
   const group = (title, ...kids) => h('section', {}, h('h2', { textContent: t(title) }), ...kids);
   const list = (name, key) => make(`${name}Box`, 'section', { hidden: true }, h('h2', { textContent: t(key) }), make(name, 'ul'));
 
@@ -2295,8 +2329,10 @@ function wire() {
   app.addEventListener('keydown', keys);
   root.addEventListener('keydown', e => e.stopPropagation());
   addEventListener('keydown', keys);
-  for (const type of ['keyup', 'blur']) (type === 'keyup' ? app : window).addEventListener(type, e => { if (before && (type === 'blur' || e.key === '\\')) setBefore(false); });
-  addEventListener('keyup', e => { if (before && e.key === '\\') setBefore(false); });
+  // Letting go of \, or of the window, shows the work again
+  const comeBack = e => { if (before && (e.type === 'blur' || e.key === '\\')) setBefore(false); };
+  app.addEventListener('keyup', comeBack);
+  for (const type of ['keyup', 'blur']) addEventListener(type, comeBack);
   for (const axis of ['x', 'y']) $[`md${axis}`].addEventListener('change', () => { const f = $[`md${axis}`]; if (f.value !== '') { const value = Number(f.value); f.blur(); setDistance(axis, value); f.focus(); } });
   for (const radio of [$.one, $.some, $.allOf]) radio.onchange = () => { commit(); setScope({ mode: radio.value }); done(); };
   $.which.addEventListener('change', () => { if (!askedScope()) return; commit(); const n = cur().groupOf.get(part()).keys.length; const which = parseNumbers($.which.value, n); $.which.blur(); setScope({ which }); done(); });
@@ -2321,8 +2357,8 @@ function wire() {
   });
   for (const [slider, key] of [['dxSlider', 'dx'], ['dySlider', 'dy']]) {
     $[slider].addEventListener('input', () => {
-      // By pointer one step of the track is many pixels: near the mark it takes hold of 0
-      if (sliding && Math.abs($[slider].value) <= Math.min(8, ($[slider].max - $[slider].min) / 100)) $[slider].value = 0;
+      // By pointer 0 is easy to miss: next to the mark it takes hold
+      if (sliding && Math.abs($[slider].value) <= 3) $[slider].value = 0;
       setNumber(key, Number($[slider].value)); draw(); panel(); changed();
     });
     $[slider].addEventListener('change', () => { tidy(); endSlide(); done(); });
@@ -2351,7 +2387,7 @@ function wire() {
   for (const key of ['x', 'y', 'w', 'h']) $[`c${key}`].addEventListener('change', () => {
     const value = Number($[`c${key}`].value), c = comment();
     if (!c || $[`c${key}`].value === '' || !num(value)) return render();
-    commit(); c[key] = value; done();
+    commit(); c[key] = value; nameAround(c); done();
   });
   $.commentText.addEventListener('input', () => { const c = comment(); if (c) { c.text = $.commentText.value; changed(); draw(); lists(); } });
   $.commentText.addEventListener('change', () => done());
@@ -2387,7 +2423,7 @@ function restore() {
   } catch (e) { unread = true; seen = revisionOf(raw); }
   if (unread) {
     // Set it aside before anything can replace it; if that fails, never write over it
-    try { const all = setAside(); if (!all.includes(raw)) localStorage.setItem(`${KEY()}:unread`, JSON.stringify([...all, raw])); } catch (e) { locked = true; storageFailed(); }
+    try { putAside(raw); } catch (e) { locked = true; storageFailed(); }
     report(t('unread'), lost, true);
   } else if (older) report(t('olderPage'), [], true);
 }
