@@ -89,8 +89,8 @@ In any round, before or after the yes: does an answer or a new wish change what 
 
 1. Say in one line what changed. Stop the parts that it touches, keep what is done.
 2. Open this skill and the page of the level again: in a long talk its text gets lost.
-3. Begin [a new plan](references/components/advisor-plan.md). Take over what still holds, and do not ask it again.
-4. Go on from step 2 with what the new goal opens: the opening questions and limits that it makes new, from `hardcore` on every technical choice that the new goal touches, also one that was settled for the old. Was the old request small and clear? Judge that anew.
+3. Begin [a new plan](references/components/advisor-plan.md). Take over what still holds, and do not ask it again, except the technical choices as step 4 says.
+4. Go on from step 2 with what the new goal opens: the opening questions and limits that it makes new, and from `hardcore` on the technical choices. Those that the user made for the old goal stand together in one question, each with its answer, unless they handed them back to you: "Keep all" / "all but" (type numbers) / "one by one". You do not decide alone that one still fits. Was the old request small and clear? Judge that anew.
 5. Go through step 6 again before you build it. A yes to a limit covers only what it named. Work that was handed over, technical choices handed back to you, and "no more questions" hold on, as their own rules say.
 
 ## When this comes up, open
