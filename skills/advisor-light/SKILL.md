@@ -48,7 +48,7 @@ These five always go to the user, each in its own question: who can see or chang
 - **What they type counts.** At most four questions to a box. Keep a typed idea and the answers beside it. "Explain first" or "ask another AI" leaves the question they name open, and all of the box when they name none; for a permission it is no yes. Do it, with the source, then ask again.
 - **They ask back, or did not understand?** Explain it briefly, with an example or a small picture where that helps, such as a sketch, arrows or a before and after. Then ask the same question again.
 - **Two answers contradict each other,** in one box or across rounds? Show both and what each would lead to, and settle it with one clear question before you build on either.
-- No answer? Take a way that can be undone and changes none of their picks, go on, and list the question at the end. Permissions, the five choices and step 6's questions wait.
+- No answer? Take a way that can be undone and changes none of their picks, go on, and list the question at the end. Permissions, the five choices and step 6's questions wait; only the one about another reader does not at `normal`: go on, and have it checked.
 
 ## Steps
 
@@ -60,6 +60,16 @@ These five always go to the user, each in its own question: who can see or chang
 6. **Say what you will do.** Open [the user's own choices](references/components/advisor-user-choices.md) first if the work touches access, passwords, personal data, money or deleting. Decide now whether [a fresh reader](references/components/advisor-fresh-reader.md) will compare the result with their wishes. Say so if it will, and from `thorough` on also if it will not. Is it code, or can it go wrong in another way? Then ask at every level whether another reader checks it: [who checks](references/components/review-tiers.md). At `normal`, with no question left, say in two or three lines what you will do, what not, and what you decided, and start without waiting. At `thorough`, first ask how good it has to be, "My own choices" and, when it applies, "The merge question", and wait for the answers: [deliver](references/components/advisor-deliver.md).
 7. **Do it,** or write the brief: [deliver](references/components/advisor-deliver.md).
 8. **Finish.** Compare the result with every wish and answer. The fresh reader does it too, if you chose one in step 6. Then report as "Your last message" in the project's `AGENTS.md` (optional integration: project-rules) says. Without it, up to five lines: result, what they must do, what is uncertain, checked, decided by you.
+
+## When the goal changes
+
+In any round, before or after the yes: does an answer or a new wish change what is being made, not only a detail of it? Then the old plan and its yes no longer fit.
+
+1. Say in one line what changed. Stop the parts that it touches, keep what is done.
+2. Open this skill again: in a long talk its text gets lost.
+3. Begin [a new plan](references/components/advisor-plan.md). Take over what still holds, and do not ask it again.
+4. Go on from step 2 with what the new goal opens: the opening questions and limits that it makes new. Was the old request small and clear? Judge that anew.
+5. Go through step 6 again before you build it. A yes to a limit covers only what it named. Work that was handed over, technical choices handed back to you, and "no more questions" hold on, as their own rules say.
 
 ## When this comes up, open
 
