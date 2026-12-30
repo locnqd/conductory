@@ -14,9 +14,9 @@ On 28 and 29 December 2026 these skills were public under the name `conductory`.
 | Codex | `codex plugin remove conductory@conductory`, then `codex plugin marketplace remove conductory` |
 | Antigravity | `agy plugin uninstall conductory` |
 | `npx skills` | `npx skills remove advisor-associate advisor-quick model-domain grant-authority`, early names that you may still have. Then add the skills once more: the others change to the new address by that. For skills added with `-g`, put `-g` behind both lines |
-| An app | Remove the plugin `conductory` in the app. Did you upload single skills? Remove those |
+| An app | Remove the plugin `conductory` in the app. Did you upload single skills? Remove those, but in Gemini choose **More**, then **Replace skill**: deleting one that you shared takes it from the others too, for good |
 
-**Did you add the skills from `locnqd/skills` on 29 or 30 December?** The small advisor was called `advisor-quick` then, and is now `advisor-light`. With `npx skills`: `npx skills remove advisor-quick`, then add the skills once more; for skills added with `-g`, put `-g` behind both lines. For a single skill in an app: remove the old one and add the new one. A plugin in Claude Code keeps the old name until version 1.0.1, because it only looks at the number.
+**Did you add the skills from `locnqd/skills` on 29 or 30 December?** The small advisor was called `advisor-quick` then, and is now `advisor-light`. With `npx skills`: `npx skills remove advisor-quick`, then add the skills once more; for skills added with `-g`, put `-g` behind both lines. For a single skill in Gemini, open it and choose **More**, then **Replace skill**. Do not delete one that you shared: it would be gone for the others too, for good. In another app, add the new one first, and remove the old one if you like. A plugin in Claude Code keeps the old name until version 1.0.1, because it only looks at the number.
 
 What is different here:
 
