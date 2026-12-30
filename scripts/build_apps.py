@@ -15,7 +15,7 @@ import check
 
 ROOT = check.ROOT
 OUT = ROOT / "build" / "apps"
-ADVISORS = ("advisor-quick", "advisor-partner")
+ADVISORS = ("advisor-light", "advisor-partner")
 # Without its setting, only its description says that the user starts it. Two of four models we tried opened it by themselves.
 SKILLS_LEFT_OUT = ("work-while-away",)
 LEFT_OUT = [

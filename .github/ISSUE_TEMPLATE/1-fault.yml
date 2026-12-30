@@ -20,7 +20,7 @@ body:
     attributes:
       label: Which skill was it?
       description: Not sure? Then write "not sure".
-      placeholder: "Example: advisor-quick"
+      placeholder: "Example: advisor-light"
     validations:
       required: true
   - type: textarea
