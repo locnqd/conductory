@@ -19,7 +19,7 @@ This page describes how a skill in this repository is changed, from the first id
 5. **It has to work alone.** Whatever lies outside its folder is optional. Name no tool that only one agent program has.
 6. **A skill that spends money or changes what others see** is started only by the user, unless its own steps ask first, as `merge-work` does.
 7. **Try it.** Copy the folder alone into an empty one, and let fresh agents do real tasks with it, about three, also with a small model. Do the same tasks with the text of today: what comes out no better does not go in. Then give them requests that should open the skill and similar ones that should not, without naming it.
-8. **Check:** `python3 scripts/check.py`, then `python3 scripts/build_apps.py`. They need Git, Python 3.9 or newer and nothing else.
+8. **Check:** `python3 scripts/check.py`, then `python3 scripts/build_apps.py`. They need Git, Python 3.9 or newer and nothing else. A change to the edit layer also runs `node tests/edit-layer/test.mjs`, which needs Node 22 or later and the installed Chrome, no packages (`CHROME` names another program).
 9. **Open a pull request** with one topic and [a title like ours](#titles), and add a line to [CHANGELOG.md](CHANGELOG.md) if somebody who uses the skills would notice.
 
 Ask first when the skill needs a secret or an access that nobody has described, or when text comes from somewhere else.

@@ -1,0 +1,390 @@
+// The edit layer in the installed Chrome:  node tests/edit-layer/test.mjs [part of a name]
+// No packages. LAYER names another folder to take edit-layer.js from
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { launch, sleep } from './browser.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const LAYER = process.env.LAYER || path.join(HERE, '../../skills/edit-design-by-hand/assets');
+const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'edit-layer-test-'));
+fs.copyFileSync(path.join(LAYER, 'edit-layer.js'), path.join(DIR, 'edit-layer.js'));
+
+const cases = [];
+const test = (name, fn) => cases.push({ name, fn });
+const ok = (value, what, got) => { if (!value) throw new Error(`${what}${got === undefined ? '' : ` :: ${JSON.stringify(got)}`}`); };
+const same = (a, b, what, slack = 0.6) => ok(a?.length === b?.length && a.every((x, i) => Array.isArray(x) ? x.every((n, j) => Math.abs(n - b[i]?.[j]) <= slack) : Math.abs(x - b[i]) <= slack), what, [a, b]);
+
+function page(name, body, { css = '', settings, head = '' } = {}) {
+  const file = path.join(DIR, `${name}.html`);
+  fs.writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8"><script src="edit-layer.js"></script>${head}
+<style>body{margin:0;font:14px/20px sans-serif}p{margin:0}${css}</style></head><body>${body}
+${settings ? `<script type="application/json" id="edit-layer">${JSON.stringify(settings)}</script>` : ''}</body></html>`);
+  return pathToFileURL(file).href;
+}
+
+// A stand-in for the save dialog; the file is kept by this program, so that two tabs can share it
+async function disk(tab, file) {
+  await tab.send('Runtime.addBinding', { name: 'toDisk' });
+  await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (window === top) {
+    const waiting = []; window.fromDisk = (n, value) => waiting[n](value);
+    const ask = (what, text) => new Promise(r => toDisk(JSON.stringify({ what, text, n: waiting.push(r) - 1 })));
+    window.showSaveFilePicker = async () => ({ name: 'work.json',
+      getFile: async () => { const text = await ask('read'); if (text === null) throw new DOMException('cannot read', 'NotReadableError'); return { text: async () => text }; },
+      createWritable: async () => { let next = ''; return { write: async t => { next += t; }, close: async () => { await ask('write', next); }, abort: async () => {} }; } });
+  }` });
+  tab.on(async e => {
+    if (e.method !== 'Runtime.bindingCalled' || e.params.name !== 'toDisk') return;
+    const { what, text, n } = JSON.parse(e.params.payload);
+    let value = null;
+    if (what === 'write') { file.content = text; file.writes.push(text); }
+    else { file.reads++; if (file.slow) await sleep(file.slow); value = file.broken ? null : file.content; }
+    await tab.ev(`fromDisk(${n}, ${JSON.stringify(value)})`).catch(() => {});
+  });
+}
+const newFile = () => ({ content: '', writes: [], reads: 0, broken: false, slow: 0 });
+const status = tab => tab.ui(`q('[role=status]').textContent`);
+const storedText = tab => tab.ev(`Object.keys(localStorage).map(k => localStorage.getItem(k)).join()`);
+const partsOf = (result, view = 'desktop') => Object.fromEntries(result.views[view].parts.map(p => [p.name, p]));
+
+/* ---------- the whole way there and back ---------- */
+
+const SHOP = [`<section data-edit="intro"><h1 data-edit="title">Fresh bread</h1><p data-edit="lead">Every morning</p></section>
+<div class="cards">${[1, 2, 3].map(i => `<div class="card" data-edit="card-${i}" data-edit-group="card"><p data-edit="name-${i}">Loaf ${i}</p><p data-edit="price-${i}">${i} euro</p></div>`).join('')}</div>
+<div class="big"><p data-edit="scaled">Scaled</p></div><div class="turned"><p data-edit="rotated">Turned</p></div>`, {
+  css: `section{position:absolute;left:40px;top:20px;width:300px}.cards{position:absolute;left:40px;top:140px}.card{width:200px;height:60px;margin-bottom:10px;background:#ddd}
+.big{position:absolute;left:40px;top:400px;transform:scale(1.5);transform-origin:0 0}.turned{position:absolute;left:300px;top:420px;transform:rotate(90deg);transform-origin:0 0}
+[data-edit=scaled],[data-edit=rotated]{width:100px;height:40px;background:#cde}`,
+}];
+const ALL = ['[data-edit=intro]', '[data-edit=title]', '[data-edit=lead]', ...[1, 2, 3].flatMap(i => [`[data-edit=card-${i}]`, `[data-edit=name-${i}]`, `[data-edit=price-${i}]`]),
+  '[data-edit=scaled]', '[data-edit=rotated]', '[data-edit-copy="copy:1"]', '[data-edit-copy="copy:2"]'];
+const seen = async tab => {
+  const out = {};
+  for (const view of ['desktop', 'phone']) {
+    await tab.view(view);
+    out[view] = { boxes: await tab.boxes(ALL), words: await tab.frame(`d.body.innerText.replace(/\\s+/g, ' ').trim()`) };
+  }
+  await tab.view('desktop');
+  return out;
+};
+
+test('round trip: groups, copies, nested, scaled and rotated parts, two views, words, notes', async b => {
+  const tab = await b.first(), url = page('shop', ...SHOP);
+  await tab.open(url);
+  await tab.choose('intro'); await tab.field('Sideways', 50);
+  await tab.choose('card-1'); await tab.field('Sideways', 25); await tab.press('OK');
+  await tab.choose('price-2'); await tab.field('Sideways', 15);
+  await tab.press('Duplicate'); await tab.field('Up/down', 90);
+  await tab.choose('scaled'); await tab.field('Width', 210); await tab.field('Height', 90); await tab.field('Sideways', 30);
+  await tab.choose('rotated'); await tab.field('From the left', 330); await tab.field('Width', 60);
+  await tab.choose('title'); await tab.field('Words', 'Warm bread'); await tab.field('Note: what should change here', 'bigger');
+  await tab.choose('lead'); await tab.press('Duplicate');
+  await tab.view('phone');
+  await tab.choose('card-2'); await tab.field('Up/down', 12); await tab.press('OK');
+  await tab.choose('scaled'); await tab.field('Sideways', -20);
+  await tab.view('desktop');
+  const before = await seen(tab), result = await tab.result();
+  await tab.reload();
+  const after = await seen(tab);
+  await tab.ev('localStorage.clear()'); await tab.reload();
+  await tab.load(result);
+  const loaded = await seen(tab), again = await tab.result();
+  for (const view of ['desktop', 'phone']) {
+    for (const [now, what] of [[after, 'after a reload'], [loaded, 'loaded into a fresh page']]) {
+      ok(now[view].words === before[view].words, `words ${what}, ${view}`, [before[view].words, now[view].words]);
+      ALL.forEach((s, i) => ok(!!now[view].boxes[i] === !!before[view].boxes[i] && (!before[view].boxes[i] || before[view].boxes[i].every((n, j) => Math.abs(n - now[view].boxes[i][j]) <= 0.6)),
+        `${s} ${what}, ${view}`, [before[view].boxes[i], now[view].boxes[i]]));
+    }
+  }
+  const strip = r => JSON.stringify({ ...r, page: null });
+  ok(strip(again) === strip(result), 'the loaded result is given out as it came', [strip(result).slice(0, 300), strip(again).slice(0, 300)]);
+});
+
+/* ---------- saving and loading ---------- */
+
+const TWO = [`<p data-edit="a">First words</p><p data-edit="b">Second words</p>`, { css: 'p{width:200px;margin:20px}' }];
+const addSave = async (tab) => { await tab.press('Save as a file …'); await sleep(500); };
+
+test('1 Escape takes new words back everywhere', async b => {
+  const file = newFile(), tab = await b.first();
+  await disk(tab, file);
+  await tab.open(page('one', ...TWO));
+  await tab.choose('a'); await tab.field('Sideways', 5); await addSave(tab);
+  await tab.dblclick('[data-edit=a]'); await tab.type('CANCELLED'); await sleep(1100); await tab.key('Escape'); await sleep(1300);
+  ok(!(await storedText(tab)).includes('CANCELLED'), 'the browser still keeps the words');
+  ok(!file.content.includes('CANCELLED'), 'the file still holds the words', file.content.slice(0, 300));
+});
+
+test('2 two tabs that save to one file never both write over each other', async b => {
+  const file = newFile(), url = page('two', ...TWO), first = await b.first();
+  const tabs = [first, await b.another(first)];
+  for (const tab of tabs) {
+    await disk(tab, file);
+    // No storage to warn either tab of the other
+    await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: `Storage.prototype.getItem = Storage.prototype.setItem = () => { throw new Error('blocked'); };` });
+    await tab.go('Page.navigate', { url }); await tab.ready();
+  }
+  for (const [i, tab] of tabs.entries()) { await tab.choose('a'); await tab.field(i ? 'Up/down' : 'Sideways', i ? 22 : 11); }
+  file.slow = 700;
+  await Promise.all(tabs.map(async tab => { await tab.press('Save as a file …'); }));
+  await sleep(3500);
+  const said = [await status(tabs[0]), await status(tabs[1])];
+  ok(file.writes.length === 1, 'the file was written over', [file.writes.length, said]);
+  ok(said.filter(s => s.startsWith('Saved')).length === 1 && said.some(s => s.startsWith('NOT saved')), 'one says it saved, the other that it did not', said);
+});
+
+test('3 a file that cannot be read is not written over', async b => {
+  const file = newFile(), tab = await b.first();
+  file.content = 'work of somebody else'; file.broken = true;
+  await disk(tab, file);
+  await tab.open(page('three', ...TWO));
+  await tab.choose('a'); await tab.field('Sideways', 5); await addSave(tab);
+  ok(file.content === 'work of somebody else', 'the file was replaced', file.content.slice(0, 200));
+  ok((await status(tab)).startsWith('NOT saved'), 'the failure is said', await status(tab));
+});
+
+test('4 an incomplete result does not replace the work', async b => {
+  const tab = await b.first();
+  await tab.open(page('four', ...TWO));
+  await tab.choose('a'); await tab.field('Note: what should change here', 'MY NOTE');
+  const full = await tab.result();
+  await tab.load({ ...full, views: {}, comments: [] });
+  ok((await storedText(tab)).includes('MY NOTE'), 'the note is gone');
+  await tab.load({ ...full, views: { desktop: { parts: [] }, phone: { parts: [] } } });
+  ok((await storedText(tab)).includes('MY NOTE'), 'views without sizes are taken over');
+});
+
+test('5 work of another rev or view size is shown and chosen, never taken in silence', async b => {
+  const tab = await b.first();
+  await tab.open(page('five', TWO[0], { css: TWO[1].css, settings: { id: 'five', rev: 1 } }));
+  await tab.choose('a'); await tab.field('Note: what should change here', 'OLD NOTE');
+  const old = await tab.result();
+  await tab.open(page('five', TWO[0], { css: TWO[1].css, settings: { id: 'five', rev: 2, views: { desktop: 1000, phone: 390 } } }));
+  await tab.load(old);
+  ok(!(await storedText(tab)).includes('OLD NOTE'), 'taken over without asking');
+  const text = await tab.ui(`q('[role=alert]:not([hidden])')?.textContent || ''`);
+  ok(/1280/.test(text) && /1000/.test(text) && /rev/i.test(text), 'what differs is shown', text);
+  await tab.press('Load it anyway');
+  ok((await storedText(tab)).includes('OLD NOTE'), 'loaded once chosen');
+  // Kept work whose view sizes no longer fit is asked about too
+  await tab.go('Page.navigate', { url: page('five', TWO[0], { css: TWO[1].css, settings: { id: 'five', rev: 2 } }) }); await tab.ready();
+  ok(await tab.has('Load it anyway') && !(await tab.result()).views.desktop.parts.length, 'kept work is not taken in silence');
+  ok((await storedText(tab)).includes('OLD NOTE'), 'and stays kept while nobody chose');
+});
+
+test('5b a file is not replaced while kept work waits to be chosen', async b => {
+  const file = newFile(), tab = await b.first();
+  await disk(tab, file);
+  await tab.open(page('wait', TWO[0], { css: TWO[1].css, settings: { id: 'wait', views: { desktop: 1000, phone: 390 } } }));
+  await tab.choose('a'); await tab.field('Note: what should change here', 'IN THE FILE'); await addSave(tab);
+  await tab.go('Page.navigate', { url: page('wait', TWO[0], { css: TWO[1].css, settings: { id: 'wait' } }) }); await tab.ready();
+  await addSave(tab);
+  ok(file.content.includes('IN THE FILE'), 'the file was replaced', file.content.slice(0, 200));
+});
+
+/* ---------- places and sizes ---------- */
+
+async function thrice(tab, selector, want) {
+  same((await tab.boxes([selector]))[0], want, `${selector} when typed`);
+  await tab.reload();
+  same((await tab.boxes([selector]))[0], want, 'after a reload');
+  const result = await tab.result();
+  await tab.ev('localStorage.clear()'); await tab.reload(); await tab.load(result);
+  same((await tab.boxes([selector]))[0], want, `${selector} loaded into a fresh page`);
+}
+
+test('6 a size under a scale stays what was typed', async b => {
+  const tab = await b.first();
+  await tab.open(page('six', `<div class="s"><p data-edit="a">A</p></div>`, { css: '.s{position:absolute;left:100px;top:100px;transform:scale(1.5);transform-origin:0 0}p{width:100px;height:60px;background:#ddd}' }));
+  await tab.choose('a'); await tab.field('Width', 200);
+  await thrice(tab, '[data-edit=a]', [100, 100, 200, 90]);
+});
+
+test('7 a part in a turned SVG group goes where it is put', async b => {
+  const tab = await b.first();
+  await tab.open(page('seven', `<svg width="600" height="400" viewBox="0 0 600 400"><g transform="translate(200 100) rotate(90)"><rect data-edit="r" x="0" y="0" width="60" height="30" fill="#888"/></g></svg>`));
+  same((await tab.boxes(['[data-edit=r]']))[0], [170, 100, 30, 60], 'at first');
+  await tab.choose('r'); await tab.field('From the left', 190);
+  await thrice(tab, '[data-edit=r]', [190, 100, 30, 60]);
+});
+
+test('14 places and sizes under nesting, skew, zoom, a quarter turn and an SVG view box', async b => {
+  const tab = await b.first();
+  await tab.open(page('fourteen', `<div class="one"><div class="two"><p data-edit="deep">Deep</p></div></div><div class="z"><p data-edit="zoomed">Zoomed</p></div>
+<div class="q"><p data-edit="quarter">Quarter</p></div><svg viewBox="0 0 300 200" width="600" height="400"><g transform="scale(0.5)"><rect data-edit="shape" x="100" y="100" width="100" height="80"/></g></svg>`,
+    { css: `.one{position:absolute;left:200px;top:80px;transform:rotate(30deg) scale(1.4)}.two{transform:skew(20deg, 5deg) scale(0.8, 1.2)}.z{position:absolute;left:500px;top:60px;zoom:2}
+.q{position:absolute;left:800px;top:300px;transform:rotate(90deg)}p{width:100px;height:40px;background:#ddd}svg{position:absolute;left:0;top:350px}` }));
+  for (const [name, fields] of [['deep', { 'From the left': 300, 'From the top': 250 }], ['zoomed', { Width: 260, Height: 100 }], ['quarter', { Width: 70, Height: 150 }], ['shape', { Width: 150, Height: 90, Sideways: 33 }]]) {
+    await tab.choose(name);
+    for (const [label, value] of Object.entries(fields)) await tab.field(label, value);
+  }
+  const names = ['deep', 'zoomed', 'quarter', 'shape'].map(n => `[data-edit=${n}]`), now = await tab.boxes(names);
+  same(now[0].slice(0, 2), [300, 250], 'deep');
+  same(now[1].slice(2), [260, 100], 'zoomed');
+  same(now[2].slice(2), [70, 150], 'quarter');
+  same(now[3].slice(2), [150, 90], 'shape');
+  for (const [i, selector] of names.entries()) await thrice(tab, selector, now[i]);
+});
+
+/* ---------- repeated parts ---------- */
+
+const CARDS = [`${[1, 2, 3].map(i => `<div data-edit="card-${i}" data-edit-group="card"><span data-edit="t${i}">Card ${i}</span></div>`).join('')}`,
+  { css: 'div{position:relative;left:20px;width:150px;height:40px;margin:10px;background:#ddd}' }];
+const cardBoxes = tab => tab.boxes([1, 2, 3].map(i => `[data-edit=card-${i}]`));
+const all = async tab => { await tab.ui(`([...R.querySelectorAll('input[name=scope]')].find(r => r.value === 'all').click(), 1)`); await tab.press('OK'); };
+
+test('8 two changes for all repeats look the same after a reload', async b => {
+  const tab = await b.first();
+  await tab.open(page('eight', ...CARDS));
+  await tab.choose('card-2'); await tab.field('Sideways', 20); await all(tab);
+  await tab.choose('card-1'); await tab.field('Sideways', 40); await all(tab);
+  const before = await cardBoxes(tab), result = await tab.result();
+  await tab.reload();
+  same(await cardBoxes(tab), before, 'after a reload');
+  await tab.ev('localStorage.clear()'); await tab.reload(); await tab.load(result);
+  same(await cardBoxes(tab), before, 'loaded into a fresh page');
+});
+
+test('9 resetting a part in one view leaves the other view alone', async b => {
+  const tab = await b.first();
+  await tab.open(page('nine', ...CARDS));
+  await tab.choose('card-1'); await tab.field('Sideways', 30); await all(tab);
+  const before = await cardBoxes(tab);
+  await tab.view('phone'); await tab.choose('card-1'); await tab.field('Up/down', 9);
+  if (await tab.has('OK')) await tab.press('OK');
+  await tab.press('Reset this part');
+  await tab.view('desktop');
+  same(await cardBoxes(tab), before, 'desktop changed');
+  await tab.reload();
+  same(await cardBoxes(tab), before, 'desktop changed after a reload');
+});
+
+test('10 new words for a parent never remove a part inside that has changes', async b => {
+  const tab = await b.first();
+  await tab.open(page('ten', `<p data-edit="p">Price: <span data-edit-group="price">4</span> euro</p><p><span data-edit-group="price">5</span></p>`, { css: 'p{width:300px;margin:30px;font-size:30px}' }));
+  await tab.choose('price 1'); await tab.field('Words', '6'); if (await tab.has('OK')) await tab.press('OK');
+  await tab.field('Note: what should change here', 'keep me');
+  await tab.view('phone');
+  await tab.choose('p');
+  ok(!await tab.ui(`[...R.querySelectorAll('label')].some(l => l.firstChild.textContent === 'Words' && l.offsetParent)`), 'the parent offers its words');
+  await tab.dblclick('[data-edit=p]'); await tab.type('gone'); await tab.key('Enter');
+  await tab.view('desktop');
+  ok(await tab.frame(`!!d.querySelector('[data-edit-group=price]') && d.querySelector('[data-edit=p]').textContent.includes('6')`), 'the child is gone');
+});
+
+/* ---------- the comparison picture ---------- */
+
+test('11 the comparison picture is asked for in the page\'s own folder only', async b => {
+  const tab = await b.first();
+  for (const underlay of ['reference.png', '../reference.png', '%2e%2e/reference.png', 'https://example.invalid/x.png']) {
+    await tab.open(page('eleven', TWO[0], { settings: { id: 'eleven', underlay }, head: '<base href="https://example.invalid/">' }));
+    await sleep(300);
+    const asked = tab.events.filter(e => e.method === 'Network.requestWillBeSent').map(e => e.params.request.url);
+    ok(!asked.some(u => u.includes('example.invalid')), `asked outside for ${underlay}`, asked.filter(u => u.includes('example')));
+    const src = await tab.ui(`q('.under')?.src || ''`);
+    ok(underlay === 'reference.png' ? src === new URL('reference.png', pathToFileURL(path.join(DIR, 'eleven.html'))).href : !src, `picture for ${underlay}`, src);
+  }
+});
+
+/* ---------- what the agent reads ---------- */
+
+test('12 every entry tells its own share of the move', async b => {
+  const tab = await b.first();
+  await tab.open(page('twelve', ...SHOP));
+  await tab.choose('intro'); await tab.field('Sideways', 50);
+  await tab.choose('card-1'); await tab.field('Sideways', 25); await tab.press('OK');
+  await tab.choose('price-2'); await tab.field('Sideways', 15); await tab.press('Duplicate'); await tab.field('Sideways', 135);
+  const parts = partsOf(await tab.result());
+  for (const [name, p] of Object.entries(parts)) ok(p.ownDistance, `${name} has no own share`);
+  ok(parts['card-2'] && parts['card-3'], 'each covered repeat has an entry', Object.keys(parts));
+  for (const [name, own] of [['card-2', 25], ['price-2', 15 - 25], ['copy of price-2', 135 - 25]]) ok(Math.abs(parts[name].ownDistance.x - own) < 0.6, `own share of ${name}`, parts[name].ownDistance);
+});
+
+/* ---------- refusals and smaller things ---------- */
+
+test('13 what cannot be done exactly is refused and said', async b => {
+  const tab = await b.first();
+  await tab.open(page('refuse', `<div class="t"><p data-edit="turned">Turned</p></div><div class="d"><p data-edit="deep">Deep</p></div>`,
+    { css: '.t{position:absolute;left:100px;top:100px;transform:rotate(45deg)}.d{position:absolute;left:400px;top:200px;perspective:300px}p{width:100px;height:60px;background:#ddd}.d p{transform:rotateY(40deg)}.d{transform-style:preserve-3d;transform:perspective(300px) rotateY(30deg)}' }));
+  const off = label => tab.ui(`[...R.querySelectorAll('label')].find(l => l.firstChild.textContent === '${label}' && l.offsetParent).querySelector('input').disabled`);
+  const said = () => tab.ui(`[...R.querySelectorAll('p')].filter(p => p.offsetParent).map(p => p.textContent).join(' ')`);
+  await tab.choose('turned');
+  ok(await off('Width') && !await off('From the left'), 'a turned part: the size is off, the place is not');
+  ok((await said()).includes('cannot be set exactly'), 'and it says why');
+  const [x, y] = (await tab.boxes(['[data-edit=turned]']))[0];
+  await tab.field('Sideways', 40);
+  same((await tab.boxes(['[data-edit=turned]']))[0].slice(0, 2), [x + 40, y], 'and it moves exactly');
+  await tab.choose('deep');
+  ok(await off('From the left') && await off('Width'), 'under a 3D transform both are off');
+  ok((await said()).includes('3D'), 'and it says why');
+});
+
+test('R1 work set aside downloads as JSON', async b => {
+  const tab = await b.first();
+  await tab.open(page('aside', ...TWO));
+  await tab.ev(`(() => { const k = 'edit-layer:' + location.pathname + ':aside:'; localStorage.setItem(k + ':unread', JSON.stringify(['{"result":{"a":1}}', '{"result":{"b":2}}', 'broken'])); })()`);
+  await tab.reload();
+  await tab.ev(`(() => { const make = URL.createObjectURL; URL.createObjectURL = blob => { blob.text().then(t => window.downloaded = t); return make(blob); }; HTMLAnchorElement.prototype.click = () => {}; })()`);
+  await tab.press('Download the work set aside'); await sleep(200);
+  const list = JSON.parse(await tab.ev('window.downloaded'));
+  ok(list.length === 3 && list[1].b === 2 && list[2] === 'broken', 'a list of all', list);
+});
+
+test('R2 no copy set aside is said, and the work stays', async b => {
+  const tab = await b.first();
+  await tab.open(page('full', ...TWO));
+  await tab.ev(`localStorage.setItem('edit-layer:' + location.pathname + ':full:', '{"rev":"1","result":{"nonsense":true}}')`);
+  await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: `const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k.endsWith(':unread')) throw new Error('full'); set.call(this, k, v); };` });
+  await tab.reload();
+  ok((await tab.ui(`R.textContent`)).includes('no copy could be set aside'), 'the failure is said');
+  await tab.choose('a'); await tab.field('Sideways', 4);
+  ok((await storedText(tab)).includes('nonsense'), 'the kept work is untouched');
+});
+
+test('R3 work with a tablet opens from another tab', async b => {
+  const url = page('tab3', ...TWO), first = await b.first();
+  await first.open(url);
+  const second = await b.another(first);
+  await second.open(url, false);
+  await second.press('Add tablet'); await sleep(500);
+  await second.choose('a'); await second.field('Note: what should change here', 'FROM TABLET');
+  await sleep(300);
+  await first.press('Open the other work'); await sleep(800);
+  ok((await first.result()).views.tablet?.parts[0]?.note === 'FROM TABLET', 'not opened', await status(first));
+});
+
+test('R4 the list still chooses a copy after a change', async b => {
+  const tab = await b.first();
+  await tab.open(page('list', ...TWO));
+  await tab.choose('a'); await tab.press('Duplicate');
+  await tab.choose('b'); await tab.field('Sideways', 3);
+  await tab.choose('copy of a');
+  ok(await tab.ui(`[...R.querySelectorAll('h2, .name')].some(e => e.offsetParent && e.textContent === 'copy of a')`), 'the copy is not chosen');
+});
+
+/* ---------- run ---------- */
+
+const only = process.argv[2], todo = cases.filter(c => !only || c.name.startsWith(only));
+let next = 0, failed = 0;
+const started = Date.now();
+await Promise.all(Array.from({ length: Math.min(4, todo.length) }, async () => {
+  while (next < todo.length) {
+    const { name, fn } = todo[next++];
+    let browser, clock;
+    try {
+      browser = await launch();
+      await Promise.race([fn(browser), new Promise((_, no) => clock = setTimeout(() => no(new Error('took more than 90 seconds')), 90000))]);
+      console.log(`ok   ${name}`);
+    } catch (e) {
+      failed++;
+      console.log(`FAIL ${name}\n     ${e.message.slice(0, 600)}`);
+    } finally {
+      clearTimeout(clock);
+      await browser?.close();
+    }
+  }
+}));
+fs.rmSync(DIR, { recursive: true, force: true });
+console.log(`${todo.length - failed} passed, ${failed} failed, ${Math.round((Date.now() - started) / 1000)} s`);
+process.exitCode = failed || !todo.length ? 1 : 0;
