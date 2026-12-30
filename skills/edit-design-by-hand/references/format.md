@@ -14,7 +14,7 @@ Work on a **copy**: plain HTML with sample data and the calls to the backend cut
 
 The person opens the file by double-click, at a computer (made for 1200 px and wider). Mark what they should move with `data-edit="name"`; without marks any element can be chosen. Marks and `id`s make the parts easy to find again after the page changes.
 
-Give parts that repeat, such as cards the backend makes, a common `data-edit-group="card"`. The person then says once per change whether it covers this one, some or all. Unmarked rows of alike siblings are asked about too, with "this one only" preselected.
+Give parts that repeat, such as cards the backend makes, a common `data-edit-group="card"`, which marks them too: they need no `data-edit` of their own. The person then says once per change whether it covers this one, some or all. Unmarked rows of alike siblings are asked about too, with "this one only" preselected.
 
 Optional settings, anywhere in the page (write every `<` in it as `\u003c`):
 
