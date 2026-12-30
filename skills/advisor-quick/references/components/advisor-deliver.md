@@ -4,9 +4,9 @@ checked: 2026-12-25
 ---
 # Deliver
 
-## "Start like this?"
+## Before the start
 
-From `hardcore` on, about six plain lines: what the user picked, and your defaults for the rest. Below it, use the defaults and mention only what matters to the user; at `thorough`, ask how good it has to be and put the rest into "My own choices", one question: all, all but (numbers), or one by one. Skipped? Ask once more and wait:
+These five have to be settled. At `normal`, use the defaults and mention only what matters to the user. At `thorough`, ask how good it has to be and put the rest into "My own choices", one question: all, all but (numbers), or one by one. Skipped? Ask once more and wait. From `hardcore` on (`advisor-partner` only), "Confirm" on the page for `thorough` says what is asked:
 
 - who builds: this session, one builder, or several with somebody leading them;
 - who checks it: the more a mistake would cost, the closer;

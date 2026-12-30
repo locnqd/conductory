@@ -15,12 +15,14 @@ Say once, in the line above the first box: under any question they can type "exp
 
 ## Confirm
 
-Ask by topic, in this order, up to four to a box. Each question holds in short numbered lines what it asks about; "as listed above" is not enough:
+All questions before the start stand here. Show the full text in the chat, then ask in this order, up to four to a box, and leave out what does not apply. Each question holds in short numbered lines what it asks about; "as listed above" is not enough:
 
-- "Is this what you want?": what is done, what is not, how they will see it, and what is not checked yet;
-- "What could go wrong": the three to five likeliest things in plain words: what happens, who is hurt, what we do about it. What else worries them? A real choice among these is a question of its own;
-- "Start like this?", from `hardcore` on, for Brief and Implement;
-- "The merge question" of deliver, for Implement, when it applies;
-- "My own choices": numbered, least sure first. One answer: "all" / "all but" (type numbers) / "one by one" (ask again about the unticked). Skipped: ask once more and wait. Asked alone, never in this list: a limit, a change to an idea they named, anything hard to change later.
+1. **"How good does it have to be?"**, for Brief and Implement: the four levels in [deliver](components/advisor-deliver.md).
+2. **"Who builds it?"** and
+3. **"Who checks it?"**, each from `hardcore` on, for Brief and Implement, the usual choice first. At `thorough` both stand in "My own choices".
+4. **"What could go wrong":** the three to five likeliest things in plain words: what happens, who is hurt, what we do about it. What else worries them? A real choice among these is a question of its own.
+5. **"The merge question"** of [deliver](components/advisor-deliver.md), for Implement, when it applies.
+6. **"My own choices":** numbered, least sure first, with where agents may look things up. One answer: "all" / "all but" (type numbers) / "one by one" (ask again about the unticked). Skipped: ask once more and wait. Asked alone, never in this list: a limit, a change to an idea they named, anything hard to change later.
+7. **"Is this what you want?"**, always last, for Brief and Implement with "Shall I start like this?": what is done, what is not, how they will see it, and what is not checked yet. From `hardcore` on also, in about six plain lines, what they picked, your defaults for the rest, what makes you stop and what happens then.
 
-Start nothing before the yes. If an answer changes what you showed, ask again.
+Start nothing before the yes to the last one. If an answer changes what you showed, also one in the same box, show the new version and ask again.

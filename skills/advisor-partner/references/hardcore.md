@@ -29,7 +29,7 @@ Each case goes into the brief with a way to check it. A case that touches the fi
 
 ## Confirm
 
-Before Confirm, ask each of these in its own question, the usual choice first: how good it has to be, who builds, who checks, where agents may look things up. Then show the full text in the chat and ask by topic, as "Confirm" in [thorough](thorough.md) says: each question still holds what it asks about. "Start like this?" also names what makes you stop and what happens then.
+Ask as "Confirm" in [thorough](thorough.md) says, with the questions that are marked "from `hardcore` on".
 
 Unless they took the way out above, the user picks every method themselves, before Confirm. A general "do what you think best" is a pick only for the choice they said it about, or when they handed over the whole work. Silence is none: that part waits. After Confirm, ask about a method again only when something new came up, and say what.
 
