@@ -256,6 +256,9 @@ export async function walk(browser, { url, twin, seed, count = 300 }) {
     await sleep(30);
     if (await first.ui(`!!q('[role=alert]:not([hidden])')`)) fail(at + 10, `a question or warning: ${await first.ui(`q('[role=alert]:not([hidden])').textContent`)}`);
     const now = await result(first);
+    // Chrome does not draw a tab that lies behind another one, so the blocks would still lie as before the scrolling
+    await first.send('Page.bringToFront');
+    await first.ev('new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(1))))');
     await sleep(60);
     const wrong = await first.ev(`window.__check(${JSON.stringify(now.r)}, ${JSON.stringify(places)})`);
     last = now.r;
