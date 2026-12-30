@@ -18,4 +18,4 @@ Another company's model only if that company may read this project: "Another com
 >
 > Write "none" for an empty part.
 
-Check each line yourself. Ask the user about what nobody asked, correct the report, and tell them what the reader found if it changed something. This is no review of the work itself.
+Check each line yourself. Ask the user about what nobody asked, correct the report, and tell them what the reader found if it changed something. This is no review of the work itself: did the user want no reviewer, the report still says that no other reader checked the work.
