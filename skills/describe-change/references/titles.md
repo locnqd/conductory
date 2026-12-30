@@ -4,7 +4,7 @@ checked: 2026-12-28
 ---
 # Titles after Conventional Commits
 
-`type(scope)!: what is different`, for example `fix(export): keep line breaks in notes`. Small letters, no full stop at the end, and as a command: "add", not "added". Up to about 72 characters: many lists cut off the rest.
+`type(scope)!: what is different`, for example `fix(export): keep line breaks in notes`. Small letters, no full stop at the end, and as a command: "add", not "added".
 
 ## From the specification
 
