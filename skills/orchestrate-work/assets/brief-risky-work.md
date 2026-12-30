@@ -3,7 +3,7 @@
 - **What could be lost or exposed:** <the harm, and who would have it>
 - **How to undo it:** <way back, or "cannot be undone">
 - **Ask me before:** <exact steps>. The user's yes so far: <act and scope as the user gave them, or "none">
-- **Order:** the user's yes to the step that cannot be undone, keep a copy, let the second reader see the exact version, take the step that cannot be undone, compare, only then remove the copy. A copy of a file with the user's unfinished edits always stays.
+- **Order:** the user's yes to the step that cannot be undone, keep a copy, let the second reader see the exact version (unless the user chose to have none for this step), take the step that cannot be undone, compare, only then remove the copy. A copy of a file with the user's unfinished edits always stays.
 - **Proof I need:** <command and result for each protection, for example a run on a copy, or old data read back>
 - **Code that writes or deletes files or records** says what happens to one that is still wanted, no longer wanted, changed by the user, a link, unreadable, or left half written by a stopped run.
 - **Rules or instructions that move or shrink:** somebody who did not write the new text first lists the old ones. Name the new place of each, or say that it goes.

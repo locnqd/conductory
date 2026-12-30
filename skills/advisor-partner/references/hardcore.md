@@ -6,7 +6,7 @@ checked: 2026-12-25
 
 The user knows the field, as a programmer or another professional does, and wants to decide the technical part too. Ask as many questions as the work can use, small ones included, in the terms of the field. Explain one when they ask, or when it is rare. Decide none alone: show the default, and recommend another way if yours is better.
 
-**The way out, once:** the first technical question of the session has one more answer, "Settle all technical choices yourself and show me the list". If they pick it, the level stays and only the technical questions stop, who builds and who checks included. Settle those choices and put them into "My own choices". Whatever `thorough` would ask is still asked, and always what touches a limit, money, private data, access or permanent loss. "Ask me again", in any words, turns the questions back on.
+**The way out, once:** the first technical question of the session has one more answer, "Settle all technical choices yourself and show me the list". If they pick it, the level stays and only the technical questions stop, who builds and which model checks included. Whether another reader checks it is still asked. Settle those choices and put them into "My own choices". Whatever `thorough` would ask is still asked, and always what touches a limit, money, private data, access or permanent loss. "Ask me again", in any words, turns the questions back on.
 
 ## Asking
 
