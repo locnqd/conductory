@@ -344,7 +344,7 @@ test('13 what cannot be done exactly is refused and said', async b => {
   same((await tab.boxes(['[data-edit=turned]']))[0].slice(0, 2), [x + 40, y], 'and it moves exactly');
   await tab.choose('deep');
   ok(await off('From the left') && await off('Width'), 'under a 3D transform both are off');
-  ok((await said()).includes('3D'), 'and it says why');
+  ok((await said()).includes('cannot be moved or sized exactly here'), 'and it says why');
 });
 
 test('R1 work set aside downloads as JSON', async b => {
@@ -629,7 +629,8 @@ test('R3-5 a stylesheet that moved the page is asked about, also for kept work',
 });
 
 test('R3-4 words that a copy cannot show are listed and not passed on', async b => {
-  const tab = await b.first(), css = 'p{margin:20px;width:300px}';
+  // flow-root: a box whose margins reach out of it looks different as a copy, and is not duplicated
+  const tab = await b.first(), css = 'p{margin:20px;width:300px}[data-edit=box]{display:flow-root}';
   await tab.open(page('copywords', `<p data-edit="a">Alpha words</p><div data-edit="box"><p data-edit="in">Inner words</p></div>`, { css }));
   await tab.choose('a'); await tab.press('Duplicate'); await tab.field('Words', 'NEW FOR COPY');
   await tab.choose('in'); await tab.field('Words', 'NEW INSIDE'); await tab.choose('box'); await tab.press('Duplicate');
@@ -984,8 +985,8 @@ test('R7-2 rows moved sideways and back follow the words above them, and so does
   await tab.choose('one'); await tab.field('Sideways', 16); await all(tab); await tab.field('Sideways', 0);
   await grow('Shop\nis\nopen\nall\nday');
   same(await tops(tab, ['one', 'two']), [100, 120], 'below the longer heading');
-  // 50 below where they were on the untouched page, and then the heading grows on
-  await tab.choose('one'); await tab.field('Up/down', 90);
+  // A move of its own, and then the heading gets short again
+  await tab.choose('one'); await tab.field('Up/down', 10);
   await grow('Shop');
   same(await tops(tab, ['one', 'two']), [30, 50], 'the move holds, the flow too');
   ok((await tab.result()).work.state.edits.desktop['[data-edit="two"]'].dy === 10, 'a move from where the page puts them', (await tab.result()).work.state.edits);
@@ -1078,7 +1079,7 @@ test('R8-4 a move that does not land is not kept', async b => {
   for (let i = 0; i < 2; i++) await tab.field('Sideways', 30);
   const kept = (await tab.result()).work.state.edits.picture;
   ok(!kept['[data-edit="r"]'], 'nothing unseen is kept', kept);
-  ok(/nothing of it was kept: r\b/.test(said), 'and it is said', said);
+  ok(/holds again for: r\b/.test(said), 'and it is said', said);
 });
 
 test('R8-5 the last repeat left, found only by its place, is named', async b => {
@@ -1202,6 +1203,136 @@ test('H-2 saved work counts as handed over', async b => {
   await click(tab, 'Save as a file … (beta)'); await sleep(600);
   ok((await status(tab)).startsWith('Saved as'), 'saved', await status(tab));
   ok(!await asksToLeave(tab), 'saved work is not asked about');
+});
+
+/* ---------- own moves, blank beside words, and duplicates that look like their source ---------- */
+
+const small = tab => tab.send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 760, deviceScaleFactor: 1, mobile: false });
+const shownMove = tab => tab.ui(`['Sideways', 'Up/down'].map(n => [...R.querySelectorAll('.line3, label')].find(l => l.firstChild?.textContent === n && l.offsetParent).querySelector('input').value).join()`);
+const nameList = tab => tab.ui(`[...R.querySelectorAll('aside.left li button')].map(b => b.textContent)`);
+const inFrame = (tab, body) => tab.frame(`(() => { w.scrollTo(0, 0); ${body} })()`);
+const copiesIn = tab => tab.frame(`d.querySelectorAll('[data-edit-copy]').length`);
+
+test('O-1 a part that nobody moved says 0, wherever the page or its box took it', async b => {
+  const tab = await b.first();
+  await tab.open(page('own', '<section data-edit="hero"><h1 data-edit="title">Short</h1><p data-edit="lead">Words below</p></section><div data-edit="card"><p data-edit="name">Name</p></div>',
+    { css: 'section{display:flex;flex-direction:column;justify-content:center;height:400px;width:300px}h1{margin:0}[data-edit=card]{width:200px;margin:20px}' }));
+  await tab.choose('title'); await tab.field('Words', 'A much longer title that wraps onto three or four lines of this narrow section');
+  await tab.ui('(R.activeElement.blur(), 1)'); await tab.choose('lead'); await tab.choose('title');
+  ok(await shownMove(tab) === '0,0', 'the grown words', await shownMove(tab));
+  await tab.choose('lead');
+  ok(await shownMove(tab) === '0,0', 'the part below them', await shownMove(tab));
+  const [was] = await tab.boxes(['[data-edit=lead]']);
+  await tab.field('Up/down', 0);
+  same((await tab.boxes(['[data-edit=lead]']))[0], was, 'typing 0 moves nothing');
+  await tab.choose('card'); await tab.field('Sideways', 30); await tab.press('OK').catch(() => {});
+  await tab.ui('(R.activeElement?.blur(), 1)'); await tab.choose('name');
+  ok(await shownMove(tab) === '0,0', 'a part inside a moved box', await shownMove(tab));
+});
+
+test('O-2 a press beside the words of a wide heading draws a frame, a click there chooses it', async b => {
+  const tab = await b.first();
+  await tab.open(page('beside', '<h2 data-edit="head">Sale</h2><div style="display:flex;gap:10px"><div data-edit="one">One</div><div data-edit="two">Two</div></div>',
+    { css: 'body{padding:40px}h2{margin:0;width:600px}[data-edit=one],[data-edit=two]{width:150px;height:60px;background:#ddd}' }));
+  const [head] = await tab.boxes(['[data-edit=head]']);
+  await sweep(tab, [450, head[1] + 5], [100, 150]);
+  ok(await chosenNames(tab) === 'one,two', 'the frame chose', await chosenNames(tab));
+  same((await tab.boxes(['[data-edit=head]']))[0], head, 'and the heading stayed');
+  await sweep(tab, [450, head[1] + 5], [450, head[1] + 5]);
+  ok(await chosenNames(tab) === 'head', 'a click chooses it', await chosenNames(tab));
+});
+
+test('O-3 to O-5 at 1200 x 760 the hint and the handover fit, and a comment label has a ground', async b => {
+  const tab = await b.first();
+  await small(tab);
+  await tab.open(page('fits', '<p data-edit="a">Words</p>', { settings: { lang: 'vi' } }));
+  ok(await tab.ui(`q('.guideline').scrollWidth <= q('.guideline').clientWidth`), 'the hint is cut off');
+  await tab.ev('navigator.clipboard.writeText = async () => {}');
+  await tab.open(page('fits-en', '<p data-edit="a">Words</p>'));
+  await tab.ev('navigator.clipboard.writeText = async () => {}');
+  await tab.press('Add in the middle'); await tab.press('Copy for the agent'); await sleep(200);
+  ok(await tab.ui(`q('.hand').scrollHeight <= q('.hand').clientHeight`), 'the handover is cut off', await tab.ui(`[q('.hand').scrollHeight, q('.hand').clientHeight]`));
+  await tab.field('What should come here', 'A banner');
+  const ground = await tab.ui(`getComputedStyle(q('.tag span')).backgroundColor`);
+  ok(!/rgba\(0, 0, 0, 0\)|transparent/.test(ground), 'no ground behind the label', ground);
+});
+
+test('O-6 the notices about the file name the button as it is shown', async b => {
+  const file = newFile(), tab = await b.first();
+  await disk(tab, file);
+  await tab.open(page('named', ...TWO));
+  await tab.choose('a'); await tab.field('Sideways', 5); await addSave(tab);
+  await tab.reload(); await sleep(300);
+  ok((await status(tab)).includes('(beta)'), 'the notice', await status(tab));
+});
+
+const HIDING = ['<div class="c" data-edit="card"><h3 data-edit="head">Bowl of clay</h3><button data-edit="btn">Add to the basket</button></div>',
+  { css: '.c{position:relative;overflow:hidden;width:274px;margin:40px;background:#eee}h3{margin:8px}button{width:240px;height:40px;margin:8px}' }];
+
+test('I-1 nothing scrolls a box of the page, and a part that its box cuts off says so', async b => {
+  const tab = await b.first(), inner = () => tab.frame(`[d.querySelector('.c').scrollLeft, d.querySelector('.c').scrollTop].join()`);
+  await tab.open(page('hiding', ...HIDING));
+  await tab.choose('btn'); await tab.press('Duplicate');
+  ok(await inner() === '0,0', 'after duplicating', await inner());
+  await tab.choose('btn'); await tab.field('Sideways', 200);
+  await tab.ui('(R.activeElement.blur(), 1)'); await tab.choose('head'); await tab.choose('btn'); await sleep(200);
+  ok(await inner() === '0,0', 'after choosing it in the list', await inner());
+  ok(await tab.ui(`/cuts it off/.test(q('.cut')?.textContent)`), 'and it says that the box cuts it off');
+});
+
+test('I-2 a duplicate of a moved duplicate takes all that is in it along', async b => {
+  const tab = await b.first();
+  await tab.open(page('nest', '<div class="c" data-edit="card"><button data-edit="btn">Add</button></div>', { css: '.c{position:relative;width:200px;height:120px;margin:40px;background:#eee}button{margin:30px 8px 0}' }));
+  await tab.choose('btn'); await tab.press('Duplicate');
+  await tab.choose('card'); await tab.press('Duplicate'); await tab.field('Sideways', 320); await tab.field('Up/down', 20);
+  await tab.press('Duplicate');
+  const out = await inFrame(tab, `return [...d.querySelectorAll('[data-edit-copy]')].filter(e => e.matches('.c')).flatMap(c => { const o = c.getBoundingClientRect(), list = [...c.querySelectorAll('button')];
+    return [list.length, ...list.map(x => { const r = x.getBoundingClientRect(); return r.x >= o.x && r.right <= o.right + 1 && r.y >= o.y && r.bottom <= o.bottom + 1; })]; })`);
+  same(out.map(Number), [2, 1, 1, 2, 1, 1], 'both buttons are inside each duplicated card');
+});
+
+test('I-3 I-5 where a duplicate would look different, none is made, and it says why', async b => {
+  const tab = await b.first();
+  const kinds = [
+    ['fixed', '<div data-edit="box"><p data-edit="t">words</p><span class="h" data-edit="help">HELP</span></div>', 'div{margin:40px;width:300px;height:120px;background:#eee}.h{position:fixed;right:10px;bottom:10px}', 'box'],
+    ['anchored', '<div class="o" data-edit="outer"><div class="i" data-edit="inner"><p data-edit="t">words</p><span class="b" data-edit="badge">NEW</span></div></div>',
+      '.o{position:relative;width:300px;height:200px;margin:40px}.i{margin:40px 0 0 3px;width:200px;height:100px;background:#cde}.b{position:absolute;top:6px;right:6px}', 'inner'],
+  ];
+  for (const [name, body, css, part] of kinds) {
+    await tab.open(page(name, body, { css }));
+    await tab.choose(part);
+    const names = await nameList(tab);
+    await tab.press('Duplicate');
+    ok(await copiesIn(tab) === 0, `${name}: a duplicate is left`);
+    same(await nameList(tab).then(x => [x.length]), [names.length], `${name}: nothing new in the list`);
+    const said = await tab.ui(`q('.hand').textContent`);
+    ok(said.includes('Not duplicated'), `${name}: the reason`, said);
+    ok(!Object.keys((await tab.result()).work.state.copies).length, `${name}: nothing in the result`);
+  }
+});
+
+test('I-4 a part that a view does not show is not chosen there', async b => {
+  const tab = await b.first();
+  await tab.open(page('narrow', '<nav data-edit="menu"><a href="#" data-edit="home">Home</a></nav><p data-edit="p">words here</p>', { css: '@media(max-width:600px){nav{display:none}}', settings: { views: { desktop: 1000, phone: 390 } } }));
+  await tab.choose('menu'); await tab.view('phone');
+  ok(await chosenNames(tab) === '', 'still chosen', await chosenNames(tab));
+  ok(!await tab.has('Duplicate'), 'and Duplicate is offered');
+  if ((await nameList(tab)).includes('menu')) {
+    await tab.choose('menu');
+    ok(!await tab.has('Duplicate'), 'chosen from the list, Duplicate is still not offered');
+  }
+});
+
+test('I-6 an arrow drawn up and to the left has a positive size and keeps its direction', async b => {
+  const tab = await b.first();
+  await tab.open(page('arrow', '<p data-edit="p">words here</p>'));
+  await tab.press('Arrow');
+  await sweep(tab, [400, 250], [200, 120]);
+  const size = () => tab.ui(`['Width', 'Height'].map(n => +[...R.querySelectorAll('.line3, label')].find(l => l.firstChild?.textContent === n && l.offsetParent).querySelector('input').value)`);
+  ok((await size()).every(n => n > 0), 'the size', await size());
+  await tab.field('Width', 100);
+  const [c] = (await tab.result()).work.state.comments;
+  ok(c.w === -100 && c.h < 0, 'the arrow turned round', c);
 });
 
 /* ---------- rules for every page, on random ones (rules.mjs) ---------- */

@@ -308,8 +308,8 @@ export async function groupRules(browser, { url, from, to, acts = 10 }) {
       const members = which => which?.map(n => m.names[n - 1]);
       let f = flat(m, view), act;
       const down = lower(m.heading ?? 'Shop'), box = m.views[view].box;
-      // The distance that the fields show: the move, and how far the words above have pushed
-      const shownAt = (val, p) => (val[p] ?? 0) + (p === 'dy' ? down : 0);
+      // The distance that the fields show is the part's own move, wherever the words above have pushed it
+      const shownAt = (val, p) => val[p] ?? 0;
       // Keeps what was done to the view and notes it as one step of the history
       const done = () => { store(m, view, f); step(); };
       if (roll < 0.44) {
@@ -359,7 +359,7 @@ export async function groupRules(browser, { url, from, to, acts = 10 }) {
         if (act.kind === 'set') {
           const { p, v } = act, val = f.mem[i].val;
           let values = { [p]: v };
-          if (PLACE.includes(p)) values = { [p]: v - (p === 'dy' ? down : 0) };
+          if (PLACE.includes(p)) values = { [p]: v };
           // A size is written with both sides, each as it is now where the person set none
           if (sized(p)) values = { w: least(i, 'w', p === 'w' ? v : val.w ?? wide(i, box)), h: p === 'h' ? v : val.h ?? ORIGINAL[i].h };
           base = own(f, i, values);
@@ -376,7 +376,7 @@ export async function groupRules(browser, { url, from, to, acts = 10 }) {
           forget(f); done();
         } else if (act.kind === 'chosen') {
           for (const j of [i, act.other]) {
-            const x = f.mem[j], v = act.v - (act.p === 'dy' ? down : 0);
+            const x = f.mem[j], v = act.v;
             if (changes(act.p, x.val[act.p], v)) { delete x.via[act.p]; set(x.val, act.p, kept(act.p, v)); }
           }
           forget(f); done();

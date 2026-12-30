@@ -50,7 +50,7 @@ const WORDS = {
   hand: 'Send and save', save: 'Save as a file … (beta)', where: 'In the dialog, choose the folder "{folder}", where this page lies.', whereAny: 'In the dialog, choose the folder that this page lies in.', noWords: 'Comment blocks without words: {n}. Show the first.', copy: 'Copy for the agent', download: 'Download',
   outLabel: 'Select all of this text, copy it, and paste it in the chat', loadTitle: 'Load a saved result',
   pasteLabel: 'Paste a saved or copied result', load: 'Load', fileLabel: 'Or choose a file',
-  notYet: 'Not copied yet.', afterReload: 'After the reload nothing is saved to the file by itself. Press "Save as a file …" again.',
+  notYet: 'Not copied yet.', afterReload: 'After the reload nothing is saved to the file by itself. Press "{save}" again.',
   pending: 'Changes not saved yet…', saved: 'Saved as {name}, {time}. Only the browser knows in which folder. Not sure? Use "{copy}" instead.', notSaved: 'NOT saved: {reason}',
   noStorage: 'This browser keeps nothing for this page: copy or save your work before you close it.',
   copied: 'Copied. Paste it in the chat.', copyFail: 'Copying was refused. Select the text below yourself.',
@@ -59,16 +59,18 @@ const WORDS = {
   missing: '{name}: the part is no longer there', inexact: '{name}: its place or size cannot be set exactly here', wordsHere: '{name}: its words cannot be changed here',
   looksOther: '{view}, {name}: the result has {theirs}, this page shows {mine}', more: '… and {n} more differences',
   seenOther: '{view}, {name}: not as it was when this was saved ({what})', seenPlace: 'place', seenSize: 'size', seenLooks: 'looks', seenCount: '{view}: the work was saved with {theirs} marked parts, this page has {mine}',
-  sizeHeld: 'The page does not let this part be {asked}; it is {real}.', tooMany: 'There is no room for more here: a result holds no more than 200 comment blocks and 500 copies.',
+  sizeHeld: 'The page does not let this part be {asked}; it is {real}.', tooMany: 'There is no room for more here: a result holds no more than 200 comment blocks, 500 copies, and copies 5 deep inside one another.',
   oldVersion: 'it was made by an older version of this tool and cannot be loaded', byHand: 'The file was changed by hand: only its "work" is read, not the rest',
   differs: 'This work does not match this page. Nothing has been changed.', differsKept: 'Work kept in this browser does not match this page. Nothing has been loaded or written over.', diffRev: 'Version of the page (rev): {theirs} in the work, {mine} here',
-  notLanded: 'This could not be done exactly here, so nothing of it was kept:',
+  notLanded: 'Not possible exactly here, so the page’s own place or order holds again for:',
+  noCopy: 'Not duplicated: a copy would not look like this part here. Write what you want in the note.', noBox: 'This part has no box of its own in this view (it may not be shown here), so it cannot be changed here.',
+  cutOff: 'Its box cuts it off here: not all of it is seen.',
   diffView: '{view}: {theirs} in the work, {mine} here', diffGone: '{view}: the work has nothing for it', byPlace: '{name}: this repeat is found only by its place in the page, check that it is the same one', orphan: '{name}: the repeat that its changes came from is not here, so it keeps them as its own', takeOther: 'Take the other', keepMine: 'Keep mine', close: 'Close',
   keptChoices: 'Take the other loads what fits of it; Keep mine goes on without it. Either way a copy of it is set aside first. Close leaves it as it is, and nothing is then kept in this browser.',
   clashChoices: 'What gives way is set aside first. Close leaves both as they are, and this tab stops saving there.', noRoom: 'No copy could be kept in this browser, so nothing was changed.',
-  cantMove: 'This part cannot be moved or sized exactly here (a 3D transform, or a piece of text in a drawing). Write what you want in the note.',
+  cantMove: 'This part cannot be moved or sized exactly here. Write what you want in the note.',
   cantSize: 'The size of a turned or skewed part cannot be set exactly. Write what you want in the note.',
-  cantLayout: 'The layout of the page decides the size of this part, so it cannot be set here. Write what you want in the note.',
+  cantLayout: 'The size of this part cannot be set exactly here. Write what you want in the note.',
   someHeld: 'These cannot be moved exactly here and stay where they are:',
   stayed: 'Repeats that did not follow: {n} ({names}). The page does not let them take this move or size as it is.',
   wordsStayed: 'Repeats that did not take the words: {n} ({names}). Their words cannot be changed here.', cantCopy: 'The order inside this part of the drawing was changed, so it cannot be copied exactly. Write what you want in the note.',
@@ -76,8 +78,8 @@ const WORDS = {
   unread: 'Work kept in this browser did not fit the page any more. A copy of it has been set aside.', setAside: 'Download the work set aside',
   newerWork: 'Newer work arrived while the question was open; here is the question again.', clash: 'There is other work on this page, from another tab or window. Nothing has been written over it. Which should stay?',
   clashShort: 'there is other work, choose above',
-  leftStored: 'This tab keeps nothing in this browser now: copy or save your work.', fileLeft: 'The file was left as it is. Press "Save as a file …" to choose where to save.', undone: 'Undone', redone: 'Redone', wasReset: 'Everything is back to the original. Undo takes it back.',
-  many: '{n} parts chosen', align: 'Line up', left: 'Left', centre: 'Centre', right: 'Right', top: 'Top', middle: 'Middle', bottom: 'Bottom', gapx: 'Equal gaps across', gapy: 'Equal gaps down', mixed: 'mixed', duplicate: 'Duplicate', copyOf: 'copy of {name}', drop: 'Remove this copy', askTitle: '"{name}" repeats. Which ones get this change?', one: 'This one only', some: 'These:', all: 'All {n}', which: 'Numbers, such as 1, 3, 5-7, or click them', say: 'Or say it in your own words', ok: 'OK', scopeOne: 'This change: this one only', scopeSome: 'This change: {list}', scopeAll: 'This change: all {n}', change: 'Change', likely: 'These look like repeats. Do the others get it too?', addTablet: 'Add tablet', tablet: 'Tablet', before: 'Before', beforeKey: 'Show the page as before (hold \\)', snap: 'Snap', held: '{parent} holds this part, so this would change nothing you can see. Move that one instead.', alone: 'Nothing overlaps it here, so you see no difference yet.', stuck: 'The page holds this part where it is in depth, so this would change nothing you can see.', pick: 'Select {name}', olderPage: 'It was made on another version of this page', moved: 'Moved from the original', colour: 'Colour',
+  leftStored: 'This tab keeps nothing in this browser now: copy or save your work.', fileLeft: 'The file was left as it is. Press "{save}" to choose where to save.', undone: 'Undone', redone: 'Redone', wasReset: 'Everything is back to the original. Undo takes it back.',
+  many: '{n} parts chosen', align: 'Line up', left: 'Left', centre: 'Centre', right: 'Right', top: 'Top', middle: 'Middle', bottom: 'Bottom', gapx: 'Equal gaps across', gapy: 'Equal gaps down', mixed: 'mixed', duplicate: 'Duplicate', copyOf: 'copy of {name}', drop: 'Remove this copy', askTitle: '"{name}" repeats. Which ones get this change?', one: 'This one only', some: 'These:', all: 'All {n}', which: 'Numbers, such as 1, 3, 5-7, or click them', say: 'Or say it in your own words', ok: 'OK', scopeOne: 'This change: this one only', scopeSome: 'This change: {list}', scopeAll: 'This change: all {n}', change: 'Change', likely: 'These look like repeats. Do the others get it too?', addTablet: 'Add tablet', tablet: 'Tablet', before: 'Before', beforeKey: 'Show the page as before (hold \\)', snap: 'Snap', held: '{parent} holds this part, so this would change nothing you can see. Move that one instead.', alone: 'Nothing overlaps it here, so you see no difference yet.', stuck: 'The page holds this part where it is in depth, so this would change nothing you can see.', pick: 'Select {name}', olderPage: 'It was made on another version of this page', moved: 'Moved by you', colour: 'Colour',
   fill: 'Fill colour', kept: 'Kept in this browser. Not yet copied since the last change.', keptHere: 'Kept in this browser.', atCopy: 'Copied at {time}.', atSave: 'Saved at {time}.', editHint: 'Enter: done · Shift+Enter: new line · Esc: cancel', kHeading: 'Heading', kText: 'Text', kLink: 'Link', kButton: 'Button', kImage: 'Image', kTable: 'Table', kRows: 'Rows', kRow: 'Row', kCell: 'Cell', kList: 'List', kItem: 'Item', kForm: 'Form', kLabel: 'Label', kField: 'Field', kMenu: 'Menu', kHeader: 'Header', kFooter: 'Footer', kDrawing: 'Drawing', kVideo: 'Video', kShape: 'Shape', kGroup: 'Group', kBox: 'Box',
   askWords: 'The words of "{name}": change which ones?', wordsOne: 'Words: this one only', wordsSome: 'Words: {list}', wordsAll: 'Words: all {n}', scopeSay: 'Your own words: "{say}"', untouched: 'This is the untouched page. Press "Before" again, or let go of \\, to come back.', snapped: '{axis} {d}, on the line of {part}', pageMiddle: 'the middle of the page', addShort: 'Add', copyWords: 'Words inside a copy cannot be changed here. Write the new words in its note.', moreBelow: 'More of the page below: scroll', liesOver: 'The copy lies over "{name}". Drag it away.',
 };
@@ -177,7 +179,8 @@ aside.right{overflow:hidden}
 .line3>*{color:var(--text)}
 .line3>span{color:var(--soft)}
 .six{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
-.tag{position:absolute;overflow:hidden;pointer-events:none;color:#4b0f8a;font:600 12px/16px system-ui;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;padding:4px 6px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical}
+.tag{position:absolute;overflow:hidden;pointer-events:none;color:#4b0f8a;font:600 12px/16px system-ui;padding:4px 6px 0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical}
+.tag span{background:#fffffff2;border-radius:3px;padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .num{position:absolute;min-width:20px;padding:0 4px;border-radius:4px;background:#fff;color:#111;border:1.5px solid var(--accent);font:bold 11px/17px system-ui;text-align:center;pointer-events:none;z-index:2}
 .num.on{background:var(--accent);color:#fff}
 .frame{position:absolute;border:1px solid var(--accent);background:#4f46e514;pointer-events:none}
@@ -195,9 +198,9 @@ ul button{width:100%;justify-content:flex-start;text-align:left;overflow:hidden}
 ul button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bad{color:var(--warn);font-weight:700}
 .small{font-size:12px;color:var(--soft)}
-.guideline{padding:4px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guideline{padding:4px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;line-height:16px;color:var(--soft)}
 .alert{margin:8px 12px;padding:8px 12px;border:2px solid var(--warn);border-radius:8px;background:var(--panel)}
-.hand{margin-top:auto;max-height:45%;overflow:auto;background:var(--panel);border-top:1px solid var(--line);gap:6px}
+.hand{margin-top:auto;max-height:55%;overflow:auto;background:var(--panel);border-top:1px solid var(--line);gap:6px}
 .hand button{min-height:28px}
 .hand .bar{align-items:stretch}
 .hand .bar button{flex:1 1 110px;font-size:12px}
@@ -466,8 +469,12 @@ function approach(v, e, put, want) {
   return own;
 }
 
+// Not rendered in this view, or without a box of its own: there is nothing here to act on
+const boxless = e => !e.getClientRects().length;
+
 // Whether a part can be moved and sized exactly; tried once on each, and the part left as it was
 function able(v, e) {
+  if (boxless(e)) return { move: false, size: false, gone: true };
   let a = v.able.get(e);
   if (a) return a;
   const was = e.getAttribute('style');
@@ -531,6 +538,14 @@ function prepare(v, frame) {
   v.quote = new Map([...v.key.keys()].map(e => [e, e.textContent.replace(/\s+/g, ' ').trim().slice(0, 60)]));
   groups(v);
   v.copies = [];
+  // A box that cuts off without scrollbars stays as the page had it, whatever scrolls it
+  const had = new Map([...doc.body.querySelectorAll('*')].filter(e => e.scrollLeft || e.scrollTop).map(e => [e, [e.scrollLeft, e.scrollTop]]));
+  doc.addEventListener('scroll', ({ target }) => {
+    if (target === doc) return;
+    const css = v.win.getComputedStyle(target), [x, y] = had.get(target) || [0, 0];
+    if (/hidden|clip/.test(css.overflowX) && target.scrollLeft !== x) target.scrollLeft = x;
+    if (/hidden|clip/.test(css.overflowY) && target.scrollTop !== y) target.scrollTop = y;
+  }, true);
   v.win.addEventListener('scroll', () => draw());
 }
 
@@ -899,7 +914,7 @@ function dropUnlanded() {
         setMark(state, v.name, key, k, from && `!${from}`);
       }
       if (!inner) put(state.edits[v.name], key, next);
-      const e = v.el.get(key);
+      const e = v.el.get(key) || v.inner.get(key);
       held.push(e ? nameOf(v, e) : key);
     }
     if (!held.length) continue;
@@ -965,7 +980,8 @@ function unfold(v, copy, source, list, prefix, edits, words, keyed) {
     const src = v.el.get(of);
     let e = to[from.indexOf(src)];
     if (!e) return;
-    if (add) { const extra = cloneOf(v, src); e.parentElement.append(extra); e = extra; }
+    // A copy inside a copy lies beside the part that stands for its source there
+    if (add) { const extra = cloneOf(v, src); extra.beside = e; e.parentElement.append(extra); e = extra; }
     const key = `${prefix}/${i}`;
     v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(src)); v.inner.set(key, e); v.source.set(e, src); v.item.set(key, list[i]); keyed.push(e);
     if (add || Object.keys(edit).length) edits.set(key, edit);
@@ -1101,7 +1117,8 @@ function position(v, e, set, edit) {
   v.home.set(e, from);
   if (!source && !edit.dx && !edit.dy) return;
   const sizing = edit.w !== undefined || edit.h !== undefined, inline = isInline(v, e) && !sizing && !source;
-  const home = source ? v.home.get(source) || measure(v, source) : from, want = [home.x + (edit.dx || 0), home.y + (edit.dy || 0)];
+  const at = e.beside || source;
+  const home = source ? v.home.get(at) || measure(v, at) : from, want = [home.x + (edit.dx || 0), home.y + (edit.dy || 0)];
   const was = e.getAttribute('style'), back = () => was === null ? e.removeAttribute('style') : e.setAttribute('style', was);
   const inside = boxesInside(v, e);
   if (inline) set('position', 'relative');
@@ -1267,6 +1284,14 @@ function result() {
   return out;
 }
 const boxOf = c => ({ x: Math.min(c.x, c.x + c.w), y: Math.min(c.y, c.y + c.h), w: Math.abs(c.w), h: Math.abs(c.h) });
+// Sets the left, top, width or height of a block's box; an arrow or a line keeps its direction
+function setBox(c, key, value) {
+  const box = boxOf(c);
+  if (key === 'x' || key === 'y') return void (c[key] = r1(c[key] + value - box[key]));
+  const from = key === 'w' ? 'x' : 'y', back = c[key] < 0, size = Math.max(0, value);
+  c[key] = r1(back ? -size : size);
+  c[from] = r1(box[from] + (back ? size : 0));
+}
 
 // What lies under and beside a comment block, as it is on the screen now. A block takes these names when
 // it is drawn, moved, resized or loaded, and keeps them: it does not move with parts or a box that scrolls
@@ -1633,7 +1658,7 @@ function clash(found) {
   if (handle) status(t('notSaved', { reason: t('clashShort') }), true);
   question(t('clash'), [t('clashChoices')], [['takeOther', () => resolve(true)], ['keepMine', () => resolve(false)], ['close', leave]]);
 }
-const leaveFile = () => { handle = null; lastFile = written = null; status(t('fileLeft'), true); };
+const leaveFile = () => { handle = null; lastFile = written = null; status(t('fileLeft', { save: t('save') }), true); };
 // Both stay as they are, and this tab writes there no more
 function leave() {
   const { file } = conflict;
@@ -1938,6 +1963,11 @@ function draw() {
     place($.sel, r.left * z, r.top * z, r.width * z, r.height * z);
     if (able(v, e).size) grip = { x: r.right * z, y: r.bottom * z };
   }
+  // Said at a part that was changed or copied, when the boxes around it no longer let all of it through
+  const cut = e && !before && !gesture && !sliding && !boxless(e) && (e.originalPart || editOf(state, view, sel)) && atTop(v, () => {
+    const all = measure(v, e), seen = uncut(v, e);
+    return !seen || seen.w < all.w - 1 || seen.h < all.h - 1;
+  });
   const outline = (r, className) => { const d = h('div', { className }); place(d, r.left * z, r.top * z, r.width * z, r.height * z); return d; };
   $.others.replaceChildren(...many.filter(k => !before && v.el.has(k)).map(k => outline(v.el.get(k).getBoundingClientRect(), 'sel')));
   if (gesture?.type === 'frame' && gesture.moved) {
@@ -1962,11 +1992,11 @@ function draw() {
     const open = thin(x.shape), inset = x.shape === 'circle' ? 0.15 : 0;
     const room = open ? { x: a.x, y: a.y, w: 180, h: 44 } : { x: tl.x + w * inset, y: tl.y + ht * inset, w: w * (1 - 2 * inset), h: ht * (1 - 2 * inset) };
     const full = `${t('block', { n: i + 1 })}${x.text ? ': ' + x.text : ''}`;
-    const tag = h('div', { className: 'tag', textContent: room.w < 70 ? String(i + 1) : full });
+    const tag = h('div', { className: 'tag' }, h('span', { textContent: room.w < 70 ? String(i + 1) : full }));
     place(tag, room.x, room.y, room.w, Math.max(20, room.h));
     Object.assign(tag.style, inside(room.x, room.y, room.w, Math.max(20, room.h)));
     const lines = Math.max(1, Math.floor((Math.max(20, room.h) - 8) / 16));
-    tag.style.webkitLineClamp = lines; tag.style.maxHeight = `${lines * 16 + 8}px`;
+    tag.style.webkitLineClamp = lines; tag.style.maxHeight = `${lines * 16 + 4}px`;
     tags.push(tag);
     return shape;
   }));
@@ -1981,6 +2011,11 @@ function draw() {
     m.onclick = () => choose(key);
     return m;
   }));
+  if (cut) {
+    const r = e.getBoundingClientRect(), line = h('div', { className: 'chip cut', textContent: t('cutOff') });
+    $.marks.append(line);
+    keepIn(line, r.left * z, r.bottom * z + 4);
+  }
   const scope = askedScope();
   if (scope && !before && !gesture && !sliding) {
     const group = v.groupOf.get(e), reach = new Set([sel, ...covered(v, sel, scope)]);
@@ -2009,10 +2044,10 @@ function draw() {
 }
 const signed = n => n > 0 ? `+${n}` : String(n);
 
-// Original and present box of a part, and its distance
+// Original and present box of a part, and its own move: 0 for a part that nobody moved
 function geometry(e) {
   const v = cur(), from = rounded(v.base.get(e)), to = atTop(v, () => rounded(measure(v, e)));
-  return { from, to, dx: r1(to.x - from.x), dy: r1(to.y - from.y) };
+  return { from, to, ...offset(v.key.get(e)) };
 }
 
 function layout() {
@@ -2121,7 +2156,8 @@ function panel() {
     for (const k of ['w', 'h']) $[k].disabled = !can.size;
     const note = can.size && sizeNote?.key === sel ? sizeNote.text : '';
     $.cant.hidden = can.size && !note;
-    $.cant.textContent = note || t(!can.move ? 'cantMove' : can.turned ? 'cantSize' : 'cantLayout');
+    $.cant.textContent = note || t(can.gone ? 'noBox' : !can.move ? 'cantMove' : can.turned ? 'cantSize' : 'cantLayout');
+    for (const k of ['duplicate', 'front', 'behind', 'size', 'sizeSlider', 'color', 'background', 'text']) $[k].disabled = !!can.gone;
     const g = geometry(e), now = effective(v, state), edit = now.edits.get(sel) || {}, shared = sharedOf(state, sel) || {};
     const group = v.groupOf.get(e);
     for (const [kind, one, some, every] of [['scope', 'scopeOne', 'scopeSome', 'scopeAll'], ['wordScope', 'wordsOne', 'wordsSome', 'wordsAll']]) {
@@ -2147,11 +2183,11 @@ function panel() {
     const css = v.win.getComputedStyle(e);
     $.name.textContent = nameOf(v, e);
     for (const k of ['x', 'y', 'w', 'h']) fill($[k], g.to[k]);
-    // A slider takes the part from just off one side of the page to just off the other, seen from its
-    // original place, so the range stays while it moves. Further off, it stands at its end and the number tells the truth
+    // A slider takes the part from just off one side of the page to just off the other, seen from where
+    // the page would put it, so the range stays while it moves. Further off, it stands at its end and the number tells the truth
     for (const [k, p, size] of [['dx', 'x', 'w'], ['dy', 'y', 'h']]) {
       const slider = $[`${k}Slider`];
-      const min = Math.min(0, Math.round(-g.to[size] - g.from[p])), max = Math.max(0, Math.round(v.page[size] + g.to[size] - g.from[p]));
+      const home = g.to[p] - g[k], min = Math.min(0, Math.round(-g.to[size] - home)), max = Math.max(0, Math.round(v.page[size] + g.to[size] - home));
       slider.min = min; slider.max = max;
       slider.parentElement.style.setProperty('--at', max > min ? -min / (max - min) : 0);
       // Also while it has the focus, so that no key starts from an old place; not while it is held
@@ -2167,14 +2203,14 @@ function panel() {
     const one = colours(v, e);
     fill($.color, edit.color ?? hex(one || (isSvg(e) ? css.fill : css.color), '#000000'));
     fill($.background, edit.background ?? hex(css.backgroundColor, '#ffffff'));
-    $.hide.disabled = !!edit.hidden;
+    $.hide.disabled = !!edit.hidden || !!can.gone;
     fill($.note, shared.note || '');
     $.keep.checked = !!shared.keep;
   }
   $.commentFields.hidden = !c || before;
   if (c) {
     fill($.shape, c.shape); fill($.commentText, c.text);
-    for (const k of ['x', 'y', 'w', 'h']) fill($[`c${k}`], r1(c[k]));
+    for (const k of ['x', 'y', 'w', 'h']) fill($[`c${k}`], r1(boxOf(c)[k]));
   }
   lists();
 }
@@ -2219,12 +2255,20 @@ function render() {
 
 /* ---------- actions ---------- */
 
+// Scrolls the page itself to a part, as little as it takes. A box inside the page is never scrolled for
+// it: what that box cuts off stays cut off, in the picture as in the measures
+function reveal(v, e) {
+  const r = e.getBoundingClientRect(), se = v.doc.scrollingElement;
+  const by = (low, high, size) => low < 0 ? (high > size ? 0 : Math.max(low, high - size)) : high > size ? Math.min(low, high - size) : 0;
+  se.scrollBy(by(r.left, r.right, se.clientWidth), by(r.top, r.bottom, se.clientHeight));
+}
+
 function choose(key, scroll) {
   if (commit()) changed();
   if (key !== sel) { asking = null; orderNote = null; sizeNote = null; }
   sel = key; block = null; many = [];
   const e = part();
-  if (e && scroll) e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (e && scroll) reveal(cur(), e);
   render();
   if (e) say(t('chosen', { name: nameOf(cur(), e) }));
 }
@@ -2283,7 +2327,7 @@ function nudge(kind, x, y) {
   commit();
   if (c) {
     if (kind === 'move') { c.x = r1(c.x + x); c.y = r1(c.y + y); }
-    else { c.w = r1(c.w + x); c.h = r1(c.h + y); }
+    else { const b = boxOf(c); setBox(c, 'w', b.w + x); setBox(c, 'h', b.h + y); }
     nameAround(c);
   } else if (kind === 'move') {
     const o = offset(sel);
@@ -2354,8 +2398,25 @@ function order(step) {
 
 // Whether a press on a part's own ground draws a frame: it holds parts to choose, it is not chosen, and
 // what lies under the press is not words of its own
-function isGround(v, e, key) {
-  if (chosen().includes(key) || !candidates(v).some(o => o !== e && e.contains(o))) return false;
+// Words that lie on nothing of their own: the block around them may be far wider than they are
+const bare = (v, e) => {
+  if (isSvg(e) || !textual(e)) return false;
+  const css = v.win.getComputedStyle(e);
+  return css.backgroundImage === 'none' && /^(transparent|rgba\(.*, 0\))$/.test(css.backgroundColor) && css.boxShadow === 'none' && !borderOf(v, e);
+};
+// What of a part one sees: its lines of words where it is bare, else its box
+const seenBoxes = (v, e) => {
+  if (!bare(v, e)) return [e.getBoundingClientRect()];
+  const range = v.doc.createRange();
+  range.selectNodeContents(e);
+  return [...range.getClientRects()];
+};
+// At the point `p`, a press on a part that is not chosen means the ground: it holds other parts, or the
+// point is beside its words
+function isGround(v, e, key, p) {
+  if (chosen().includes(key)) return false;
+  if (bare(v, e) && !seenBoxes(v, e).some(r => p.x >= r.left - 6 && p.x <= r.right + 6 && p.y >= r.top - 6 && p.y <= r.bottom + 6)) return true;
+  if (!candidates(v).some(o => o !== e && e.contains(o))) return false;
   return !(textual(e) && (!marked(v) || [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())));
 }
 // What a frame means: what it touches of the parts right inside the box that holds it. A box that holds the
@@ -2368,7 +2429,7 @@ function framed(v, b) {
     if (!inside.has(p)) inside.set(p, []);
     inside.get(p).push(e);
   }
-  const touches = (e, r = e.getBoundingClientRect()) => v.win.getComputedStyle(e).visibility !== 'hidden' && r.left < b.x + b.w && r.right > b.x && r.top < b.y + b.h && r.bottom > b.y;
+  const touches = e => v.win.getComputedStyle(e).visibility !== 'hidden' && seenBoxes(v, e).some(r => r.left < b.x + b.w && r.right > b.x && r.top < b.y + b.h && r.bottom > b.y);
   const holds = r => r.left <= b.x && r.top <= b.y && r.right >= b.x + b.w && r.bottom >= b.y + b.h;
   const within = r => r.left >= b.x && r.top >= b.y && r.right <= b.x + b.w && r.bottom <= b.y + b.h;
   // Also under a box that the frame does not touch: a part may stick out of it
@@ -2428,7 +2489,7 @@ function spread(p) {
 function setDistance(axis, value) {
   if (!Number.isFinite(value) || Math.abs(value) >= 1e5) return;
   commit();
-  moveEach(offsets(chosen()), o => { const d = value - (o.to[axis] - o.from[axis]); return axis === 'x' ? [d, 0] : [0, d]; });
+  moveEach(offsets(chosen()), o => { const d = value - o[`d${axis}`]; return axis === 'x' ? [d, 0] : [0, d]; });
   done();
 }
 
@@ -2441,7 +2502,17 @@ function freePlace(v, original, r) {
   // A background that covers nearly all of the page is ground, not something a copy could hide
   const ground = o => Math.max(0, Math.min(o.x + o.w, page.w) - Math.max(o.x, 0)) * Math.max(0, Math.min(o.y + o.h, page.h) - Math.max(o.y, 0)) >= 0.95 * page.w * page.h;
   const others = atTop(v, () => candidates(v).filter(x => x.isConnected && (x === original || !x.contains(original))).map(x => ({ e: x, ...measure(v, x) }))).filter(o => o.e === original || !ground(o));
-  const inPage = (x, y) => x >= 0 && y >= 0 && x + r.w <= page.w && y + r.h <= page.h;
+  // A copy lies in the same box as its source: where that box cuts off without scrollbars, a place inside it
+  const room = atTop(v, () => {
+    let left = 0, top = 0, right = page.w, bottom = page.h;
+    for (let p = original.parentElement; p && p !== v.doc.body && p !== v.doc.documentElement; p = p.parentElement) {
+      const css = v.win.getComputedStyle(p), b = measure(v, p);
+      if (/hidden|clip/.test(css.overflowX)) { left = Math.max(left, b.x); right = Math.min(right, b.x + b.w); }
+      if (/hidden|clip/.test(css.overflowY)) { top = Math.max(top, b.y); bottom = Math.min(bottom, b.y + b.h); }
+    }
+    return { left, top, right, bottom };
+  });
+  const inPage = (x, y) => x >= room.left - 0.5 && y >= room.top - 0.5 && x + r.w <= room.right + 0.5 && y + r.h <= room.bottom + 0.5;
   const hit = (x, y) => others.filter(o => o.x < x + r.w - 0.5 && o.x + o.w > x + 0.5 && o.y < y + r.h - 0.5 && o.y + o.h > y + 0.5);
   // Free, and clearly apart from the source
   const free = (x, y) => inPage(x, y) && !hit(x, y).length && (x >= r.x + r.w + 15 || x + r.w <= r.x - 15 || y >= r.y + r.h + 15 || y + r.h <= r.y - 15);
@@ -2453,10 +2524,32 @@ function freePlace(v, original, r) {
   for (const x of xs) for (const y of ys) { const d = Math.hypot(x - r.x, y - r.y); if (d < near && free(x, y)) { best = { x, y }; near = d; } }
   if (best) return best;
   const under = r.y + r.h + 32;
-  const x = r.x + r.w + 32 <= page.w ? r.x + 32 : Math.max(0, r.x - 32), y = under + r.h <= page.h ? under : Math.max(0, r.y - r.h - 32);
+  const x = r.x + r.w + 32 <= room.right ? r.x + 32 : Math.max(room.left, r.x - 32);
+  const y = under + r.h <= room.bottom ? under : Math.max(room.top, Math.min(r.y - r.h - 32 >= room.top ? r.y - r.h - 32 : r.y + 16, room.bottom - r.h));
   const shared = o => Math.max(0, Math.min(o.x + o.w, x + r.w) - Math.max(o.x, x)) * Math.max(0, Math.min(o.y + o.h, y + r.h) - Math.max(o.y, y));
   return { x, y, over: hit(x, y).sort((a, b) => shared(b) - shared(a))[0]?.e };
 }
+// Whether a copy shows what its source shows: every box and line of words in it at the same place
+// within it, and every element with the same looks
+function looksSame(v, source, copy, wasHidden) {
+  const names = LOOKED.filter(n => !(wasHidden && n === 'visibility')).concat('backgroundImage', 'boxShadow', 'textAlign', 'textTransform', 'textDecorationLine', 'lineHeight', 'letterSpacing');
+  const seen = root => {
+    const all = [root, ...root.querySelectorAll('*')], at = measure(v, root), o = root.getBoundingClientRect(), range = v.doc.createRange();
+    range.selectNodeContents(root);
+    const boxes = [...all.slice(1).map(x => x.getBoundingClientRect()), ...range.getClientRects()].map(r => [r.left - o.left, r.top - o.top, r.width, r.height]);
+    boxes.push([0, 0, at.w, at.h]);
+    const looks = all.map(x => [null, '::before', '::after'].map(pseudo => {
+      const css = v.win.getComputedStyle(x, pseudo);
+      return pseudo && css.content === 'none' ? '' : [...names, ...(pseudo ? ['content'] : [])].map(n => css[n]).concat(borderOf(v, x)).join('|');
+    }).join());
+    return { boxes, looks: looks.join(), words: root.textContent };
+  };
+  return atTop(v, () => {
+    const a = seen(source), b = seen(copy);
+    return a.words === b.words && a.looks === b.looks && a.boxes.length === b.boxes.length && a.boxes.every((box, i) => box.every((n, j) => Math.abs(n - b.boxes[i][j]) <= 1));
+  });
+}
+
 function duplicate() {
   const v = cur(), e = part();
   if (!e) return;
@@ -2471,6 +2564,7 @@ function duplicate() {
   const at = freePlace(v, original, g.to);
   const inner = e.originalPart ? state.copies.find(c => `copy:${c.id}` === sel)?.inner : innerOf(v, original, now);
   if (state.copies.length >= MOST.copies || (inner && !fitsIn(inner))) return report(t('tooMany'), [], true);
+  const kept = JSON.stringify(state);
   state.copies.push({ id, view, of: v.key.get(original), ...(inner?.length && { inner }) });
   put(state.edits[view], key, edit);
   const text = now.words.get(sel);
@@ -2480,8 +2574,14 @@ function duplicate() {
   const landed = geometry(v.el.get(key)).to;
   put(state.edits[view], key, { ...edit, ...(r1(at.x - landed.x) && { dx: r1(at.x - landed.x) }), ...(r1(at.y - landed.y) && { dy: r1(at.y - landed.y) }) });
   apply(v);
+  // No half a copy: it looks as its source does, with all that is in it, or there is none
+  if ([...v.unlanded.keys()].some(k => k === key || k.startsWith(`${key}/`)) || !looksSame(v, v.el.get(sel), v.el.get(key), now.edits.get(sel)?.hidden)) {
+    state = parseState(kept); apply(v);
+    report(t('noCopy'), [], true);
+    return render();
+  }
   sel = key; block = null; asking = null;
-  v.el.get(key).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  reveal(v, v.el.get(key));
   done(t('chosen', { name: nameOf(v, v.el.get(key)) }));
   if (at.over) report(t('liesOver', { name: nameOf(v, at.over) }));
 }
@@ -2621,7 +2721,7 @@ function down(event) {
     else if (e) {
       // Shift on a part: a click adds or takes it, a drag moves along one axis
       if (event.shiftKey) Object.assign(g, { type: 'shift', key });
-      else if (isGround(v, e, key)) { commit(); Object.assign(g, { type: 'frame', add: [], click: key }); }
+      else if (isGround(v, e, key, p)) { commit(); Object.assign(g, { type: 'frame', add: [], click: key }); }
       else startMove(g, key);
     } else {
       // Empty ground: a frame that chooses what it touches; a plain click there chooses nothing
@@ -2681,9 +2781,9 @@ function edgeScroll() {
 function move(event) {
   const g = gesture, v = cur();
   if (!g) {
-    const e = event.pointerType === 'mouse' && !drawing && event.target !== $.grip ? partAt(inFrame(event)) : null;
+    const p = inFrame(event), e = event.pointerType === 'mouse' && !drawing && event.target !== $.grip ? partAt(p) : null;
     $.hov.hidden = !e || before;
-    $.over.style.cursor = !e ? '' : v.key.get(e) === sel && writable(v, e) && textual(e) ? 'text' : isGround(v, e, v.key.get(e)) ? 'crosshair' : 'grab';
+    $.over.style.cursor = !e ? '' : v.key.get(e) === sel && writable(v, e) && textual(e) ? 'text' : isGround(v, e, v.key.get(e), p) ? 'crosshair' : 'grab';
     if (e) { const r = e.getBoundingClientRect(); place($.hov, r.left * z, r.top * z, r.width * z, r.height * z); }
     return;
   }
@@ -2882,8 +2982,9 @@ async function addTablet() {
 function show(name) {
   if (commit()) changed();
   before = false; view = name; block = null; many = []; asking = null; guides = [];
-  if (sel && !cur().el.has(sel)) sel = null;
-  remember('view', view); applyAll(); render();
+  remember('view', view); applyAll();
+  if (sel && (!cur().el.has(sel) || boxless(cur().el.get(sel)))) sel = null;
+  render();
 }
 
 /* ---------- building and wiring the interface ---------- */
@@ -3141,7 +3242,7 @@ function wire() {
   for (const key of ['x', 'y', 'w', 'h']) $[`c${key}`].addEventListener('change', () => {
     const value = Number($[`c${key}`].value), c = comment();
     if (!c || $[`c${key}`].value === '' || !num(value)) return render();
-    commit(); c[key] = value; nameAround(c); done();
+    commit(); setBox(c, key, value); nameAround(c); done();
   });
   $.commentText.addEventListener('input', () => { const c = comment(); if (c) { c.text = $.commentText.value; changed(); draw(); lists(); } });
   $.commentText.addEventListener('change', () => done());
@@ -3228,7 +3329,7 @@ async function start() {
     const folder = location.protocol === 'file:' ? folderName() : '';
     $.where.textContent = folder ? t('where', { folder }) : t('whereAny');
     $.where.hidden = !canSave;
-    if (canSave && hadFile) status(t('afterReload'), true); else { hadFile = false; unsaved(); }
+    if (canSave && hadFile) status(t('afterReload', { save: t('save') }), true); else { hadFile = false; unsaved(); }
     wire();
     warnCalls = () => { $.callBox.hidden = !calls.length; $.callList.replaceChildren(...calls.map(c => h('li', { textContent: c }))); };
     warnCalls();

@@ -4,6 +4,8 @@
 // what is inside it went along. A move or a duplicate moves nothing outside, but for repeats that follow. Typing, dragging,
 // the slider and several steps end the same. New words move a moved part as they move where it came from.
 // Nothing marked ends above or left of the page. Undo, reload and loading give the same boxes.
+// A duplicate looks as its source does, or there is none. No box inside the page is scrolled. A part that
+// nobody moved says 0 for its own move. A view does not keep a part chosen that it does not show.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -57,12 +59,18 @@ export function makePage(d, kind) {
       + el('div', 'Help', { style: 'position:fixed;right:20px;bottom:20px;background:#fc6' }),
     under: () => el('div', el('div', words() + el('i', '', { mark: d.chance(0.5), style: 'position:absolute;left:0;top:0;width:30px;height:12px;z-index:-1;background:#f99;display:block' }), { style: 'width:200px' }), { style: 'position:relative;z-index:0;width:260px' }),
     inline: () => el('p', `${words()} <b data-k="${k++}" data-edit="n${n++}">now</b> ${words()}`, { style: 'width:420px' }),
+    // A box that cuts off, with a wide part and a badge in it
+    cut: () => el('div', el('h3', words(), { style: 'margin:4px 0' }) + el('button', words(), { style: `width:${d.int(160, 340)}px;height:30px` }) + (d.chance(0.5) ? badge() : ''),
+      { style: `overflow:${d.pick(['hidden', 'clip'])};width:${d.int(180, 360)}px;padding:${d.int(0, 10)}px;${d.chance(0.6) ? 'position:relative;' : ''}${colour()}` }),
+    // Parts that a narrow view does not show
+    hides: () => el('nav', el('a', words(), { attrs: 'href="#"' }) + el('a', words(), { attrs: 'href="#"' }), { style: `${colour()}width:300px`, attrs: 'class="away"' })
+      + el('p', words(), { style: pad() }),
   };
   const list = kind ? [kind, d.pick(Object.keys(kinds))] : Array.from({ length: d.int(2, 3) }, () => d.pick(Object.keys(kinds)));
   const body = list.map(name => kinds[name]()).join('\n');
   return { kinds: list, html: `<!doctype html><html><head><meta charset="utf-8"><script src="edit-layer.js"></script>
-<style>body{margin:0;padding:50px 60px;font:14px/20px sans-serif}p{margin:0}</style></head><body>${body}
-<script type="application/json" id="edit-layer">{"views":{"desktop":[${WIDTH},${HEIGHT}]}}</script></body></html>` };
+<style>body{margin:0;padding:50px 60px;font:14px/20px sans-serif}p{margin:0}@media (max-width:500px){.away{display:none}}</style></head><body>${body}
+<script type="application/json" id="edit-layer">{"views":{"desktop":[${WIDTH},${HEIGHT}],"phone":[400,700]}}</script></body></html>` };
 }
 
 /* ---------- what the page shows, and the acts ---------- */
@@ -73,12 +81,13 @@ const measure = tab => tab.ev(`${IN} w.scrollTo(0, 0);
   const all = [...d.querySelectorAll('[data-k]')].filter(e => !e.closest('[data-edit-copy]'));
   return { parts: all.map(e => ({ k: e.dataset.k, name: e.dataset.edit || '', box: box(e), svg: e instanceof w.SVGElement, group: e.dataset.editGroup || '',
       up: (() => { const list = []; for (let p = e.parentElement; p; p = p.parentElement) if (p.dataset.k) list.push(p.dataset.k); return list; })(),
-      words: !e.children.length && !!e.textContent.trim() })),
+      words: !e.children.length && !!e.textContent.trim(), away: !!e.closest('.away') })),
     copies: [...d.querySelectorAll('[data-edit-copy]')].map(box) }; })()`);
 const ui = (tab, x) => tab.ui(x);
 const alerted = tab => ui(tab, `[...R.querySelectorAll('[role=alert], .bad')].filter(x => x.offsetParent).map(x => x.textContent).join(' ')`);
 const edits = tab => tab.ev(`(Object.values(localStorage).map(x => { try { return JSON.parse(x).result.work.state.edits.desktop; } catch (e) { return null; } }).find(Boolean) || {})`);
-const choose = (tab, name) => tab.choose(name);
+// As a click would: the field that was typed in loses the focus, so the panel fills it anew
+const choose = async (tab, name) => { await tab.ui('(R.activeElement?.blur(), 1)'); await tab.choose(name); };
 // The question about repeats, where one is open, is answered with what is preselected
 async function answer(tab) { if (await tab.has('OK')) await tab.press('OK'); }
 const field = (tab, label) => ui(tab, `(() => { const l = [...R.querySelectorAll('label, .line3')].find(x => x.firstChild?.textContent === ${JSON.stringify(label)} && x.offsetParent);
@@ -103,7 +112,9 @@ async function slide(tab, label, value) {
 // A point where a press takes hold of this part and no other
 const spot = (tab, name) => tab.ev(`${IN} w.scrollTo(0, 0); const e = d.querySelector('[data-edit="${name}"]'), r = e.getBoundingClientRect(), F = f.getBoundingClientRect(), z = F.width / f.offsetWidth;
   for (const fy of [0.3, 0.5, 0.15, 0.7]) for (const fx of [0.3, 0.5, 0.1, 0.7, 0.02, 0.95]) {
-    const x = r.x + r.width * fx, y = r.y + r.height * fy, hit = d.elementFromPoint(x, y);
+    const x = r.x + r.width * fx, y = r.y + r.height * fy, hit = d.elementsFromPoint(x, y)[0], words = d.createRange();
+    words.selectNodeContents(e);
+    if (e.textContent.trim() && ![...words.getClientRects()].some(q => x >= q.left && x <= q.right && y >= q.top && y <= q.bottom)) continue;
     if (hit?.closest('[data-edit],[data-edit-copy]') === e && Math.hypot(r.right - x, r.bottom - y) > 14) return { x: F.x + x * z, y: F.y + y * z, z };
   }
   return null; })()`);
@@ -136,7 +147,7 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
   const back = async (was, what) => { await undo(); const now = await measure(tab), bad = differ(now, was, 0.5); if (bad) fail('f', `undo after ${what}: ${bad}`); return now; };
   let now = first;
   for (let act = 0; act < acts; act++) {
-    const marked = now.parts.filter(p => p.name), target = d.pick(marked), name = target.name, roll = d.int(1, 100);
+    const prior = now, marked = now.parts.filter(p => p.name), target = d.pick(marked), name = target.name, roll = d.int(1, 100);
     const at = p => now.parts.indexOf(p);
     // Who goes along: what is inside, and the repeats of a repeat with all of theirs
     const family = () => new Set([target, ...(target.group ? marked.filter(p => p.group === target.group) : [])].map(p => p.k));
@@ -151,14 +162,14 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
       if (target.box[axis] + by < 2) by = 20;
       const shown = await field(tab, label);
       if (shown === null) { tally.refused++; continue; }
-      const want = Math.round((target.box[axis] - first.parts[at(target)].box[axis] + by) * 10) / 10;
+      const want = Math.round((+shown + by) * 10) / 10;
       log.push(`type ${name} ${label} ${want} (by ${by})`);
       const kept = JSON.stringify(await edits(tab));
       await type(tab, label, want); await answer(tab);
       const after = await measure(tab), got = moved(target, after.parts[at(target)]), said = await alerted(tab);
       const asked = axis ? [0, by] : [by, 0];
       if (!near(got, asked, 1.2)) {
-        if (!near(got, [0, 0]) || !/nothing of it was kept/.test(said)) fail('a', `${name} went by ${got} for ${asked}; said "${said.trim().slice(0, 90)}"`);
+        if (!near(got, [0, 0]) || !/holds again for/.test(said)) fail('a', `${name} went by ${got} for ${asked}; said "${said.trim().slice(0, 90)}"`);
         else if (JSON.stringify(await edits(tab)) !== kept) fail('a', `refused, but kept: ${JSON.stringify((await edits(tab))[`[data-edit="${name}"]`])}`);
         else tally.refused++;
         const bad = differ(after, now, 1); if (bad) fail('b', `refused move changed: ${bad}`);
@@ -177,9 +188,9 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
       // The same move by typing, by dragging, by the slider and in two steps
       const dx = d.pick([-20, 20, 40]), dy = d.pick([-10, 20, 30]);
       if (target.box[0] + dx < 2 || target.box[1] + dy < 2 || await field(tab, 'Sideways') === null) continue;
-      const home = first.parts[at(target)].box, want = [target.box[0] - home[0] + dx, target.box[1] - home[1] + dy].map(Math.round);
+      const own = [+await field(tab, 'Sideways'), +await field(tab, 'Up/down')], want = [own[0] + dx, own[1] + dy].map(Math.round);
       // Whole numbers, as a slider takes
-      const by = [want[0] - (target.box[0] - home[0]), want[1] - (target.box[1] - home[1])];
+      const by = [want[0] - own[0], want[1] - own[1]];
       log.push(`same move of ${name} to ${want}`);
       const ways = {
         typed: async () => { for (const i of [0, 1]) { await type(tab, AXIS[i], want[i]); await answer(tab); } return true; },
@@ -215,7 +226,7 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
       await type(tab, label, want); await answer(tab);
       const after = await measure(tab), said = await alerted(tab), got = after.parts[at(target)].box[i];
       // A turned box has no width of its own on the page
-      if (Math.abs(got - want) > 1.2 && !/nothing of it was kept|cannot|×/.test(said)) fail('a', `${name} ${label} is ${got} for ${want}, and nothing is said`);
+      if (Math.abs(got - want) > 1.2 && !/holds again for|cannot|×/.test(said)) fail('a', `${name} ${label} is ${got} for ${want}, and nothing is said`);
       tally.sized++;
       // A size takes or gives room, and the page flows around it as its CSS says: counted, no fault
       if (outside(after, family()).some(p => !target.up.includes(p.k))) tally.flowed++;
@@ -254,8 +265,17 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
     } else {
       if (!await tab.has('Duplicate')) continue;
       log.push(`duplicate ${name}`);
+      const had = await tab.ev(`${IN} return JSON.stringify([...d.querySelectorAll('[data-edit-copy]')].map(c => c.dataset.editCopy)); })()`);
       await tab.press('Duplicate');
       const after = await measure(tab);
+      if (after.copies.length > now.copies.length) {
+        const unlike = await tab.ev(`${IN} w.scrollTo(0, 0);
+          const inside = e => { const o = e.getBoundingClientRect(), range = d.createRange(); range.selectNodeContents(e);
+            return [o.width, o.height, ...[...e.querySelectorAll('*')].map(x => x.getBoundingClientRect()).concat([...range.getClientRects()]).flatMap(r => [r.x - o.x, r.y - o.y, r.width, r.height])]; };
+          const a = inside(d.querySelector('[data-edit="${name}"]')), b = inside([...d.querySelectorAll('[data-edit-copy]')].find(c => !${had}.includes(c.dataset.editCopy)));
+          return a.length === b.length && a.every((n, i) => Math.abs(n - b[i]) <= 1.2) ? null : [a.map(Math.round), b.map(Math.round)]; })()`);
+        if (unlike) fail('i', `the duplicate of ${name} looks different: ${JSON.stringify(unlike).slice(0, 200)}`);
+      }
       if (after.parts.length === now.parts.length) {
         tally.copies++;
         const others = now.parts.filter(p => !holds(p) && !near(p.box, after.parts[at(p)].box));
@@ -264,13 +284,33 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
       now = await measure(tab);
     }
     now = await measure(tab);
+    const scrolled = await tab.ev(`${IN} return [...d.body.querySelectorAll('*')].filter(e => (e.scrollLeft || e.scrollTop) && /hidden|clip/.test(w.getComputedStyle(e).overflow)).map(e => e.dataset.edit || e.localName); })()`);
+    if (scrolled.length) fail('g', `a box inside the page is scrolled: ${scrolled}`);
+    const moves = await edits(tab), still = now.parts.filter(p => { const e = moves[`[data-edit="${p.name}"]`]; return p.name && p.box[2] >= 2 && p.box[3] >= 2 && !e?.dx && !e?.dy; });
+    if (still.length) {
+      const p = d.pick(still);
+      await choose(tab, p.name);
+      const shown = [await field(tab, 'Sideways'), await field(tab, 'Up/down')];
+      if (shown.some(n => n !== null && +n !== 0)) fail('h', `${p.name} was not moved and says ${shown}`);
+    }
     // Above or left of the page only where it began there
     const gone = (p, i) => p.box[i] < -1 && !(first.parts[now.parts.indexOf(p)].box[i] < 0);
     const lost = now.parts.filter(p => p.name && p.box[2] && (gone(p, 0) || gone(p, 1)));
     // A move may put it there: that was asked
     const asked = /^(type n\d+ (Sideways|Up)|same move)/.test(log.at(-1) || '');
     if (lost.length && !asked) fail('e', `above or left of the page: ${lost.map(p => `${p.name} ${p.box}`)}`);
-    if (!asked && now.copies.some(c => c[0] < -1 || c[1] < -1)) fail('e', `a copy above or left of the page: ${JSON.stringify(now.copies)}`);
+    // A copy that a move took off the page, with the part it is in, stays there
+    const off = list => list.filter(c => c[0] < -1 || c[1] < -1).length;
+    if (!asked && off(now.copies) > off(prior.copies)) fail('e', `a copy above or left of the page: ${JSON.stringify(now.copies)}`);
+  }
+  const away = page => page.parts.find(p => p.name && p.away);
+  const gone = away(now);
+  if (gone) {
+    log.push(`switch to phone with ${gone.name} chosen`);
+    await choose(tab, gone.name);
+    await tab.view('phone');
+    if (await tab.has('Duplicate') || await tab.ui(`!!R.querySelector('aside.left li button[aria-current=true]')`)) fail('j', `${gone.name} stays chosen in a view that does not show it`);
+    await tab.view('desktop');
   }
   log.push('reload');
   const result = await tab.result();
