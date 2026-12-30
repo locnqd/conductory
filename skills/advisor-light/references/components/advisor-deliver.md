@@ -6,7 +6,7 @@ checked: 2026-12-25
 
 ## Before the start
 
-These five have to be settled. At `normal`, use the defaults and mention only what matters to the user. From `thorough` on, `advisor-partner` asks only as "Confirm" on its page for `thorough` says. `advisor-quick` at `thorough` asks how good it has to be and puts the rest into "My own choices", one question: all, all but (numbers), or one by one. Skipped? Ask once more and wait:
+These five have to be settled. At `normal`, use the defaults and mention only what matters to the user. From `thorough` on, `advisor-partner` asks only as "Confirm" on its page for `thorough` says. `advisor-light` at `thorough` asks how good it has to be and puts the rest into "My own choices", one question: all, all but (numbers), or one by one. Skipped? Ask once more and wait:
 
 - who builds: this session, one builder, or several with somebody leading them;
 - who checks it: the more a mistake would cost, the closer;
