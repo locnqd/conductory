@@ -584,6 +584,151 @@ test('parts in centred and wrapping layouts can be sized', async b => {
   }
 });
 
+/* ---------- the third code review ---------- */
+
+const words = tab => tab.frame(`[...d.querySelectorAll('p,button')].map(e => e.textContent)`);
+// Types as a person does: the field emptied by one key, then letter by letter
+const retype = async (tab, label, text) => {
+  await tab.ui(`(() => { const l = [...R.querySelectorAll('label')].find(x => x.firstChild.textContent === '${label}' && x.offsetParent), i = l.querySelector('input, textarea'); i.focus(); i.select(); return 1; })()`);
+  await tab.key('Backspace');
+  for (const letter of text) await tab.type(letter);
+  await tab.key('Tab'); await sleep(60);
+};
+
+test('R3-3 shared words typed again, letter by letter, reach every label', async b => {
+  const tab = await b.first();
+  await tab.open(page('retype', `<p data-edit-group="x">Buy</p><p data-edit-group="x">Buy</p>`, { css: 'p{margin:20px;width:200px}' }));
+  await tab.choose('x 1'); await tab.field('Words', 'Pay'); await all(tab);
+  await retype(tab, 'Words', 'Add');
+  ok(String(await words(tab)) === 'Add,Add', 'a label lost its words', await words(tab));
+  const p = partsOf(await tab.result());
+  ok(p['x 2'].text === 'Add' && !p['x 1'].group.words.notFollowed, 'and the result says so', p);
+  await retype(tab, 'Words', '');
+  ok(await tab.ui(`[...R.querySelectorAll('label')].some(x => x.firstChild.textContent === 'Words' && x.offsetParent)`), 'emptied words can still be typed again');
+  await retype(tab, 'Words', 'Go');
+  ok(String(await words(tab)) === 'Go,Go', 'typed again after empty', await words(tab));
+});
+
+test('R3-5 a stylesheet that moved the page is asked about, also for kept work', async b => {
+  const css = n => fs.writeFileSync(path.join(DIR, 'moved.css'), `p{width:100px;position:relative;left:${n}px}`);
+  const tab = await b.first();
+  await tab.send('Network.setCacheDisabled', { cacheDisabled: true });
+  css(15);
+  const url = page('moved', `<p data-edit="a">A</p>`, { head: '<link rel="stylesheet" href="moved.css">' });
+  await tab.open(url);
+  await tab.choose('a'); await tab.field('From the left', 80);
+  const result = await tab.result();
+  css(210);
+  await tab.reload();
+  ok(await tab.has('Take the other') && (await alertText(tab)).includes('this page shows'), 'kept work taken in silence', await alertText(tab));
+  await tab.ev('localStorage.clear()'); await tab.reload(); await tab.load(result);
+  ok((await alertText(tab)).includes('this page shows'), 'the file taken in silence', await alertText(tab));
+  ok((await tab.boxes(['[data-edit=a]']))[0][0] === 210, 'nothing applied before the choice');
+});
+
+test('R3-4 words that a copy cannot show are listed and not passed on', async b => {
+  const tab = await b.first(), css = 'p{margin:20px;width:300px}';
+  await tab.open(page('copywords', `<p data-edit="a">Alpha words</p><div data-edit="box"><p data-edit="in">Inner words</p></div>`, { css }));
+  await tab.choose('a'); await tab.press('Duplicate'); await tab.field('Words', 'NEW FOR COPY');
+  await tab.choose('in'); await tab.field('Words', 'NEW INSIDE'); await tab.choose('box'); await tab.press('Duplicate');
+  const result = await tab.result();
+  await tab.open(page('copywords', `<p data-edit="a">Alpha <span data-edit="s">words</span></p><div data-edit="box"><p data-edit="in">Inner <span data-edit="s2">words</span></p></div>`, { css }), false);
+  await tab.ev('localStorage.clear()'); await tab.reload(); await tab.load(result);
+  const text = await alertText(tab);
+  ok((text.match(/words cannot be changed here/g) || []).length >= 3, 'not listed', text);
+  await tab.press('Take the other'); await sleep(300);
+  const again = await tab.result();
+  ok(!JSON.stringify(again.views).includes('NEW FOR COPY') && !JSON.stringify(again.views).includes('NEW INSIDE'), 'the result still says words that are not shown', again.views.desktop.parts);
+});
+
+test('R3-6 a size that a repeat cannot take is named, and the true size said', async b => {
+  const tab = await b.first();
+  await tab.open(page('padded', `<p data-edit-group="x">A</p><p data-edit-group="x" style="padding:0 50px">B</p><button data-edit="b" style="padding:0 30px">Go</button>`, { css: 'p{margin:20px;width:200px;background:#ddd}' }));
+  await tab.choose('x 1'); await tab.field('Width', 80); await all(tab);
+  let p = partsOf(await tab.result());
+  ok(p['x 1'].to.w === 80 && p['x 2'].to.w === 100, 'sizes', [p['x 1'].to, p['x 2'].to]);
+  ok(p['x 1'].group.notFollowed?.[0]?.name === 'x 2', 'the one that did not follow is not named', p['x 1'].group);
+  await tab.choose('b'); await tab.field('Width', 40);
+  p = partsOf(await tab.result());
+  ok(p.b.to.w === 64, 'the button: its padding and border', p.b);
+  ok((await tab.ui('R.textContent')).includes('it is 64 ×'), 'not said at the part');
+  await tab.field('Width', 120);
+  ok((await tab.boxes(['[data-edit=b]']))[0][2] === 120, 'and a size it can take is taken');
+});
+
+test('R3-1 a choice holds only for the work it was made about', async b => {
+  const name = 'bound', first = await b.first(), css = TWO[1].css;
+  await first.open(at(name, 1));
+  await note(first, 'a', 'OF A');
+  const second = await b.another(first);
+  await second.open(page(name, TWO[0], { css, settings: { id: name, rev: 1, views: { desktop: 1000, phone: 390 } } }), false);
+  await second.press('Keep mine'); await note(second, 'a', 'OF B'); await sleep(400);
+  await first.press('Take the other'); await sleep(600);
+  ok(await first.has('Take the other'), 'the second question');
+  await note(second, 'a', 'NEWER OF B'); await sleep(300);
+  await second.go('Page.navigate', { url: 'about:blank' });
+  await first.press('Take the other'); await sleep(600);
+  ok((await storedText(first)).includes('NEWER OF B'), 'the newer work is gone');
+  ok(await first.has('Take the other'), 'and it asks again', await alertText(first));
+});
+
+test('R3-2 other work met while a question is open is not forgotten', async b => {
+  const first = await b.first();
+  await first.open(at('met', 1));
+  await note(first, 'a', 'REVISION ONE');
+  const old = await first.result();
+  await first.open(at('met', 2));
+  await note(first, 'a', 'TWO');
+  const second = await b.another(first);
+  await second.open(at('met', 2), false);
+  await first.load(old);
+  await note(second, 'a', 'FROM B'); await sleep(400);
+  await first.press('Take the other'); await sleep(400);
+  ok(!(await status(first)).startsWith('Kept'), 'said kept', await status(first));
+  ok(await first.has('Keep mine'), 'the other work is asked about', await alertText(first));
+  ok((await storedText(first)).includes('FROM B'), 'and stays');
+});
+
+test('R3-r1 lining up moves the chosen parts only, to one line', async b => {
+  const tab = await b.first();
+  await tab.open(page('line', CARDS[0], { css: CARDS[1].css + '[data-edit=card-1]{left:200px}[data-edit=card-2]{left:140px}[data-edit=card-3]{left:80px}' }));
+  await tab.choose('card-1'); await tab.field('Up/down', 3); await all(tab);
+  await tab.choose('card-1');
+  await tab.ui(`([...R.querySelectorAll('aside.left li button')].find(b => b.textContent === 'card-2').dispatchEvent(new MouseEvent('click', { shiftKey: true, bubbles: true })), 1)`);
+  await sleep(100);
+  const was = await cardBoxes(tab);
+  await tab.press('Left');
+  const now = await cardBoxes(tab);
+  same([now[0].slice(0, 2), now[1].slice(0, 2), now[2]], [[was[1][0], was[0][1]], [was[1][0], was[1][1]], was[2]], 'lined up', 0.6);
+});
+
+test('R3-r2 no more comment blocks are made than are loaded', async b => {
+  const tab = await b.first();
+  await tab.open(page('many', ...TWO));
+  await tab.ui(`(() => { for (let i = 0; i < 201; i++) button('Add in the middle').click(); return 1; })()`);
+  await sleep(600);
+  const result = await tab.result();
+  ok(result.comments.length === 200, 'count', result.comments.length);
+  await tab.reload();
+  ok((await tab.result()).comments.length === 200, 'and they open again');
+});
+
+test('R3-r3 a table cell can be sized', async b => {
+  const tab = await b.first();
+  await tab.open(page('cell', `<table><tr><td data-edit="cell">One</td><td>Two</td></tr></table>`, { css: 'table{width:400px}td{border:1px solid}' }));
+  await tab.choose('cell'); await tab.field('Width', 260);
+  same([(await tab.boxes(['[data-edit=cell]']))[0][2]], [260], 'width', 1);
+});
+
+test('R3-3b a letter size that is wiped out again leaves the old one', async b => {
+  const tab = await b.first();
+  await tab.open(page('wipe', `<p data-edit="p" style="font-size:16px">Text</p>`));
+  await tab.choose('p');
+  await tab.ui(`(() => { const i = q('input[aria-label="Letter size"]'); i.focus(); i.select(); return 1; })()`);
+  await tab.type('1'); await tab.key('Backspace'); await tab.key('Tab');
+  same((await tab.result()).views.desktop.parts, [], 'changes');
+});
+
 /* ---------- random walks ---------- */
 
 for (const seed of [1, 2, 3]) {
