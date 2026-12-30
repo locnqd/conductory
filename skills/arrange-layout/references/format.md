@@ -1,60 +1,59 @@
 ---
-when: You fill in the draft of board.html, or read what the person arranged
+when: You add edit-layer.js to a copy of a page, or read what the person changed
 checked: 2026-12-30
 ---
-# Draft and result
+# The edit layer and its result
 
-Copy `assets/board.html` into the project's folder. Replace only the JSON in `<script type="application/json" id="draft">`. **Write every `<` in it as `\u003c`**, so content cannot end the script.
+## Add it
 
-## Draft
+Work on a **copy**: plain HTML with sample data and the calls to the backend cut out. Put `assets/edit-layer.js` beside it and make this the first script in `<head>`:
 
-- `id` (names the saved file: letters, digits, `.`, `_`, `-`; one per board), `title`, `canvas` (`page` or `sheet`), `blocks`. Optional: `lang`, `rev`, `ui`.
-- `rev`: your mark for this draft, new with every draft you hand over. The result repeats it.
-- `ui`: your words for the interface, `{…}` kept. All keys with their English: `sed -n '/^const WORDS/,/^};/p' board.html`.
-- Longer than 5000 characters of `text`, or 200 of `title` or `name`, is refused.
-- Block: `id` (unique), `type`, `text`. Types: `heading text image button list card form menu table own`. `own` has a `name`.
-- `text` lines are list and menu entries, form fields (`[Send]` is a button), table rows (cells split by `|`), or a card's title then body.
-- `image`: `src` is a relative path or `data:image/…`; web addresses are not loaded.
-- `page`: `desktop` (12 columns) and `phone` (4), each `{column,row,span,rows}` counted from 1. A row is 44 px. Omitted places are stacked.
-- `sheet`: `size` `{w,h}` in mm (A4 210×297, A5 148×210), `grid` (mm, default 1); blocks have `x y w h z`.
-- Resizing a block does not change its letter size. Whoever wants bigger type says so in the note.
+```html
+<script src="edit-layer.js"></script>
+```
+
+The person opens the file by double-click, at a computer (made for 1200 px and wider). Mark what they should move with `data-edit="name"`; without marks any element can be chosen. Marks and `id`s make the parts easy to find again after the page changes.
+
+Optional settings, anywhere in the page (write every `<` in it as `\u003c`):
+
+```html
+<script type="application/json" id="edit-layer">{"id":"shop","rev":1,"title":"Home page","lang":"vi",
+ "ui":{},"names":{"hero":"Big picture"},"views":{"desktop":1280,"phone":390}}</script>
+```
+
+- `id`: letters, digits, `.`, `_`, `-`; names the saved file. Default: the page's file name.
+- `rev`: your mark for this copy. A new one starts with no kept work.
+- `views`: widths in CSS pixels, or `[width, height]`. Default 1280×800 and 390×844.
+- `picture`: a page whose body holds only one inline `<svg>` is a picture, with one view in the SVG's own size. `true` or `false` overrides.
+- `underlay`: the flat original of a rebuilt picture, a file beside the page or a `data:image/` address. The person can lay it half transparent over the parts to compare.
+- `names`: by mark or selector. `ui`: your words for the interface; [words-vi.json](words-vi.json) is the whole Vietnamese set, to paste as `ui`.
 
 ## Result
 
-The person saves `<id>-layout.json` into the project folder, or pastes it in the chat. They can rename it, so confirm the file's name.
-
-**Before you build:** `id` and `rev` must be those of your present draft. Another `rev` means an older draft: settle the differences first, for example by loading the result into the present board, which says so or refuses.
-
-- `changed` is what the person really touched. **Untouched does not mean approved.**
-- `pushed` (pages, per view): blocks whose place the page chose while making room, not the person.
-- `keep: true`: keep this block exactly like this. `note`: their wish.
-- `text` and `name` appear only if changed or added. Take the others from the draft.
-- `hidden` blocks are unwanted, not deleted from the draft.
-- `order` is the reading order, worked out by the board and ignored on loading.
-- `draft` is the board's fingerprint of the draft. A result you write by hand may leave it out; then only what `changed` names is applied.
-
-Page:
+The person saves `<id>-layout.json` into the project folder, or pastes it in the chat. They can rename it, so confirm the file's name, and that `id` and `rev` are those of your present copy.
 
 ```json
-{"format":"arrange-layout","version":1,"id":"shop","draft":"9f2c01ab","rev":1,"canvas":"page",
- "blocks":[{"id":"title","type":"heading",
-   "desktop":{"column":1,"row":1,"span":8,"rows":2},
-   "phone":{"column":1,"row":1,"span":4,"rows":2},
-   "hidden":false,"note":"bigger","keep":false,"text":"Fresh bread"}],
- "order":{"desktop":["title"],"phone":["title"]},
- "pushed":{"desktop":[],"phone":[]},
- "changed":[{"id":"title","what":["desktop","note","text"]}]}
+{"format":"edit-layer","version":1,"id":"shop","rev":1,
+ "views":{"desktop":{"width":1280,"height":800,"parts":[
+   {"name":"hero","selector":"[data-edit=\"hero\"]","quote":"Fresh bread",
+    "set":["position","note"],"from":{"x":32,"y":120,"w":600,"h":80},"to":{"x":48,"y":120,"w":600,"h":80},
+    "distance":{"x":16,"y":0},"note":"bigger"}]}},
+ "comments":[{"view":"desktop","shape":"rect","x":40,"y":300,"w":200,"h":120,"text":"A map here",
+   "touches":[],"near":["hero"]}]}
 ```
 
-Sheet:
+- Only what changed is listed. **Untouched does not mean approved.** `set` says what the person changed: `position dimensions size color background hidden order text note keep`.
+- `from` and `to`: what the browser renders at that view's width, in CSS pixels from the top left of the page (of the picture). Compare with `getBoundingClientRect()` plus the scroll. `to` is what they saw, also where new words moved other things.
+- `size` is the letter size. `order` is a `z-index`; in SVG, steps among the neighbours. `keep`: keep this part exactly like this.
+- `text`, `note` and `keep` hold for every view; the rest for its view only.
+- Comment blocks are no part of the design. Arrows and lines also have `start` and `end`. `touches` and `near` name parts.
 
-```json
-{"format":"arrange-layout","version":1,"id":"flyer","draft":"51d0e77c","canvas":"sheet",
- "size":{"w":148,"h":210},
- "blocks":[{"id":"logo","type":"image","x":10,"y":12,"w":40,"h":30,"z":1,
-   "hidden":false,"note":"","keep":true}],
- "order":["logo"],
- "changed":[{"id":"logo","what":["place","keep"]}]}
-```
+Put the changes into the source in the source's own way (margins, grid, order), then measure against `to`. A result loaded into a changed page applies what still fits, by selector and words, and lists the rest.
 
-`what` can hold `added`, `text`, `name`, `hidden`, `note`, `keep`, `desktop`, `phone`, `place`, `z`.
+## What the layer cannot do
+
+- **Network:** from its line on, the browser refuses `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon` and form posts, and the layer shows a warning. It cannot stop or show: calls made before its line, links and `location` changes by the page's scripts, `window.open`, and addresses of images, styles, scripts, fonts or frames, which can carry data too. A service worker or WebRTC can also pass. Cut the calls out of the copy; the warning is a net, not the fix.
+- The page's own scripts run as they would without the layer. The person edits a still picture of the page as it was after loading, the same for every view: what a script arranges for one width only, shows on scrolling or types into a field may differ. Plain HTML and CSS are safest.
+- Words can be changed only where there is text and inline formatting, with no marked or edited part inside. Changed words lose inline formatting.
+- Contents of shadow roots and of frames cannot be chosen.
+- Kept work lives in the browser under the file's path, `id` and `rev`. Moving the file leaves it behind: the saved file is the safe copy.
