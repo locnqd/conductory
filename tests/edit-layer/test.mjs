@@ -729,6 +729,119 @@ test('R3-3b a letter size that is wiped out again leaves the old one', async b =
   same((await tab.result()).views.desktop.parts, [], 'changes');
 });
 
+/* ---------- the fourth code review ---------- */
+
+const quiet = async (tab, what) => ok(!await tab.has('Take the other'), what, await alertText(tab));
+const sheet = (file, css) => fs.writeFileSync(path.join(DIR, file), css);
+const linked = file => `<link rel="stylesheet" href="${file}">`;
+const own = (result, part) => result.work.state.edits.desktop[`[data-edit="${part}"]`];
+const keep = tab => tab.ui(`([...R.querySelectorAll('label')].find(l => l.textContent === 'Keep exactly like this').querySelector('input').click(), 1)`);
+const shiftChoose = async (tab, name) => { await tab.ui(`([...R.querySelectorAll('aside.left li button')].find(b => b.textContent === '${name}').dispatchEvent(new MouseEvent('click', { shiftKey: true, bubbles: true })), 1)`); await sleep(100); };
+
+test('R4-1 a font that only the new words need is waited for', async b => {
+  const font = '/System/Library/Fonts/Supplemental/Courier New.ttf';
+  if (!fs.existsSync(font)) return console.log('     no font to test with, not checked');
+  fs.copyFileSync(font, path.join(DIR, 'late.ttf'));
+  const tab = await b.first();
+  await tab.send('Network.setCacheDisabled', { cacheDisabled: true });
+  await tab.open(page('latefont', `<p data-edit="a">Order</p>`, { css: `@font-face{font-family:L;src:url(late.ttf);unicode-range:U+1EA0-1EF9}p{display:inline-block;font:20px/30px L,sans-serif}` }));
+  await tab.choose('a'); await tab.field('Words', 'Đặt hàng ạ ả ấ ầ ậ ắ'); await sleep(500);
+  const to = partsOf(await tab.result()).a.to, real = (await tab.boxes(['[data-edit=a]']))[0];
+  same([to.w], [real[2]], 'the width in the result', 0.5);
+  for (let i = 0; i < 2; i++) { await tab.reload(); await sleep(300); await quiet(tab, 'asked about an unchanged page'); }
+});
+
+test('R4-2 a stylesheet that changed what lies around a comment block is asked about', async b => {
+  const css = (x, y) => sheet('around.css', `p{position:absolute;width:100px;top:100px}[data-edit=basket]{left:${x}px}[data-edit=address]{left:${y}px}`);
+  const tab = await b.first();
+  await tab.send('Network.setCacheDisabled', { cacheDisabled: true });
+  css(600, 100);
+  await tab.open(page('around', `<p data-edit="basket">Basket</p><p data-edit="address">Address</p>`, { head: linked('around.css') }));
+  await tab.press('Add in the middle');
+  const result = await tab.result();
+  css(100, 600);
+  await tab.reload();
+  ok(await tab.has('Take the other') && (await alertText(tab)).includes('basket'), 'kept work taken in silence', await alertText(tab));
+  await tab.ev('localStorage.clear()'); await tab.reload(); await tab.load(result);
+  ok((await alertText(tab)).includes('basket'), 'the file taken in silence', await alertText(tab));
+});
+
+test('R4-3 a part to keep that now looks different is asked about', async b => {
+  const css = c => sheet('look.css', `button{width:100px;height:40px;background:${c}}`);
+  const tab = await b.first();
+  await tab.send('Network.setCacheDisabled', { cacheDisabled: true });
+  css('#c00');
+  await tab.open(page('look', `<button data-edit="buy">Buy</button>`, { head: linked('look.css') }));
+  await tab.choose('buy'); await keep(tab);
+  await tab.reload(); await quiet(tab, 'unchanged');
+  css('#00c'); await tab.reload();
+  ok(await tab.has('Take the other') && /buy.*colour/.test(await alertText(tab)), 'taken in silence', await alertText(tab));
+});
+
+test('R4-none the same page asks nothing, whatever the window, the zoom, a late picture or a scroll bar', async b => {
+  const tab = await b.first();
+  fs.writeFileSync(path.join(DIR, 'late.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="50" height="40"/>');
+  await tab.open(page('same', `<p data-edit="a">A</p><div data-edit="box">Box</div>${Array.from({ length: 20 }, (_, i) => `<p data-edit="n${i}">Line ${i}</p>`).join('')}<div style="height:6000px"></div><img data-edit="pic" loading="lazy" src="late.svg">`,
+    { css: '::-webkit-scrollbar{width:16px}div{border:1.5px solid #333;border-radius:6px;opacity:.9;width:33.3%}p{font-size:13.3px}' }));
+  await tab.choose('a'); await tab.field('From the left', 40); await tab.press('Add in the middle');
+  for (const [width, height, deviceScaleFactor] of [[1440, 900, 1], [900, 600, 1], [1440, 900, 1.5], [1440, 900, 0.75], [1440, 900, 2]]) {
+    await tab.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile: false });
+    await tab.reload(); await sleep(200); await quiet(tab, `asked at ${width}, ${deviceScaleFactor}`);
+  }
+});
+
+test('R4-4 what did not follow is what an act found, not what differs later', async b => {
+  const tab = await b.first();
+  await tab.open(page('later', CARDS[0], { css: CARDS[1].css + '[data-edit=card-1]{left:200px}[data-edit=card-2]{left:140px}[data-edit=card-3]{left:80px}' }));
+  await tab.choose('card-1'); await tab.field('Up/down', 3); await all(tab);
+  await tab.choose('card-1'); await shiftChoose(tab, 'card-2'); await tab.press('Left');
+  const p = partsOf(await tab.result())['card-1'];
+  ok(!p.group.notFollowed, 'named as not following', p.group);
+});
+
+const PADDED = [`<p data-edit="one" data-edit-group="x">A</p><p data-edit="two" data-edit-group="x" style="padding:0 50px">B</p>`, { css: 'p{margin:20px;width:200px;background:#ddd}' }];
+
+test('R4-4b an act on several parts takes them off that list', async b => {
+  const tab = await b.first();
+  await tab.open(page('several', ...PADDED));
+  await tab.choose('one'); await tab.field('Width', 80); await all(tab);
+  ok(partsOf(await tab.result()).one.group.notFollowed?.length === 1, 'named first');
+  await tab.choose('one'); await shiftChoose(tab, 'two'); await tab.press('Left');
+  await tab.choose('one'); await shiftChoose(tab, 'two'); await tab.field('Up/down', 5);
+  ok(!partsOf(await tab.result()).one.group.notFollowed, 'still named', partsOf(await tab.result()).one.group);
+});
+
+test('R4-r1 a repeat stores the size that it really got, and goes on following', async b => {
+  const tab = await b.first();
+  await tab.open(page('stored', ...PADDED));
+  await tab.choose('one'); await tab.field('Width', 80); await all(tab);
+  ok(own(await tab.result(), 'two').w === 100, 'stored', own(await tab.result(), 'two'));
+  await tab.choose('one'); await tab.field('Width', 150);
+  const p = partsOf(await tab.result());
+  ok(p.two.to.w === 150 && !p.one.group.notFollowed, 'follows', [p.two.to, p.one.group]);
+});
+
+test('R4-r2 the first words typed again are words for all, not each its own', async b => {
+  const tab = await b.first();
+  await tab.open(page('again', `<p data-edit="one" data-edit-group="x">Buy</p><p data-edit="two" data-edit-group="x">Order</p>`));
+  const words = () => tab.frame(`[...d.querySelectorAll('p')].map(p => p.textContent).join()`);
+  await tab.choose('one'); await tab.field('Words', 'Pay');
+  await tab.ui(`([...R.querySelectorAll('input[name=scope]')].find(r => r.value === 'all').click(), 1)`); await tab.press('OK');
+  await tab.field('Words', 'Buy');
+  ok(await words() === 'Buy,Buy', 'words', await words());
+  await tab.reload(); ok(await words() === 'Buy,Buy', 'after a reload', await words()); await quiet(tab, 'reload');
+  await tab.choose('one'); await tab.press('Reset this part');
+  ok(await words() === 'Buy,Order', 'reset', await words());
+});
+
+test('R4-r3 a moving SVG stands still', async b => {
+  const tab = await b.first();
+  await tab.open(page('moving', `<svg width="300" height="100"><rect data-edit="r" width="10" height="10"><animate attributeName="x" from="0" to="200" dur="3s" repeatCount="indefinite"/></rect></svg>`));
+  const x = async () => (await tab.boxes(['[data-edit=r]']))[0][0];
+  const was = await x(); await sleep(400);
+  same([await x()], [was], 'it moves');
+});
+
 /* ---------- random walks ---------- */
 
 for (const seed of [1, 2, 3]) {

@@ -147,13 +147,16 @@ window.__check = (result, untouched) => {
       if (p.hidden && css.visibility !== 'hidden') say(p, 'hidden', css.visibility);
       if (p.order && !svg && css.zIndex !== String(p.order)) say(p, 'order', [p.order, css.zIndex]);
       if (p.inside) inside(p, e, p.inside);
-      // A repeat that the reach covers and that is not named has the size that was set here
+      // A repeat that the reach covers, that holds the size set here and is not named has that size
       const g = p.group, set = result.work.state.edits[name]?.[p.selector] || {};
       if (g && g.scope && g.scope !== 'one') {
         const all = [...d.querySelectorAll('[data-edit-group="' + g.name + '"]')], missed = (g.notFollowed || []).map(x => d.querySelector(x.selector));
         all.forEach((o, k) => {
           if (k + 1 === g.number || (g.scope === 'some' && !g.which.includes(k + 1)) || missed.includes(o)) return;
           const q = o.getBoundingClientRect();
+          const theirs = Object.entries(result.work.state.edits[name] || {}).find(([k]) => !k.startsWith('copy:') && d.querySelector(k) === o)?.[1] || {};
+          // One that holds another size was chosen or reset on its own
+          if (['w', 'h'].some(k => theirs[k] !== set[k])) return;
           if ((set.w !== undefined && !near(q.width, r.width)) || (set.h !== undefined && !near(q.height, r.height))) say(p, 'a repeat has another size and is not named', [k + 1, q.width, q.height, r.width, r.height]);
         });
       }
