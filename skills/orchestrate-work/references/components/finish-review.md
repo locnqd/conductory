@@ -16,7 +16,7 @@ gh api repos/<owner>/<repo>/statuses/<full commit id> -f context=agent-review \
 
 | Result | `state` | End of the description |
 |---|---|---|
-| Passed | `success` | `verdict=pass`. For a small code change that only its builder checked, also `test=<name> tried=<the ordinary case>` |
+| Passed | `success` | `verdict=pass`. Never for code that only its builder checked |
 | A real fault is open | `failure` | `verdict=blocking` |
 | The user accepted a known fault | `success` | `verdict=user-accepted review=blocking fault=<which, in a few words>`. Only after the user's yes to that fault, or their tick for it in a grant: then add `yes=beforehand`. Never where the user merges it by hand: the status stays red |
 | Same change on a new commit | as before | as before, plus `carried=<first 7 of the old commit>` |

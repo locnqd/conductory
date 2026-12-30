@@ -24,7 +24,7 @@ Only the user lifts one, for the merge they name, and never what no yes covers. 
 - **Is this the person who decides here?** Yes, if the project is theirs or their account administers it. Otherwise hand over.
 - **Merging also releases, deploys or costs money?** Look at the workflows. A yes to the merge does not cover that part. Ask who will see it and if it can be taken back.
 - **The user handed over the whole work?** What they mean counts, not the phrase. Handing over the decisions ("do everything for me") is the yes to the merge. Wanting no more questions until it is finished ("do it end to end") is one only when the plan they agreed to names the merge. The rest stands in [ask the user](ask-the-user.md). Without it, ask one joint question before something first reaches outsiders, costs money or is deleted for good.
-- **The change lets agents do more than before, or checks less?** That part needs the user's yes, also where agents merge. The reviewer compares the finished text with that yes. Ask again only if it now gives more, or if the project's line asks for a yes to the finished text. Your report names it and the way back.
+- **The change lets agents do more than before, or checks less?** That part needs the user's yes, also where agents merge. The reviewer compares the finished text with that yes, or, when the user chose to have none, whoever merges does. Ask again only if it now gives more, or if the project's line asks for a yes to the finished text. Your report names it and the way back.
 - **You cannot tell?** Do not merge. Give the link and the version.
 
 ## Usual way
