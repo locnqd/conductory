@@ -42,7 +42,7 @@ Fetch only the one page, with `curl -fsSL`, from `https://raw.githubusercontent.
 
 ### Ask first
 
-Show the kind page's tree. Ask in one question for what is still open: the project name and which parts. **None is required.** Up to `thorough`, choose the parts yourself, say in everyday words what they are good for, and ask only for the name, if it is open, and the yes; from `hardcore` on let them pick. Before the answer, create, download and install nothing. Also say:
+Show the kind page's tree. Ask what is still open, all in one box if you like: the project name; which parts, where **none is required**; and, as a question of its own with "no" first, whether you may copy the collection's files and run what stands below. A name is no yes. Up to `thorough`, choose the parts yourself and say in everyday words what they are good for; from `hardcore` on let them pick. Before the answer, create, download and install nothing. Also say:
 
 - **Downloads and runs:** a Git clone of the collection and its shell script `part.sh`; in code kinds the official starter (often its `@latest`) and packages such as test tools, which run code. The `ci` part runs tests on GitHub, usually for pull requests and pushes to `main` or `master`.
 - **Licence:** MIT-0. Use and change freely, no credit, no warranty. Starters and packages have their own.
@@ -65,7 +65,7 @@ Follow the kind page in order; its starter and hand edits differ. The shape:
 
 ### Add or remove a part later
 
-**Read the part's own page first and follow it, for adding and for removing.** `part.sh` only puts files in and takes them out. Some parts, such as `api-types`, also need edits in files that exist: ask before you make them, and undo them by hand before you remove the part, or the program points at files that are gone.
+**Fetch the part's own page and follow it, for adding and for removing:** this page is the map and holds no copy of the 46 parts. `part.sh` only puts files in and takes them out. Some parts, such as `api-types`, also need edits in files that exist, and leave generated files behind: ask before you edit, and when you remove the part, undo these too, in the order of its page.
 
 At the project's top folder, earlier work committed (ask). Fetch `parts/PART/README.md`; where it offers languages, `parts/PART/LANGUAGE.md`. Clone as above, then `look`, `add` or `remove`:
 
