@@ -629,8 +629,7 @@ test('R3-5 a stylesheet that moved the page is asked about, also for kept work',
 });
 
 test('R3-4 words that a copy cannot show are listed and not passed on', async b => {
-  // flow-root: a box whose margins reach out of it looks different as a copy, and is not duplicated
-  const tab = await b.first(), css = 'p{margin:20px;width:300px}[data-edit=box]{display:flow-root}';
+  const tab = await b.first(), css = 'p{margin:20px;width:300px}';
   await tab.open(page('copywords', `<p data-edit="a">Alpha words</p><div data-edit="box"><p data-edit="in">Inner words</p></div>`, { css }));
   await tab.choose('a'); await tab.press('Duplicate'); await tab.field('Words', 'NEW FOR COPY');
   await tab.choose('in'); await tab.field('Words', 'NEW INSIDE'); await tab.choose('box'); await tab.press('Duplicate');
@@ -1309,6 +1308,26 @@ test('I-3 I-5 where a duplicate would look different, none is made, and it says 
     ok(said.includes('Not duplicated'), `${name}: the reason`, said);
     ok(!Object.keys((await tab.result()).work.state.copies).length, `${name}: nothing in the result`);
   }
+});
+
+// Rules that tell a copy from its source, margins that reach out of a box, and words in a line of text
+const ORDINARY = ['<header data-edit="head"><nav data-edit="nav"><ul data-edit="menu"><li data-edit="item1"><a href="#" data-edit="link1">Bread</a></li><li data-edit="item2"><a href="#" data-edit="link2">Order ahead</a></li></ul></nav></header>'
+  + '<section data-edit="shop"><h2 data-edit="title">Today</h2><p data-edit="first">Loaf</p></section><div class="box" data-edit="box"><div data-edit="deep"><h3 data-edit="sub">Deep</h3></div></div>'
+  + '<form data-edit="form"><label data-edit="field">Time <select><option>6:30</option><option>7:30</option></select></label><p></p></form>'
+  + '<footer><ul><li><strong data-edit="col1">Visit</strong><span data-edit="line1">Open every day</span></li></ul></footer>',
+  { css: 'ul{list-style:none;padding:0}li{line-height:24px}li+li a{margin-left:8px;color:red}nav{display:flex}h2{margin:30px 0 10px}h3{margin:25px 0 5px}section>:first-child{color:green}.box>:last-child{font-weight:bold}[data-edit=box]{background:#eee;width:300px}strong,footer span{line-height:25.6px}[data-edit=form]{display:flex;gap:8px}p:first-of-type{letter-spacing:1px}' }];
+
+test('I-7 every part of an ordinary page can be duplicated', async b => {
+  const tab = await b.first();
+  await tab.open(page('ordinary', ...ORDINARY));
+  const names = await nameList(tab), refused = [];
+  ok(names.length >= 16, 'the parts', names);
+  for (const [i, name] of names.entries()) {
+    await tab.ui(`([...R.querySelectorAll('aside.left li button')][${i}].click(), 1)`); await sleep(60);
+    await tab.press('Duplicate');
+    if (await copiesIn(tab)) await tab.press('Undo'); else refused.push(name);
+  }
+  ok(!refused.length, `refused ${refused.length} of ${names.length}`, refused);
 });
 
 test('I-4 a part that a view does not show is not chosen there', async b => {

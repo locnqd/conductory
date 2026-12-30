@@ -509,7 +509,7 @@ function prepare(v, frame) {
   for (const e of doc.querySelectorAll('a,area,button,input,select,textarea,summary,iframe,video,audio,[tabindex],[contenteditable]')) e.setAttribute('tabindex', '-1');
 
   // Every element gets its selector and its original box now, before anything is changed
-  v.key = new Map(); v.el = new Map(); v.base = new Map(); v.undo = []; v.able = new WeakMap();
+  v.worn = new WeakMap(); v.key = new Map(); v.el = new Map(); v.base = new Map(); v.undo = []; v.able = new WeakMap();
   const unique = sel => doc.querySelectorAll(sel).length === 1;
   const add = (e, sel) => {
     v.key.set(e, sel); v.el.set(sel, e);
@@ -972,16 +972,71 @@ function cloneOf(v, original) {
   return e;
 }
 
+// A part and what is in it, without the copies that a page part holds: the same order as in a clone of it
+const itself = source => [source, ...[...source.querySelectorAll('*')].filter(x => !x.closest('[data-edit-copy]') || source.closest('[data-edit-copy]'))];
+// The computed style of an element of the page, read before the first copy changes who is last or next to whom
+function wear(v, e) {
+  if (!v.worn.has(e)) {
+    const css = v.win.getComputedStyle(e);
+    v.worn.set(e, [...css].map(n => [n, css.getPropertyValue(n)]));
+  }
+  return v.worn.get(e);
+}
+// The clone's place and size are its own; two more follow from the size
+const OWN_PLACE = /^(position|top|left|right|bottom|inset|margin|width|height|inline-size|block-size|min-|max-|box-sizing)/, FROM_SIZE = /^(transform|perspective)-origin$/;
+const flows = css => /^(block|list-item)$/.test(css.display) && css.float === 'none' && css.overflowX === 'visible' && css.overflowY === 'visible';
+// Makes a clone on the page look as its source does, where rules tell the two apart: what differs in the
+// computed style is written on it, from the outside in
+function dress(v, copy, source) {
+  const to = [copy, ...copy.querySelectorAll('*')];
+  itself(source).forEach((x, i) => {
+    const css = to[i] && v.win.getComputedStyle(to[i]);
+    if (css) for (const [n, val] of wear(v, x)) if (!FROM_SIZE.test(n) && !(i === 0 && OWN_PLACE.test(n)) && css.getPropertyValue(n) !== val) to[i].style.setProperty(n, val, 'important');
+  });
+  if (isSvg(source)) return;
+  const css = v.win.getComputedStyle(source);
+  // Words that stood in a line of text have no line of their own around them
+  if (css.display === 'inline' && textual(source) && source.getClientRects().length === 1) {
+    const around = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((sum, n) => sum + (parseFloat(css[n]) || 0), 0);
+    copy.style.setProperty('line-height', `${source.getBoundingClientRect().height - around}px`, 'important');
+    copy.style.setProperty('white-space', 'nowrap', 'important');
+    return;
+  }
+  // A top margin that reaches out of the source would stay inside the copy, which lies on the page by itself
+  const held = /flex|grid/.test(v.win.getComputedStyle(source.parentElement).display) || css.position === 'absolute' || css.position === 'fixed';
+  for (let x = source, y = copy, at = css; !(held && x === source) && flows(at) && !parseFloat(at.paddingTop) && !parseFloat(at.borderTopWidth);) {
+    const i = [...x.childNodes].find(n => n.nodeType === 3 ? n.textContent.trim() : n.nodeType === 1 && !/^(absolute|fixed)$/.test(v.win.getComputedStyle(n).position) && v.win.getComputedStyle(n).display !== 'none' && v.win.getComputedStyle(n).float === 'none');
+    // A margin of something in a line of words stays where it is
+    if (i?.nodeType !== 1 || /^inline/.test(v.win.getComputedStyle(i).display)) break;
+    y = y.children[[...x.children].indexOf(i)]; x = i; at = v.win.getComputedStyle(x);
+    y.style.setProperty('margin-top', '0', 'important');
+  }
+}
+
+// A copy lies beside its source in the same box, which may change who is last there: the source and what
+// lies next to it keep their looks
+const USED = /^(width|height|inline-size|block-size)$/;
+const around = source => new Set([...itself(source), ...[...source.parentElement.children].filter(x => !x.hasAttribute('data-edit-copy'))]);
+function stay(v, source) {
+  for (const x of around(source)) {
+    const css = v.win.getComputedStyle(x), off = wear(v, x).filter(([n, val]) => !USED.test(n) && !FROM_SIZE.test(n) && css.getPropertyValue(n) !== val);
+    if (!off.length) continue;
+    const was = x.getAttribute('style');
+    for (const [n, val] of off) x.style.setProperty(n, val, 'important');
+    v.undo.push(() => was === null ? x.removeAttribute('style') : x.setAttribute('style', was));
+  }
+}
+
 // Gives the parts inside a copy their changes, under keys that last for this pass only
 function unfold(v, copy, source, list, prefix, edits, words, keyed) {
-  const from = [...source.querySelectorAll('*')].filter(x => !x.closest('[data-edit-copy]') || source.closest('[data-edit-copy]'));
+  const from = itself(source).slice(1);
   const to = [...copy.querySelectorAll('*')];
   list.forEach(({ of, add, inner, text, ...edit }, i) => {
     const src = v.el.get(of);
     let e = to[from.indexOf(src)];
     if (!e) return;
     // A copy inside a copy lies beside the part that stands for its source there
-    if (add) { const extra = cloneOf(v, src); extra.beside = e; e.parentElement.append(extra); e = extra; }
+    if (add) { const extra = cloneOf(v, src); extra.beside = e; e.parentElement.append(extra); dress(v, extra, src); e = extra; }
     const key = `${prefix}/${i}`;
     v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(src)); v.inner.set(key, e); v.source.set(e, src); v.item.set(key, list[i]); keyed.push(e);
     if (add || Object.keys(edit).length) edits.set(key, edit);
@@ -1012,6 +1067,8 @@ function addCopy(v, c) {
   const e = cloneOf(v, original), key = `copy:${c.id}`;
   e.setAttribute('data-edit-copy', key);
   original.parentElement.append(e);
+  stay(v, original);
+  dress(v, e, original);
   v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(original)); v.quote.set(e, v.quote.get(original));
   v.copies.push(e);
   v.undo.push(() => { e.remove(); v.key.delete(e); v.el.delete(key); v.base.delete(e); v.quote.delete(e); v.copies = v.copies.filter(x => x !== e); });
@@ -1022,6 +1079,12 @@ function apply(v, st = before ? empty() : state) {
   for (const undo of v.undo.reverse()) undo();
   v.undo = []; v.inner = new Map(); v.item = new Map(); v.source = new Map(); v.unwritten = []; v.unordered = new Map();
   atTop(v, () => {
+    const ahead = (of, inner) => {
+      const e = v.el.get(of);
+      if (e) for (const x of around(e)) wear(v, x);
+      for (const i of inner || []) ahead(i.of, i.inner);
+    };
+    for (const c of st.copies) if (c.view === v.name) ahead(c.of, c.inner);
     for (const c of st.copies) if (c.view === v.name) addCopy(v, c);
     const { edits, words } = effective(v, st), keyed = [];
     for (const c of st.copies) {
@@ -2532,11 +2595,15 @@ function freePlace(v, original, r) {
 // Whether a copy shows what its source shows: every box and line of words in it at the same place
 // within it, and every element with the same looks
 function looksSame(v, source, copy, wasHidden) {
-  const names = LOOKED.filter(n => !(wasHidden && n === 'visibility')).concat('backgroundImage', 'boxShadow', 'textAlign', 'textTransform', 'textDecorationLine', 'lineHeight', 'letterSpacing');
+  // Words out of a line of text got a line height of their own: where they lie is compared instead
+  const lined = v.win.getComputedStyle(source).display !== 'inline';
+  const names = LOOKED.filter(n => !(wasHidden && n === 'visibility')).concat('backgroundImage', 'boxShadow', 'textAlign', 'textTransform', 'textDecorationLine', lined ? ['lineHeight'] : [], 'letterSpacing');
   const seen = root => {
     const all = [root, ...root.querySelectorAll('*')], at = measure(v, root), o = root.getBoundingClientRect(), range = v.doc.createRange();
     range.selectNodeContents(root);
     const boxes = [...all.slice(1).map(x => x.getBoundingClientRect()), ...range.getClientRects()].map(r => [r.left - o.left, r.top - o.top, r.width, r.height]);
+    // What takes no room lies nowhere in particular
+    boxes.forEach(b => { if (!b[2] && !b[3]) b.fill(0); });
     boxes.push([0, 0, at.w, at.h]);
     const looks = all.map(x => [null, '::before', '::after'].map(pseudo => {
       const css = v.win.getComputedStyle(x, pseudo);
@@ -2580,6 +2647,8 @@ function duplicate() {
     report(t('noCopy'), [], true);
     return render();
   }
+  // An earlier refusal is not about this copy
+  if ($.message.textContent === t('noCopy')) $.message.textContent = '';
   sel = key; block = null; asking = null;
   reveal(v, v.el.get(key));
   done(t('chosen', { name: nameOf(v, v.el.get(key)) }));

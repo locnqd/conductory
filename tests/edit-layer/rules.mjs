@@ -4,7 +4,8 @@
 // what is inside it went along. A move or a duplicate moves nothing outside, but for repeats that follow. Typing, dragging,
 // the slider and several steps end the same. New words move a moved part as they move where it came from.
 // Nothing marked ends above or left of the page. Undo, reload and loading give the same boxes.
-// A duplicate looks as its source does, or there is none. No box inside the page is scrolled. A part that
+// A duplicate looks as its source does, or there is none; none only where something in it is placed against
+// what is outside it, or the source is words over several lines of a text. No box inside the page is scrolled. A part that
 // nobody moved says 0 for its own move. A view does not keep a part chosen that it does not show.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -65,11 +66,14 @@ export function makePage(d, kind) {
     // Parts that a narrow view does not show
     hides: () => el('nav', el('a', words(), { attrs: 'href="#"' }) + el('a', words(), { attrs: 'href="#"' }), { style: `${colour()}width:300px`, attrs: 'class="away"' })
       + el('p', words(), { style: pad() }),
+    // Parts that rules tell apart from a copy of them: by their neighbours, a mark, a line of text
+    ruled: () => el('ul', [0, 1].map(() => el('li', el(d.pick(['a', 'span', 'strong']), words(), { attrs: 'href="#"' }))).join(''), { attrs: 'class="ruled"' })
+      + el('div', el('h3', words()) + el('p', words()), { style: `width:260px;${colour()}`, attrs: 'class="stack"' }),
   };
   const list = kind ? [kind, d.pick(Object.keys(kinds))] : Array.from({ length: d.int(2, 3) }, () => d.pick(Object.keys(kinds)));
   const body = list.map(name => kinds[name]()).join('\n');
   return { kinds: list, html: `<!doctype html><html><head><meta charset="utf-8"><script src="edit-layer.js"></script>
-<style>body{margin:0;padding:50px 60px;font:14px/20px sans-serif}p{margin:0}@media (max-width:500px){.away{display:none}}</style></head><body>${body}
+<style>body{margin:0;padding:50px 60px;font:14px/20px sans-serif}p{margin:0}.ruled li{line-height:24px}.ruled li+li>*{color:#900;margin-left:8px}.stack>:first-child{margin:18px 0 6px;color:#060}.stack>:last-child{letter-spacing:1px}[data-edit=n2]{text-transform:uppercase}@media (max-width:500px){.away{display:none}}</style></head><body>${body}
 <script type="application/json" id="edit-layer">{"views":{"desktop":[${WIDTH},${HEIGHT}],"phone":[400,700]}}</script></body></html>` };
 }
 
@@ -266,8 +270,14 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
       if (!await tab.has('Duplicate')) continue;
       log.push(`duplicate ${name}`);
       const had = await tab.ev(`${IN} return JSON.stringify([...d.querySelectorAll('[data-edit-copy]')].map(c => c.dataset.editCopy)); })()`);
+      // A copy is refused only for what in it is placed against the window or against a box outside it, and for
+      // words that run over more than one line of a text: they have no box
+      const outward = await tab.ev(`${IN} const e = d.querySelector('[data-edit="${name}"]');
+        return w.getComputedStyle(e).display === 'inline' && e.getClientRects().length > 1 || [...e.querySelectorAll('*')].some(x => { const p = w.getComputedStyle(x).position; return p === 'fixed' || p === 'absolute' && !e.contains(x.offsetParent); }); })()`);
       await tab.press('Duplicate');
-      const after = await measure(tab);
+      const after = await measure(tab), why = await ui(tab, `R.querySelector('.hand').textContent`);
+      const made = await tab.ev(`${IN} return [...d.querySelectorAll('[data-edit-copy]')].some(c => !${had}.includes(c.dataset.editCopy)); })()`);
+      if (!made && /Not duplicated/.test(why) && !outward && target.box[2] && target.box[3]) fail('k', `${name} is not duplicated`);
       if (after.copies.length > now.copies.length) {
         const unlike = await tab.ev(`${IN} w.scrollTo(0, 0);
           const inside = e => { const o = e.getBoundingClientRect(), range = d.createRange(); range.selectNodeContents(e);
