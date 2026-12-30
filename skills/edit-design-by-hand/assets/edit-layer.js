@@ -2119,14 +2119,9 @@ const askedScope = () => (asking && asking === sel && reachOf(state, asking, ask
 
 // Keeps a box of w by h inside the canvas
 const inside = (x, y, w, ht) => ({ left: `${Math.max(2, Math.min(cur().width * z - w - 2, x))}px`, top: `${Math.max(2, Math.min(cur().height * z - ht - 2, y))}px` });
+// A top for something `ht` high that keeps it off the bars, in the canvas's pixels
+const between = (seen, y, ht) => Math.max(seen.from * z, Math.min(seen.to * z - ht, y));
 const keepIn = (node, x, y) => Object.assign(node.style, inside(x, y, node.offsetWidth, node.offsetHeight));
-
-// The piece of a box that is seen in the view, in the view's own pixels; null where none of it is
-function onScreen(x, y, w, ht) {
-  const left = Math.max(x, 0), top = Math.max(y, 0), right = Math.min(x + w, cur().width * z), bottom = Math.min(y + ht, cur().height * z);
-  return right >= left && bottom >= top ? { x: left, y: top, w: right - left, h: bottom - top } : null;
-}
-const offScreen = r => !onScreen(r.left * z, r.top * z, r.width * z, r.height * z);
 
 // Everything drawn over the page: outline, corner, label, guides, marks and comment blocks
 function draw() {
@@ -2170,16 +2165,18 @@ function draw() {
     // The words stay inside the shape; an arrow or a line has them beside its start
     const open = thin(x.shape), inset = x.shape === 'circle' ? 0.15 : 0;
     // A label stays with what is seen of its block, and goes with it out of sight
-    const seen = onScreen(tl.x, tl.y, w, ht);
+    // A bar does not cover a block that was drawn on it: one at the top that the block reaches in the page,
+    // one at the bottom that holds all of it
+    const seen = seenOf(v, { left: tl.x / z, top: tl.y / z, width: box.w, height: box.h }, (p, r) =>
+      r.top <= 0 ? box.y >= r.bottom - 1 : tl.y / z < r.top - 1);
     if (!seen) return shape;
-    const room = open ? { x: Math.min(Math.max(a.x, seen.x), seen.x + seen.w), y: Math.min(Math.max(a.y, seen.y), seen.y + seen.h), w: 180, h: 44 }
-      : { x: seen.x + seen.w * inset, y: seen.y + seen.h * inset, w: seen.w * (1 - 2 * inset), h: seen.h * (1 - 2 * inset) };
+    const piece = { x: seen.x * z, y: seen.y * z, w: seen.w * z, h: seen.h * z };
+    const room = open ? { x: Math.min(Math.max(a.x, piece.x), piece.x + piece.w), y: Math.min(Math.max(a.y, piece.y), piece.y + piece.h), w: 180, h: 44 }
+      : { x: piece.x + piece.w * inset, y: piece.y + piece.h * inset, w: piece.w * (1 - 2 * inset), h: piece.h * (1 - 2 * inset) };
     const full = `${t('block', { n: i + 1 })}${x.text ? ': ' + x.text : ''}`;
-    // A label of what has scrolled under a pinned box is not drawn over it
-    const under = pinnedOver(v, room.x / z + 1, room.y / z + 1, p => room.y / z + v.doc.scrollingElement.scrollTop >= p.getBoundingClientRect().bottom - 1);
-    const tag = h('div', { className: 'tag', hidden: under }, h('span', { textContent: room.w < 70 ? String(i + 1) : full }));
+    const tag = h('div', { className: 'tag' }, h('span', { textContent: room.w < 70 ? String(i + 1) : full }));
     place(tag, room.x, room.y, room.w, Math.max(20, room.h));
-    Object.assign(tag.style, inside(room.x, room.y, room.w, Math.max(20, room.h)));
+    Object.assign(tag.style, inside(room.x, between(seen, room.y, Math.max(20, room.h)), room.w, Math.max(20, room.h)));
     const lines = Math.max(1, Math.floor((Math.max(20, room.h) - 8) / 16));
     tag.style.webkitLineClamp = lines; tag.style.maxHeight = `${lines * 16 + 4}px`;
     tags.push(tag);
@@ -2190,14 +2187,14 @@ function draw() {
   $.grip.hidden = !grip || before;
   if (grip) place($.grip, grip.x - 8, grip.y - 8, 16, 16);
   $.marks.replaceChildren(...(before ? [] : notes()).map((key, i) => {
-    const part = v.el.get(key), r = part.getBoundingClientRect();
-    if (offScreen(r) || pinnedOver(v, r.right - 1, r.top + 1, p => !p.contains(part))) return '';
+    const part = v.el.get(key), r = part.getBoundingClientRect(), seen = seenOf(v, r, p => !p.contains(part));
+    if (!seen) return '';
     const m = h('button', { type: 'button', className: 'mark', textContent: i + 1, title: noteOf(key), tabIndex: -1 });
-    Object.assign(m.style, inside(r.right * z - 10, r.top * z - 16, 24, 20));
+    Object.assign(m.style, inside(r.right * z - 10, between(seen, r.top * z - 16, 20), 24, 20));
     m.onclick = () => choose(key);
     return m;
   }));
-  if (cut && !offScreen(e.getBoundingClientRect())) {
+  if (cut && seenOf(v, e.getBoundingClientRect(), p => !p.contains(e))) {
     const r = e.getBoundingClientRect(), line = h('div', { className: 'chip cut', textContent: t('cutOff') });
     $.marks.append(line);
     keepIn(line, r.left * z, r.bottom * z + 4);
@@ -2205,9 +2202,11 @@ function draw() {
   const scope = askedScope();
   if (scope && !before && !gesture && !sliding) {
     const group = v.groupOf.get(e), reach = new Set([sel, ...covered(v, sel, scope)]);
-    $.marks.append(...group.keys.filter(k => v.el.has(k) && !offScreen(v.el.get(k).getBoundingClientRect())).map(k => {
-      const r = v.el.get(k).getBoundingClientRect(), n = h('div', { className: reach.has(k) ? 'num on' : 'num', textContent: group.keys.indexOf(k) + 1 });
-      Object.assign(n.style, inside(r.right * z - 26, r.top * z + 2, 24, 20));
+    $.marks.append(...group.keys.filter(k => v.el.has(k)).map(k => {
+      const at = v.el.get(k), r = at.getBoundingClientRect(), seen = seenOf(v, r, p => !p.contains(at));
+      if (!seen) return '';
+      const n = h('div', { className: reach.has(k) ? 'num on' : 'num', textContent: group.keys.indexOf(k) + 1 });
+      Object.assign(n.style, inside(r.right * z - 26, between(seen, seen.y * z + 2, 20), 24, 20));
       return n;
     }));
   }
@@ -2715,15 +2714,32 @@ function setDistance(axis, value) {
   done();
 }
 
-// Whether a box pinned to the window lies at this point of it, one that `apart` says hides what is asked for
-function pinnedOver(v, x, y, apart) {
-  if (v.picture) return false;
-  const within = (n, most) => Math.min(Math.max(n, 0), most - 1);
-  for (let p = v.doc.elementFromPoint(within(x, v.width), within(y, v.height)); p && p !== v.doc.body; p = p.parentElement) {
-    if (/^(fixed|sticky)$/.test(v.win.getComputedStyle(p).position)) return apart(p);
+// How far the bars stuck to the top (`into` 1) or bottom edge (-1) of a view reach into it at x. `apart`
+// tells the bars that lie over a box, from the one that it belongs to
+function barsAt(v, x, into, apart) {
+  let at = into > 0 ? 0 : v.height;
+  for (let n = 0; n < 4 && !v.picture; n++) {
+    let p = v.doc.elementFromPoint(x, at + into);
+    while (p && p !== v.doc.body && !/^(fixed|sticky)$/.test(v.win.getComputedStyle(p).position)) p = p.parentElement;
+    if (!p || p === v.doc.body) break;
+    const r = p.getBoundingClientRect(), end = into > 0 ? r.bottom : r.top;
+    // What fills half the view is no bar
+    if (r.height > v.height / 2 || (end - at) * into <= 0 || !apart(p, r)) break;
+    at = end;
   }
-  return false;
+  return at;
 }
+// The piece of a box, given in the view's own pixels, that is seen: in the view, and not under such a bar.
+// Null where none of it is; an edge that only touches shows nothing. `from` and `to` are what bars leave
+function seenOf(v, { left, top, width, height }, apart) {
+  const cut = (at, size, lo, hi) => size ? [Math.max(at, lo), Math.min(at + size, hi)] : at > lo && at < hi ? [at, at] : [hi, lo];
+  const [x1, x2] = cut(left, width, 0, v.width);
+  if (width ? x2 - x1 <= 0.5 : x2 < x1) return null;
+  const mid = Math.min((x1 + x2) / 2, v.width - 1), from = barsAt(v, mid, 1, apart), to = barsAt(v, mid, -1, apart);
+  const [y1, y2] = cut(top, height, from, to);
+  return (height ? y2 - y1 > 0.5 : y2 >= y1) ? { x: x1, y: y1, w: x2 - x1, h: y2 - y1, from, to } : null;
+}
+
 /* ---------- duplicates ---------- */
 
 // Where a copy hides nothing: beside its source, else on the free ground nearest to it. Without any,

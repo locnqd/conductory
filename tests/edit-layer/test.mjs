@@ -1756,6 +1756,43 @@ test('L-5 labels and badges of what has scrolled out of sight are not drawn, of 
   ok(part.length === 1 && part[0][2], 'a label on the piece that is seen', [foot, part]);
 });
 
+test('L-7 nothing is drawn on a bar stuck to an edge of the view, or for a block that only touches the edge', async b => {
+  const tab = await b.first();
+  const css = 'body{margin:0;height:3000px;font:16px sans-serif}header{position:sticky;top:0;z-index:2;height:60px;background:#333}footer{position:fixed;left:0;right:0;bottom:0;z-index:2;height:50px;background:#333}div{margin:40px;width:300px;height:100px}';
+  await tab.open(page('bars', '<header></header><div data-edit="a" data-edit-group="card">A</div><div data-edit="b" data-edit-group="card">B</div><footer></footer>', { css }));
+  const scroll = y => tab.frame(`(w.scrollTo(0, ${y}), w.scrollY)`).then(() => sleep(150));
+  // Where each label, badge and number lies, in pixels of the view
+  const drawn = () => tab.ui(`(() => { const o = q('.over').getBoundingClientRect(), f = [...R.querySelectorAll('iframe')].find(f => f.style.visibility === 'visible'), z = o.width / f.offsetWidth;
+    return [...R.querySelectorAll('.tag, .mark, .num')].filter(x => x.offsetParent).map(x => { const r = x.getBoundingClientRect(); return [x.classList[0], (r.top - o.top) / z, (r.bottom - o.top) / z, f.offsetHeight]; }); })()`);
+  const clear = got => got.every(([, top, bottom, high]) => top >= 59 && bottom <= high - 49);
+  await tab.choose('a'); await tab.field('Note: what should change here', 'n');
+  await tab.ui(`([...R.querySelectorAll('button')].find(b => b.ariaLabel === 'Rectangle').click(), 1)`); await sleep(100);
+  await tab.press('Add in the middle');
+  await tab.field('What should come here', 'tall');
+  await tab.field('From the top', 300); await tab.field('Height', 900);
+  await tab.choose('a'); await tab.field('Sideways', 10);
+  // The first card is half under the top bar, and so is the upper part of the block
+  await scroll(120);
+  let got = await drawn();
+  ok(clear(got) && ['tag', 'mark', 'num'].every(k => got.some(x => x[0] === k)), 'kept, and off the bars', got);
+  await scroll(600);
+  got = await drawn();
+  ok(clear(got) && got.some(x => x[0] === 'tag'), 'a tall block keeps its label below the bar', got);
+  // All of it under the top bar
+  await scroll(1145);
+  got = await drawn();
+  ok(!got.some(x => x[0] === 'tag'), 'nothing of the block is seen', got);
+  // Its top edge on the lower edge of the view, then just above the bottom bar
+  await scroll(0);
+  const high = got.length ? got[0][3] : await tab.frame('w.innerHeight');
+  await tab.ui(`([...R.querySelectorAll('aside.left li button')].find(b => b.textContent.startsWith('Block')).click(), 1)`); await sleep(80);
+  await tab.field('From the top', high);
+  ok(!(await drawn()).some(x => x[0] === 'tag'), 'only touching', await drawn());
+  await tab.field('From the top', high - 80);
+  got = await drawn();
+  ok(clear(got) && got.some(x => x[0] === 'tag'), 'seen by a strip', got);
+});
+
 test('L-6 a shadow root is named at the start, and a policy that refuses the styles is said in a bare line', async b => {
   const tab = await b.first();
   await tab.open(page('shadow', '<div><template shadowrootmode="open"><p>In the shadow</p></template></div><p>Out</p>'));
