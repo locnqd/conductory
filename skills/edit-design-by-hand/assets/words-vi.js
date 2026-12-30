@@ -168,5 +168,6 @@ window.editLayerWords = {
  "pageMiddle": "giữa trang",
  "addShort": "Thêm",
  "copyWords": "Chữ bên trong bản sao chưa sửa được ở đây. Hãy ghi chữ mới vào ghi chú của bản sao.",
- "moreBelow": "Trang còn tiếp ở dưới: cuộn để xem"
+ "moreBelow": "Trang còn tiếp ở dưới: cuộn để xem",
+ "liesOver": "Bản sao đang nằm đè lên \"{name}\". Kéo nó đi chỗ khác."
 };

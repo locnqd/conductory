@@ -63,7 +63,7 @@ const WORDS = {
   undone: 'Undone', redone: 'Redone', wasReset: 'Everything is back to the original. Undo takes it back.',
   many: '{n} parts chosen', align: 'Line up', left: 'Left', centre: 'Centre', right: 'Right', top: 'Top', middle: 'Middle', bottom: 'Bottom', gapx: 'Equal gaps across', gapy: 'Equal gaps down', mixed: 'mixed', duplicate: 'Duplicate', copyOf: 'copy of {name}', drop: 'Remove this copy', askTitle: '"{name}" repeats. Which ones get this change?', one: 'This one only', some: 'These:', all: 'All {n}', which: 'Numbers, such as 1, 3, 5-7, or click them', say: 'Or say it in your own words', ok: 'OK', scopeOne: 'This change: this one only', scopeSome: 'This change: {list}', scopeAll: 'This change: all {n}', change: 'Change', likely: 'These look like repeats. Do the others get it too?', addTablet: 'Add tablet', tablet: 'Tablet', before: 'Before', beforeKey: 'Show the page as before (hold \\)', snap: 'Snap', held: '{parent} holds this part, so this would change nothing you can see. Move that one instead.', alone: 'Nothing overlaps it here, so you see no difference yet.', stuck: 'The page holds this part where it is in depth, so this would change nothing you can see.', pick: 'Select {name}', olderPage: 'This work was made on another version of this page. Check that it still fits.', moved: 'Moved from the original', colour: 'Colour',
   fill: 'Fill colour', kept: 'Kept in this browser. No file saved yet.', editHint: 'Enter: done · Shift+Enter: new line · Esc: cancel', kHeading: 'Heading', kText: 'Text', kLink: 'Link', kButton: 'Button', kImage: 'Image', kTable: 'Table', kRows: 'Rows', kRow: 'Row', kCell: 'Cell', kList: 'List', kItem: 'Item', kForm: 'Form', kLabel: 'Label', kField: 'Field', kMenu: 'Menu', kHeader: 'Header', kFooter: 'Footer', kDrawing: 'Drawing', kVideo: 'Video', kShape: 'Shape', kGroup: 'Group', kBox: 'Box',
-  askWords: 'The words of "{name}": change which ones?', wordsOne: 'Words: this one only', wordsSome: 'Words: {list}', wordsAll: 'Words: all {n}', scopeSay: 'Your own words: "{say}"', untouched: 'This is the untouched page. Press "Before" again, or let go of \\, to come back.', snapped: '{axis} {d}, on the line of {part}', pageMiddle: 'the middle of the page', addShort: 'Add', copyWords: 'Words inside a copy cannot be changed here. Write the new words in its note.', moreBelow: 'More of the page below: scroll',
+  askWords: 'The words of "{name}": change which ones?', wordsOne: 'Words: this one only', wordsSome: 'Words: {list}', wordsAll: 'Words: all {n}', scopeSay: 'Your own words: "{say}"', untouched: 'This is the untouched page. Press "Before" again, or let go of \\, to come back.', snapped: '{axis} {d}, on the line of {part}', pageMiddle: 'the middle of the page', addShort: 'Add', copyWords: 'Words inside a copy cannot be changed here. Write the new words in its note.', moreBelow: 'More of the page below: scroll', liesOver: 'The copy lies over "{name}". Drag it away.',
 };
 
 const SHAPES = ['rect', 'round', 'circle', 'arrow', 'line'];
@@ -997,6 +997,8 @@ function changed() {
   if (now === latest) return;
   latest = now;
   version++;
+  // What was said about the last action is over; a warning stays
+  if ($.message.className !== 'bad') { $.message.textContent = ''; $.lost.replaceChildren(); }
   keepLocally();
   if (!$.outwrap.hidden) $.out.value = latest;
   if (handle && !conflict) { status(t('pending')); clearTimeout(timer); timer = setTimeout(write, 800); }
@@ -1599,15 +1601,26 @@ function setDistance(axis, value) {
 
 /* ---------- duplicates ---------- */
 
-// Beside the part where the page has room, else under it and under the copies already there
+// Where a copy hides nothing: beside its source, else on the free ground nearest to it. Without any,
+// a little off the place under it, so that it is plainly lying there, with `over` naming what it covers
 function freePlace(v, original, r) {
-  const others = candidates(v).filter(x => x.isConnected && !x.contains(original) && !original.contains(x)).map(x => ({ copy: !!x.originalPart, ...measure(v, x) }));
+  const others = candidates(v).filter(x => x.isConnected && (x === original || !x.contains(original))).map(x => ({ e: x, ...measure(v, x) }));
+  const page = { w: v.width, h: Math.max(v.height, v.doc.scrollingElement.scrollHeight) };
+  const inPage = (x, y) => x >= 0 && y >= 0 && x + r.w <= page.w && y + r.h <= page.h;
   const hit = (x, y) => others.filter(o => o.x < x + r.w - 0.5 && o.x + o.w > x + 0.5 && o.y < y + r.h - 0.5 && o.y + o.h > y + 0.5);
-  const x = r.x + r.w + 16;
-  if (x + r.w <= v.width && !hit(x, r.y).length) return { x, y: r.y };
-  let y = r.y + r.h + 16;
-  for (let taken; (taken = hit(r.x, y).filter(o => o.copy)).length;) y = Math.max(...taken.map(o => o.y + o.h)) + 16;
-  return { x: r.x, y };
+  // Free, and clearly apart from the source
+  const free = (x, y) => inPage(x, y) && !hit(x, y).length && (x >= r.x + r.w + 15 || x + r.w <= r.x - 15 || y >= r.y + r.h + 15 || y + r.h <= r.y - 15);
+  if (free(r.x + r.w + 16, r.y)) return { x: r.x + r.w + 16, y: r.y };
+  // The source's own lines and the edges of every other part
+  const xs = new Set([r.x, r.x - r.w - 16]), ys = new Set([r.y, r.y + r.h + 16, r.y - r.h - 16]);
+  for (const o of others) { xs.add(o.x); xs.add(o.x + o.w + 16); xs.add(o.x - r.w - 16); ys.add(o.y); ys.add(o.y + o.h + 16); ys.add(o.y - r.h - 16); }
+  let best = null, near = 600;
+  for (const x of xs) for (const y of ys) { const d = Math.hypot(x - r.x, y - r.y); if (d < near && free(x, y)) { best = { x, y }; near = d; } }
+  if (best) return best;
+  const under = r.y + r.h + 32;
+  const x = r.x + r.w + 32 <= page.w ? r.x + 32 : Math.max(0, r.x - 32), y = under + r.h <= page.h ? under : Math.max(0, r.y - r.h - 32);
+  const shared = o => Math.max(0, Math.min(o.x + o.w, x + r.w) - Math.max(o.x, x)) * Math.max(0, Math.min(o.y + o.h, y + r.h) - Math.max(o.y, y));
+  return { x, y, over: hit(x, y).sort((a, b) => shared(b) - shared(a))[0]?.e };
 }
 function duplicate() {
   const v = cur(), e = part();
@@ -1629,6 +1642,7 @@ function duplicate() {
   sel = key; block = null; asking = null;
   v.el.get(key).scrollIntoView({ block: 'nearest', inline: 'nearest' });
   done(t('chosen', { name: nameOf(v, v.el.get(key)) }));
+  if (at.over) report(t('liesOver', { name: nameOf(v, at.over) }));
 }
 function dropCopy(key) {
   const id = Number(key.slice(5));
