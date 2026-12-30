@@ -55,12 +55,12 @@ The person saves `<id>-layout.json`, or pastes the result in the chat. Look for 
  "work":{},"check":"9b0c2f41"}
 ```
 
-Build from `views` and `comments`. `work` is the layer's own state, the only thing it loads again: do not read or edit it. It names repeats by selector, so it follows them when a page lists them in another order. `check` catches a change made by accident, not one made to deceive: reading `views` yourself checks nothing, so before you build from a file, load it into a clean copy and compare the entries that the layer then gives.
+Build from `views` and `comments`. `work` is the layer's own state, the only thing it loads again: do not read or edit it. It names repeats by selector, so it follows repeats that have `data-edit` names when a page lists them in another order. `check` catches a change made by accident, not one made to deceive: reading `views` yourself checks nothing, so before you build from a file, load it into a clean copy and compare the entries that the layer then gives.
 
 - `name` is for people, in the interface's words; find the part by `selector` and `quote`.
 - Only what changed is listed. **Untouched does not mean approved.** `set` says what the person changed: `position dimensions size color background hidden order text note keep`, and `copy` and `inside` for a copy.
 - `from` and `to`: what the browser renders at that view's width, in CSS pixels from the top left of the page (of the picture). Compare with `getBoundingClientRect()` plus the scroll. **`to` decides**: it is what the person saw, also where new words or a moved part around it shifted things.
-- A move is kept as a distance from where the page would put the part with all other changes, so moved parts still follow new words above them; 0 is no move and has no entry. A size, colour or words that were set stay listed, also when equal to the original.
+- A move is kept as a distance from where the page would put the part with all other changes, so moved parts still follow new words above them; 0 is no move and has no entry. A copy is counted from the place of its source. A move that would not land exactly, or would shift something inside the part, is not kept. A size, colour or words that were set stay listed, also when equal to the original.
 - A part inside a moved part moves along and is not listed unless changed itself. Where both are listed, place the outer one first, then see how far the inner one still is from its `to`: moving it by `to` minus `from` can move it twice.
 - `size` is the letter size. `order` is a `z-index`. `keep`: keep this part exactly like this.
 - `stacks` of a view, in drawings (SVG) only: for each element whose children were put in another order, its `name`, `selector` and `order`, the selectors of its choosable children from back to front. In front and Behind move the chosen part alone there.

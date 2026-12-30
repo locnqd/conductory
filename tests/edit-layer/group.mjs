@@ -271,8 +271,11 @@ function offPage(m, view, pages, made, untouched) {
     return off(j, is, { x: was.x + (val.dx || 0), y: was.y + down + (val.dy || 0), ...(j !== 'c' && { w: val.w ?? wide(j, box), h: val.h ?? o.h }), size: val.size ?? o.size,
       color: rgb(val.color ?? o.color), background: rgb(val.background ?? o.background), hidden: !!val.hidden, text: val.text ?? o.text });
   });
-  // A duplicate stays where it was put, below the same words
-  const copies = m.copies.filter(c => c.view === view).flatMap((c, n) => made[n] ? off('copy', made[n], { ...c.box, y: c.box.y + down }) : ['no duplicate on the page']);
+  // A duplicate stays as far from its source as it was put, below the same words
+  const copies = m.copies.filter(c => c.view === view).flatMap((c, n) => {
+    const was = untouched.find(x => x.member === c.of);
+    return made[n] ? off('copy', made[n], { ...c.box, x: was.x + c.box.x, y: was.y + down + c.box.y }) : ['no duplicate on the page'];
+  });
   return [...members, ...copies];
 }
 
@@ -394,7 +397,7 @@ export async function groupRules(browser, { url, from, to, acts = 10 }) {
           const over = got.pages.find(x => x.member !== 'c' && !x.hidden && made.x < x.x + x.w - 1 && x.x < made.x + made.w - 1 && made.y < x.y + x.h - 1 && x.y < made.y + made.h - 1);
           if (over) fail(`the duplicate of ${i} lies on ${over.member}`);
           // From here on it keeps that place, below whatever the heading becomes
-          m.copies.push({ view, of: i, entry, text: val.text ?? null, box: { x: made.x, y: made.y - down, w: made.w, h: made.h } });
+          m.copies.push({ view, of: i, entry, text: val.text ?? null, box: { x: made.x - untouched.get(String(m.names)).find(x => x.member === i).x, y: made.y - down - untouched.get(String(m.names)).find(x => x.member === i).y, w: made.w, h: made.h } });
           count.copies++;
           step();
         }

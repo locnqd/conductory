@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launch, sleep } from './browser.mjs';
 import { walk, WALK_BODY, WALK_CSS } from './walk.mjs';
 import { groupRules } from './group.mjs';
+import { rules } from './rules.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LAYER = process.env.LAYER || path.join(HERE, '../../skills/edit-design-by-hand/assets');
@@ -1010,6 +1011,107 @@ test('R7-4 the question stays open while it is answered, whatever the values com
   await tab.ui(`(q('input[name=scope][value=some]').click(), 1)`);
   ok(await tab.ui(`[...R.querySelectorAll('input[name=scope]')].some(e => e.offsetParent)`), 'still asking', await tab.ui('R.textContent'));
 });
+
+/* ---------- the eighth code review ---------- */
+
+// A real drag of the mouse from a point of a part, `by` page pixels, through the points on the way
+async function mouse(tab, selector, ...way) {
+  const at = await tab.ev(`(() => { const f = [...document.querySelector('edit-layer-ui').shadowRoot.querySelectorAll('iframe')].find(f => f.style.visibility === 'visible'),
+    F = f.getBoundingClientRect(), z = F.width / f.offsetWidth, r = f.contentDocument.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+    return { x: F.x + (r.x + r.width / 2) * z, y: F.y + (r.y + r.height / 2) * z, z }; })()`);
+  const send = (type, [x, y], more) => tab.send('Input.dispatchMouseEvent', { type, x: at.x + x * at.z, y: at.y + y * at.z, button: 'left', modifiers: 1, ...more });
+  await send('mousePressed', [0, 0], { clickCount: 1, buttons: 1 });
+  for (const to of way) await send('mouseMoved', to, { buttons: 1 });
+  await send('mouseReleased', way.at(-1), { clickCount: 1 });
+  await sleep(120);
+}
+
+test('R8-1 a duplicate keeps to where its source is, when words below get shorter', async b => {
+  const tab = await b.first();
+  await tab.open(page('twice', '<p data-edit="a">Title</p><p data-edit="d">One<br>two<br>three<br>four</p>'));
+  await tab.choose('a'); await tab.press('Duplicate');
+  const was = (await tab.boxes(['[data-edit-copy]']))[0];
+  await tab.choose('d'); await tab.field('Words', 'x');
+  same((await tab.boxes(['[data-edit-copy]']))[0], was, 'the copy');
+});
+
+test('R8-2 who follows is settled by where the act begins, not by what it passes', async b => {
+  const tab = await b.first(), names = ['one', 'two', 'three'];
+  const results = [];
+  for (const way of ['typed', 'slid', 'dragged', 'dragged straight']) {
+    await tab.open(page(`through-${way.split(' ').at(-1)}-${results.length}`, ...ROWS(names)));
+    await tab.choose('one'); await tab.field('Sideways', 32); await all(tab);
+    await tab.choose('two'); await tab.field('Sideways', 0); await tab.press('OK');
+    await tab.choose('one');
+    if (way === 'typed') await tab.field('Sideways', -32);
+    else if (way === 'slid') await tab.ui(`(() => { const s = q('input[type=range][aria-label="Sideways"]'); s.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      for (const x of [16, 0, -32]) { s.value = x; s.dispatchEvent(new Event('input')); } s.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); s.dispatchEvent(new Event('change')); return 1; })()`);
+    else await mouse(tab, '[data-edit=one]', ...way === 'dragged' ? [[-20, 0], [-32, 0], [-64, 0]] : [[-20, 0], [-64, 0]]);
+    if (await tab.has('OK')) await tab.press('OK');
+    results.push(await lefts(tab, names));
+  }
+  for (const got of results) same(got, [-32, 0, -32], 'the exception stays where it was');
+});
+
+const CARD = '<div data-edit="card" style="position:relative;width:300px;height:100px"><div data-edit="wrap" style="width:200px"><span data-edit="badge" style="position:absolute;top:0;right:0">Sale</span><i data-b style="position:absolute;bottom:0;right:0">new</i>Oil</div></div>';
+
+test('R8-3 moving a box leaves what is placed by a box outside it', async b => {
+  const tab = await b.first();
+  await tab.open(page('badge', CARD));
+  const boxes = () => tab.boxes(['[data-edit=badge]', '[data-b]']);
+  const was = await boxes();
+  await tab.choose('badge'); await tab.field('Up/down', 10);
+  await tab.choose('wrap'); await tab.field('Sideways', 20);
+  // Both are placed by the card. With the wrapper moved by its own, neither would stay with the card, so nothing is kept
+  same(await boxes(), [[was[0][0], 10, was[0][2], was[0][3]], was[1]], 'both stay where the card puts them');
+  ok(!own(await tab.result(), 'wrap'), 'not kept', (await tab.result()).work.state.edits);
+});
+
+test('R8-4 a move that does not land is not kept', async b => {
+  const tab = await b.first();
+  await tab.open(page('group', '<svg width="300" height="100" viewBox="0 0 300 100"><g data-edit="g"><rect data-edit="r" x="10" y="10" width="40" height="30"/><rect x="100" y="10" width="40" height="30"/></g></svg>'));
+  await tab.choose('r'); await tab.field('Sideways', 10);
+  // The group grows about its own corner, which its left shape makes: that shape cannot be moved in it
+  await tab.choose('g'); await tab.field('Width', 200);
+  const said = await tab.ui(`[...R.querySelectorAll('.bad, li')].filter(x => x.offsetParent).map(x => x.textContent).join(' ')`);
+  await tab.choose('r');
+  for (let i = 0; i < 2; i++) await tab.field('Sideways', 30);
+  const kept = (await tab.result()).work.state.edits.picture;
+  ok(!kept['[data-edit="r"]'], 'nothing unseen is kept', kept);
+  ok(/nothing of it was kept: r\b/.test(said), 'and it is said', said);
+});
+
+test('R8-5 the last repeat left, found only by its place, is named', async b => {
+  const tab = await b.first();
+  await tab.send('Network.setCacheDisabled', { cacheDisabled: true });
+  const cards = names => names.map(n => `<div><h2>${n}</h2><button data-edit-group="buy">Buy</button></div>`).join('');
+  await tab.open(page('last', cards(['Bag', 'Hat'])));
+  await tab.dblclick('[data-edit-group=buy]'); await tab.type('Reserve'); await tab.key('Escape');
+  await tab.field('Words', 'Reserve');
+  if (await tab.has('OK')) await tab.press('OK');
+  page('last', cards(['Hat']));
+  await tab.reload();
+  ok(/this repeat is found only by its place/.test(await alertText(tab)), 'named', await alertText(tab));
+});
+
+test('R8-6 a repeat dragged back to where the others are not asks who is meant, as typing does', async b => {
+  const tab = await b.first();
+  await tab.open(page('asks', ...ROWS(['one', 'two'])));
+  await tab.choose('one'); await tab.field('Sideways', 32); await all(tab);
+  await tab.choose('two');
+  await mouse(tab, '[data-edit=two]', [-20, 0], [-32, 0]);
+  ok(await tab.has('OK'), 'asked', await lefts(tab, ['one', 'two']));
+});
+
+/* ---------- rules for every page, on random ones (rules.mjs) ---------- */
+
+for (const from of [1, 11]) {
+  test(`page rules, pages ${from} to ${from + 9}`, async b => {
+    const { found, total } = await rules(b, { dir: DIR, from, to: from + 9 });
+    ok(!found.length, 'rules broken', found.slice(0, 3).map(f => `seed ${f.seed} ${f.rule}: ${f.what}`));
+    ok(total.moved > 8 && total.same && total.words && total.sized, 'the runs did nothing', total);
+  });
+}
 
 /* ---------- the rules of groups, against a second model ---------- */
 

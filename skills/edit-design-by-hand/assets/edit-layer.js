@@ -62,6 +62,7 @@ const WORDS = {
   sizeHeld: 'The page does not let this part be {asked}; it is {real}.', tooMany: 'There is no room for more here: a result holds no more than 200 comment blocks and 500 copies.',
   oldVersion: 'it was made by an older version of this tool and cannot be loaded', byHand: 'The file was changed by hand: only its "work" is read, not the rest',
   differs: 'This work does not match this page. Nothing has been changed.', differsKept: 'Work kept in this browser does not match this page. Nothing has been loaded or written over.', diffRev: 'Version of the page (rev): {theirs} in the work, {mine} here',
+  notLanded: 'This could not be done exactly here, so nothing of it was kept:',
   diffView: '{view}: {theirs} in the work, {mine} here', diffGone: '{view}: the work has nothing for it', byPlace: '{name}: this repeat is found only by its place in the page, check that it is the same one', orphan: '{name}: the repeat that its changes came from is not here, so it keeps them as its own', takeOther: 'Take the other', keepMine: 'Keep mine', close: 'Close',
   keptChoices: 'Take the other loads what fits of it; Keep mine goes on without it. Either way a copy of it is set aside first. Close leaves it as it is, and nothing is then kept in this browser.',
   clashChoices: 'What gives way is set aside first. Close leaves both as they are, and this tab stops saving there.', noRoom: 'No copy could be kept in this browser, so nothing was changed.',
@@ -764,6 +765,8 @@ function setEdit(key, values, only) {
   // as beside a new size, sets nothing
   const set = Object.keys(values).filter(k => !GEOMETRY.includes(k) || changes(k, had[k], values[k]));
   if (!set.length) return;
+  // Who follows, and from where, is settled by the state at the start of the act: the last one kept
+  const start = parseState(last), was = editOf(start, view, key) || {};
   // The first change to a repeated part asks, once, whom it covers: after a drag, not during it
   const asked = !only && key === sel && !gesture && !sliding && askOnce(key);
   for (const k in values) assign(next, k, values[k]);
@@ -772,23 +775,38 @@ function setEdit(key, values, only) {
   // Parts chosen together are changed alone: their repeats outside the choice stay where they are
   if (only) return;
   // A reach just asked for takes every part it names; later changes only those that still follow along
-  if (asked) return claim('scope');
+  if (asked || askedNow(key, 'scope')) return claim('scope');
   for (const other of reached(v, key, 'scope')) for (const k of set) {
-    if (follows(marksOf(state, view, other)[k], editOf(state, view, other)?.[k], had[k], k)) give(v, other, k, next[k], key);
+    const mark = marksOf(start, view, other)[k], value = editOf(start, view, other)?.[k];
+    if (!follows(mark, value, was[k], k)) continue;
+    if (changes(k, was[k], next[k])) { give(v, other, k, next[k], key); continue; }
+    // Back where the act began: so is the repeat
+    const back = { ...editOf(state, view, other) };
+    assign(back, k, value);
+    put(state.edits[view], other, back);
+    setMark(state, view, other, k, mark);
+    given.delete(JSON.stringify([view, other, k]));
   }
 }
 function setShared(key, name, value) {
   const v = cur(), had = sharedOf(state, key)?.[name], words = name === 'text';
   const asked = words && key === sel && value !== undefined && askOnce(key, 'wordScope');
+  const start = words && parseState(last);
   const e = { ...sharedOf(state, key) };
   assign(e, name, value);
   put(state.shared, key, e);
   if (!words) return;
   delete state.wordFrom[key];
-  if (asked) return claim('wordScope');
-  const got = [];
+  if (asked || askedNow(key, 'wordScope')) return claim('wordScope');
+  const got = [], was = sharedOf(start, key)?.text;
   for (const other of reached(v, key, 'wordScope')) {
-    if (follows(own(state.wordFrom, other), sharedOf(state, other)?.text, had, 'text') && giveWords(v, other, value, key)) got.push(other);
+    const mark = own(start.wordFrom, other), text = sharedOf(start, other)?.text;
+    if (!follows(mark, text, was, 'text')) continue;
+    if (value !== was) { if (giveWords(v, other, value, key)) got.push(other); continue; }
+    const back = { ...sharedOf(state, other) };
+    assign(back, 'text', text);
+    put(state.shared, other, back);
+    assign(state.wordFrom, other, mark);
   }
   if (sharedOf(state, key)?.wordScope) narrow(key, got);
 }
@@ -802,6 +820,9 @@ function narrow(key, got) {
     if (left.length !== before.length) state.shared[other] = { ...shared, wordScope: { ...shared.wordScope, mode: left.length ? 'some' : 'one', which: left } };
   }
 }
+
+// The question was opened by the act under way
+const askedNow = (key, kind) => asking === key && askKind === kind && askBase === last;
 
 // `st` is the state before the change that is being asked about
 function askOnce(key, kind = 'scope', st = state) {
@@ -860,6 +881,31 @@ function covered(v, key, scope) {
 function stayed(v, st, key) {
   const reach = reachOf(st, key, 'scope', v.name);
   return reach ? covered(v, key, reach).filter(other => Object.values(marksOf(st, v.name, other)).includes(`!${key}`)) : [];
+}
+// What could not be done exactly is not kept, and the part says so
+function dropUnlanded() {
+  for (const v of Object.values(views)) {
+    const held = [];
+    for (const [key, props] of v.unlanded || []) {
+      const inner = key.includes('/'), edit = inner ? v.item.get(key) : editOf(state, v.name, key);
+      const lost = props.filter(k => edit?.[k] !== undefined);
+      if (!lost.length) continue;
+      const next = { ...edit };
+      for (const k of lost) {
+        delete next[k];
+        if (inner) { delete edit[k]; continue; }
+        const from = giverOf(marksOf(state, v.name, key)[k]);
+        setMark(state, v.name, key, k, from && `!${from}`);
+      }
+      if (!inner) put(state.edits[v.name], key, next);
+      const e = v.el.get(key);
+      held.push(e ? nameOf(v, e) : key);
+    }
+    if (!held.length) continue;
+    apply(v);
+    changed();   // what was kept while it was typed or slid goes too
+    report(t('notLanded'), held, true);
+  }
 }
 // A repeat keeps the size that it really got: measured once the act is over
 function findStayed() {
@@ -957,7 +1003,7 @@ function addCopy(v, c) {
 // Puts the frame back to the original, then applies everything in `st`
 function apply(v, st = before ? empty() : state) {
   for (const undo of v.undo.reverse()) undo();
-  v.undo = []; v.inner = new Map(); v.item = new Map(); v.source = new Map(); v.unwritten = [];
+  v.undo = []; v.inner = new Map(); v.item = new Map(); v.source = new Map(); v.unwritten = []; v.unordered = new Map();
   atTop(v, () => {
     for (const c of st.copies) if (c.view === v.name) addCopy(v, c);
     const { edits, words } = effective(v, st), keyed = [];
@@ -971,6 +1017,7 @@ function apply(v, st = before ? empty() : state) {
     // First everything that can move the others, such as new words, then the places
     const set = new Map(list.map(([, e]) => [e, styler(v, e)]));
     for (const [key, e] of list) restyle(v, st, e, set.get(e), edits.get(key) || {}, words.get(key));
+    v.home = new Map(); v.unlanded = new Map(v.unordered);
     for (const [key, e] of list) position(v, e, set.get(e), edits.get(key) || {});
     for (const e of keyed) { v.el.delete(v.key.get(e)); v.key.delete(e); v.base.delete(e); }
   });
@@ -1019,9 +1066,13 @@ function restyle(v, st, e, set, edit, text) {
   if (edit.background && !svg) { set('background-color', edit.background); set('background-image', 'none'); }
   if (edit.hidden) { set('visibility', 'hidden'); for (const c of e.querySelectorAll('*')) styler(v, c)('visibility', 'hidden'); }
   if (edit.order && !svg) {
-    if (v.win.getComputedStyle(e).position === 'static') set('position', 'relative');
-    set('z-index', String(edit.order));
-    if (edit.order < 0) styler(v, e.parentElement)('isolation', 'isolate');   // stays above what holds it
+    const inside = v.win.getComputedStyle(e).position === 'static' && boxesInside(v, e);
+    if (inside) set('position', 'relative');
+    if (inside && !wentAlong(v, inside, 0, 0)) { e.style.removeProperty('position'); v.unordered.set(v.key.get(e), ['order']); }
+    else {
+      set('z-index', String(edit.order));
+      if (edit.order < 0) styler(v, e.parentElement)('isolation', 'isolate');   // stays above what holds it
+    }
   }
   if (edit.w !== undefined || edit.h !== undefined) {
     const base = v.base.get(e), css = v.win.getComputedStyle(e);
@@ -1042,20 +1093,37 @@ const isInline = (v, e) => !isSvg(e) && v.win.getComputedStyle(e).display === 'i
 
 // A move is a distance from where the page puts the part with everything else applied. The list is by
 // depth, so the boxes around a part have moved by now and took it along
+// A copy is counted from the place of its source, so that what lies after their box does not move it.
+// What a move did not land exactly, with everything inside it, is taken back and noted in `v.unlanded`
 function position(v, e, set, edit) {
-  if (!edit.dx && !edit.dy) return;
-  const sizing = edit.w !== undefined || edit.h !== undefined, inline = isInline(v, e) && !sizing && !e.originalPart;
-  const home = measure(v, e), want = [home.x + (edit.dx || 0), home.y + (edit.dy || 0)];
-  const was = e.getAttribute('style');
+  const from = measure(v, e), source = e.originalPart;
+  v.home.set(e, from);
+  if (!source && !edit.dx && !edit.dy) return;
+  const sizing = edit.w !== undefined || edit.h !== undefined, inline = isInline(v, e) && !sizing && !source;
+  const home = source ? v.home.get(source) || measure(v, source) : from, want = [home.x + (edit.dx || 0), home.y + (edit.dy || 0)];
+  const was = e.getAttribute('style'), back = () => was === null ? e.removeAttribute('style') : e.setAttribute('style', was);
+  const inside = boxesInside(v, e);
   if (inline) set('position', 'relative');
   const put = mover(set, inline), rule = ruleOf(v, e, put, [0, 0], 100);
   let own = movable(rule) && solve(rule, want, ['x', 'y']);
-  if (!own) return void (was === null ? e.removeAttribute('style') : e.setAttribute('style', was));
-  put(...own);
-  // Once more from where it landed: layout snaps to fractions of a pixel
-  own = solve(rule, want, ['x', 'y'], measure(v, e), own);
-  put(...own);
+  if (own) {
+    put(...own);
+    // Once more from where it landed: layout snaps to fractions of a pixel
+    own = solve(rule, want, ['x', 'y'], measure(v, e), own);
+    put(...own);
+    const got = measure(v, e);
+    if (Math.abs(got.x - want[0]) <= 1 && Math.abs(got.y - want[1]) <= 1 && wentAlong(v, inside, got.x - from.x, got.y - from.y)) return;
+  }
+  back();
+  v.unlanded.set(v.key.get(e), PLACE);
 }
+// The boxes of what lies in a part, and whether each went along by (x, y) and kept its size: what makes a
+// box move, such as a translate, can also make it the one that places what is inside it
+const boxesInside = (v, e) => [...e.querySelectorAll('*')].filter(c => c.getClientRects().length).map(c => [c, measure(v, c)]);
+const wentAlong = (v, boxes, x, y) => boxes.every(([c, a]) => {
+  const b = measure(v, c);
+  return Math.abs(b.x - a.x - x) <= 1 && Math.abs(b.y - a.y - y) <= 1 && Math.abs(b.w - a.w) <= 1 && Math.abs(b.h - a.h) <= 1;
+});
 
 function applyAll() {
   for (const v of Object.values(views)) apply(v);
@@ -1081,6 +1149,7 @@ function forget() {
 function commit() {
   stopGesture();
   findStayed();
+  dropUnlanded();
   const now = JSON.stringify(state);
   if (now === last) return false;
   past.push(last); if (past.length > 1000) past.shift();
@@ -1347,11 +1416,11 @@ function inspect(r, spare) {
   differs.push(...listed('orphan', orphans));
   // On another version of the page, repeats that only their place tells apart can have changed places unseen
   if (older) differs.push(...listed('byPlace', new Set(Object.keys(work.views).flatMap(name => {
-    const v = at(name), box = key => key.split(' > ')[0];
+    const v = at(name);
     return [...Object.keys(st.edits[name]), ...Object.keys(st.shared)].flatMap(key => {
-      const e = v.el.get(key), group = e && v.groupOf.get(e);
-      const alike = group && key.includes(' > ') && group.keys.some(k => k !== key && box(k) === box(key) && v.quote.get(v.el.get(k)) === v.quote.get(e));
-      return alike ? [nameOf(v, e)] : [];
+      // Also the last one left of a group, which is no group any more
+      const e = v.el.get(key), repeat = e && key.includes(' > ') && (v.groupOf.has(e) || e.matches('[data-edit-group]') || own(st.reach[name], key) || st.shared[key]?.wordScope);
+      return repeat ? [nameOf(v, e)] : [];
     });
   }))));
   const ids = new Set(), names = list => Array.isArray(list) && list.length <= 20 && list.every(x => isStr(x, 2000));
@@ -2408,7 +2477,8 @@ function setScope(values) {
 }
 // The reach of a drag or a slide is asked when it is over
 function askAfter(was) {
-  if (sel && editOf(state, view, sel) && askOnce(sel, 'scope', parseState(was))) claim('scope');
+  const start = parseState(was);
+  if (sel && JSON.stringify(editOf(state, view, sel)) !== JSON.stringify(editOf(start, view, sel)) && askOnce(sel, 'scope', start)) claim('scope');
   apply(cur());
 }
 function endSlide() {

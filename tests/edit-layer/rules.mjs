@@ -1,0 +1,317 @@
+// Rules that hold for every page and every act, checked by measuring in the browser, on random pages.
+//   node tests/edit-layer/rules.mjs 1 200      pages 1 to 200
+// After a move or a size the part stands where it was asked, or the layer says so and keeps nothing;
+// what is inside it went along. A move or a duplicate moves nothing outside, but for repeats that follow. Typing, dragging,
+// the slider and several steps end the same. New words move a moved part as they move where it came from.
+// Nothing marked ends above or left of the page. Undo, reload and loading give the same boxes.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { launch, sleep } from './browser.mjs';
+
+const WIDTH = 800, HEIGHT = 760;
+
+/* ---------- pages ---------- */
+
+export function dice(seed) {
+  let s = seed >>> 0 || 1;
+  const next = () => (s = (Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>> 0) / 4294967296;
+  for (let i = 0; i < 5; i++) next();
+  const d = { int: (a, b) => a + Math.floor(next() * (b - a + 1)), pick: list => list[Math.floor(next() * list.length)], chance: p => next() < p };
+  return d;
+}
+
+const WORDS = ['Tea', 'Rice and beans', 'Salt', 'Fresh bread every morning', 'Oil', 'A longer line of words that may wrap onto a second one', 'Buy'];
+
+// One page: a body of blocks of random kinds. `marked` parts carry data-edit, every element a data-k
+export function makePage(d, kind) {
+  let k = 0, n = 0;
+  const el = (tag, inner = '', { mark = true, style = '', attrs = '' } = {}) =>
+    `<${tag} data-k="${k++}"${mark ? ` data-edit="n${n++}"` : ''}${style ? ` style="${style}"` : ''}${attrs && ` ${attrs}`}>${inner}</${tag}>`;
+  const words = () => d.pick(WORDS);
+  const pad = () => d.chance(0.5) ? `padding:${d.int(0, 12)}px ${d.int(0, 30)}px;` : '';
+  const colour = () => `background:${d.pick(['#ddd', '#cde', '#edc', 'transparent'])};`;
+  const badge = () => el('span', 'Sale', { mark: d.chance(0.6), style: `position:absolute;${d.pick(['top:4px;right:6px', 'left:10px;top:-6px', 'right:0;bottom:0', 'left:50%;top:0'])};background:#fa0;${d.chance(0.3) ? 'z-index:2;' : ''}` });
+  const kinds = {
+    flow: () => el('div', el('h2', words(), { style: 'margin:4px 0;font-size:18px' }) + el('p', words(), { style: pad() }), { mark: d.chance(0.5), style: `width:${d.int(200, 500)}px;${d.chance(0.4) ? 'margin:0 auto;text-align:center;' : ''}` }),
+    flex: () => el('div', Array.from({ length: d.int(2, 3) }, () => el('div', words(), { style: `${pad()}${colour()}` })).join(''),
+      { style: `display:flex;gap:${d.int(0, 20)}px;${d.pick(['', 'justify-content:center;', 'align-items:center;', 'flex-wrap:wrap;', 'justify-content:space-between;'])}` }),
+    grid: () => el('div', Array.from({ length: d.int(3, 4) }, () => el('div', words(), { style: colour() })).join(''),
+      { style: `display:grid;grid-template-columns:${d.pick(['1fr 1fr', 'auto auto', '150px 1fr'])};gap:8px;width:${d.int(300, 600)}px` }),
+    table: () => el('table', Array.from({ length: 2 }, () => el('tr', el('td', words()) + el('td', words()), { mark: false })).join(''), { style: 'border-collapse:collapse;border:1px solid #999' }),
+    card: () => el('div', el('div', badge() + el('p', words(), { style: pad() }), { style: `${colour()}${d.chance(0.3) ? 'position:relative;' : ''}min-height:40px;${d.chance(0.3) ? `width:${d.int(150, 260)}px;` : ''}` }),
+      { style: `${d.chance(0.6) ? 'position:relative;' : ''}width:${d.int(260, 400)}px;border:1px solid #999;padding:${d.int(4, 16)}px` }),
+    loose: () => el('div', badge() + el('div', words()), { style: `min-height:44px;${colour()}width:${d.int(200, 400)}px` }),
+    turned: () => el('div', el('div', el('p', words(), { style: colour() }), { style: `transform:rotate(${d.pick([8, -12, 90, 180])}deg);width:${d.int(80, 140)}px` }), { mark: false, style: 'padding:40px;width:200px' }),
+    scaled: () => el('div', el('div', words(), { style: `width:160px;${colour()}` }), { style: `transform:scale(${d.pick([1.25, 0.75, 1.5])});transform-origin:0 0;width:220px;margin-bottom:20px` }),
+    drawing: () => {
+      const shape = () => d.chance(0.5) ? el('rect', '', { attrs: `x="${d.int(10, 200)}" y="${d.int(10, 40)}" width="${d.int(20, 60)}" height="30" fill="#69c"` })
+        : el('circle', '', { attrs: `cx="${d.int(30, 220)}" cy="${d.int(30, 60)}" r="${d.int(8, 20)}" fill="#c96"` });
+      const group = () => el('g', Array.from({ length: d.int(1, 2) }, shape).join(''), { attrs: d.chance(0.3) ? `transform="rotate(${d.int(-10, 10)} 100 40) scale(${d.pick([1, 1.2])})"` : '' });
+      return el('svg', group() + group(), { attrs: 'width="320" height="90" viewBox="0 0 320 90"', style: 'display:block' });
+    },
+    repeats: () => el('div', Array.from({ length: d.int(2, 3) }, () => el('div', el('p', words()) + el('span', d.pick(['Buy', 'Add', 'Take it']), { style: `display:inline-block;${pad()}${colour()}`, attrs: 'data-edit-group="b"' }),
+      { style: `width:${d.int(120, 200)}px;${colour()}` })).join(''), { style: `display:${d.pick(['flex', 'block'])};gap:10px` }),
+    stuck: () => el('div', el('p', words()), { style: `position:${d.pick(['sticky', 'relative'])};top:0;width:300px;${colour()}` })
+      + el('div', 'Help', { style: 'position:fixed;right:20px;bottom:20px;background:#fc6' }),
+    under: () => el('div', el('div', words() + el('i', '', { mark: d.chance(0.5), style: 'position:absolute;left:0;top:0;width:30px;height:12px;z-index:-1;background:#f99;display:block' }), { style: 'width:200px' }), { style: 'position:relative;z-index:0;width:260px' }),
+    inline: () => el('p', `${words()} <b data-k="${k++}" data-edit="n${n++}">now</b> ${words()}`, { style: 'width:420px' }),
+  };
+  const list = kind ? [kind, d.pick(Object.keys(kinds))] : Array.from({ length: d.int(2, 3) }, () => d.pick(Object.keys(kinds)));
+  const body = list.map(name => kinds[name]()).join('\n');
+  return { kinds: list, html: `<!doctype html><html><head><meta charset="utf-8"><script src="edit-layer.js"></script>
+<style>body{margin:0;padding:50px 60px;font:14px/20px sans-serif}p{margin:0}</style></head><body>${body}
+<script type="application/json" id="edit-layer">{"views":{"desktop":[${WIDTH},${HEIGHT}]}}</script></body></html>` };
+}
+
+/* ---------- what the page shows, and the acts ---------- */
+
+const IN = `(() => { const R = document.querySelector('edit-layer-ui').shadowRoot, f = [...R.querySelectorAll('iframe')].find(f => f.style.visibility === 'visible'), d = f.contentDocument, w = f.contentWindow;`;
+const measure = tab => tab.ev(`${IN} w.scrollTo(0, 0);
+  const box = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(n => Math.round(n * 10) / 10); };
+  const all = [...d.querySelectorAll('[data-k]')].filter(e => !e.closest('[data-edit-copy]'));
+  return { parts: all.map(e => ({ k: e.dataset.k, name: e.dataset.edit || '', box: box(e), svg: e instanceof w.SVGElement, group: e.dataset.editGroup || '',
+      up: (() => { const list = []; for (let p = e.parentElement; p; p = p.parentElement) if (p.dataset.k) list.push(p.dataset.k); return list; })(),
+      words: !e.children.length && !!e.textContent.trim() })),
+    copies: [...d.querySelectorAll('[data-edit-copy]')].map(box) }; })()`);
+const ui = (tab, x) => tab.ui(x);
+const alerted = tab => ui(tab, `[...R.querySelectorAll('[role=alert], .bad')].filter(x => x.offsetParent).map(x => x.textContent).join(' ')`);
+const edits = tab => tab.ev(`(Object.values(localStorage).map(x => { try { return JSON.parse(x).result.work.state.edits.desktop; } catch (e) { return null; } }).find(Boolean) || {})`);
+const choose = (tab, name) => tab.choose(name);
+// The question about repeats, where one is open, is answered with what is preselected
+async function answer(tab) { if (await tab.has('OK')) await tab.press('OK'); }
+const field = (tab, label) => ui(tab, `(() => { const l = [...R.querySelectorAll('label, .line3')].find(x => x.firstChild?.textContent === ${JSON.stringify(label)} && x.offsetParent);
+  const i = l?.querySelector('input, textarea'); return i && !i.disabled ? i.value : null; })()`);
+const send = (tab, label, value, events) => ui(tab, `(() => { const l = [...R.querySelectorAll('label, .line3')].find(x => x.firstChild?.textContent === ${JSON.stringify(label)} && x.offsetParent);
+  const i = l?.querySelector('input, textarea'); if (!i || i.disabled) return false; i.value = ${JSON.stringify(String(value))};
+  for (const e of ${JSON.stringify(events)}) i.dispatchEvent(new Event(e)); return true; })()`);
+const type = async (tab, label, value) => { const done = await send(tab, label, value, label === 'Words' ? ['input', 'change'] : ['change']); await sleep(30); return done; };
+const AXIS = ['Sideways', 'Up/down'];
+
+async function slide(tab, label, value) {
+  const done = await ui(tab, `(() => { const s = R.querySelector('input[type=range][aria-label="${label}"]'); if (!s || s.disabled || ${value} < +s.min || ${value} > +s.max) return false;
+    const from = +s.value, ev = (e, x) => s.dispatchEvent(x || new Event(e));
+    ev('', new PointerEvent('pointerdown', { bubbles: true }));
+    // Through other values on the way, past where it began
+    for (const x of [Math.round(from - 20), Math.round((from + ${value}) / 2), ${value}]) { s.value = x; ev('input'); }
+    ev('', new PointerEvent('pointerup', { bubbles: true })); ev('change'); return s.value === String(${value}); })()`);
+  await sleep(30);
+  return done;
+}
+
+// A point where a press takes hold of this part and no other
+const spot = (tab, name) => tab.ev(`${IN} w.scrollTo(0, 0); const e = d.querySelector('[data-edit="${name}"]'), r = e.getBoundingClientRect(), F = f.getBoundingClientRect(), z = F.width / f.offsetWidth;
+  for (const fy of [0.3, 0.5, 0.15, 0.7]) for (const fx of [0.3, 0.5, 0.1, 0.7, 0.02, 0.95]) {
+    const x = r.x + r.width * fx, y = r.y + r.height * fy, hit = d.elementFromPoint(x, y);
+    if (hit?.closest('[data-edit],[data-edit-copy]') === e && Math.hypot(r.right - x, r.bottom - y) > 14) return { x: F.x + x * z, y: F.y + y * z, z };
+  }
+  return null; })()`);
+async function drag(tab, from, dx, dy) {
+  const ev = (type, x, y, more) => tab.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', modifiers: 1, ...more });
+  await ev('mousePressed', from.x, from.y, { clickCount: 1, buttons: 1 });
+  // Out and past the start on the way
+  for (const [a, b] of [[-12, -9], [dx / 2, dy / 2], [dx, dy]]) await ev('mouseMoved', from.x + a * from.z, from.y + b * from.z, { buttons: 1 });
+  await ev('mouseReleased', from.x + dx * from.z, from.y + dy * from.z, { clickCount: 1 });
+  await sleep(60);
+}
+
+/* ---------- the rules ---------- */
+
+const near = (a, b, slack = 1) => a.every((n, i) => Math.abs(n - b[i]) <= slack);
+const moved = (a, b) => [b.box[0] - a.box[0], b.box[1] - a.box[1]];
+const differ = (a, b, slack) => {
+  const bad = a.parts.filter((p, i) => !near(p.box, b.parts[i].box, slack)).map(p => `${p.name || 'k' + p.k} ${p.box} for ${b.parts[a.parts.indexOf(p)].box}`);
+  if (a.copies.length !== b.copies.length || a.copies.some((c, i) => !near(c, b.copies[i], slack))) bad.push(`copies ${JSON.stringify(a.copies)} for ${JSON.stringify(b.copies)}`);
+  return bad.slice(0, 4).join('; ');
+};
+
+export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
+  const d = dice(seed * 7919 + 1), log = [], found = [];
+  const tally = { moved: 0, refused: 0, sized: 0, words: 0, same: 0, copies: 0, flowed: 0 };
+  const fail = (rule, what) => found.push({ rule, what, act: log.at(-1) });
+  await tab.open(url);
+  const first = await measure(tab);
+  const undo = async () => { await tab.press('Undo'); };
+  const back = async (was, what) => { await undo(); const now = await measure(tab), bad = differ(now, was, 0.5); if (bad) fail('f', `undo after ${what}: ${bad}`); return now; };
+  let now = first;
+  for (let act = 0; act < acts; act++) {
+    const marked = now.parts.filter(p => p.name), target = d.pick(marked), name = target.name, roll = d.int(1, 100);
+    const at = p => now.parts.indexOf(p);
+    // Who goes along: what is inside, and the repeats of a repeat with all of theirs
+    const family = () => new Set([target, ...(target.group ? marked.filter(p => p.group === target.group) : [])].map(p => p.k));
+    const within = (p, set) => set.has(p.k) || p.up.some(k => set.has(k));
+    // A drawing's group is as large as what is in it
+    const holds = p => p.svg && target.up.includes(p.k);
+    const outside = (after, set) => now.parts.filter(p => !within(p, set) && !holds(p) && !near(p.box, after.parts[at(p)].box));
+    await choose(tab, name);
+    if (roll <= 45) {
+      const axis = d.int(0, 1), label = AXIS[axis];
+      let by = d.pick([-30, -10, 10, 30, 60]);
+      if (target.box[axis] + by < 2) by = 20;
+      const shown = await field(tab, label);
+      if (shown === null) { tally.refused++; continue; }
+      const want = Math.round((target.box[axis] - first.parts[at(target)].box[axis] + by) * 10) / 10;
+      log.push(`type ${name} ${label} ${want} (by ${by})`);
+      const kept = JSON.stringify(await edits(tab));
+      await type(tab, label, want); await answer(tab);
+      const after = await measure(tab), got = moved(target, after.parts[at(target)]), said = await alerted(tab);
+      const asked = axis ? [0, by] : [by, 0];
+      if (!near(got, asked, 1.2)) {
+        if (!near(got, [0, 0]) || !/nothing of it was kept/.test(said)) fail('a', `${name} went by ${got} for ${asked}; said "${said.trim().slice(0, 90)}"`);
+        else if (JSON.stringify(await edits(tab)) !== kept) fail('a', `refused, but kept: ${JSON.stringify((await edits(tab))[`[data-edit="${name}"]`])}`);
+        else tally.refused++;
+        const bad = differ(after, now, 1); if (bad) fail('b', `refused move changed: ${bad}`);
+        now = after;
+        continue;
+      }
+      tally.moved++;
+      const set = family(), followers = new Set(marked.filter(p => set.has(p.k) && p !== target && near(moved(p, after.parts[at(p)]), got, 1.2)).map(p => p.k));
+      const going = new Set([target.k, ...followers]);
+      for (const p of now.parts) if (within(p, going) && !near(moved(p, after.parts[at(p)]), got, 1.2)) { fail('b', `${p.name || p.k} inside went by ${moved(p, after.parts[at(p)])}, ${name} by ${got}`); break; }
+      const others = outside(after, going);
+      if (others.length) fail('b', `moving ${name} moved outside: ${others.slice(0, 3).map(p => `${p.name || p.k} ${p.box} to ${after.parts[at(p)].box}`).join('; ')}`);
+      if (d.chance(0.25)) { await back(now, 'a move'); await tab.press('Redo'); const again = await measure(tab), bad = differ(again, after, 0.5); if (bad) fail('f', `redo: ${bad}`); }
+      now = after;
+    } else if (roll <= 60) {
+      // The same move by typing, by dragging, by the slider and in two steps
+      const dx = d.pick([-20, 20, 40]), dy = d.pick([-10, 20, 30]);
+      if (target.box[0] + dx < 2 || target.box[1] + dy < 2 || await field(tab, 'Sideways') === null) continue;
+      const home = first.parts[at(target)].box, want = [target.box[0] - home[0] + dx, target.box[1] - home[1] + dy].map(Math.round);
+      // Whole numbers, as a slider takes
+      const by = [want[0] - (target.box[0] - home[0]), want[1] - (target.box[1] - home[1])];
+      log.push(`same move of ${name} to ${want}`);
+      const ways = {
+        typed: async () => { for (const i of [0, 1]) { await type(tab, AXIS[i], want[i]); await answer(tab); } return true; },
+        slid: async () => { for (const i of [0, 1]) { if (!await slide(tab, AXIS[i], want[i])) return false; await answer(tab); } return true; },
+        steps: async () => { for (const i of [0, 1]) for (const v of [Math.round(want[i] - by[i] / 3), want[i]]) { await type(tab, AXIS[i], v); await answer(tab); } return true; },
+        dragged: async () => {
+          const from = await spot(tab, name);
+          if (!from || Math.hypot(...by) * from.z < 8 || Math.min(Math.abs(by[0]), Math.abs(by[1])) * from.z < 9) return false;
+          await drag(tab, from, by[0], by[1]); await answer(tab); return true;
+        },
+      };
+      let typed = null;
+      for (const [way, run] of Object.entries(ways)) {
+        await choose(tab, name);
+        const start = await ui(tab, `R.querySelector('[aria-label="Undo"]')?.disabled ?? null`);
+        const before = JSON.stringify(await edits(tab));
+        const ran = await run();
+        const after = await measure(tab);
+        if (ran && !typed) typed = after;
+        else if (ran) { const bad = differ(after, typed, 1.2); if (bad) fail('c', `${way} ends other than typed: ${bad}`); else tally.same++; }
+        // Undo back to where this way began
+        for (let i = 0; i < 8 && JSON.stringify(await edits(tab)) !== before; i++) await undo();
+        const restored = differ(await measure(tab), now, 0.5);
+        if (restored) { fail('f', `undo after ${way}: ${restored}`); return { found, tally, log }; }
+      }
+    } else if (roll <= 72) {
+      const label = d.pick(['Width', 'Height']), i = label === 'Width' ? 2 : 3;
+      const shown = await field(tab, label);
+      if (shown === null) { tally.refused++; continue; }
+      const want = Math.max(10, Math.round(+shown.replace(',', '.') + d.pick([-20, 15, 40])));
+      log.push(`type ${name} ${label} ${want}`);
+      const kept = JSON.stringify(await edits(tab));
+      await type(tab, label, want); await answer(tab);
+      const after = await measure(tab), said = await alerted(tab), got = after.parts[at(target)].box[i];
+      // A turned box has no width of its own on the page
+      if (Math.abs(got - want) > 1.2 && !/nothing of it was kept|cannot|×/.test(said)) fail('a', `${name} ${label} is ${got} for ${want}, and nothing is said`);
+      tally.sized++;
+      // A size takes or gives room, and the page flows around it as its CSS says: counted, no fault
+      if (outside(after, family()).some(p => !target.up.includes(p.k))) tally.flowed++;
+      // A size the page does not give is not kept: then there is nothing to take back
+      if (d.chance(0.3) && JSON.stringify(await edits(tab)) !== kept) { await back(now, 'a size'); await tab.press('Redo'); }
+      now = await measure(tab);
+    } else if (roll <= 90) {
+      const texts = marked.filter(p => p.words);
+      if (!texts.length) continue;
+      const text = d.pick(texts), words = d.pick(['No', 'Much longer words than before,\nover\nthree lines and more of them', 'Two\nlines']);
+      // Where each moved part stands with its own move taken out
+      const own = await edits(tab), movedParts = marked.filter(p => { const e = own[`[data-edit="${p.name}"]`]; return e && (e.dx || e.dy); });
+      const distances = async () => {
+        const list = [];
+        for (const p of movedParts.slice(0, 3)) {
+          await choose(tab, p.name);
+          const here = (await measure(tab)).parts[at(p)].box;
+          const kept = JSON.stringify(await edits(tab));
+          await tab.press('Reset position'); await answer(tab);
+          const there = (await measure(tab)).parts[at(p)].box;
+          for (let i = 0; i < 4 && JSON.stringify(await edits(tab)) !== kept; i++) await undo();
+          list.push([here[0] - there[0], here[1] - there[1]]);
+        }
+        return list;
+      };
+      const before = await distances();
+      await choose(tab, text.name);
+      log.push(`words ${text.name} ${JSON.stringify(words.slice(0, 12))}`);
+      if (!await type(tab, 'Words', words)) continue;
+      await answer(tab);
+      tally.words++;
+      const after = await distances();
+      // A repeat that took the words may have been moved back to the start; the rest keep their distance
+      before.forEach((was, i) => { if (!near(was, after[i], 1.2)) fail('d', `${movedParts[i].name} was ${was} from its place, after the words ${after[i]}`); });
+      now = await measure(tab);
+    } else {
+      if (!await tab.has('Duplicate')) continue;
+      log.push(`duplicate ${name}`);
+      await tab.press('Duplicate');
+      const after = await measure(tab);
+      if (after.parts.length === now.parts.length) {
+        tally.copies++;
+        const others = now.parts.filter(p => !holds(p) && !near(p.box, after.parts[at(p)].box));
+        if (others.length) fail('b', `duplicating ${name} moved: ${others.slice(0, 3).map(p => `${p.name || p.k} ${p.box} to ${after.parts[at(p)].box}`).join('; ')}`);
+      }
+      now = await measure(tab);
+    }
+    now = await measure(tab);
+    // Above or left of the page only where it began there
+    const gone = (p, i) => p.box[i] < -1 && !(first.parts[now.parts.indexOf(p)].box[i] < 0);
+    const lost = now.parts.filter(p => p.name && p.box[2] && (gone(p, 0) || gone(p, 1)));
+    // A move may put it there: that was asked
+    const asked = /^(type n\d+ (Sideways|Up)|same move)/.test(log.at(-1) || '');
+    if (lost.length && !asked) fail('e', `above or left of the page: ${lost.map(p => `${p.name} ${p.box}`)}`);
+    if (!asked && now.copies.some(c => c[0] < -1 || c[1] < -1)) fail('e', `a copy above or left of the page: ${JSON.stringify(now.copies)}`);
+  }
+  log.push('reload');
+  const result = await tab.result();
+  await tab.reload();
+  let bad = differ(await measure(tab), now, 0.6);
+  if (bad) fail('f', `reload: ${bad}`);
+  log.push('load');
+  await tab.ev('localStorage.clear()'); await tab.reload(); await tab.load(result);
+  bad = differ(await measure(tab), now, 0.6);
+  if (bad) fail('f', `loading: ${bad}`);
+  return { found, tally, log };
+}
+
+// Runs pages `from` to `to` in one browser
+export async function rules(browser, { dir, from, to, acts, kind, each }) {
+  const tab = await browser.first(), total = {}, all = [];
+  for (let seed = from; seed <= to; seed++) {
+    const page = makePage(dice(seed), kind), file = path.join(dir, `rules-${seed}.html`);
+    fs.writeFileSync(file, page.html);
+    let got;
+    try { got = await pageRules(tab, pathToFileURL(file).href, seed, { acts }); }
+    catch (e) { got = { found: [{ rule: 'x', what: e.message.slice(0, 300) }], tally: {}, log: [] }; }
+    for (const [key, n] of Object.entries(got.tally)) total[key] = (total[key] || 0) + n;
+    for (const f of got.found) all.push({ seed, kinds: page.kinds, ...f, log: got.log });
+    each?.(seed, page.kinds, got);
+  }
+  return { found: all, total };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [from = 1, to = 20] = process.argv.slice(2).map(Number);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'edit-layer-rules-'));
+  fs.copyFileSync(path.join(process.env.LAYER || path.join(path.dirname(fileURLToPath(import.meta.url)), '../../skills/edit-design-by-hand/assets'), 'edit-layer.js'), path.join(dir, 'edit-layer.js'));
+  const browser = await launch();
+  try {
+    const { found, total } = await rules(browser, { dir, from, to, kind: process.env.KIND, each: (seed, kinds, got) => {
+      for (const f of got.found) console.log(`FAIL seed ${seed} [${kinds}] rule ${f.rule}: ${f.what}\n     after ${f.act}; log ${got.log.slice(0, got.log.indexOf(f.act) + 1).join(' | ')}`);
+    } });
+    console.log(`pages ${from}-${to}: ${found.length} findings ${JSON.stringify(total)}`);
+  } finally {
+    await browser.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
