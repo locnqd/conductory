@@ -6,9 +6,9 @@
 
 ## Answer so far
 
-- **A script that saves and measures the page for the agent: no.** Agents without it were as exact, for no more steps and somewhat fewer tokens (F1, F2). A few sentences on what is easily missed serve instead (F4, F5, F6). How sure: sure for a small React shop, open for large websites (F3).
+- **A script that saves and measures the page for the agent: no.** Agents without it met every wanted place as exactly, for no more steps and somewhat fewer tokens on average (F1, F2). A few sentences on what is easily missed serve instead (F4, F5, F6). How sure: sure for a small React shop, open for large websites (F3).
 - **Two agents, one that reads and checks and one that builds: no.** More work and no better copy, but in a single run (F7).
-- **Ready building blocks for new drafts: no.** Much less to write, but the pages looked worse to the one person who judged them blind (F8, F9).
+- **The ready building blocks that we made for new drafts: no.** Much less to write, but the pages looked worse to the one person who judged them blind (F8, F9).
 - **The name** `edit-design-by-hand`: the only one of four that was never opened by mistake (F10).
 
 What would change this: agents that misplace parts on a large website and a script that prevents it, or several people who prefer drafts made of ready parts.

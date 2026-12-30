@@ -36,11 +36,11 @@ Means of the runs:
 | Tokens | 116,500 | 122,800 | |
 | Time | 5 min 32 s | 5 min 25 s | |
 
-Agents without the script wrote measurements of their own, and these were exact enough. So script and two agents were left out. [Every run](results/2026-12-30/README.md).
+One copy without the script differed from the original in a small spot at the top; the other six did not, but for the name. In round 1 one run left the larger title over the text below it, as the person had put it. Agents without the script wrote measurements of their own, and these were exact enough to meet every wanted place. So script and two agents were left out. [Every run](results/2026-12-30/README.md).
 
 ## What this does not show
 
 - Few runs: small differences in tokens or time can be chance.
 - One small website, one framework, one model. The changes were made up by us, not by a customer.
-- The scorer does not judge notes, comments, colours, the phone menu or the quality of the code.
+- The scorer does not judge the duplicated card, notes, comments, colours, the phone menu or the quality of the code.
 - The shop, the script and the scorer are not in this repository, so nobody else can repeat the runs exactly.
