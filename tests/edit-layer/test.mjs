@@ -1650,10 +1650,9 @@ for (const [part, names] of Object.entries({ text: ['title', 'lead', 'button'], 
         await tab.open(page(`both-${name}-${change}-${first}`, VARIED, { css: VARIED_CSS }));
         await tab.choose(name);
         if (first) await act(tab, name);
-        // An inline part whose words now stand on several lines cannot be copied as it stands: refused, and said
-        const broken = first && await inFrame(tab, `const e = d.querySelector('[data-edit=${name}]'); return w.getComputedStyle(e).display === 'inline' && e.getClientRects().length > 1`);
         await tab.press('Duplicate');
-        if (broken) { ok(!await copiesIn(tab) && (await said(tab)).includes('Not duplicated'), 'refused and said', [name, change]); break; }
+        // A visible ground around words that now stand on two lines cannot be drawn as it is here
+        if (first && name === 'badge' && change === 'lines') { ok(!await copiesIn(tab) && (await said(tab)).includes('Not duplicated'), 'refused and said', [name, change]); break; }
         if (!first && await copiesIn(tab)) await act(tab, name);
         pictures.push(await picture(tab));
       }
@@ -1664,6 +1663,21 @@ for (const [part, names] of Object.entries({ text: ['title', 'lead', 'button'], 
     ok(!wrong.length, 'both ways round', wrong);
   });
 }
+
+test('L-4 words in a line, wrapped or broken or as wide as a fraction, are duplicated where they stand', async b => {
+  const tab = await b.first(), wrong = [];
+  // The line around is taller than the words' own
+  const body = '<div style="width:300px"><span data-edit="head" style="line-height:1.2">Head</span></div>';
+  for (const words of ['A heading so much longer than its column that it has to wrap to a second line', 'Line one\nLine two', 'A b c d e f']) {
+    await tab.open(page(`lines-${words.length}`, body, { css: 'body{font:16px/1.6 sans-serif;padding:20px 40px 400px}' }));
+    await tab.choose('head'); await tab.field('Words', words); await tab.press('Duplicate');
+    const lines = selector => inFrame(tab, `const e = d.querySelector('${selector}'); if (!e) return null; const o = e.getBoundingClientRect(), range = d.createRange(); range.selectNodeContents(e);
+      return [[o.width, o.height], ...[...range.getClientRects()].filter(r => r.width).map(r => [r.x - o.x, r.y - o.y, r.width, r.height])]`);
+    const source = await lines('[data-edit=head]'), copy = await lines('[data-edit-copy]');
+    if (!copy || copy.length !== source.length || copy.some((box, i) => box.some((n, j) => Math.abs(n - source[i][j]) > 0.6))) wrong.push([words, source, copy]);
+  }
+  ok(!wrong.length, 'as its source', wrong);
+});
 
 test('L-2 a duplicate of a card takes the changes of what is in it, as tall as they make it', async b => {
   const tab = await b.first(), wrong = [];

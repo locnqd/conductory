@@ -441,7 +441,10 @@ const sizable = r => !!r && ((none(r.w[1]) && none(r.h[0])) || (none(r.w[0]) && 
 function ownSize(v, e) {
   const css = v.win.getComputedStyle(e), n = k => parseFloat(css[k]) || 0;
   const side = (size, a, b) => css.boxSizing === 'border-box' ? n(size) : n(size) + n(`padding${a}`) + n(`padding${b}`) + n(`border${a}Width`) + n(`border${b}Width`);
-  return css.width === 'auto' ? [e.offsetWidth || 0, e.offsetHeight || 0] : [side('width', 'Left', 'Right'), side('height', 'Top', 'Bottom')];
+  if (css.width !== 'auto') return [side('width', 'Left', 'Right'), side('height', 'Top', 'Bottom')];
+  // offset sizes are whole pixels, and words would wrap in what rounding took from them
+  const r = e.getBoundingClientRect(), fine = (whole, got) => !whole ? 0 : Math.abs(got - whole) <= 0.5 ? got : whole + 0.5;
+  return [fine(e.offsetWidth, r.width), fine(e.offsetHeight, r.height)];
 }
 
 // Writes the two measures of a move: an inline box takes no translate
@@ -1037,6 +1040,18 @@ function dress(v, copy, source) {
     copy.style.setProperty('white-space', 'nowrap', 'important');
     return;
   }
+  // Lines of an inline part begin at its words, not half a line's extra height above them. A ground or
+  // a border would be drawn around the whole instead of each line, so such a part is left to be refused
+  if (css.display === 'inline' && textual(source) && css.backgroundImage === 'none' && css.backgroundColor === 'rgba(0, 0, 0, 0)' && css.boxShadow === 'none'
+    && ['Top', 'Right', 'Bottom', 'Left'].every(side => !parseFloat(css[`border${side}Width`]))) {
+    copy.style.setProperty('text-box', 'trim-both text', 'important');
+    // ... the first of them where it began in the line around them, and each as far below the one before,
+    // which the line around may set wider than the part's own line height
+    const [first, next] = [...source.getClientRects()].filter((r, i, all) => !i || r.top > all[i - 1].top);
+    const indent = first ? first.left - source.getBoundingClientRect().left : 0;
+    if (indent > 0) copy.style.setProperty('text-indent', `${indent}px`, 'important');
+    if (next) copy.style.setProperty('line-height', `${next.top - first.top}px`, 'important');
+  }
   // A top margin that reaches out of the source would stay inside the copy, which lies on the page by itself
   const held = /flex|grid/.test(v.win.getComputedStyle(source.parentElement).display) || css.position === 'absolute' || css.position === 'fixed';
   for (let x = source, y = copy, at = css; !(held && x === source) && flows(at) && !parseFloat(at.paddingTop) && !parseFloat(at.borderTopWidth);) {
@@ -1345,7 +1360,9 @@ function stopGesture() {
 
 /* ---------- the result ---------- */
 
-const rounded = r => ({ x: r1(r.x), y: r1(r.y), w: r1(r.w), h: r1(r.h) });
+// A size is rounded up: given back to the part, it must still hold its words
+const r1up = v => Math.ceil(v * 10 - 0.01) / 10 || 0;
+const rounded = r => ({ x: r1(r.x), y: r1(r.y), w: r1up(r.w), h: r1up(r.h) });
 
 const LOOKS = ['size', 'color', 'background', 'hidden', 'order'];
 // What of a part the person set
@@ -3052,7 +3069,7 @@ function move(event) {
     const x = g.start.x - by.x, y = g.start.y - by.y;
     g.box = { x: Math.min(x, pointerAt.x), y: Math.min(y, pointerAt.y), w: Math.abs(mx), h: Math.abs(my) };
   } else if (g.type === 'size') {
-    setEdit(sel, { dx: g.offset.dx, dy: g.offset.dy, w: Math.max(4, Math.round(g.from.w + mx)), h: Math.max(4, Math.round(g.from.h + my)) });
+    setEdit(sel, { dx: g.offset.dx, dy: g.offset.dy, w: Math.max(4, Math.ceil(g.from.w + mx - 0.01)), h: Math.max(4, Math.ceil(g.from.h + my - 0.01)) });
     apply(v);
     pin(g.from);
   } else if (g.type === 'draw') {
