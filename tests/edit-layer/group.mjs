@@ -274,7 +274,7 @@ function offPage(m, view, pages, made, untouched) {
   // A duplicate stays as far from its source as it was put, below the same words
   const copies = m.copies.filter(c => c.view === view).flatMap((c, n) => {
     const was = untouched.find(x => x.member === c.of);
-    return made[n] ? off('copy', made[n], { ...c.box, x: was.x + c.box.x, y: was.y + down + c.box.y }) : ['no duplicate on the page'];
+    return made[n] ? off('copy', made[n], { ...c.box, x: was.x + c.box.x, y: was.y + down + c.box.y, w: c.entry.w ?? wide(c.of, box) }) : ['no duplicate on the page'];
   });
   return [...members, ...copies];
 }
@@ -387,9 +387,10 @@ export async function groupRules(browser, { url, from, to, acts = 10 }) {
           m.views[view].box = act.v; count.boxes++;
           step();
         } else {
-          // A duplicate has what its source has, as large as that is now; no move, no hiding
+          // A duplicate has what its source has and what was set for it, no move, no hiding; else it is as wide as the
+          // box leaves its source, then and later
           const val = f.mem[i].val, o = ORIGINAL[i], w = val.w ?? wide(i, box);
-          const entry = sorted({ size: val.size, color: val.color, background: val.background, h: val.h, ...((val.w !== undefined || w !== wide(i)) && { w }) });
+          const entry = sorted({ size: val.size, color: val.color, background: val.background, h: val.h, w: val.w });
           const got = await read(), made = got.made.at(-1);
           const want = { w, h: val.h ?? o.h, size: val.size ?? o.size, color: rgb(val.color ?? o.color), background: rgb(val.background ?? o.background), hidden: false, text: val.text ?? o.text };
           const differs = Object.entries(want).filter(([key, x]) => typeof x === 'number' ? Math.abs(x - made?.[key]) > 0.6 : x !== made?.[key]);

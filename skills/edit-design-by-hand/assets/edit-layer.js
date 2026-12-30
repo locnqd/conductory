@@ -43,7 +43,7 @@ const WORDS = {
   dx: 'Sideways', dy: 'Up/down',
   home: 'Reset position',
   text: 'Words', size: 'Letter size', color: 'Text colour', background: 'Background colour',
-  front: 'In front', behind: 'Behind', hide: 'Hide', show: 'Show again: {name}', note: 'Note: what should change here',
+  front: 'In front', behind: 'Behind', copyAbove: 'A duplicate lies above the page. To put it under that part, choose the part and press "In front".', copyStays: 'A duplicate lies above the page, and this part cannot be brought in front of it.', staysPut: 'The duplicate lies on the page by itself: it does not stay or scroll with the bar or box of its source, and is not cut off as that is.', hide: 'Hide', show: 'Show again: {name}', note: 'Note: what should change here',
   keep: 'Keep exactly like this', notes: 'Notes', hiddenParts: 'Hidden parts', comments: 'Comment blocks',
   comment: 'What should come here', shape: 'Shape', remove: 'Remove this block', block: 'Block {n}',
   chip: 'x {x}, y {y} ({dx}, {dy})',
@@ -983,6 +983,24 @@ function cloneOf(v, original) {
   return e;
 }
 
+// The size that a duplicate has by itself: what its source would have here with the duplicate's words,
+// letter size and looks, and with a measure that was set for it. The source is put back
+function fitted(v, copy, edit) {
+  const source = copy.originalPart, now = source.getAttribute('style'), was = v.plain.get(source);
+  const changed = [copy, source].some(root => [root, ...root.querySelectorAll('*')].some(x => v.reshaped.has(x)));
+  const kids = [...source.childNodes], set = (name, value) => source.style.setProperty(name, value, 'important');
+  if (was === null) source.removeAttribute('style'); else source.setAttribute('style', was);
+  if (changed) source.replaceChildren(...[...copy.childNodes].map(n => n.cloneNode(true)));
+  if (edit.size) set('font-size', `${edit.size}px`);
+  if (copy.style.whiteSpace === 'nowrap') set('white-space', 'nowrap');
+  if ((edit.w ?? edit.h) !== undefined && isInline(v, source)) set('display', 'inline-block');
+  if (edit.w !== undefined) for (const [n, val] of [['box-sizing', 'border-box'], ['flex', 'none'], ['width', `${edit.w}px`], ['min-width', '0'], ['max-width', 'none']]) set(n, val);
+  const [w, h] = ownSize(v, source);
+  if (changed) source.replaceChildren(...kids);
+  if (now === null) source.removeAttribute('style'); else source.setAttribute('style', now);
+  return { w, h };
+}
+
 // A part and what is in it, without the copies that a page part holds: the same order as in a clone of it
 const itself = source => [source, ...[...source.querySelectorAll('*')].filter(x => !x.closest('[data-edit-copy]') || source.closest('[data-edit-copy]'))];
 // What a clone holds, without the copies that were made again inside it
@@ -1003,6 +1021,8 @@ function dress(v, copy, source) {
   // Words that stood in a line of text have no line of their own around them
   if (css.display === 'inline' && textual(source) && source.getClientRects().length === 1) {
     const around = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((sum, n) => sum + (parseFloat(css[n]) || 0), 0);
+    // With a size set, the source is a box with lines of its own again, and so is the copy
+    copy.lined = [['line-height', css.lineHeight], ['white-space', css.whiteSpace]];
     copy.style.setProperty('line-height', `${source.getBoundingClientRect().height - around}px`, 'important');
     copy.style.setProperty('white-space', 'nowrap', 'important');
     return;
@@ -1123,7 +1143,13 @@ function apply(v, st = before ? empty() : state) {
       .map(k => [k, v.el.get(k)]).filter(([, e]) => e).sort((a, b) => rank(a[1]) - rank(b[1]));
     // First everything that can move the others, such as new words, then the places
     const set = new Map(list.map(([, e]) => [e, styler(v, e)]));
-    for (const [key, e] of list) restyle(v, st, e, set.get(e), edits.get(key) || {}, words.get(key));
+    // A duplicate takes its size from its source, so it comes after all else, one inside a card before the card
+    v.reshaped = new Set();
+    v.plain = new Map(list.flatMap(([, e]) => e.originalPart ? [[e.originalPart, e.originalPart.getAttribute('style')]] : []));
+    for (const [key, e] of [...list].sort(([, a], [, b]) => !!a.originalPart - !!b.originalPart || (a.originalPart ? depth(b) - depth(a) : 0))) {
+      restyle(v, st, e, set.get(e), edits.get(key) || {}, words.get(key));
+    }
+    arrange(v, edits);
     v.home = new Map(); v.unlanded = new Map(v.unordered);
     for (const [key, e] of list) position(v, e, set.get(e), edits.get(key) || {});
     // What is hidden takes the copies made inside it along
@@ -1171,13 +1197,16 @@ function restyle(v, st, e, set, edit, text) {
     e.replaceChildren(...text.split('\n').flatMap((l, i) => i && !svg ? [v.doc.createElement('br'), l] : [l]));
   }
   if (edit.size) set('font-size', `${edit.size}px`);
+  if (text !== undefined || edit.size || edit.w !== undefined || edit.h !== undefined) v.reshaped.add(e);
   if (edit.color) {
     set(svg ? 'fill' : 'color', edit.color);
     for (const c of e.querySelectorAll('*')) styler(v, c)(svg ? 'fill' : 'color', edit.color);
   }
   if (edit.background && !svg) { set('background-color', edit.background); set('background-image', 'none'); }
   if (edit.hidden) { set('visibility', 'hidden'); for (const c of e.querySelectorAll('*')) styler(v, c)('visibility', 'hidden'); }
-  if (edit.order && !svg) {
+  const layered = isLayered(e);
+  if (layered && edit.order > 0) set('z-index', String(edit.order));
+  if (edit.order && !svg && !layered) {
     const inside = v.win.getComputedStyle(e).position === 'static' && boxesInside(v, e);
     if (inside) set('position', 'relative');
     if (inside && !wentAlong(v, inside, 0, 0)) { e.style.removeProperty('position'); v.unordered.set(v.key.get(e), ['order']); }
@@ -1186,8 +1215,11 @@ function restyle(v, st, e, set, edit, text) {
       if (edit.order < 0) styler(v, e.parentElement)('isolation', 'isolate');   // stays above what holds it
     }
   }
+  if ((edit.w ?? edit.h) !== undefined) for (const [n, val] of e.lined || []) set(n, val);
+  const fit = e.originalPart && !svg && fitted(v, e, edit);
+  if (fit) { set('width', `${fit.w}px`); set('height', `${fit.h}px`); }
   if (edit.w !== undefined || edit.h !== undefined) {
-    const base = v.base.get(e), css = v.win.getComputedStyle(e);
+    const base = fit || v.base.get(e), css = v.win.getComputedStyle(e);
     const before = svg ? null : ownSize(v, e), mr = parseFloat(css.marginRight) || 0, mb = parseFloat(css.marginBottom) || 0;
     const was = e.getAttribute('style'), size = sizer(v, e, set);
     const rule = sizeRule(v, e, size);
@@ -1200,6 +1232,12 @@ function restyle(v, st, e, set, edit, text) {
     // The margins give back what the size takes, so the others stay where they are
     if (!svg) { set('margin-right', `${mr - (own[0] - before[0])}px`); set('margin-bottom', `${mb - (own[1] - before[1])}px`); }
   }
+}
+// A duplicate in the layer of its own lies above the page: never below, and in order with the other duplicates
+const isLayered = e => e.parentElement?.localName === 'edit-copies';
+function arrange(v, edits) {
+  const layer = v.doc.querySelector(':root > edit-copies'), level = e => edits.get(v.key.get(e))?.order || 0;
+  if (layer && [...layer.children].some(level)) layer.append(...[...layer.children].sort((a, b) => level(a) - level(b)));
 }
 const isInline = (v, e) => !isSvg(e) && v.win.getComputedStyle(e).display === 'inline' && !e.matches('img,input,select,textarea,video');
 
@@ -2273,7 +2311,7 @@ function panel() {
     const held = orderNote?.key === sel ? orderNote : null;
     $.held.hidden = !held;
     if (held) {
-      $.heldText.textContent = held.holder ? t('held', { parent: nameOf(v, held.holder) }) : t('stuck');
+      $.heldText.textContent = held.text ? held.text : held.holder ? t('held', { parent: nameOf(v, held.holder) }) : t('stuck');
       $.pickHolder.hidden = !held.holder;
       if (held.holder) $.pickHolder.textContent = t('pick', { name: nameOf(v, held.holder) });
     }
@@ -2475,22 +2513,50 @@ function order(step) {
   if (isSvg(e)) { restack(v, sel, (i, n) => Math.max(0, Math.min(n, i + step))); apply(v); return done(); }
   const now = effective(v, state).edits.get(sel)?.order || 0;
   // past everything it lies on
-  const others = overlapping(v, e), levels = others.map(x => parseInt(v.win.getComputedStyle(x).zIndex, 10) || 0);
+  const layered = isLayered(e);
+  let others = overlapping(v, e);
+  // A duplicate goes behind other duplicates only: below the page it would be lost
+  const under = layered && step < 0 ? others.filter(x => !x.closest('[data-edit-copy]')) : [];
+  if (under.length) others = others.filter(x => !under.includes(x));
+  if (under.length && !others.length) {
+    // The other way is named only where it works
+    const front = under.filter(x => !under.some(y => y !== x && x.contains(y))).every(x => comesInFront(v, v.key.get(x), sel));
+    orderNote = { key: sel, holder: null, text: t(front ? 'copyAbove' : 'copyStays') };
+    say(orderNote.text);
+    return render();
+  }
+  const orders = effective(v, state).edits;
+  const levels = others.map(x => parseInt(layered && step < 0 ? orders.get(v.key.get(x.closest('[data-edit-copy]')))?.order : v.win.getComputedStyle(x).zIndex, 10) || 0);
   const next = step > 0 ? Math.max(now, 0, ...levels) + 1 : Math.min(now, 0, ...levels) - 1;
-  const kept = JSON.stringify(state), wasAsking = asking;
+  const kept = JSON.stringify(state), wasAsking = asking, keys = others.map(x => v.key.get(x));
+  // What of the page lies under it now stays there
+  const below = under.filter(x => !wrongSide(v, e, [x], 1));
   setEdit(sel, { order: next || undefined });
   apply(v);
-  const blocker = wrongSide(v, e, others, step);
+  const me = v.el.get(sel);
+  const blocker = wrongSide(v, me, keys.map(k => v.el.get(k)).filter(Boolean), step) || wrongSide(v, me, below, 1);
   if (blocker) {
     // Nothing to be seen: nothing is changed, and the person is told what holds it
     state = parseState(kept); asking = wasAsking; apply(v);
-    let holder = e.parentElement;
-    for (let p = e.parentElement; p && p !== v.doc.body; p = p.parentElement) if (!p.contains(blocker) && holds(v, p)) holder = p;
-    orderNote = { key: sel, holder: holder === v.doc.body || holder.contains(blocker) ? null : holder };
+    const own = v.el.get(sel).parentElement;
+    let holder = own;
+    for (let p = own; p && p !== v.doc.body; p = p.parentElement) if (!p.contains(blocker) && holds(v, p)) holder = p;
+    orderNote = { key: sel, holder: layered || holder === v.doc.body || holder.contains(blocker) ? null : holder };
     say(orderNote.holder ? t('held', { parent: nameOf(v, holder) }) : t('stuck'));
     return render();
   }
   done(others.length ? '' : t('alone'));
+}
+
+// Whether "In front" on a part of the page would put it over a duplicate: tried, and taken back
+function comesInFront(v, key, copy) {
+  const e = v.el.get(key), kept = JSON.stringify(state), wasAsking = asking;
+  const levels = overlapping(v, e).map(x => parseInt(v.win.getComputedStyle(x).zIndex, 10) || 0);
+  setEdit(key, { order: Math.max(effective(v, state).edits.get(key)?.order || 0, 0, ...levels) + 1 });
+  apply(v);
+  const does = !wrongSide(v, v.el.get(key), [v.el.get(copy)], 1);
+  state = parseState(kept); asking = wasAsking; apply(v);
+  return does;
 }
 
 /* ---------- several parts ---------- */
@@ -2676,10 +2742,10 @@ function duplicate() {
   const id = 1 + Math.max(0, ...state.copies.map(c => c.id)), key = `copy:${id}`;
   const g = geometry(e), edit = { ...now.edits.get(sel) };
   delete edit.hidden; delete edit.order; delete edit.dx; delete edit.dy;
-  // As large as it stands now, also when new words made it grow. A box of a drawing grows when what is
-  // in it moves apart, which is no size given to it
-  if (!original.ownerSVGElement) for (const k of ['w', 'h']) if (Math.abs(g.to[k] - g.from[k]) > 0.5) edit[k] = g.to[k];
-  const at = freePlace(v, original, g.to);
+  // Beside where the source is seen, also in a box that was scrolled
+  const seen = { ...g.to };
+  for (let p = original.parentElement; p && p !== v.doc.scrollingElement; p = p.parentElement) { seen.x -= p.scrollLeft; seen.y -= p.scrollTop; }
+  const at = freePlace(v, original, seen);
   const inner = e.originalPart ? state.copies.find(c => `copy:${c.id}` === sel)?.inner : innerOf(v, original, now);
   if (state.copies.length >= MOST.copies || (inner && !fitsIn(inner))) return report(t('tooMany'), [], true);
   const kept = JSON.stringify(state);
@@ -2704,6 +2770,16 @@ function duplicate() {
   reveal(v, v.el.get(key));
   done(t('chosen', { name: nameOf(v, v.el.get(key)) }));
   if (at.over) report(t('liesOver', { name: nameOf(v, at.over) }));
+  else if (heldByBox(v, original)) report(t('staysPut'));
+}
+// Whether a box around the part keeps it in sight, scrolls it or cuts it off, which a duplicate does not take along
+function heldByBox(v, e) {
+  for (let p = e; p && p !== v.doc.body && p !== v.doc.documentElement; p = p.parentElement) {
+    const css = v.win.getComputedStyle(p);
+    if (/^(sticky|fixed)$/.test(css.position)) return true;
+    if (p !== e && /auto|scroll|hidden|clip/.test(css.overflowX + css.overflowY) && (p.scrollHeight > p.clientHeight || p.scrollWidth > p.clientWidth)) return true;
+  }
+  return false;
 }
 function dropCopy(key) {
   const id = Number(key.slice(5));
@@ -2807,6 +2883,15 @@ function snap(lines, start, size, delta) {
   return best;
 }
 
+// What a press on the part `e` at `p` does: down() does it, and the cursor shows it
+function pressOn(v, e, key, p, shift) {
+  const ground = isGround(v, e, key, p);
+  // The blank inside a chosen box, also beside the words of what it holds, is that box
+  const held = ground && chosen().find(k => k !== key && v.el.get(k)?.contains(e) && !bare(v, v.el.get(k)));
+  if (ground && !held) return { type: 'frame', key };
+  // Shift on a part: a click adds or takes it, a drag moves along one axis. From ground it frames
+  return { type: shift ? 'shift' : 'move', key: held || key };
+}
 function down(event) {
   if (event.button || gesture || event.target === $.edit) return;
   event.preventDefault();
@@ -2839,15 +2924,10 @@ function down(event) {
     }
     if (c) { chooseBlock(c.id); const now = comment(); Object.assign(g, { type: 'blockMove', from: { ...now }, was: JSON.stringify(state) }); }
     else if (e) {
-      const ground = isGround(v, e, key, p), add = event.shiftKey ? chosen() : [];
-      // The blank inside a chosen box, also beside the words of what it holds, is that box
-      const held = ground && chosen().find(k => k !== key && v.el.get(k)?.contains(e) && !bare(v, v.el.get(k)));
-      // Shift on a part: a click adds or takes it, a drag moves along one axis. From ground it frames
-      if (held && !event.shiftKey) startMove(g, held);
-      else if (held) Object.assign(g, { type: 'shift', key: held });
-      else if (ground) { commit(); Object.assign(g, { type: 'frame', add, click: key, toggles: event.shiftKey }); }
-      else if (event.shiftKey) Object.assign(g, { type: 'shift', key });
-      else startMove(g, key);
+      const press = pressOn(v, e, key, p, event.shiftKey);
+      if (press.type === 'move') startMove(g, press.key);
+      else if (press.type === 'shift') Object.assign(g, press);
+      else { commit(); Object.assign(g, { type: 'frame', add: event.shiftKey ? chosen() : [], click: key, toggles: event.shiftKey }); }
     } else {
       // Empty ground: a frame that chooses what it touches; a plain click there chooses nothing
       commit();
@@ -2908,8 +2988,10 @@ function move(event) {
   if (!g) {
     const p = inFrame(event), e = event.pointerType === 'mouse' && !drawing && event.target !== $.grip ? partAt(p) : null;
     $.hov.hidden = !e || before;
-    $.over.style.cursor = !e ? '' : v.key.get(e) === sel && writable(v, e) && textual(e) ? 'text' : isGround(v, e, v.key.get(e), p) ? 'crosshair' : 'grab';
-    if (e) { const r = e.getBoundingClientRect(); place($.hov, r.left * z, r.top * z, r.width * z, r.height * z); }
+    const press = e && pressOn(v, e, v.key.get(e), p, event.shiftKey);
+    $.over.style.cursor = !e ? '' : press.type === 'frame' ? 'crosshair' : press.key === sel && v.el.get(sel) === e && writable(v, e) && textual(e) ? 'text' : 'grab';
+    // Outlined is what the press takes
+    if (e) { const r = v.el.get(press.key).getBoundingClientRect(); place($.hov, r.left * z, r.top * z, r.width * z, r.height * z); }
     return;
   }
   if (event.pointerId !== g.pointer) return;

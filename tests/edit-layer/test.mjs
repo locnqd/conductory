@@ -1404,6 +1404,112 @@ test('J-7 the label of a note that scrolled under a pinned header is not drawn o
   ok(await marks() === 0, 'under the header', await marks());
 });
 
+const sizeOf = (tab, selector) => inFrame(tab, `const r = d.querySelector('${selector}').getBoundingClientRect(); return [r.width, r.height].map(Math.round)`);
+const copyEdits = async tab => { const work = (await tab.result()).work.state; return Object.entries({ ...work.edits.desktop, ...work.edits.phone }).filter(([k]) => k.startsWith('copy:')).map(([, v]) => v); };
+
+const sizeAt = (tab, selector) => tab.frame(`(() => { const r = d.querySelector('${selector}').getBoundingClientRect(); return [r.x, r.y].map(Math.round); })()`);
+
+const said = tab => tab.ui(`[...R.querySelectorAll('p')].map(p => p.textContent).join(' ')`);
+test('K-1 new words in a duplicate give it the size that its source has with them', async b => {
+  const tab = await b.first(), LONG = 'A good many more words than the part had before';
+  await tab.open(page('grow', `<div style="width:420px"><button data-edit="button">Send</button><div style="display:flex"><span data-edit="chip">All</span></div><p data-edit="block">Short</p><div><em data-edit="inline">Tag</em></div></div>`,
+    { css: 'body{padding:30px 30px 500px}button,span,em{background:#333;color:#fff;padding:6px 14px;border:0}p{width:160px;background:#ddd}' }));
+  for (const view of ['desktop', 'phone']) {
+    await tab.view(view);
+    for (const name of ['button', 'chip', 'block', 'inline']) {
+      const what = `${name} on ${view}`, words = `${view} ${name === 'inline' ? 'longer tag' : LONG}`;
+      await tab.choose(name); await tab.press('Duplicate'); await tab.field('Words', words);
+      const copy = await sizeOf(tab, '[data-edit-copy]');
+      ok((await copyEdits(tab)).every(e => e.w === undefined && e.h === undefined), `no size is set: ${what}`, await copyEdits(tab));
+      await tab.reload(); await tab.view(view);
+      ok(String(await sizeOf(tab, '[data-edit-copy]')) === String(copy), `the same after a reload: ${what}`, [copy, await sizeOf(tab, '[data-edit-copy]')]);
+      await tab.choose(name); await tab.field('Words', words); if (await tab.has('OK')) await tab.press('OK');
+      const source = await sizeOf(tab, `[data-edit=${name}]`);
+      ok(copy.every((n, i) => Math.abs(n - source[i]) <= 1), `the size of the source with these words: ${what}`, [copy, source]);
+      await tab.open(page('grow', `<div style="width:420px"><button data-edit="button">Send</button><div style="display:flex"><span data-edit="chip">All</span></div><p data-edit="block">Short</p><div><em data-edit="inline">Tag</em></div></div>`,
+        { css: 'body{padding:30px 30px 500px}button,span,em{background:#333;color:#fff;padding:6px 14px;border:0}p{width:160px;background:#ddd}' }));
+      await tab.view(view);
+    }
+  }
+});
+
+test('K-2 words inside a duplicated card keep it as large as they need, a size that was set stays', async b => {
+  const tab = await b.first();
+  await tab.open(page('card-words', '<div data-edit="card"><p data-edit="name">Name</p></div>', { css: 'body{padding:30px 30px 500px}[data-edit=card]{width:200px;background:#ddd;padding:10px}p{margin:0}' }));
+  await tab.choose('name'); await tab.field('Words', 'A name that needs some lines in this card, more than one');
+  await tab.choose('card'); await tab.press('Duplicate');
+  const tall = await sizeOf(tab, '[data-edit-copy]');
+  await tab.choose('name'); await tab.field('Words', 'No');
+  ok(String(await sizeOf(tab, '[data-edit-copy]')) === String(tall), 'the duplicate keeps its words and their room', [tall, await sizeOf(tab, '[data-edit-copy]')]);
+  await tab.choose('copy of card'); await tab.field('Width', 500);
+  await tab.reload();
+  ok((await sizeOf(tab, '[data-edit-copy]'))[0] === 500, 'the width that was set stays', await sizeOf(tab, '[data-edit-copy]'));
+});
+
+const numberOf = (tab, label) => tab.ui(`Number([...R.querySelectorAll('label, .line3')].find(x => x.firstChild.textContent === '${label}' && x.offsetParent).querySelector('input').value)`);
+
+test('K-3 Behind never puts a duplicate under the page, and names the other way where that works', async b => {
+  const tab = await b.first();
+  const top = () => inFrame(tab, `const r = d.querySelector('[data-edit-copy]').getBoundingClientRect(), e = d.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return (e.closest('[data-edit-copy]') || e.closest('[data-edit]')).getAttribute(e.closest('[data-edit-copy]') ? 'data-edit-copy' : 'data-edit')`);
+  const css = 'body{padding:30px 30px 500px;background:#eee}section{background:#cde;padding:20px}[data-edit=card],[data-edit=other]{width:200px;height:80px;background:#fff;margin:0 0 10px}';
+  await tab.open(page('behind', '<section data-edit="hero"><div data-edit="card">Card</div><div data-edit="other">Other</div></section>', { css }));
+  await tab.choose('card'); await tab.press('Duplicate'); await tab.press('Behind');
+  ok(await top() === 'copy:1', 'the duplicate is still seen', await top());
+  ok((await said(tab)).includes('A duplicate lies above the page. To put it under'), 'the other way is named', await said(tab));
+  await tab.choose('hero'); await tab.press('In front');
+  ok(await top() !== 'copy:1', 'and it works', await top());
+  const top2 = () => inFrame(tab, `const r = d.querySelector('[data-edit-copy="copy:2"]').getBoundingClientRect(); return d.elementFromPoint(r.x + 5, r.y + 5).closest('[data-edit-copy]')?.dataset.editCopy`);
+  await tab.open(page('behind-two', '<section data-edit="hero"><div data-edit="card">Card</div><div data-edit="other">Other</div></section>', { css }));
+  await tab.choose('card'); await tab.press('Duplicate'); await tab.press('Duplicate');
+  await tab.choose('copy of card'); await tab.press('Behind');
+  // The two on one place: the later one lies over, until it is sent behind
+  await tab.choose('copy of card');
+  const to = await sizeAt(tab, '[data-edit-copy="copy:1"]'), from = await sizeAt(tab, '[data-edit-copy="copy:2"]');
+  const [dx, dy] = [await numberOf(tab, 'Sideways'), await numberOf(tab, 'Up/down')];
+  await tab.field('Sideways', dx + from[0] - to[0]); await tab.field('Up/down', dy + from[1] - to[1]);
+  await tab.press('Behind');
+  ok(await top2() === 'copy:2', 'the other lies over now', await top2());
+  await tab.press('In front');
+  ok(await top2() === 'copy:1', 'and in front again', await top2());
+  await tab.open(page('behind-stays', '<div style="position:relative;z-index:0"><div data-edit="card">Card</div><div data-edit="other">Other</div></div>', { css }));
+  await tab.choose('card'); await tab.press('Duplicate'); await tab.choose('copy of card'); await tab.field('Sideways', 40); await tab.press('Behind');
+  ok((await said(tab)).includes('cannot be brought in front'), 'a way that does not work is not named', await said(tab));
+});
+
+test('K-6 a part whose size was set is duplicated, also a link in a line, and no size comes from what made it grow', async b => {
+  const tab = await b.first();
+  await tab.open(page('set-inline', '<div><a data-edit="link" href="#">Buy</a></div><p data-edit="text">Tea <b>one<br>two</b> and more</p>', { css: 'body{padding:30px 30px 500px}' }));
+  await tab.choose('link'); await tab.field('Width', 80); await tab.press('Duplicate');
+  ok(await copiesIn(tab) === 1, 'the sized link is duplicated', await said(tab));
+  ok((await sizeOf(tab, '[data-edit-copy]'))[0] === 80, 'as wide', await sizeOf(tab, '[data-edit-copy]'));
+  // Its lines made the paragraph taller than it began: that is no size anybody set
+  await tab.choose('text'); await tab.press('Duplicate');
+  ok((await copyEdits(tab)).filter(e => e.h !== undefined && e.w === undefined).length === 0, 'no size is recorded', await copyEdits(tab));
+});
+
+test('K-4 the cursor shows what a press would do, also beside the words in a chosen box', async b => {
+  const tab = await b.first();
+  await tab.open(page('cursor', '<div data-edit="box"><h2 data-edit="head">Hi</h2></div>', { css: 'body{padding:30px 30px 500px}[data-edit=box]{width:400px;background:#ddd;padding:10px}' }));
+  await tab.choose('box');
+  const at = await spotOf(tab, '[data-edit=head]', 0.8);
+  await tab.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...at });
+  await sleep(100);
+  ok(await tab.ui(`q('.over').style.cursor`) === 'grab', 'the box would be taken', await tab.ui(`q('.over').style.cursor`));
+});
+
+test('K-5 a duplicate out of a scrolled box lies where its source is seen, also after a reload, and says that it stays', async b => {
+  const tab = await b.first();
+  await tab.open(page('scrolled', `<div data-s style="height:100px;width:200px;overflow:auto">${[1, 2, 3, 4, 5, 6].map(i => `<div data-edit="s${i}" style="height:40px;background:#ddd">Row ${i}</div>`).join('')}</div>`, { css: 'body{padding:30px 30px 500px}' }));
+  await inView(tab, `d.querySelector('[data-s]').scrollTop = 120`);
+  const seen = await sizeAt(tab, '[data-edit=s4]');
+  await tab.choose('s4'); await tab.press('Duplicate');
+  const made = await sizeAt(tab, '[data-edit-copy]');
+  ok(Math.abs(made[1] - seen[1]) <= 100 && made[1] < 250, 'beside where the source is seen', [seen, made]);
+  ok((await said(tab)).includes('lies on the page by itself'), 'it is said', await said(tab));
+  await tab.reload();
+  ok(String(await sizeAt(tab, '[data-edit-copy]')) === String(made), 'there after a reload', [made, await sizeAt(tab, '[data-edit-copy]')]);
+});
+
 test('I-2 a duplicate of a moved duplicate takes all that is in it along', async b => {
   const tab = await b.first();
   await tab.open(page('nest', '<div class="c" data-edit="card"><button data-edit="btn">Add</button></div>', { css: '.c{position:relative;width:200px;height:120px;margin:40px;background:#eee}button{margin:30px 8px 0}' }));
