@@ -6,16 +6,16 @@ checked: 2026-12-27
 
 ## The first boxes
 
-1. **The three things** of step 2, before anything about the work itself: always, each in its own question, with two to four marked guesses.
-2. **The limits that only they know.** Is one settled by what the user said in this session, or by the project's rules on the default branch? Do not ask it again: name all of these in one line, each with where it comes from, and ask them to correct what is wrong. Each of the others is a question of its own, with marked guesses. Nothing else settles one: no other file or source, no guess of yours, however likely, and no silence. A permission, and the five choices that always go to the user, never go into that line. The settled limits belong in the plan like the others.
+1. **The three things** of step 2, before anything about the work itself, each in its own question, also when you think you know the answer, with two to four marked guesses.
+2. **The limits that only they know.** Is one settled by what the user said in this session, by their answers in the plan of this work, or by the project's rules on the default branch? Do not ask it again: name all of these in one line inside the first question that follows, each with where it comes from, and ask them to correct what is wrong. Each of the others is a question of its own, with marked guesses. Nothing else settles one: no other file or source, no guess of yours, however likely, and no silence. A limit that they set themselves, such as "at most 20 euros a month", goes into that line. A permission never does: to spend that money, or to let data out, still needs its own question when it comes up, like each of the five choices that always go to the user. The settled limits belong in the plan like the others.
 
 Only at `thorough`, a small, clear request, such as renaming a page, is an exception: ask only what nothing settles yet, say in one line what you took as settled, and go to Confirm with only the real risks. A large or vague wish is never small.
 
-Say once, in the line above the first box: under any question they can type "explain first" or "ask another AI". No box gets a question for that, nor one that asks whether there is anything else.
+Say once, inside the first question of the first box: under any question they can type "explain first" or "ask another AI". No box gets a question for that, nor one that asks whether there is anything else.
 
 ## Confirm
 
-All questions before the start stand here. Show the full text in the chat, then ask in this order, up to four to a box, and leave out what does not apply. Each question holds in short numbered lines what it asks about; "as listed above" is not enough:
+First the open points from [the user's own choices](components/advisor-user-choices.md), each a question of its own. All other questions before the start stand here. Show the full text in the chat, then ask in this order, up to four to a box, and leave out what does not apply. Each question holds in short numbered lines what it asks about; "as listed above" is not enough:
 
 1. **"How good does it have to be?"**, for Brief and Implement: the four levels in [deliver](components/advisor-deliver.md).
 2. **"Who builds it?"** and
@@ -25,4 +25,4 @@ All questions before the start stand here. Show the full text in the chat, then 
 6. **"My own choices":** numbered, least sure first, with where agents may look things up. One answer: "all" / "all but" (type numbers) / "one by one" (ask again about the unticked). Skipped: ask once more and wait. Asked alone, never in this list: a limit, a change to an idea they named, anything hard to change later.
 7. **"Is this what you want?"**, always last, for Brief and Implement with "Shall I start like this?": what is done, what is not, how they will see it, and what is not checked yet. From `hardcore` on also, in about six plain lines, what they picked, your defaults for the rest, whether [a fresh reader](components/advisor-fresh-reader.md) will compare the result with their wishes, what makes you stop and what happens then.
 
-Start nothing before the yes to the last one. If an answer changes what you showed, also one in the same box, show the new version and ask again.
+Start nothing before the yes to the last one, nor while another of them is open. Only the merge question may stay open: then you show each change first. If an answer changes what you showed, also one in the same box, show the new version and ask again.

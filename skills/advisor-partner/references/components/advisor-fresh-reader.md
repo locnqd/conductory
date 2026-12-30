@@ -4,7 +4,7 @@ checked: 2026-12-25
 ---
 # The fresh reader
 
-One agent that took no part compares what the user said with what they get. Once is enough: before you hand over a brief, or on the finished work. In eight of nine trial sessions the author's report left out or misstated a choice that stood in the work. Two cheap models found it in a small test, so a cheaper model is enough. None is prescribed.
+One agent that took no part compares what the user said with what they get. Once is enough: before you hand over a brief, or on the finished work. In eight of nine trial sessions the author's report left out or misstated a choice that stood in the work. Two cheap models found it in a small test. No model is prescribed, small or large.
 
 Decide yourself whether the work deserves it, and skip it for small or easily corrected work. From `hardcore` on, say before the start whether you will use it. The user can ask for it, or do without it, at any time.
 
