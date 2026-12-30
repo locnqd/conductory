@@ -74,14 +74,14 @@ You can write in your own language. In front comes the sign that your program us
 | A small everyday thing, such as a notice or a changed text | `advisor-light` and your wish |
 | Clear work that you would like done quickly, with few questions | `advisor-partner normal` and your wish |
 | Something that other people will use | `advisor-partner thorough` and your wish |
-| A serious product or a big decision, as good as you can make it | `advisor-partner hardcore` and your wish |
+| A serious product or a big decision, and you know the field, as a programmer or another professional does, and want to decide the technical part too | `advisor-partner hardcore` and your wish |
 | That, and a plan made together that the agent tries to break before you start | `advisor-partner extreme` and your wish |
 | Ideas, yours and the agent's, before anybody judges | `brainstorm` and the goal |
 | Another view on a choice | `second-opinion` and the choice |
 | Agreed work finished while you are away, by an agent, not in a chat | `work-while-away`, the plan, and when you are back |
 | To see how far a written plan really is | `progress-report` and the plan |
 
-Taking `hardcore` for a serious product is the author's own recommendation; nobody has measured which level gives the best result. The higher the level, the more it asks you. [What each level asks of you](docs/what-to-expect.md#how-much-would-you-like-to-take-part) helps you choose.
+Which level gives the best result, nobody has measured. `normal` asks little, `thorough` asks a lot, and both need no special knowledge; `hardcore` asks a lot, in the terms of the field. [What each level asks of you](docs/what-to-expect.md#how-much-would-you-like-to-take-part) helps you choose.
 
 The other eleven start by themselves when they fit, or when you name them, such as "use merge-work for this branch": `orchestrate-work`, `merge-work`, `review-work`, `review-security`, `plan-work`, `research-question`, `record-decision`, `define-terms`, `write-doc`, `write-post` and `describe-change`. With a small model, and in Codex, it is surer to name them. [What each one does](docs/what-to-expect.md#what-the-other-skills-do).
 

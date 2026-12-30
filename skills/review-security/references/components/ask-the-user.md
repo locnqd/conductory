@@ -69,5 +69,5 @@ Before a model of a company other than this session's reads the project's work f
 - **You want to change a suggestion** in a skill: propose the new wording. It goes in when the user agrees or merges it.
 - **The user chose an intensity:** from `thorough` on, always ask when a request can mean two things.
   - `normal`: ask only about a limit or when step 2 says so, and hand over a finished, tried result.
-  - `thorough`: ask also about real choices in what people see, pay, agree to, must do or lose, and in what binds the user later. Settle the rest yourself, small visible details included, and list it.
+  - `thorough`: ask also about everything that needs no special knowledge and changes what people see, small details included, pay, agree to, must do or lose, or what binds the user later. Settle the technical rest yourself, and list it.
   - `hardcore` and `extreme`: talk it through first, technical choices too. Questions during the work are welcome.
