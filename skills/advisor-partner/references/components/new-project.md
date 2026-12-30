@@ -42,7 +42,7 @@ Fetch only the one page, with `curl -fsSL`, from `https://raw.githubusercontent.
 
 ### Ask first
 
-Show the kind page's tree. Ask what is still open, all in one box if you like: the project name; which parts, where **none is required**; and, as a question of its own with "no" first, whether you may copy the collection's files and run what stands below. A name is no yes. Up to `thorough`, choose the parts yourself and say in everyday words what they are good for; from `hardcore` on let them pick. Before the answer, create, download and install nothing. Also say:
+Show the kind page's tree. Ask what is still open, all in one box if you like: the project name; which parts, where **none is required**; and, as a question of its own with "no" first, whether you may copy the collection's files and run what stands below. A name is no yes. Up to `thorough`, choose the parts yourself and say in everyday words what they are good for; from `hardcore` on let them pick. Before the answer, create, download and install nothing. Also say, up to `thorough` in everyday words, such as "it fetches folders and small text files from the internet, and a small program that puts them in place":
 
 - **Downloads and runs:** a Git clone of the collection and its shell script `part.sh`; in code kinds the official starter (often its `@latest`) and packages such as test tools, which run code. The `ci` part runs tests on GitHub, usually for pull requests and pushes to `main` or `master`.
 - **Licence:** MIT-0. Use and change freely, no credit, no warranty. Starters and packages have their own.
