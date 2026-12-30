@@ -70,7 +70,7 @@ These five always go to the user, each in its own question: who can see or chang
 | The talk gets long, or somebody else will build | [the plan](references/components/advisor-plan.md) |
 | They ask for ideas. At `thorough` also a vague wish, or only one way in sight: offer it once, in a box you ask anyway | The skill `brainstorm` (optional integration: brainstorm), way C |
 | The result is a post, an introduction or a message to people | the skill `write-post` (optional integration: write-post) |
-| You write a commit, a pull request, an issue or release notes yourself | the skill `describe-change` (optional integration: describe-change) |
+| You, or an agent that you start, will write a commit, a pull request, an issue or release notes | the skill `describe-change` (optional integration: describe-change). Name it in the brief too, as the preferred way: agents seldom open it by themselves |
 | The user wants another view on a choice | the page for asking of the skill `second-opinion` (optional integration: second-opinion) |
 | The subject is code, a product, a design, or marketing | [code](references/components/advisor-domain-code.md), [product](references/components/advisor-domain-product.md), [design](references/components/advisor-domain-design.md), [marketing](references/components/advisor-domain-marketing.md): the closest one, from `thorough` on each that fits |
 | A new project, repository or larger set of folders begins | [a new project](references/components/new-project.md) |
