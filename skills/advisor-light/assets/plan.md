@@ -1,7 +1,7 @@
 ---
 title: <goal in one line>
 status: draft
-skill: <advisor-partner or advisor-quick>
+skill: <advisor-partner or advisor-light>
 mode: <advise, explain, brief or implement>
 intensity: <normal or thorough; advisor-partner also hardcore or extreme>
 ---
