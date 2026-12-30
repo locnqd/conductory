@@ -57,6 +57,8 @@ const WORDS = {
   downloaded: 'Downloaded {name}.', loaded: 'Loaded. Undo takes it back.', loadedPart: 'Loaded what still fits. Not loaded:',
   refused: 'Not loaded, nothing changed: {reason}', badJson: 'this is not a result of this tool', otherPage: 'it belongs to another page',
   missing: '{name}: the part is no longer there', inexact: '{name}: its place or size cannot be set exactly here', wordsHere: '{name}: its words cannot be changed here',
+  looksOther: '{view}, {name}: the result has {theirs}, this page shows {mine}', more: '… and {n} more differences',
+  sizeHeld: 'The page does not let this part be {asked}; it is {real}.', tooMany: 'There is no room for more here: a result holds no more than 200 comment blocks and 500 copies.',
   oldVersion: 'it was made by an older version of this tool and cannot be loaded', byHand: 'The file was changed by hand: only its "work" is read, not the rest',
   differs: 'This work does not match this page. Nothing has been changed.', differsKept: 'Work kept in this browser does not match this page. Nothing has been loaded or written over.', diffRev: 'Version of the page (rev): {theirs} in the work, {mine} here',
   diffView: '{view}: {theirs} in the work, {mine} here', diffGone: '{view}: the work has nothing for it', takeOther: 'Take the other', keepMine: 'Keep mine', close: 'Close',
@@ -66,11 +68,11 @@ const WORDS = {
   cantSize: 'The size of a turned or skewed part cannot be set exactly. Write what you want in the note.',
   cantLayout: 'The layout of the page decides the size of this part, so it cannot be set here. Write what you want in the note.',
   someHeld: 'These cannot be moved exactly here and stay where they are:',
-  stayed: 'Repeats that did not follow: {n} ({names}). Turned, skewed, under a 3D transform or drawing text, they cannot be moved or sized exactly.',
+  stayed: 'Repeats that did not follow: {n} ({names}). The page does not let them take this move or size as it is.',
   wordsStayed: 'Repeats that did not take the words: {n} ({names}). Their words cannot be changed here.', cantCopy: 'The order inside this part of the drawing was changed, so it cannot be copied exactly. Write what you want in the note.',
   unreadStays: 'Work kept in this browser did not fit the page any more, and no copy could be set aside. It stays in this browser as it was; nothing will be written over it.', changedText: '{name}: its words have changed since',
   unread: 'Work kept in this browser did not fit the page any more. A copy of it has been set aside.', setAside: 'Download the work set aside',
-  clash: 'There is other work on this page, from another tab or window. Nothing has been written over it. Which should stay?',
+  newerWork: 'Newer work arrived while the question was open; here is the question again.', clash: 'There is other work on this page, from another tab or window. Nothing has been written over it. Which should stay?',
   clashShort: 'there is other work, choose above',
   leftStored: 'This tab keeps nothing in this browser now: save or copy your work.', fileLeft: 'The file was left as it is. Press "Save as a file …" to choose where to save.', undone: 'Undone', redone: 'Redone', wasReset: 'Everything is back to the original. Undo takes it back.',
   many: '{n} parts chosen', align: 'Line up', left: 'Left', centre: 'Centre', right: 'Right', top: 'Top', middle: 'Middle', bottom: 'Bottom', gapx: 'Equal gaps across', gapy: 'Equal gaps down', mixed: 'mixed', duplicate: 'Duplicate', copyOf: 'copy of {name}', drop: 'Remove this copy', askTitle: '"{name}" repeats. Which ones get this change?', one: 'This one only', some: 'These:', all: 'All {n}', which: 'Numbers, such as 1, 3, 5-7, or click them', say: 'Or say it in your own words', ok: 'OK', scopeOne: 'This change: this one only', scopeSome: 'This change: {list}', scopeAll: 'This change: all {n}', change: 'Change', likely: 'These look like repeats. Do the others get it too?', addTablet: 'Add tablet', tablet: 'Tablet', before: 'Before', beforeKey: 'Show the page as before (hold \\)', snap: 'Snap', held: '{parent} holds this part, so this would change nothing you can see. Move that one instead.', alone: 'Nothing overlaps it here, so you see no difference yet.', stuck: 'The page holds this part where it is in depth, so this would change nothing you can see.', pick: 'Select {name}', olderPage: 'It was made on another version of this page', moved: 'Moved from the original', colour: 'Colour',
@@ -445,6 +447,17 @@ function sizer(v, e, set) {
   return { put: (w, ht) => { set('width', `${w}px`); set('height', `${ht}px`); }, at, step: 100 };
 }
 
+function approach(v, e, put, want) {
+  let own = want;
+  for (let i = 0; i < 4; i++) {
+    put(...own);
+    const got = measure(v, e), off = [want[0] - got.w, want[1] - got.h];
+    if (off.every(n => Math.abs(n) <= 0.25)) break;
+    own = own.map((n, j) => Math.max(0, n + off[j]));
+  }
+  return own;
+}
+
 // Whether a part can be moved and sized exactly; tried once on each, and the part left as it was
 function able(v, e) {
   let a = v.able.get(e);
@@ -459,7 +472,7 @@ function able(v, e) {
     back();
     const rule = sizeRule(v, e, sizer(v, e, set));
     back();
-    a = { move, size: move && sizable(rule), turned: slanted(rule) };
+    a = { move, size: move && (isSvg(e) ? sizable(rule) : !slanted(rule)), turned: slanted(rule) };
   });
   v.able.set(e, a);
   return a;
@@ -468,6 +481,7 @@ function able(v, e) {
 function prepare(v, frame) {
   const doc = frame.contentDocument;
   v.frame = frame; v.doc = doc; v.win = frame.contentWindow;
+  v.source = new Map();   // of the parts inside copies, what each was made from
   const style = doc.createElement('style');
   style.textContent = '*,*::before,*::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;scroll-behavior:auto!important;caret-color:transparent}';
   if (picture) {
@@ -586,11 +600,13 @@ function spoken(e) {
 }
 
 // Text can be changed where there is nothing but words and inline formatting
-const textual = e => !!e && (isSvg(e) ? /^(text|tspan)$/.test(e.localName) && ![...e.children].length
-  : !e.matches('img,input,select,textarea,br,hr,video,canvas,iframe') && !!e.textContent.trim() && [...e.querySelectorAll('*')].every(c => c.matches(INLINE)));
+// Eligibility is of the untouched part: words that the layer wrote, also none, do not end it
+const reworded = new WeakSet();
+const textual = e => !!e && (reworded.has(e) || (isSvg(e) ? /^(text|tspan)$/.test(e.localName) && ![...e.children].length
+  : !e.matches('img,input,select,textarea,br,hr,video,canvas,iframe') && !!e.textContent.trim() && [...e.querySelectorAll('*')].every(c => c.matches(INLINE))));
 // New words replace all that is inside: not where a part inside is marked or has a change, in any view
 const hasWork = (st, key) => !!st && (Object.hasOwn(st.shared, key) || Object.values(st.edits).some(x => Object.hasOwn(x, key)));
-const writable = (v, e, st = state) => textual(e) && !(e.originalPart || e).querySelector(MARKS)
+const writable = (v, e, st = state) => textual(e) && !(e.originalPart || v.source.get(e) || e).querySelector(MARKS)
   && ![...e.querySelectorAll('*')].some(c => c.originalPart || (v.key.has(c) && hasWork(st, v.key.get(c))));
 const textOf = e => {
   const walk = n => n.nodeType === 3 ? n.textContent.replace(/\s+/g, ' ') : n.localName === 'br' ? '\n' : [...n.childNodes].map(walk).join('');
@@ -622,6 +638,7 @@ let askBase = null;             // the words as they stood when the question ope
 let sliding = false;            // a slider is held: the question waits until it is let go
 let before = false;             // showing the untouched page
 let orderNote = null;           // why "in front" or "behind" did nothing
+let sizeNote = null;            // that a part did not take the size asked for
 let held = false;               // a question is open: nothing can be edited
 
 const own = (map, key) => (Object.hasOwn(map, key) ? map[key] : null);
@@ -640,7 +657,7 @@ const takes = (v, key, name) => { const e = v.el.get(key); return e.isConnected 
 // The parts that the reach of `key` names
 const reached = (v, key, kind) => { const reach = reachOf(state, key, kind); return reach && v.el.has(key) ? covered(v, key, reach) : []; };
 
-function setEdit(key, values) {
+function setEdit(key, values, only) {
   const v = cur(), e = v.el.get(key);
   // What this part cannot do exactly is not noted either
   const can = e && ['dx', 'dy', 'w', 'h'].some(k => values[k] !== undefined) ? able(v, e) : null;
@@ -649,10 +666,12 @@ function setEdit(key, values) {
   if (can && !can.size) { delete values.w; delete values.h; }
   if (!Object.keys(values).length) return;
   // The first change to a repeated part asks, once, whom it covers: after a drag, not during it
-  const asked = key === sel && !gesture && !sliding && askOnce(key);
+  const asked = !only && key === sel && !gesture && !sliding && askOnce(key);
   const had = editOf(state, view, key) || {}, next = { ...had };
   for (const k in values) assign(next, k, values[k]);
   put(state.edits[view], key, next);
+  // Parts chosen together are changed alone: their repeats outside the choice stay where they are
+  if (only) return;
   // A reach just asked for takes every part it names; later changes only those that still follow along
   if (asked) return claim('scope');
   for (const other of reached(v, key, 'scope')) {
@@ -753,7 +772,13 @@ function stayed(v, st, key) {
   const reach = reachOf(st, key, 'scope', v.name), edit = editOf(st, v.name, key);
   if (!reach || !edit || !v.el.has(key)) return [];
   const move = !!(edit.dx || edit.dy), size = edit.w !== undefined || edit.h !== undefined;
-  return covered(v, key, reach).filter(other => (move && !takes(v, other, 'dx')) || (size && !takes(v, other, 'w')));
+  // What the others really got: a move as it is noted, a size as the page renders it
+  const missed = other => {
+    const theirs = editOf(st, v.name, other) || {}, box = size && measure(v, v.el.get(other));
+    return (move && (!takes(v, other, 'dx') || ['dx', 'dy'].some(k => (theirs[k] ?? 0) !== (edit[k] ?? 0))))
+      || (size && (!takes(v, other, 'w') || ['w', 'h'].some(k => edit[k] !== undefined && Math.abs(box[k] - edit[k]) > 0.5)));
+  };
+  return covered(v, key, reach).filter(missed);
 }
 // ... and those that the reach of the words names but that cannot take them
 function wordsStayed(v, st, key) {
@@ -807,7 +832,7 @@ function unfold(v, copy, source, list, prefix, edits, words, keyed) {
     if (!e) return;
     if (add) { const extra = cloneOf(v, src); e.parentElement.append(extra); e = extra; }
     const key = `${prefix}/${i}`;
-    v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(src)); v.inner.set(key, e); keyed.push(e);
+    v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(src)); v.inner.set(key, e); v.source.set(e, src); v.item.set(key, list[i]); keyed.push(e);
     if (add || Object.keys(edit).length) edits.set(key, edit);
     if (text !== undefined) words.set(key, text);
     if (inner) unfold(v, e, src, inner, key, edits, words, keyed);
@@ -844,7 +869,7 @@ function addCopy(v, c) {
 // Puts the frame back to the original, then applies everything in `st`
 function apply(v, st = before ? empty() : state) {
   for (const undo of v.undo.reverse()) undo();
-  v.undo = []; v.inner = new Map();
+  v.undo = []; v.inner = new Map(); v.item = new Map(); v.source = new Map(); v.unwritten = [];
   atTop(v, () => {
     for (const c of st.copies) if (c.view === v.name) addCopy(v, c);
     const { edits, words } = effective(v, st), keyed = [];
@@ -891,9 +916,11 @@ function styler(v, e) {
 
 function restyle(v, st, e, set, edit, text) {
   const svg = isSvg(e);
-  if (text !== undefined && writable(v, e, st) && e.isConnected) {
+  if (text !== undefined && !(writable(v, e, st) && e.isConnected)) v.unwritten.push(v.key.get(e));
+  else if (text !== undefined) {
     const kids = [...e.childNodes];
-    v.undo.push(() => e.replaceChildren(...kids));
+    v.undo.push(() => { e.replaceChildren(...kids); reworded.delete(e); });
+    reworded.add(e);
     e.replaceChildren(...text.split('\n').flatMap((l, i) => i && !svg ? [v.doc.createElement('br'), l] : [l]));
   }
   if (edit.size) set('font-size', `${edit.size}px`);
@@ -913,7 +940,10 @@ function restyle(v, st, e, set, edit, text) {
     const before = svg ? null : ownSize(v, e), mr = parseFloat(css.marginRight) || 0, mb = parseFloat(css.marginBottom) || 0;
     const was = e.getAttribute('style'), size = sizer(v, e, set);
     const rule = sizeRule(v, e, size);
-    const own = sizable(rule) && solve(rule, [edit.w ?? base.w, edit.h ?? base.h], ['w', 'h']);
+    const want = [edit.w ?? base.w, edit.h ?? base.h];
+    let own = sizable(rule) && solve(rule, want, ['w', 'h']);
+    // Where the page answers in no straight line, as a table cell does: try, look, and correct
+    if (!own && !svg && !slanted(rule)) own = approach(v, e, size.put, want);
     if (!own) return void (was === null ? e.removeAttribute('style') : e.setAttribute('style', was));
     size.put(...own);
     // The margins give back what the size takes, so the others stay where they are
@@ -969,7 +999,7 @@ function done(message) {
 function travel(from, to, message) {
   if (commit()) changed();
   if (!from.length) return;
-  to.push(last); last = from.pop(); state = parseState(last); orderNote = null;
+  to.push(last); last = from.pop(); state = parseState(last); orderNote = sizeNote = null;
   applyAll(); changed(); render(); say(message);
 }
 function stopGesture() {
@@ -1013,6 +1043,32 @@ function workOf(st) {
   return { views: Object.fromEntries(Object.values(views).map(v => [v.name, { width: v.width, height: v.height }])), state: st, quotes };
 }
 
+// What one view holds of the work `st`, which its frame has to show
+function shown(v, st) {
+  const keys = [...new Set([...Object.keys(st.edits[v.name] || {}), ...Object.keys(st.reach[v.name] || {}), ...Object.keys(st.shared), ...v.copies.map(e => v.key.get(e))])].filter(k => v.el.has(k)).sort();
+  // A reach alone says nothing about a view where nothing was changed
+  const said = key => { const sh = sharedOf(st, key) || {}; return ['text', 'note', 'keep'].some(k => sh[k] !== undefined) || sh.wordScope?.say || reachOf(st, key, 'scope', v.name)?.say || editOf(st, v.name, key) || key.startsWith('copy:'); };
+  const named = k => ({ name: nameOf(v, v.el.get(k)), selector: k });
+  const parts = atTop(v, () => keys.filter(said).map(key => {
+    const e = v.el.get(key), edit = editOf(st, v.name, key) || {}, shared = sharedOf(st, key) || {};
+    const set = [...(e.originalPart ? ['copy'] : []), ...setOf(edit), ...['text', 'note', 'keep'].filter(k => shared[k] !== undefined)];
+    const p = { name: nameOf(v, e), selector: key, quote: v.quote.get(e), set, from: rounded(v.base.get(e)), to: rounded(measure(v, e)) };
+    const inner = e.originalPart && st.copies.find(c => `copy:${c.id}` === key)?.inner;
+    if (inner) { set.push('inside'); p.inside = told(v, e, inner, key); }
+    if (e.originalPart) p.copyOf = named(v.key.get(e.originalPart));
+    Object.assign(p, looksOf(edit));
+    for (const k of ['text', 'note', 'keep']) if (shared[k] !== undefined) p[k] = shared[k];
+    const group = v.groupOf.get(e), scope = reachOf(st, key, 'scope', v.name), words = shared.wordScope;
+    if (group && (scope || words)) {
+      const reach = ({ mode, which, say }, missed) => ({ scope: mode, which: mode === 'some' ? which : [], say, ...(missed.length && { notFollowed: missed.map(named) }) });
+      p.group = { name: group.name, number: group.keys.indexOf(key) + 1, count: group.keys.length, ...(scope && reach(scope, stayed(v, st, key))), ...(words && { words: reach(words, wordsStayed(v, st, key)) }) };
+    }
+    return p;
+  }));
+  const stacks = Object.entries(st.stacks[v.name] || {}).filter(([parent]) => v.el.has(parent)).map(([parent, order]) => ({ ...named(parent), order }));
+  return { width: v.width, height: v.height, parts, ...(stacks.length && { stacks }) };
+}
+
 // For the agent: the differences only, read from what the frames really render. Beside it `work`, and a
 // check value over both
 function result() {
@@ -1024,28 +1080,7 @@ function result() {
     // A view that is not shown may stand as it was before the last change
     const temporary = gesture?.was || before;
     if (temporary || v !== cur()) apply(v, st);
-    const keys = [...new Set([...Object.keys(st.edits[v.name]), ...Object.keys(st.reach[v.name]), ...Object.keys(st.shared), ...v.copies.map(e => v.key.get(e))])].filter(k => v.el.has(k)).sort();
-    // A reach alone says nothing about a view where nothing was changed
-    const said = key => { const sh = sharedOf(st, key) || {}; return ['text', 'note', 'keep'].some(k => sh[k] !== undefined) || sh.wordScope?.say || reachOf(st, key, 'scope', v.name)?.say || editOf(st, v.name, key) || key.startsWith('copy:'); };
-    const named = k => ({ name: nameOf(v, v.el.get(k)), selector: k });
-    const parts = atTop(v, () => keys.filter(said).map(key => {
-      const e = v.el.get(key), edit = editOf(st, v.name, key) || {}, shared = sharedOf(st, key) || {};
-      const set = [...(e.originalPart ? ['copy'] : []), ...setOf(edit), ...['text', 'note', 'keep'].filter(k => shared[k] !== undefined)];
-      const p = { name: nameOf(v, e), selector: key, quote: v.quote.get(e), set, from: rounded(v.base.get(e)), to: rounded(measure(v, e)) };
-      const inner = e.originalPart && st.copies.find(c => `copy:${c.id}` === key)?.inner;
-      if (inner) { set.push('inside'); p.inside = told(v, e, inner, key); }
-      if (e.originalPart) p.copyOf = named(v.key.get(e.originalPart));
-      Object.assign(p, looksOf(edit));
-      for (const k of ['text', 'note', 'keep']) if (shared[k] !== undefined) p[k] = shared[k];
-      const group = v.groupOf.get(e), scope = reachOf(st, key, 'scope', v.name), words = shared.wordScope;
-      if (group && (scope || words)) {
-        const reach = ({ mode, which, say }, missed) => ({ scope: mode, which: mode === 'some' ? which : [], say, ...(missed.length && { notFollowed: missed.map(named) }) });
-        p.group = { name: group.name, number: group.keys.indexOf(key) + 1, count: group.keys.length, ...(scope && reach(scope, stayed(v, st, key))), ...(words && { words: reach(words, wordsStayed(v, st, key)) }) };
-      }
-      return p;
-    }));
-    const stacks = Object.entries(st.stacks[v.name]).filter(([parent]) => v.el.has(parent)).map(([parent, order]) => ({ ...named(parent), order }));
-    out.views[v.name] = { width: v.width, height: v.height, parts, ...(stacks.length && { stacks }) };
+    out.views[v.name] = shown(v, st);
     if (temporary) apply(v);
   }
   out.comments = st.comments.map(c => {
@@ -1081,6 +1116,9 @@ function nameAround(c) {
 
 /* ---------- work that comes in ---------- */
 
+// The most that is loaded, and so the most that can be made
+const MOST = { comments: 200, copies: 500, deep: 5, words: 5000 };
+const fitsIn = (list, level = 0) => list.length <= MOST.copies && level <= MOST.deep && list.every(c => !c.inner || fitsIn(c.inner, level + 1));
 const isStr = (v, max) => typeof v === 'string' && v.length <= max;
 const HEX = v => /^#[0-9a-f]{6}$/i.test(v);
 const isReach = r => isObj(r) && ['one', 'some', 'all'].includes(r.mode) && Array.isArray(r.which) && r.which.length <= 2000 && r.which.every(n => Number.isInteger(n) && n > 0) && isStr(r.say, 5000);
@@ -1100,7 +1138,7 @@ function inspect(r, spare) {
   const work = need(isObj(r.work) && r.work), from = need(isObj(work.state) && work.state), quotes = need(isObj(work.quotes) && work.quotes);
   const at = name => (name === 'tablet' && spare) || (Object.hasOwn(views, name) ? views[name] : null);
   need(isObj(work.views) && PER_VIEW.every(m => isObj(from[m]) && Object.keys(from[m]).every(n => Object.hasOwn(work.views, n) && isObj(from[m][n]))));
-  need(isObj(from.shared) && Array.isArray(from.comments) && from.comments.length <= 200 && Array.isArray(from.copies) && from.copies.length <= 500);
+  need(isObj(from.shared) && Array.isArray(from.comments) && from.comments.length <= MOST.comments && Array.isArray(from.copies) && from.copies.length <= MOST.copies);
 
   // How this page differs from the one the work was made on
   const differs = [], lost = [], { check, ...rest } = r;
@@ -1135,7 +1173,7 @@ function inspect(r, spare) {
   const st = empty();
   for (const name of Object.keys(work.views)) for (const m of PER_VIEW) st[m][name] = {};
   const inner = (v, source, list, level) => {
-    need(Array.isArray(list) && list.length <= 500 && level <= 5);
+    need(Array.isArray(list) && list.length <= MOST.copies && level <= MOST.deep);
     return list.flatMap(q => {
       const item = fields(q, { ...FIELDS, text: SHARED.text }, ['of', 'add', 'inner']), e = find(v, q.of, source);
       if (!e) return [];
@@ -1199,13 +1237,47 @@ function inspect(r, spare) {
       if (sizes && !can.size) { delete edit.w; delete edit.h; }
       if (can && ((moves && !can.move) || (sizes && !can.size))) lost.push(`${viewName(name)}, ${t('inexact', { name: nameOf(v, e) })}`);
     }
-    if (v === first) for (const [key, shared] of Object.entries(st.shared)) {
-      const e = v.el.get(key);
-      if (e && shared.text !== undefined && !writable(v, e, st)) { delete shared.text; lost.push(t('wordsHere', { name: nameOf(v, e) })); }
+  }
+  // Words that the page does not take, also inside copies, are not part of what is taken
+  for (const name of Object.keys(work.views)) {
+    const v = at(name);
+    apply(v, st);
+    for (const key of v.unwritten) {
+      const holder = v.item.get(key) || st.shared[key];
+      if (holder?.text === undefined) continue;
+      delete holder.text;
+      lost.push(t('wordsHere', { name: nameOf(v, v.item.has(key) ? v.source.get(v.inner.get(key)) : v.el.get(key)) }));
     }
+  }
+  // The last gate: what the page shows, against what the result says it showed
+  const other = [];
+  for (const name of Object.keys(work.views)) {
+    const v = at(name);
+    apply(v, st);
+    other.push(...looksOther(isObj(r.views) && r.views[name], shown(v, st), name));
     if (v !== spare) apply(v);
   }
+  differs.push(...other.slice(0, 6), ...(other.length > 6 ? [t('more', { n: other.length - 6 })] : []));
   return { state: st, differs, lost, spare, raw: asKept(r) };
+}
+
+// The parts, and those inside copies, that are not where, as large or worded as `said` has them
+function looksOther(said, now, name) {
+  const list = x => (Array.isArray(x) ? x.filter(isObj) : []);
+  const box = b => (isObj(b) ? `${b.w} × ${b.h} @ ${b.x}, ${b.y}` : '–');
+  const far = (a, b) => !a || !b || ['x', 'y', 'w', 'h'].some(k => !(Math.abs(a[k] - b[k]) <= 0.501));
+  const out = [];
+  const walk = (theirs, mine, at) => {
+    const left = [...mine];
+    for (const p of theirs) {
+      const i = left.findIndex(q => q.selector === p.selector), q = i < 0 ? null : left.splice(i, 1)[0];
+      if (q && !far(p[at], q[at]) && p.text === q.text) walk(list(p.inside), list(q.inside), 'at');
+      else out.push(t('looksOther', { view: viewName(name), name: String(p.name ?? p.selector).slice(0, 60), theirs: box(p[at]), mine: box(q?.[at]) }));
+    }
+    for (const q of left) out.push(t('looksOther', { view: viewName(name), name: q.name, theirs: box(null), mine: box(q[at]) }));
+  };
+  walk(list(isObj(said) && said.parts), now.parts, 'to');
+  return out;
 }
 
 // A frame for a tablet view that is not yet part of the work
@@ -1245,6 +1317,11 @@ function question(title, lines, choices) {
     held = false;
     for (const e of [$.header, $.main]) e.inert = false;
     $.question.hidden = true;
+    const found = waiting;
+    waiting = null;
+    if (!found || conflict || locked) return;
+    if (found.file !== undefined) return clash(found);
+    try { const raw = localStorage.getItem(KEY()); if (storedElsewhere(raw)) clash({ raw }); } catch (e) { storageFailed(); }
   } })));
   say([title, ...lines].join(' '));
 }
@@ -1252,7 +1329,7 @@ function question(title, lines, choices) {
 function use(out) {
   setBefore(false); commit();
   adopt(out.spare);
-  state = fillViews(out.state); sel = block = null; many = []; asking = null; orderNote = null;
+  state = fillViews(out.state); sel = block = null; many = []; asking = null; orderNote = sizeNote = null;
   applyAll();
 }
 const asKept = r => JSON.stringify({ result: r });
@@ -1287,6 +1364,7 @@ let seen = null;       // revision of the stored work that this page knows
 let lastFile = null;   // what this page last wrote to the chosen file
 let written = null;    // the last text this page wrote to any file, also before a reload
 let conflict = null;   // other work met in storage or in the file; nothing is written until the person chooses
+let waiting = null;    // such work met while another question was open
 let storageBad = false, locked = false, latest = '';
 let kept = false;      // the latest state really is in this browser
 
@@ -1299,12 +1377,15 @@ function storedElsewhere(raw) {
   return true;
 }
 function keepLocally() {
-  if (conflict || locked) return;
+  if (conflict || locked) { if (kept) { kept = false; unsaved(); } return; }
   try {
     const raw = localStorage.getItem(KEY());
     if (storedElsewhere(raw)) return clash({ raw });
     const rev = `${Date.now()}-${Math.random()}`;
-    localStorage.setItem(KEY(), JSON.stringify({ rev, result: JSON.parse(latest) }));
+    const text = JSON.stringify({ rev, result: JSON.parse(latest) });
+    localStorage.setItem(KEY(), text);
+    // Kept is what was read back
+    if (localStorage.getItem(KEY()) !== text) throw new Error('not kept');
     seen = rev; storageBad = false; $.storage.hidden = true;
     kept = true; unsaved();
   } catch (e) { storageFailed(); }
@@ -1316,9 +1397,9 @@ function status(text, bad) { $.status.textContent = text; $.status.className = b
 
 // Other work where this page would write. Nothing is written until the person has chosen
 function clash(found) {
-  if (held) return;
-  conflict = found;
   kept = false; unsaved();
+  if (held) return void (waiting = found);
+  conflict = found;
   clearTimeout(timer);
   if (handle) status(t('notSaved', { reason: t('clashShort') }), true);
   question(t('clash'), [t('clashChoices')], [['takeOther', () => resolve(true)], ['keepMine', () => resolve(false)], ['close', leave]]);
@@ -1331,18 +1412,32 @@ function leave() {
   if (file === undefined) { locked = true; report(t('leftStored'), [], true); } else leaveFile();
   latest = ''; changed(); render();
 }
-async function resolve(takeOther) {
+// The first question names no work, so it is answered with what is there then. What the second one lists
+// is what it is about: `shown` says that it was that one that was answered
+async function resolve(takeOther, shown) {
   if (!conflict) return;
   commit();
-  const { raw, file } = conflict;
+  let raw, file;
+  // What is there now, where it is no longer what the question was about
+  const newer = async () => {
+    try {
+      if (file === undefined) { const now = localStorage.getItem(KEY()); return now === null || now === raw ? null : { raw: now }; }
+      const now = handle ? await (await handle.getFile()).text() : file;
+      return now === file ? null : { file: now };
+    } catch (e) { return null; }   // unreadable: the next write meets it
+  };
+  const again = found => { conflict = null; waiting = found; report(t('newerWork'), [], true); };
+  ({ raw, file } = conflict);
+  const since = await newer();
+  if (since && shown) return again(since);
+  if (since) ({ raw, file } = conflict = since);
   let out, other;
   try {
-    const stored = raw === undefined ? null : localStorage.getItem(KEY()) ?? raw;
-    if (takeOther) out = await read(file !== undefined ? JSON.parse(file) : JSON.parse(stored).result);
-    else try { other = file !== undefined ? asKept(JSON.parse(file)) : stored; } catch (e) { other = file; }
+    if (takeOther) out = await read(file !== undefined ? JSON.parse(file) : JSON.parse(raw).result);
+    else try { other = file !== undefined ? asKept(JSON.parse(file)) : raw; } catch (e) { other = file; }
   } catch (e) { report(t('refused', { reason: e.message }), [], true); return false; }
   const settle = () => {
-    if (raw !== undefined) try { seen = revisionOf(localStorage.getItem(KEY())); } catch (e) { storageFailed(); }
+    if (raw !== undefined) seen = revisionOf(raw);
     if (file !== undefined) lastFile = file;
     conflict = null; latest = ''; savedVersion = -1;
     commit(); changed(); render();
@@ -1352,7 +1447,9 @@ async function resolve(takeOther) {
     if (!putAside(other)) return noRoom();
     return settle();
   }
-  const take = () => {
+  const take = async () => {
+    const found = await newer();
+    if (found) { out.spare?.frame.remove(); return again(found); }
     commit();
     if (!blank(state) && !putAside(asKept(result()))) return noRoom();
     if (out.lost.length && !putAside(out.raw)) return noRoom();
@@ -1362,7 +1459,8 @@ async function resolve(takeOther) {
     if (out.lost.length) report(t('loadedPart'), out.lost, true);
   };
   if (clean(out)) return take();
-  question(t('differs'), [...out.differs, ...out.lost], [['takeOther', take], ['keepMine', () => resolve(false)], ['close', leave]]);
+  const drop = () => out.spare?.frame.remove();
+  question(t('differs'), [...out.differs, ...out.lost], [['takeOther', take], ['keepMine', () => { drop(); return resolve(false, true); }], ['close', () => { drop(); leave(); }]]);
   return false;
 }
 
@@ -1768,8 +1866,9 @@ function panel() {
     const can = able(v, e);
     for (const k of ['x', 'y', 'dx', 'dy', 'dxSlider', 'dySlider']) $[k].disabled = !can.move;
     for (const k of ['w', 'h']) $[k].disabled = !can.size;
-    $.cant.hidden = can.size;
-    $.cant.textContent = t(!can.move ? 'cantMove' : can.turned ? 'cantSize' : 'cantLayout');
+    const note = can.size && sizeNote?.key === sel ? sizeNote.text : '';
+    $.cant.hidden = can.size && !note;
+    $.cant.textContent = note || t(!can.move ? 'cantMove' : can.turned ? 'cantSize' : 'cantLayout');
     const g = geometry(e), now = effective(v, state), edit = now.edits.get(sel) || {}, shared = sharedOf(state, sel) || {};
     const group = v.groupOf.get(e);
     for (const [kind, one, some, every] of [['scope', 'scopeOne', 'scopeSome', 'scopeAll'], ['wordScope', 'wordsOne', 'wordsSome', 'wordsAll']]) {
@@ -1780,7 +1879,7 @@ function panel() {
       $[`${kind}Text`].textContent = reach.say ? t('scopeSay', { say: reach.say })
         : t(reach.mode === 'one' ? one : reach.mode === 'all' ? every : some, { n: group.keys.length, list: [...new Set([here, ...reach.which])].sort((a, b) => a - b).join(', ') });
     }
-    const missed = [['stayed', stayed(v, state, sel)], ['wordsStayed', wordsStayed(v, state, sel)]].filter(([, list]) => list.length);
+    const missed = [['stayed', before ? [] : stayed(v, state, sel)], ['wordsStayed', wordsStayed(v, state, sel)]].filter(([, list]) => list.length);
     $.stayed.hidden = !missed.length;
     $.stayed.textContent = missed.map(([key, list]) => t(key, { n: list.length, names: list.map(k => nameOf(v, v.el.get(k))).join(', ') })).join(' ');
     const held = orderNote?.key === sel ? orderNote : null;
@@ -1869,7 +1968,7 @@ function render() {
 
 function choose(key, scroll) {
   if (commit()) changed();
-  if (key !== sel) { asking = null; orderNote = null; }
+  if (key !== sel) { asking = null; orderNote = null; sizeNote = null; }
   sel = key; block = null; many = [];
   const e = part();
   if (e && scroll) e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -1899,6 +1998,20 @@ function tidy() {
   if (g.dx || g.dy) { setEdit(sel, { dx: 0, dy: 0 }); apply(cur()); }
 }
 
+// What the page really made of a new size is what is kept, and where that is another one, it is said
+function fit(key) {
+  const v = cur(), e = v.el.get(key), edit = editOf(state, view, key) || {}, sides = ['w', 'h'].filter(k => edit[k] !== undefined);
+  if (!e || !sides.length) return;
+  const to = geometry(e).to, base = v.base.get(e);
+  if (sides.every(k => Math.abs(to[k] - edit[k]) <= 0.5)) return;
+  const asked = `${edit.w ?? r1(to.w)} × ${edit.h ?? r1(to.h)}`;
+  const nothing = ['w', 'h'].every(k => Math.abs(to[k] - base[k]) <= 0.5);
+  setEdit(key, Object.fromEntries(sides.map(k => [k, nothing ? undefined : r1(to[k])])));
+  apply(v);
+  sizeNote = { key, text: t('sizeHeld', { asked, real: `${r1(to.w)} × ${r1(to.h)}` }) };
+  report(sizeNote.text, [], true);
+}
+
 // key: x y (place), dx dy (distance), w h
 function setNumber(key, value) {
   const e = part();
@@ -1906,8 +2019,10 @@ function setNumber(key, value) {
   const v = cur(), g = geometry(e);
   if (key === 'w' || key === 'h') {
     const o = offset(e);
+    sizeNote = null;
     setEdit(sel, { w: g.to.w, h: g.to.h, dx: o.dx, dy: o.dy, [key]: Math.max(1, r1(value)) });
     apply(v);
+    fit(sel);
   } else {
     const o = offset(e), axis = key.at(-1), d = axis === 'x' ? 'dx' : 'dy';
     o[d] = (key === 'x' || key === 'y' ? value - g.from[axis] : value) - o.around[d];
@@ -2012,7 +2127,7 @@ const offsets = keys => keys.map(key => {
 function moveEach(list, by) {
   for (const o of list) {
     const [x, y] = by(o);
-    if (x || y) setEdit(o.key, { dx: r1(o.dx + x), dy: r1(o.dy + y) });
+    if (x || y) setEdit(o.key, { dx: r1(o.dx + x), dy: r1(o.dy + y) }, true);
   }
   apply(cur());
 }
@@ -2041,7 +2156,7 @@ function spread(p) {
 function setDistance(axis, value) {
   if (!Number.isFinite(value) || Math.abs(value) >= 1e5) return;
   commit();
-  for (const o of offsets(chosen())) setEdit(o.key, { dx: o.dx, dy: o.dy, [`d${axis}`]: r1(value - o.around[`d${axis}`]) });
+  for (const o of offsets(chosen())) setEdit(o.key, { dx: o.dx, dy: o.dy, [`d${axis}`]: r1(value - o.around[`d${axis}`]) }, true);
   apply(cur()); done();
 }
 
@@ -2083,6 +2198,7 @@ function duplicate() {
   for (const k of ['w', 'h']) if (Math.abs(g.to[k] - g.from[k]) > 0.5) edit[k] = g.to[k];
   const at = freePlace(v, original, g.to);
   const inner = e.originalPart ? state.copies.find(c => `copy:${c.id}` === sel)?.inner : innerOf(v, original, now);
+  if (state.copies.length >= MOST.copies || (inner && !fitsIn(inner))) return report(t('tooMany'), [], true);
   state.copies.push({ id, view, of: v.key.get(original), ...(inner?.length && { inner }) });
   state.edits[view][key] = { ...edit, dx: r1(at.x - g.from.x - a.dx), dy: r1(at.y - g.from.y - a.dy) };
   const text = now.words.get(sel);
@@ -2149,6 +2265,7 @@ function askBox() {
 
 function addBlock(box) {
   setBefore(false); commit();
+  if (state.comments.length >= MOST.comments) { drawing = false; report(t('tooMany'), [], true); return render(); }
   const c = { id: 1 + Math.max(0, ...state.comments.map(x => x.id)), view, shape: drawShape, ...box, text: '' };
   state.comments.push(c);
   nameAround(c);
@@ -2315,7 +2432,7 @@ function move(event) {
       if (a) { mx += a.off; guides.push(['x', a.line]); g.held.push(['dx', a.of]); }
       if (b) { my += b.off; guides.push(['y', b.line]); g.held.push(['dy', b.of]); }
     }
-    for (const o of g.list) setEdit(o.key, { dx: r1(o.dx + mx), dy: r1(o.dy + my) });
+    for (const o of g.list) setEdit(o.key, { dx: r1(o.dx + mx), dy: r1(o.dy + my) }, g.list.length > 1);
     apply(v);
   } else if (g.type === 'frame') {
     const x = g.start.x - by.x, y = g.start.y - by.y;
@@ -2361,6 +2478,7 @@ function up(event) {
   } else {
     if (g.moved && g.type === 'move' && sel) tidy();
     if (g.moved && g.was) askAfter(g.was);
+    if (g.moved && g.type === 'size') { sizeNote = null; fit(sel); }
     if (g.moved && (g.type === 'blockMove' || g.type === 'blockSize')) nameAround(comment());
     if (g.moved) done();
     else if (g.type === 'move' && g.together) choose(g.key);
@@ -2522,7 +2640,7 @@ function build() {
     h('div', { className: 'bar' },
       button('undo', 'undo', () => travel(past, future, t('undone')), { glyph: 'undo', bare: true }),
       button('redo', 'redo', () => travel(future, past, t('redone')), { glyph: 'redo', bare: true }),
-      button('reset', 'reset', () => { commit(); state = empty(); sel = block = asking = orderNote = null; many = []; applyAll(); done(); report(t('wasReset')); }, { glyph: 'reset' })),
+      button('reset', 'reset', () => { commit(); state = empty(); sel = block = asking = orderNote = sizeNote = null; many = []; applyAll(); done(); report(t('wasReset')); }, { glyph: 'reset' })),
     h('div', { className: 'bar', role: 'group', ariaLabel: t('draw') },
       h('span', { className: 'small', textContent: t('draw') }),
       make('shapeTools', 'div', { className: 'bar seg' }, ...SHAPES.map(shape => {
@@ -2731,7 +2849,12 @@ function wire() {
   }
   const style = (input, key, read) => {
     input.addEventListener('input', () => { const value = read(input.value); if (value === null || !part()) return; setEdit(sel, { [key]: value }); apply(cur()); draw(); panel(); changed(); });
-    input.addEventListener('change', () => { endSlide(); done(); });
+    input.addEventListener('change', () => {
+      endSlide();
+      // Left empty or out of range: what was typed on the way is not a choice
+      if (read(input.value) === null) { state = parseState(last); applyAll(); changed(); }
+      done();
+    });
   };
   const size = v => Number(v) >= 1 && Number(v) <= 1000 ? Number(v) : null;
   style($.size, 'size', size); style($.sizeSlider, 'size', size);

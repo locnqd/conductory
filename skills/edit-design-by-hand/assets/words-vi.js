@@ -3,6 +3,11 @@
 window.editLayerWords = {
  "lang": "vi",
  "wordsHere": "{name}: chữ của nó không đổi được ở đây",
+ "looksOther": "{view}, {name}: kết quả ghi {theirs}, trang này hiện {mine}",
+ "more": "… và {n} chỗ khác nhau nữa",
+ "sizeHeld": "Trang không cho phần này có cỡ {asked}; cỡ thật là {real}.",
+ "tooMany": "Ở đây hết chỗ: một kết quả chứa nhiều nhất 200 khối ghi chú và 500 bản sao.",
+ "newerWork": "Trong lúc câu hỏi còn mở đã có bản mới hơn; câu hỏi được đặt lại.",
  "byHand": "Tệp đã bị sửa bằng tay: chỉ phần \"work\" được đọc, phần còn lại thì không",
  "differsKept": "Phần làm giữ trong trình duyệt này không khớp với trang. Chưa nạp và chưa ghi đè gì.",
  "takeOther": "Lấy bản kia",
@@ -193,6 +198,6 @@ window.editLayerWords = {
  "cantMove": "Ở đây không dời hay đổi cỡ phần này cho đúng được (biến đổi 3D, hoặc một đoạn chữ trong hình vẽ). Hãy ghi điều bạn muốn vào ghi chú.",
  "cantSize": "Phần bị xoay hoặc bị nghiêng thì không đặt cỡ cho đúng được. Hãy ghi điều bạn muốn vào ghi chú.",
  "someHeld": "Những phần này ở đây không dời cho đúng được và đứng yên:",
- "stayed": "Số cái lặp lại không theo: {n} ({names}). Vì bị xoay, bị nghiêng, bị biến đổi 3D hoặc là chữ trong hình vẽ nên không dời hay đổi cỡ cho đúng được.",
+ "stayed": "Số cái lặp lại không theo: {n} ({names}). Trang không cho chúng nhận đúng chỗ hoặc cỡ này.",
  "unreadStays": "Việc giữ trong trình duyệt không còn khớp với trang, và không cất được bản sao. Nó vẫn nằm nguyên trong trình duyệt; sẽ không có gì ghi đè lên nó."
 };
