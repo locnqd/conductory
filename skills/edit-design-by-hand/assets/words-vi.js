@@ -1,4 +1,7 @@
-{
+// Vietnamese words for edit-layer.js: <script src="words-vi.js"></script> beside its line.
+// Another language: copy this file, translate the words, keep the keys, {placeholders} and set "lang".
+window.editLayerWords = {
+ "lang": "vi",
  "loading": "Đang mở trang…",
  "broken": "Lớp chỉnh sửa không chạy được: {reason}",
  "parts": "Các phần",
@@ -154,5 +157,14 @@
  "kVideo": "Phim",
  "kShape": "Hình",
  "kGroup": "Nhóm",
- "kBox": "Khung"
-}
+ "kBox": "Khung",
+ "askWords": "Chữ của \"{name}\": đổi những cái nào?",
+ "wordsOne": "Chữ: chỉ cái này",
+ "wordsSome": "Chữ: {list}",
+ "wordsAll": "Chữ: cả {n}",
+ "scopeSay": "Lời bạn dặn: \"{say}\"",
+ "untouched": "Đây là trang lúc chưa sửa. Bấm \"Lúc đầu\" lần nữa, hoặc thả phím \\, để quay lại.",
+ "snapped": "{axis} {d}, theo đường của {part}",
+ "pageMiddle": "giữa trang",
+ "addShort": "Thêm"
+};

@@ -14,7 +14,7 @@ Work on a **copy**: plain HTML with sample data and the calls to the backend cut
 
 The person opens the file by double-click, at a computer (made for 1200 px and wider). Mark what they should move with `data-edit="name"`; without marks any element can be chosen. Marks and `id`s make the parts easy to find again after the page changes.
 
-Give parts that repeat, such as cards the backend makes, a common `data-edit-group="card"`, which marks them too: they need no `data-edit` of their own. The person then says once per change whether it covers this one, some or all. Unmarked rows of alike siblings are asked about too, with "this one only" preselected.
+Give parts that repeat, such as cards the backend makes, a common `data-edit-group="card"`, which marks them too: they need no `data-edit` of their own. The person then says whether a change covers this one, some or all: once for its place and looks, and once more for its words, which are never carried over with the rest. Unmarked rows of alike siblings are asked about too, with "this one only" preselected.
 
 Optional settings, anywhere in the page (write every `<` in it as `\u003c`):
 
@@ -28,7 +28,15 @@ Optional settings, anywhere in the page (write every `<` in it as `\u003c`):
 - `views`: widths in CSS pixels, or `[width, height]`. Default 1280×800 and 390×844. Add `"tablet":768` if it matters; the person can also switch it on.
 - `picture`: a page whose body holds only one inline `<svg>` is a picture, with one view in the SVG's own size. `true` or `false` overrides.
 - `underlay`: the flat original of a rebuilt picture, a file beside the page or a `data:image/` address. The person can lay it half transparent over the parts to compare.
-- `names`: by mark, selector or group. `ui`: your words for the interface; [words-vi.json](words-vi.json) is the whole Vietnamese set, to paste as `ui`.
+- `names`: by mark, selector or group. `ui`: single words of the interface to replace.
+
+**Another language:** put the words file beside `edit-layer.js` and add its line, anywhere in the page. `ui` in the settings wins over it.
+
+```html
+<script src="words-vi.js"></script>
+```
+
+[words-vi.js](../assets/words-vi.js) is the whole Vietnamese set. For another language copy it, translate the words, keep the keys and `{placeholders}`, and set `lang`.
 
 ## Result
 
@@ -51,7 +59,7 @@ The person saves `<id>-layout.json` into the project folder, or pastes it in the
 - `size` is the letter size. `order` is a `z-index`; in SVG, steps among the neighbours. `keep`: keep this part exactly like this.
 - `page.saved` is when the copy's file was last saved, in local time: compare it with the file (`stat`); a difference means the work was made on another version.
 - `set` with `copy`: a part the person duplicated, a **wish** that is not in the source. `copyOf` names the original; place, size and words are what to build.
-- `group` on a repeated part: `number` is the one that was changed, from 1 in page order; `scope` is `one`, `some` (see `which`) or `all`; `say` is the person's own words. Give each covered part the same change and the same `distance`, not the same place. `say` outranks `scope`.
+- `group` on a repeated part: `number` is the one that was changed, from 1 in page order. `scope` is whom the place and looks cover: `one`, `some` (see `which`) or `all`; `words` holds the same (`scope`, `which`, `say`) for changed words. `say` is the person's own words and outranks `scope`. Give each covered part the same change and the same `distance`, not the same place. Without `words.scope` of `some` or `all`, change the words of that one part only, also when `scope` is `all`.
 - Several parts moved together have one entry each.
 - `text`, `note` and `keep` hold for every view; the rest for its view only.
 - Comment blocks are no part of the design. Arrows and lines also have `start` and `end`. `touches` and `near` name parts.

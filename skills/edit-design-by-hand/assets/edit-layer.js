@@ -63,6 +63,7 @@ const WORDS = {
   undone: 'Undone', redone: 'Redone', wasReset: 'Everything is back to the original. Undo takes it back.',
   many: '{n} parts chosen', align: 'Line up', left: 'Left', centre: 'Centre', right: 'Right', top: 'Top', middle: 'Middle', bottom: 'Bottom', gapx: 'Equal gaps across', gapy: 'Equal gaps down', mixed: 'mixed', duplicate: 'Duplicate', copyOf: 'copy of {name}', drop: 'Remove this copy', askTitle: '"{name}" repeats. Which ones get this change?', one: 'This one only', some: 'These:', all: 'All {n}', which: 'Numbers, such as 1, 3, 5-7, or click them', say: 'Or say it in your own words', ok: 'OK', scopeOne: 'This change: this one only', scopeSome: 'This change: {list}', scopeAll: 'This change: all {n}', change: 'Change', likely: 'These look like repeats. Do the others get it too?', addTablet: 'Add tablet', tablet: 'Tablet', before: 'Before', beforeKey: 'Show the page as before (hold \\)', snap: 'Snap', held: '{parent} holds this part, so this would change nothing you can see. Move that one instead.', alone: 'Nothing overlaps it here, so you see no difference yet.', stuck: 'The page holds this part where it is in depth, so this would change nothing you can see.', pick: 'Select {name}', olderPage: 'This work was made on another version of this page. Check that it still fits.', moved: 'Moved from the original', colour: 'Colour',
   fill: 'Fill colour', kept: 'Kept in this browser. No file saved yet.', editHint: 'Enter: done · Shift+Enter: new line · Esc: cancel', kHeading: 'Heading', kText: 'Text', kLink: 'Link', kButton: 'Button', kImage: 'Image', kTable: 'Table', kRows: 'Rows', kRow: 'Row', kCell: 'Cell', kList: 'List', kItem: 'Item', kForm: 'Form', kLabel: 'Label', kField: 'Field', kMenu: 'Menu', kHeader: 'Header', kFooter: 'Footer', kDrawing: 'Drawing', kVideo: 'Video', kShape: 'Shape', kGroup: 'Group', kBox: 'Box',
+  askWords: 'The words of "{name}": change which ones?', wordsOne: 'Words: this one only', wordsSome: 'Words: {list}', wordsAll: 'Words: all {n}', scopeSay: 'Your own words: "{say}"', untouched: 'This is the untouched page. Press "Before" again, or let go of \\, to come back.', snapped: '{axis} {d}, on the line of {part}', pageMiddle: 'the middle of the page', addShort: 'Add',
 };
 
 const SHAPES = ['rect', 'round', 'circle', 'arrow', 'line'];
@@ -92,8 +93,9 @@ const CSS = `
 [hidden]{display:none!important}
 .app{position:absolute;inset:0;display:flex;flex-direction:column;font:13px/1.4 system-ui,sans-serif;letter-spacing:normal;text-align:left;
   --bg:#e9ebef;--panel:#fff;--field:#f4f5f7;--line:#dde0e6;--text:#1b1e24;--soft:#636a76;--accent:#4f46e5;--on:#eeedfd;--mark:#8a2be2;--warn:#b00020;background:var(--bg);color:var(--text)}
-header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;min-height:48px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
-header h1{font-size:14px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-height:48px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:14px;flex:1;min-width:48px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{padding-inline:6px}
 .bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .seg{background:var(--field);border-radius:8px;padding:2px;gap:2px}
 button,input,select,textarea{font:inherit;color:inherit;background:var(--field);border:1px solid transparent;border-radius:6px;padding:4px 8px;max-width:100%;min-height:28px}
@@ -108,6 +110,9 @@ button:disabled{opacity:.4;cursor:default}
 svg.icon{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 input[type=number]{width:100%}
+.unit{position:relative;display:block}
+.unit input{padding-right:22px}
+.unit::after{content:'px';position:absolute;right:6px;top:50%;translate:0 -50%;font-size:11px;color:var(--soft);pointer-events:none}
 input[type=range]{width:100%;padding:0;background:transparent;accent-color:var(--accent);min-height:20px}
 input[type=color]{width:32px;height:28px;padding:2px}
 input.mixed::-webkit-color-swatch{background-image:repeating-linear-gradient(45deg,#888 0 4px,#fff 4px 8px)}
@@ -125,22 +130,23 @@ main{flex:1;display:flex;min-height:0}
 .hov{border-width:1px;opacity:.6}
 .grip{position:absolute;width:12px;height:12px;border-radius:2px;background:#fff;border:1.5px solid var(--accent);cursor:nwse-resize}
 .chip{position:absolute;background:#1d1f23;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;white-space:nowrap;pointer-events:none;z-index:3;font-variant-numeric:tabular-nums}
+[class=chip]{white-space:pre;overflow:hidden;text-overflow:ellipsis}
 .guide{position:absolute;background:#e0007a;pointer-events:none}
 .mark{position:absolute;min-width:20px;height:20px;min-height:20px;border-radius:10px;background:var(--mark);color:#fff;font:bold 12px/20px system-ui;border:0;padding:0 4px;z-index:2}
 .mark:hover:not(:disabled){background:var(--mark)}
 .over svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .over svg *{fill:#8a2be222;stroke:#8a2be2;stroke-width:2;stroke-dasharray:7 4}
 .over svg .on{stroke-width:4}
-.edit{position:absolute;z-index:4;background:#fff;color:#111;border-color:var(--accent)}
+.edit{position:absolute;z-index:4;min-height:0;resize:none;background:#fff;color:#111;border-color:var(--accent)}
+.editHint{z-index:5;white-space:normal;width:max-content}
 ::placeholder{color:var(--soft);opacity:1}
 aside{width:272px;flex:none;overflow:auto;background:var(--panel);display:flex;flex-direction:column}
 aside.right{overflow:hidden}
 .scroll{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;
   background:linear-gradient(var(--panel) 40%,#0000) top/100% 32px no-repeat local,linear-gradient(#0000,var(--panel) 60%) bottom/100% 32px no-repeat local,
   linear-gradient(#0004,#0000) top/100% 10px no-repeat scroll,linear-gradient(#0000,#0004) bottom/100% 10px no-repeat scroll,var(--panel)}
-.middle{position:relative;flex:1;display:flex;min-width:0}
-.ask{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;width:340px;max-width:90%;display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px #0005}
-.line3{display:grid;grid-template-columns:64px 68px 1fr;gap:8px;align-items:center;color:var(--soft)}
+.ask{flex:none;max-height:60%;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:8px;padding:10px;border:2px solid var(--accent);border-radius:10px}
+.line3{display:grid;grid-template-columns:74px 68px 1fr;gap:8px;align-items:center;color:var(--soft)}
 .line3>*{color:var(--text)}
 .line3>span{color:var(--soft)}
 .six{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
@@ -257,10 +263,11 @@ function readSettings() {
   if (!isObj(d)) throw new Error('the settings must be an object');
   const fromName = (location.pathname.split('/').pop() || 'page').replace(/\.\w+$/, '').replace(/[^\w.-]+/g, '-').slice(0, 80) || 'page';
   if (d.id !== undefined && (typeof d.id !== 'string' || !/^[\w.-]{1,80}$/.test(d.id))) throw new Error('"id" must be 1 to 80 letters, digits, ".", "_" or "-"');
-  const own = {};
-  if (isObj(d.ui)) for (const [k, v] of Object.entries(d.ui)) if (Object.hasOwn(WORDS, k) && typeof v === 'string') own[k] = v;
+  // A words file beside the layer, such as words-vi.js; the settings of the page win over it
+  const file = isObj(window.editLayerWords) ? window.editLayerWords : {}, own = {};
+  for (const source of [file, d.ui]) if (isObj(source)) for (const [k, v] of Object.entries(source)) if (Object.hasOwn(WORDS, k) && typeof v === 'string') own[k] = v;
   words = { ...WORDS, ...own };
-  try { lang = Intl.getCanonicalLocales(String(d.lang || document.documentElement.lang || '').replace(/_/g, '-'))[0] || ''; } catch (e) { lang = ''; }
+  try { lang = Intl.getCanonicalLocales(String(d.lang || file.lang || document.documentElement.lang || '').replace(/_/g, '-'))[0] || ''; } catch (e) { lang = ''; }
   settings = {
     id: d.id || fromName, title: typeof d.title === 'string' ? d.title.slice(0, 200) : document.title, names: isObj(d.names) ? d.names : {},
     rev: typeof d.rev === 'string' || num(d.rev) ? d.rev : undefined,
@@ -442,15 +449,19 @@ const textOf = e => {
 
 /* ---------- the changes ---------- */
 
-// edits[view][selector] = {dx,dy,w,h,size,color,background,hidden,order}; shared[selector] = {text,note,keep,scope}
+// edits[view][selector] = {dx,dy,w,h,size,color,background,hidden,order}; shared[selector] = {text,note,keep,scope,wordScope}
 // copies = [{id,view,of}]: a duplicate is edited as the part "copy:id"
-// scope = {mode:'one'|'some'|'all', which:[numbers], say}: whom a change to a repeated part covers
+// scope = {mode:'one'|'some'|'all', which:[numbers], say}: whom a change of place or looks to a repeated part covers;
+// wordScope is the same for its words, which are never carried over by the other
 const empty = () => ({ edits: Object.fromEntries(Object.keys(views).map(v => [v, {}])), shared: {}, comments: [], copies: [] });
 const parseState = text => { const st = JSON.parse(text); for (const v of Object.keys(views)) st.edits[v] ??= {}; st.copies ??= []; return st; };
 let state, past = [], future = [], last = '';
 let sel = null, block = null;   // the chosen part (selector) and comment block (id)
 let many = [];                  // several chosen parts instead of one
-let asking = null;              // the repeated part whose reach is being asked
+let asking = null;              // the repeated part whose reach is being asked,
+let askKind = 'scope';          // and which of the two: 'scope' or 'wordScope'
+let askBase = null;             // the words as they stood when the question opened
+let sliding = false;            // a slider is held: the question waits until it is let go
 let before = false;             // showing the untouched page
 let orderNote = null;           // why "in front" or "behind" did nothing
 
@@ -458,26 +469,54 @@ const editOf = (st, v, key) => (Object.hasOwn(st.edits[v], key) ? st.edits[v][ke
 const sharedOf = (st, key) => (Object.hasOwn(st.shared, key) ? st.shared[key] : null);
 
 function setEdit(key, values) {
-  // The first change to a repeated part asks, once, whom it covers
-  if (key === sel) askOnce(key);
+  // The first change to a repeated part asks, once, whom it covers: after a drag, not during it
+  if (key === sel && !gesture && !sliding) askOnce(key);
   const e = { ...editOf(state, view, key), ...values };
   for (const k in e) if (e[k] === undefined) delete e[k];
   if (Object.keys(e).length) state.edits[view][key] = e; else delete state.edits[view][key];
 }
 function setShared(key, name, value) {
-  if (key === sel && name === 'text' && value !== undefined) askOnce(key);
+  const had = sharedOf(state, key), words = name === 'text';
+  if (words && key === sel && value !== undefined) askOnce(key, 'wordScope');
   const e = { ...sharedOf(state, key) };
   if (value === undefined) delete e[name]; else e[name] = value;
   if (Object.keys(e).length) state.shared[key] = e; else delete state.shared[key];
+  // A reach just asked for takes every part it names; later words only those that follow along
+  if (words) claimWords(key, had?.wordScope ? had.text ?? null : undefined);
 }
 
-function askOnce(key) {
+// `st` is the state before the change that is being asked about
+function askOnce(key, kind = 'scope', st = state) {
   const v = cur(), group = v.groupOf.get(v.el.get(key));
-  if (!group || sharedOf(state, key)?.scope) return;
-  // A likely group, or a part that another change already covers: only this one until the person says more
-  const one = group.likely || effective(v, state).edits.has(key);
-  state.shared[key] = { ...state.shared[key], scope: { mode: one ? 'one' : 'all', which: [], say: '' } };
-  asking = key;
+  if (!group || sharedOf(state, key)?.[kind]) return;
+  const now = effective(v, st);
+  // All, unless the group is only likely. Else: a part that another change covers already, or words that differ
+  const one = group.likely || (kind === 'scope' ? now.edits.has(key) : new Set(group.keys.map(k => now.words.get(k) ?? v.originalText(v.el.get(k)))).size > 1);
+  askBase = JSON.stringify(state.shared);
+  state.shared[key] = { ...state.shared[key], [kind]: { mode: one ? 'one' : 'all', which: [], say: '' } };
+  asking = key; askKind = kind;
+}
+
+// Gives `key` the parts its words reach: their own words give way. With `follow`, only those that
+// still had the words `key` had before, so that a part worded by itself keeps its words
+function claimWords(key, follow) {
+  const v = cur(), own = sharedOf(state, key);
+  if (!own?.wordScope) return;
+  const taken = covered(v, key, own.wordScope).filter(k => k !== key);
+  for (const [other, shared] of Object.entries(state.shared)) {
+    if (other === key) continue;
+    const next = { ...shared };
+    if (follow !== undefined) {
+      if (taken.includes(other) && follow !== null && next.text === follow) delete next.text;
+    } else if (own.text !== undefined) {
+      if (next.wordScope && v.el.has(other)) {
+        const group = v.groupOf.get(v.el.get(other)), before = covered(v, other, next.wordScope), left = before.filter(k => k !== key && !taken.includes(k));
+        if (left.length !== before.length) next.wordScope = { ...next.wordScope, mode: left.length ? 'some' : 'one', which: left.map(k => group.keys.indexOf(k) + 1) };
+      }
+      if (taken.includes(other)) delete next.text;
+    }
+    state.shared[other] = next;
+  }
 }
 
 // The numbers, from 1, of the others in its group that a change to `key` covers
@@ -491,12 +530,10 @@ function covered(v, key, scope) {
 function effective(v, st) {
   const edits = new Map(), words = new Map();
   for (const [key, shared] of Object.entries(st.shared)) {
-    if (!shared.scope || !v.el.has(key)) continue;
-    for (const k of covered(v, key, shared.scope)) {
-      const own = editOf(st, v.name, key);
-      if (own) edits.set(k, { ...edits.get(k), ...own });
-      if (shared.text !== undefined) words.set(k, shared.text);
-    }
+    if (!v.el.has(key)) continue;
+    const own = editOf(st, v.name, key);
+    if (shared.scope && own) for (const k of covered(v, key, shared.scope)) edits.set(k, { ...edits.get(k), ...own });
+    if (shared.wordScope && shared.text !== undefined) for (const k of covered(v, key, shared.wordScope)) words.set(k, shared.text);
   }
   for (const [key, own] of Object.entries(st.edits[v.name] || {})) edits.set(key, { ...edits.get(key), ...own });
   for (const [key, shared] of Object.entries(st.shared)) if (shared.text !== undefined) words.set(key, shared.text);
@@ -519,6 +556,11 @@ function addCopy(v, c) {
   const original = v.el.get(c.of);
   if (!original) return;
   const e = original.cloneNode(true), key = `copy:${c.id}`;
+  // Rows out of their table lose its columns: each cell keeps the width it had
+  if (original.matches('tr,thead,tbody,tfoot')) {
+    const cells = original.querySelectorAll('td,th');
+    e.querySelectorAll('td,th').forEach((cell, i) => { cell.style.setProperty('box-sizing', 'border-box'); cell.style.setProperty('width', `${cells[i].getBoundingClientRect().width}px`, 'important'); });
+  }
   for (const n of [e, ...e.querySelectorAll(MARKS)]) { n.removeAttribute('data-edit'); n.removeAttribute('data-edit-group'); }
   e.setAttribute('data-edit-copy', key);
   e.originalPart = original;
@@ -643,7 +685,9 @@ function commit() {
 function done(message) {
   // A reach without any change left is forgotten
   for (const [key, shared] of Object.entries(state.shared)) {
-    if (shared.scope && Object.keys(shared).length === 1 && !shared.scope.say && !Object.keys(views).some(v => editOf(state, v, key))) delete state.shared[key];
+    if (shared.scope && !shared.scope.say && !Object.keys(views).some(v => editOf(state, v, key))) delete shared.scope;
+    if (shared.wordScope && !shared.wordScope.say && shared.text === undefined) delete shared.wordScope;
+    if (!Object.keys(shared).length) delete state.shared[key];
   }
   if (commit()) changed(); render(); if (message) say(message);
 }
@@ -676,7 +720,7 @@ function result() {
     if (temporary) apply(v, st);
     const keys = [...new Set([...Object.keys(st.edits[v.name]), ...Object.keys(st.shared), ...v.copies.map(e => v.key.get(e))])].filter(k => v.el.has(k)).sort();
     // A reach alone says nothing about a view where nothing was changed
-    const said = key => { const sh = sharedOf(st, key); return !sh?.scope || Object.keys(sh).length > 1 || sh.scope.say || editOf(st, v.name, key) || key.startsWith('copy:'); };
+    const said = key => { const sh = sharedOf(st, key); return !sh || ['text', 'note', 'keep'].some(k => sh[k] !== undefined) || sh.scope?.say || sh.wordScope?.say || editOf(st, v.name, key) || key.startsWith('copy:'); };
     const parts = atTop(v, () => keys.filter(said).map(key => {
       const e = v.el.get(key), edit = editOf(st, v.name, key) || {}, shared = sharedOf(st, key) || {};
       const set = [];
@@ -691,9 +735,9 @@ function result() {
       for (const k of ['size', 'color', 'background', 'hidden', 'order']) if (edit[k]) p[k] = edit[k];
       for (const k of ['text', 'note', 'keep']) if (shared[k] !== undefined) p[k] = shared[k];
       const group = v.groupOf.get(e);
-      if (group && shared.scope) {
-        const { mode, which, say } = shared.scope;
-        p.group = { name: group.name, number: group.keys.indexOf(key) + 1, count: group.keys.length, scope: mode, which: mode === 'some' ? which : [], say };
+      if (group && (shared.scope || shared.wordScope)) {
+        const reach = ({ mode, which, say }) => ({ scope: mode, which: mode === 'some' ? which : [], say });
+        p.group = { name: group.name, number: group.keys.indexOf(key) + 1, count: group.keys.length, ...(shared.scope && reach(shared.scope)), ...(shared.wordScope && { words: reach(shared.wordScope) }) };
       }
       return p;
     }));
@@ -746,7 +790,8 @@ function fromResult(r) {
         || (has('hidden') && p.hidden !== true) || (has('keep') && p.keep !== true) || (has('text') && !str(p.text, 5000)) || (has('note') && !str(p.note, 5000))) fail('badJson');
       seen.add(p.selector);
       const g = p.group;
-      if (g !== undefined && !(isObj(g) && ['one', 'some', 'all'].includes(g.scope) && Array.isArray(g.which) && g.which.length <= 2000 && g.which.every(n => Number.isInteger(n) && n > 0) && str(g.say, 5000))) fail('badJson');
+      const reach = r => isObj(r) && ['one', 'some', 'all'].includes(r.scope) && Array.isArray(r.which) && r.which.length <= 2000 && r.which.every(n => Number.isInteger(n) && n > 0) && str(r.say, 5000);
+      if (g !== undefined && !(isObj(g) && (g.scope === undefined || reach(g)) && (g.words === undefined || reach(g.words)))) fail('badJson');
       // A copy is looked for by what it was made from
       let id = null, source = p.selector;
       if (has('copy')) {
@@ -766,7 +811,7 @@ function fromResult(r) {
     for (const [e, p, has, id] of found) {
       const key = id === null ? v.key.get(e) : `copy:${id}`, edit = {};
       if (has('position')) { const a = around(v, e, effective(v, st).edits); edit.dx = r1(p.distance.x - a.dx); edit.dy = r1(p.distance.y - a.dy); }
-      if (p.group) st.shared[key] = { ...st.shared[key], scope: { mode: p.group.scope, which: p.group.which, say: p.group.say } };
+      for (const [kind, r] of [['scope', p.group?.scope && p.group], ['wordScope', p.group?.words]]) if (r) st.shared[key] = { ...st.shared[key], [kind]: { mode: r.scope, which: r.which, say: r.say } };
       if (has('dimensions')) { edit.w = p.to.w; edit.h = p.to.h; }
       for (const k of ['size', 'color', 'background', 'hidden', 'order']) if (has(k)) edit[k] = p[k];
       if (Object.keys(edit).length) st.edits[name][key] = edit;
@@ -999,9 +1044,11 @@ function commentAt(p) {
   });
 }
 
-const notes = () => Object.keys(state.shared).filter(k => state.shared[k].note && cur().el.has(k));
+const notes = () => Object.keys(state.shared).filter(k => noteOf(state.shared[k]) && cur().el.has(k));
 const chosen = () => (many.length ? many : sel ? [sel] : []).filter(k => cur().el.has(k));
-const askedScope = () => (asking && asking === sel && sharedOf(state, asking)?.scope) || null;
+const askedScope = () => (asking && asking === sel && sharedOf(state, asking)?.[askKind]) || null;
+// What the person wrote about a part, their own words on its reach among it
+const noteOf = sh => [sh.note, sh.scope?.say, sh.wordScope?.say].filter(Boolean).join(' · ');
 
 // Everything drawn over the page: outline, corner, label, guides, marks and comment blocks
 // Keeps a box of w by h inside the canvas
@@ -1021,7 +1068,7 @@ function draw() {
     grip = { x: r.right * z, y: r.bottom * z };
   }
   const outline = (r, className) => { const d = h('div', { className }); place(d, r.left * z, r.top * z, r.width * z, r.height * z); return d; };
-  $.others.replaceChildren(...many.filter(k => v.el.has(k)).map(k => outline(v.el.get(k).getBoundingClientRect(), 'sel')));
+  $.others.replaceChildren(...many.filter(k => !before && v.el.has(k)).map(k => outline(v.el.get(k).getBoundingClientRect(), 'sel')));
   if (gesture?.type === 'frame' && gesture.moved) {
     const d = h('div', { className: 'frame' }), b = gesture.box;
     place(d, b.x * z, b.y * z, b.w * z, b.h * z);
@@ -1058,13 +1105,13 @@ function draw() {
   if (grip) place($.grip, grip.x - 8, grip.y - 8, 16, 16);
   $.marks.replaceChildren(...(before ? [] : notes()).map((key, i) => {
     const r = v.el.get(key).getBoundingClientRect();
-    const m = h('button', { type: 'button', className: 'mark', textContent: i + 1, title: state.shared[key].note, tabIndex: -1 });
+    const m = h('button', { type: 'button', className: 'mark', textContent: i + 1, title: noteOf(state.shared[key]), tabIndex: -1 });
     Object.assign(m.style, inside(r.right * z - 10, r.top * z - 10, 24, 20));
     m.onclick = () => choose(key);
     return m;
   }));
   const scope = askedScope();
-  if (scope && !before) {
+  if (scope && !before && !gesture && !sliding) {
     const group = v.groupOf.get(e), reach = new Set([sel, ...covered(v, sel, scope)]);
     $.marks.append(...group.keys.filter(k => v.el.has(k)).map(k => {
       const r = v.el.get(k).getBoundingClientRect(), n = h('div', { className: reach.has(k) ? 'num on' : 'num', textContent: group.keys.indexOf(k) + 1 });
@@ -1084,6 +1131,8 @@ function draw() {
   if (!$.chip.hidden && pointerAt) {
     const g = geometry(e);
     $.chip.textContent = gesture.type === 'size' ? `${g.to.w} × ${g.to.h}` : t('chip', { x: g.to.x, y: g.to.y, dx: signed(g.dx), dy: signed(g.dy) });
+    for (const [axis, of] of gesture.type === 'move' && gesture.held || []) $.chip.textContent += `\n${t('snapped', { axis: t(axis), d: signed(g[axis]), part: of ? nameOf(v, of) : t('pageMiddle') })}`;
+    $.chip.style.maxWidth = `${v.width * z - 4}px`;
     keepIn($.chip, pointerAt.x * z + 14, pointerAt.y * z - 30);
   }
 }
@@ -1132,7 +1181,7 @@ function partList() {
       return h('li', {}, b);
     }));
   }
-  const on = new Set(chosen());
+  const on = new Set(before ? [] : chosen());
   for (const b of $.partList.querySelectorAll('button')) b.setAttribute('aria-current', on.has(b.dataset.key));
 }
 
@@ -1157,7 +1206,8 @@ function colours(v, e) {
 
 function panel() {
   const v = cur(), e = part(), c = comment();
-  $.partFields.hidden = !e || before; $.empty.hidden = !!(e || c || many.length);
+  $.beforeNote.hidden = !before;
+  $.partFields.hidden = !e || before; $.empty.hidden = before || !!(e || c || many.length);
   $.manyFields.hidden = many.length < 2 || before;
   if (!$.manyFields.hidden) {
     $.manyName.textContent = t('many', { n: many.length });
@@ -1174,9 +1224,15 @@ function panel() {
   partList();
   if (e) {
     const g = geometry(e), now = effective(v, state), edit = now.edits.get(sel) || {}, shared = sharedOf(state, sel) || {};
-    const scope = shared.scope, group = v.groupOf.get(e);
-    $.scopeRow.hidden = !(scope && group);
-    if (scope && group) $.scopeText.textContent = t(scope.mode === 'one' ? 'scopeOne' : scope.mode === 'all' ? 'scopeAll' : 'scopeSome', { n: group.keys.length, list: [group.keys.indexOf(sel) + 1, ...scope.which.filter(n => n !== group.keys.indexOf(sel) + 1)].sort((a, b) => a - b).join(', ') });
+    const group = v.groupOf.get(e);
+    for (const [kind, one, some, every] of [['scope', 'scopeOne', 'scopeSome', 'scopeAll'], ['wordScope', 'wordsOne', 'wordsSome', 'wordsAll']]) {
+      const reach = shared[kind], here = group?.keys.indexOf(sel) + 1;
+      $[`${kind}Row`].hidden = !(reach && group);
+      if (!reach || !group) continue;
+      // Own words outrank the choice, so they stand in its place
+      $[`${kind}Text`].textContent = reach.say ? t('scopeSay', { say: reach.say })
+        : t(reach.mode === 'one' ? one : reach.mode === 'all' ? every : some, { n: group.keys.length, list: [...new Set([here, ...reach.which])].sort((a, b) => a - b).join(', ') });
+    }
     const held = orderNote?.key === sel ? orderNote : null;
     $.held.hidden = !held;
     if (held) {
@@ -1185,7 +1241,7 @@ function panel() {
       if (held.holder) $.pickHolder.textContent = t('pick', { name: nameOf(v, held.holder) });
     }
     const copy = !!e.originalPart;
-    $.hide.hidden = copy; $.drop.hidden = !copy; $.home.hidden = copy;
+    $.hide.hidden = $.home.hidden = $.gone.hidden = copy; $.drop.hidden = !copy;
     const css = v.win.getComputedStyle(e);
     $.name.textContent = nameOf(v, e);
     for (const k of ['x', 'y', 'w', 'h']) fill($[k], g.to[k]);
@@ -1207,7 +1263,7 @@ function panel() {
     fill($.note, shared.note || '');
     $.keep.checked = !!shared.keep;
   }
-  $.commentFields.hidden = !c;
+  $.commentFields.hidden = !c || before;
   if (c) {
     fill($.shape, c.shape); fill($.commentText, c.text);
     for (const k of ['x', 'y', 'w', 'h']) fill($[`c${k}`], r1(c[k]));
@@ -1223,16 +1279,16 @@ function hex(color, fallback) {
 let listSig = '';
 function lists() {
   const v = cur();
-  const note = notes().map((key, i) => [`${i + 1}. ${nameOf(v, v.el.get(key))}: ${state.shared[key].note}`, () => choose(key, true)]);
+  const note = notes().map((key, i) => [`${i + 1}. ${nameOf(v, v.el.get(key))}: ${noteOf(state.shared[key])}`, () => choose(key, true)]);
   const hidden = Object.keys(state.edits[view]).filter(k => state.edits[view][k].hidden && v.el.has(k))
     .map(key => [t('show', { name: nameOf(v, v.el.get(key)) }), () => { commit(); choose(key); setEdit(key, { hidden: undefined }); apply(v); done(); $.over.focus(); }]);
   const blocks = state.comments.filter(c => c.view === view).map((c, i) => [`${t('block', { n: i + 1 })} (${t(c.shape)}): ${c.text}`, () => chooseBlock(c.id)]);
-  const sig = view + JSON.stringify([note, hidden, blocks]);
+  const sig = view + before + JSON.stringify([note, hidden, blocks]);
   if (sig === listSig) return;
   listSig = sig;
   for (const [name, items] of [['notes', note], ['hidden', hidden], ['comments', blocks]]) {
     $[name].replaceChildren(...items.map(([text, act]) => h('li', {}, h('button', { type: 'button', title: text, onclick: act }, h('span', { textContent: text })))));
-    $[`${name}Box`].hidden = !items.length;
+    $[`${name}Box`].hidden = before || !items.length;
   }
 }
 
@@ -1471,16 +1527,35 @@ const parseNumbers = (text, count) => {
 };
 function setScope(values) {
   const shared = sharedOf(state, sel);
-  if (!shared?.scope) return;
-  state.shared[sel] = { ...shared, scope: { ...shared.scope, ...values } };
+  if (!shared?.[askKind]) return;
+  state.shared[sel] = { ...shared, [askKind]: { ...shared[askKind], ...values } };
+  if (askKind === 'wordScope' && (values.mode || values.which)) {
+    // Another choice starts from what the others had before the question, so nothing is lost by trying one
+    for (const [key, was] of Object.entries(askBase ? JSON.parse(askBase) : {})) {
+      if (key !== sel) state.shared[key] = { ...state.shared[key], ...(was.text !== undefined && { text: was.text }), ...(was.wordScope && { wordScope: was.wordScope }) };
+    }
+    claimWords(sel);
+  }
   applyAll();
 }
+// The reach of a drag or a slide is asked when it is over
+function askAfter(was) {
+  if (sel && editOf(state, view, sel)) askOnce(sel, 'scope', parseState(was));
+  apply(cur());
+}
+function endSlide() {
+  if (!sliding) return;
+  sliding = false;
+  askAfter(last); done();
+}
 function askBox() {
-  const scope = askedScope();
-  $.ask.hidden = !scope || before;
-  if (!scope) return;
+  const scope = askedScope(), coming = $.ask.hidden;
+  $.ask.hidden = !scope || before || !!gesture || sliding;
+  if ($.ask.hidden) return;
+  // The question takes room from the panel: what the person is typing in stays in sight
+  if (coming && $.values.contains(root.activeElement)) root.activeElement.scrollIntoView({ block: 'nearest' });
   const v = cur(), e = part(), group = v.groupOf.get(e);
-  $.askTitle.textContent = t(group.likely ? 'likely' : 'askTitle', { name: settings.names[group.name] || group.name });
+  $.askTitle.textContent = t(askKind === 'wordScope' ? 'askWords' : group.likely ? 'likely' : 'askTitle', { name: settings.names[group.name] || group.name });
   $.allName.textContent = t('all', { n: group.keys.length });
   for (const b of [$.one, $.some, $.allOf]) b.checked = b.value === scope.mode;
   $.whichRow.hidden = scope.mode !== 'some';
@@ -1512,19 +1587,21 @@ function removeBlock() {
 
 // The edges and middles of the other parts, to snap to
 function snapLines(v, moving) {
-  const xs = [v.picture ? origin(v).left + v.width / 2 : v.width / 2], ys = [];
+  // Each line with the part it belongs to; the middle of the page belongs to none
+  const xs = [[v.picture ? origin(v).left + v.width / 2 : v.width / 2, null]], ys = [];
   for (const x of candidates(v)) {
     if (moving.some(e => x === e || e.contains(x) || x.contains(e)) || v.win.getComputedStyle(x).visibility === 'hidden') continue;
     const r = x.getBoundingClientRect();
-    xs.push(r.left, r.left + r.width / 2, r.right); ys.push(r.top, r.top + r.height / 2, r.bottom);
+    for (const at of [r.left, r.left + r.width / 2, r.right]) xs.push([at, x]);
+    for (const at of [r.top, r.top + r.height / 2, r.bottom]) ys.push([at, x]);
   }
   return { x: xs, y: ys };
 }
 function snap(lines, start, size, delta) {
   let best = null;
-  for (const line of lines) for (const mine of [start, start + size / 2, start + size]) {
+  for (const [line, of] of lines) for (const mine of [start, start + size / 2, start + size]) {
     const off = line - mine - delta;
-    if (Math.abs(off) <= 4 / z && (!best || Math.abs(off) < Math.abs(best.off))) best = { off, line };
+    if (Math.abs(off) <= 4 / z && (!best || Math.abs(off) < Math.abs(best.off))) best = { off, line, of };
   }
   return best;
 }
@@ -1621,7 +1698,7 @@ function move(event) {
   const g = gesture, v = cur();
   if (!g) {
     const e = event.pointerType === 'mouse' && !drawing && event.target !== $.grip ? partAt(inFrame(event)) : null;
-    $.hov.hidden = !e;
+    $.hov.hidden = !e || before;
     $.over.style.cursor = !e ? '' : v.key.get(e) === sel && writable(v, e) && textual(e) ? 'text' : 'grab';
     if (e) { const r = e.getBoundingClientRect(); place($.hov, r.left * z, r.top * z, r.width * z, r.height * z); }
     return;
@@ -1647,10 +1724,11 @@ function move(event) {
     g.farX ||= Math.abs(mx * z) > 8;
     g.farY ||= Math.abs(my * z) > 8;
     guides = [];
+    g.held = [];
     if (snapping && !event.altKey) {
       const a = !lockX && g.farX && snap(g.lines.x, g.rect.left, g.rect.width, mx), b = !lockY && g.farY && snap(g.lines.y, g.rect.top, g.rect.height, my);
-      if (a) { mx += a.off; guides.push(['x', a.line]); }
-      if (b) { my += b.off; guides.push(['y', b.line]); }
+      if (a) { mx += a.off; guides.push(['x', a.line]); g.held.push(['dx', a.of]); }
+      if (b) { my += b.off; guides.push(['y', b.line]); g.held.push(['dy', b.of]); }
     }
     for (const o of g.list) setEdit(o.key, { dx: r1(o.dx + mx), dy: r1(o.dy + my) });
     apply(v);
@@ -1697,6 +1775,7 @@ function up(event) {
     chooseMany([...new Set([...g.add, ...hit])]);
   } else {
     if (g.moved && g.type === 'move' && sel) tidy();
+    if (g.moved && g.was) askAfter(g.was);
     if (g.moved) done();
     else if (g.type === 'move' && g.together) choose(g.key);
     else draw();
@@ -1725,18 +1804,21 @@ function writeInPlace(e) {
   const r = e.getBoundingClientRect();
   $.edit.hidden = false;
   $.edit.value = sharedOf(state, key)?.text ?? textOf(e);
-  const w = Math.min(Math.max(160, r.width * z), v.width * z - 4), ht = Math.min(Math.max(44, r.height * z), v.height * z - 28);
-  place($.edit, 0, 0, w, ht);
-  Object.assign($.edit.style, inside(r.left * z, r.top * z, w, ht + 24));
-  $.edit.dataset.key = key;
+  // The hint is measured first: the editor leaves room for it below itself
   $.editHint.hidden = false;
+  $.editHint.style.maxWidth = `${v.width * z - 4}px`;
+  const room = $.editHint.offsetHeight + 4;
+  const w = Math.min(Math.max(160, r.width * z), v.width * z - 4), ht = Math.min(Math.max(44, r.height * z), v.height * z - room - 4);
+  place($.edit, 0, 0, w, ht);
+  Object.assign($.edit.style, inside(r.left * z, r.top * z, w, ht + room));
+  $.edit.dataset.key = key;
   keepIn($.editHint, parseFloat($.edit.style.left), parseFloat($.edit.style.top) + ht + 2);
   $.edit.focus(); $.edit.select();
 }
 function setText(key, value) {
   const v = cur(), e = v.el.get(key);
-  // The same words as before are no change
-  setShared(key, 'text', value === v.originalText(e) ? undefined : value.slice(0, 5000));
+  // The words it had at first are no change, also for a copy, which had those of its original
+  setShared(key, 'text', value === v.originalText(e.originalPart || e) ? undefined : value.slice(0, 5000));
   applyAll(); changed(); draw();
 }
 
@@ -1787,6 +1869,7 @@ function setBefore(on) {
   if (commit()) changed();
   if (on && !$.edit.hidden) $.edit.blur();
   before = on;
+  $.hov.hidden = true;
   apply(cur()); render();
   if (!on) applyAll();
 }
@@ -1819,6 +1902,13 @@ function addTablet() {
   return tabletComing = openView(views.tablet).then(() => { apply(views.tablet); viewButtons(); changed(); render(); });
 }
 
+function show(name) {
+  if (commit()) changed();
+  before = false; view = name; block = null; many = []; asking = null; guides = [];
+  if (sel && !cur().el.has(sel)) sel = null;
+  remember('view', view); applyAll(); render();
+}
+
 /* ---------- building and wiring the interface ---------- */
 
 function build() {
@@ -1829,17 +1919,18 @@ function build() {
     if (bare) b.ariaLabel = t(key);
     return b;
   };
-  const number = (name, key) => h('label', {}, t(key), make(name, 'input', { type: 'number', step: 'any' }));
+  const px = input => h('span', { className: 'unit' }, input);
+  const number = (name, key) => h('label', {}, t(key), px(make(name, 'input', { type: 'number', step: 'any' })));
   const area = (name, key) => h('label', {}, t(key), make(name, 'textarea', { maxLength: 5000 }));
   // Name, number and slider in one row
-  const slide = (name, key) => h('div', { className: 'line3' }, h('span', { textContent: t(key) }), make(name, 'input', { type: 'number', step: 'any', ariaLabel: t(key) }), make(`${name}Slider`, 'input', { type: 'range', step: 1, ariaLabel: t(key) }));
+  const slide = (name, key) => h('div', { className: 'line3' }, h('span', { textContent: t(key) }), px(make(name, 'input', { type: 'number', step: 'any', ariaLabel: t(key) })), make(`${name}Slider`, 'input', { type: 'range', step: 1, ariaLabel: t(key) }));
   const group = (title, ...kids) => h('section', {}, h('h2', { textContent: t(title) }), ...kids);
   const list = (name, key) => make(`${name}Box`, 'section', { hidden: true }, h('h2', { textContent: t(key) }), make(name, 'ul'));
 
   const bar = make('header', 'header', { role: 'toolbar', ariaLabel: t('toolbar') },
     h('h1', { textContent: settings.title || settings.id }),
     h('div', { className: 'bar' }, make('views', 'div', { className: 'bar seg', role: 'group', ariaLabel: t('screen') }),
-      ...(picture || views.tablet ? [] : [button('tabletButton', 'addTablet', () => addTablet(), { glyph: 'tablet', bare: true })])),
+      ...(picture || views.tablet ? [] : [button('tabletButton', 'tablet', () => addTablet().then(() => show('tablet')), { glyph: 'add', title: t('addTablet'), ariaLabel: t('addTablet') })])),
     h('div', { className: 'bar' },
       make('zoom', 'select', { ariaLabel: t('zoom'), title: t('zoom') }, ...[['fit', t('fit')], ['0.5', '50 %'], ['1', '100 %'], ['2', '200 %']].map(([v, text]) => new Option(text, v))),
       button('snapButton', 'snap', () => { snapping = !snapping; remember('snap', snapping ? '1' : '0'); render(); }, { glyph: 'snap' }),
@@ -1847,7 +1938,7 @@ function build() {
     h('div', { className: 'bar' },
       button('undo', 'undo', () => travel(past, future, t('undone')), { glyph: 'undo', bare: true }),
       button('redo', 'redo', () => travel(future, past, t('redone')), { glyph: 'redo', bare: true }),
-      button('reset', 'reset', () => { commit(); state = empty(); sel = block = null; applyAll(); done(); report(t('wasReset')); }, { glyph: 'reset' })),
+      button('reset', 'reset', () => { commit(); state = empty(); sel = block = asking = orderNote = null; many = []; applyAll(); done(); report(t('wasReset')); }, { glyph: 'reset' })),
     h('div', { className: 'bar', role: 'group', ariaLabel: t('draw') },
       h('span', { className: 'small', textContent: t('draw') }),
       make('shapeTools', 'div', { className: 'bar seg' }, ...SHAPES.map(shape => {
@@ -1855,7 +1946,7 @@ function build() {
         b.dataset.shape = shape;
         return b;
       })),
-      button('addButton', 'add', addInMiddle, { glyph: 'add', className: 'line' })),
+      button('addButton', 'addShort', addInMiddle, { glyph: 'add', className: 'line', title: t('add'), ariaLabel: t('add') })),
     ...(settings.underlay ? [h('div', { className: 'bar' },
       button('originalButton', 'original', () => { showOriginal = !showOriginal; render(); }, { glyph: 'original' }),
       make('strength', 'input', { type: 'range', min: 10, max: 100, value: 50, ariaLabel: t('strength'), oninput: () => render() }))] : []));
@@ -1872,7 +1963,7 @@ function build() {
   over.append(shapes, make('tags', 'div'), make('others', 'div'), make('hov', 'div', { className: 'hov', hidden: true }), make('sel', 'div', { className: 'sel', hidden: true }), make('guides', 'div'),
     make('marks', 'div'), make('grip', 'div', { className: 'grip', hidden: true }), make('chip', 'div', { className: 'chip', hidden: true }),
     make('edit', 'textarea', { className: 'edit', hidden: true, maxLength: 5000, ariaLabel: t('text') }),
-    make('editHint', 'div', { className: 'chip', textContent: t('editHint'), hidden: true }), make('more', 'div', { className: 'more', hidden: true }));
+    make('editHint', 'div', { className: 'chip editHint', textContent: t('editHint'), hidden: true }), make('more', 'div', { className: 'more', hidden: true }));
 
   const left = h('aside', { className: 'left', ariaLabel: t('parts') },
     group('parts', make('partList', 'ul')), list('notes', 'notes'), list('comments', 'comments'), list('hidden', 'hiddenParts'),
@@ -1887,12 +1978,13 @@ function build() {
       h('div', { className: 'bar' },
         button('parent', 'parent', () => { const v = cur(), e = part(); if (e) choose(v.key.get((e.originalPart || e).parentElement), true); }, { glyph: 'parent', className: 'line' }),
         button('duplicate', 'duplicate', duplicate, { glyph: 'duplicate', className: 'line' })),
-      make('scopeRow', 'div', { className: 'bar', hidden: true }, make('scopeText', 'span', { className: 'small' }), button('rescope', 'change', () => { asking = sel; render(); }, { className: 'line' }))),
+      ...['scope', 'wordScope'].map(kind => make(`${kind}Row`, 'div', { className: 'bar', hidden: true }, make(`${kind}Text`, 'span', { className: 'small' }),
+        button(`${kind}Again`, 'change', () => { asking = sel; askKind = kind; askBase = JSON.stringify(state.shared); render(); }, { className: 'line' })))),
     group('move', h('div', { className: 'grid' }, number('x', 'x'), number('y', 'y'), number('w', 'width'), number('h', 'height')),
       h('p', { className: 'small', textContent: t('moved') }), slide('dx', 'dx'), slide('dy', 'dy'),
       button('home', 'home', () => { commit(); setEdit(sel, { dx: 0, dy: 0 }); apply(cur()); tidy(); done(); }, { glyph: 'home', className: 'line' })),
     group('looks', make('textLabel', 'div', {}, area('text', 'text')),
-      make('sizeLabel', 'div', { className: 'line3' }, h('span', { textContent: t('size') }), make('size', 'input', { type: 'number', min: 1, max: 1000, step: 'any', ariaLabel: t('size') }),
+      make('sizeLabel', 'div', { className: 'line3' }, h('span', { textContent: t('size') }), px(make('size', 'input', { type: 'number', min: 1, max: 1000, step: 'any', ariaLabel: t('size') })),
         make('sizeSlider', 'input', { type: 'range', min: 6, max: 160, step: 1, ariaLabel: t('size') })),
       make('colorLabel', 'label', { className: 'row' }, make('color', 'input', { type: 'color' }), make('colorName', 'span')),
       make('backgroundLabel', 'label', { className: 'row' }, make('background', 'input', { type: 'color' }), make('backgroundName', 'span')),
@@ -1905,7 +1997,6 @@ function build() {
     group('about', area('note', 'note'), h('label', { className: 'row' }, make('keep', 'input', { type: 'checkbox' }), t('keep')),
       button('gone', 'gone', () => {
         commit();
-        if (part()?.originalPart) return dropCopy(sel);
         delete state.edits[view][sel]; delete state.shared[sel]; asking = null; applyAll(); done();
       }, { glyph: 'reset', className: 'line' })));
 
@@ -1931,8 +2022,7 @@ function build() {
     make('message', 'p'), make('lost', 'ul', { className: 'small' }),
     button('setAside', 'setAside', downloadSetAside, { glyph: 'download', className: 'line', hidden: true }));
 
-  const right = h('aside', { className: 'right', ariaLabel: t('values') },
-    h('div', { className: 'scroll' }, make('empty', 'section', {}, h('p', { className: 'small', textContent: t('none') })), partFields, commentFields, manyFields), hand);
+  const beforeNote = make('beforeNote', 'section', { hidden: true }, h('h2', { textContent: t('before') }), h('p', { textContent: t('untouched') }));
 
   const radio = (name, value, label) => h('label', { className: 'row' }, make(name, 'input', { type: 'radio', name: 'scope', value }), label);
   const ask = make('ask', 'div', { className: 'ask', role: 'dialog', ariaLabel: t('change'), hidden: true },
@@ -1943,7 +2033,11 @@ function build() {
     h('label', {}, t('say'), make('sayIt', 'input', { type: 'text', maxLength: 5000 })),
     button('askOk', 'ok', () => { asking = null; done(); $.over.focus(); }, { className: 'solid' }));
 
-  app.replaceChildren(bar, h('p', { className: 'guideline', textContent: t('hint'), title: t('hint') }), clashBox, callBox, h('main', {}, left, h('div', { className: 'middle' }, make('stage', 'div', { className: 'stage' }, make('view', 'div', { className: 'view' })), ask), right),
+  // The question stands in the panel, so it covers nothing of the page
+  const right = make('values', 'aside', { className: 'right', ariaLabel: t('values') }, ask,
+    h('div', { className: 'scroll' }, beforeNote, make('empty', 'section', {}, h('p', { className: 'small', textContent: t('none') })), partFields, commentFields, manyFields), hand);
+
+  app.replaceChildren(bar, h('p', { className: 'guideline', textContent: t('hint'), title: t('hint') }), clashBox, callBox, h('main', {}, left, make('stage', 'div', { className: 'stage' }, make('view', 'div', { className: 'view' })), right),
     make('live', 'div', { className: 'live', ariaLive: 'polite' }));
 }
 
@@ -1986,17 +2080,21 @@ function wire() {
   addEventListener('keyup', e => { if (before && e.key === '\\') setBefore(false); });
   for (const axis of ['x', 'y']) $[`md${axis}`].addEventListener('change', () => { const f = $[`md${axis}`]; if (f.value !== '') { const value = Number(f.value); f.blur(); setDistance(axis, value); f.focus(); } });
   for (const radio of [$.one, $.some, $.allOf]) radio.onchange = () => { commit(); setScope({ mode: radio.value }); done(); };
-  $.which.addEventListener('change', () => { commit(); const n = cur().groupOf.get(part()).keys.length; const which = parseNumbers($.which.value, n); $.which.blur(); setScope({ which }); done(); });
+  $.which.addEventListener('change', () => { if (!askedScope()) return; commit(); const n = cur().groupOf.get(part()).keys.length; const which = parseNumbers($.which.value, n); $.which.blur(); setScope({ which }); done(); });
   $.sayIt.addEventListener('input', () => { setScope({ say: $.sayIt.value }); changed(); });
   $.sayIt.addEventListener('change', () => done());
-  $.views.onclick = e => {
-    const b = e.target.closest('[data-view]');
-    if (!b) return;
-    if (commit()) changed();
-    before = false; view = b.dataset.view; block = null; many = []; asking = null; guides = [];
-    if (sel && !cur().el.has(sel)) sel = null;
-    remember('view', view); applyAll(); render();
-  };
+  $.views.onclick = e => { const b = e.target.closest('[data-view]'); if (b) show(b.dataset.view); };
+  for (const slider of [$.dxSlider, $.dySlider, $.sizeSlider]) {
+    slider.addEventListener('pointerdown', () => sliding = true);
+    for (const type of ['pointerup', 'pointercancel']) slider.addEventListener(type, endSlide);
+  }
+  // Enter takes what was typed and closes the question
+  for (const field of [$.which, $.sayIt]) field.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    if (field === $.which) { commit(); setScope({ which: parseNumbers(field.value, cur().groupOf.get(part()).keys.length) }); }
+    asking = null; done(); $.over.focus();
+  });
   $.zoom.onchange = () => { zoomChoice = $.zoom.value; render(); };
   for (const key of ['x', 'y', 'w', 'h', 'dx', 'dy']) $[key].addEventListener('change', () => {
     if ($[key].value === '') return render();
@@ -2004,11 +2102,11 @@ function wire() {
   });
   for (const [slider, key] of [['dxSlider', 'dx'], ['dySlider', 'dy']]) {
     $[slider].addEventListener('input', () => { setNumber(key, Number($[slider].value)); draw(); panel(); changed(); });
-    $[slider].addEventListener('change', () => { tidy(); done(); });
+    $[slider].addEventListener('change', () => { tidy(); endSlide(); done(); });
   }
   const style = (input, key, read) => {
     input.addEventListener('input', () => { const value = read(input.value); if (value === null || !part()) return; setEdit(sel, { [key]: value }); apply(cur()); draw(); panel(); changed(); });
-    input.addEventListener('change', () => done());
+    input.addEventListener('change', () => { endSlide(); done(); });
   };
   const size = v => Number(v) >= 1 && Number(v) <= 1000 ? Number(v) : null;
   style($.size, 'size', size); style($.sizeSlider, 'size', size);
