@@ -28,7 +28,7 @@ What a mistake could cost decides, not the size and not the kind of file.
 
 | Tier | A mistake would | Who checks |
 |---|---|---|
-| 0 | cost nothing worth a second reader: text for people, notes, records, comments, pictures, formatting. No code | the builder reads the result once more |
+| 0 | cost nothing worth a second reader: text for people, notes, records, comments, pictures, formatting. No code, except an exact [revert](take-back-a-merge.md) | the builder reads the result once more |
 | 1 | break something that can be repaired | one fresh session that built none of it |
 | 2 | lose data or do something that cannot be undone, leak a secret or private data, spend money, open access, or let an agent go beyond what its user allowed | one fresh session with the strongest model you have. It names the harm first, then tries to cause it in a scratch place |
 

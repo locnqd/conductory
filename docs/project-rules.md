@@ -42,7 +42,7 @@ Agents look for exactly these words, so they need to stand as they are.
 |---|---|---|
 | Who may merge | `the user`: you say yes, also beforehand | `agents`: they merge once the check that the change needs has passed |
 | Red CI | `may be merged with a reason` | `must be green` |
-| Second reader | `where a mistake matters`: you are asked before the work whether a second agent checks it | `every code change`: it always does, and you are not asked |
+| Second reader | `where a mistake matters`: for code and whatever else can go wrong, you are asked before the work whether a second agent checks it | `every code change`: it always does, and you are not asked |
 | Serious known fault | `merged after a yes to that fault` | `the user merges it by hand` |
 | More authority for agents | `ask again if it grew` | `yes to the finished text` |
 | Issues for leftover faults | `not asked yet` | `none`, or `agents, ordinary faults only, at most three at a time` |

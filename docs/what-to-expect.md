@@ -27,7 +27,7 @@ Five questions always go to you, each by itself: who can see or change your data
 
 - **No settings needed.** From the start, the skills ask for your yes before something is deleted for good, published or paid for, or goes into the main version of your project.
 - **One yes can cover a whole plan.** If you say "stop asking and finish it", the agent first makes sure the plan names what will be published, paid, deleted and merged, tells you so once, and then does it without asking again. "Do everything for me" is also a yes to merging what has been checked.
-- **Whether a second agent checks the work** is yours too. Where a mistake would matter, you are asked once before it starts. It finds what the builder overlooks, takes longer and may use more of your quota; without it, a dangerous fault can slip in, and the report says that nobody else looked.
+- **Whether a second agent checks the work** is yours too. For all code, and whatever else can go wrong, you are asked once before it starts. It finds what the builder overlooks, takes longer and may use more of your quota; without it, a dangerous fault can slip in, and the report says that nobody else looked.
 - **What needs no yes:** in a project with Git, the agent may put its work on a branch of its own, and open a pull request for it. While you are away, it may also undo its own merge, but only if that brings back exactly the old state, the automatic checks are as the project asks, the project does not say to wait, and none of the exceptions in the skill applies, such as a merge that had closed a security hole.
 - To choose otherwise for one project, see [your project's rules](project-rules.md).
 
