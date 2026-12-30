@@ -1,4 +1,4 @@
-// The edit layer in the installed Chrome:  node tests/edit-layer/test.mjs [part of a name]
+// The edit layer in the installed Chrome:  node tests/edit-layer/test.mjs [start of a name, or 1/3]
 // No packages. LAYER names another folder to take edit-layer.js from
 import fs from 'node:fs';
 import os from 'node:os';
@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launch, sleep } from './browser.mjs';
 import { walk, WALK_BODY, WALK_CSS } from './walk.mjs';
+import { groupRules, GROUP_BODY, GROUP_CSS } from './group.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LAYER = process.env.LAYER || path.join(HERE, '../../skills/edit-design-by-hand/assets');
@@ -441,8 +442,8 @@ test('R2-4 a result that lacks a view with work is asked about', async b => {
   const tab = await b.first();
   await tab.open(at('lacks', 1, { views: { tablet: 768 } }));
   await tab.view('tablet'); await note(tab, 'a', 'MY NOTE');
-  const full = await tab.result(), empty = Object.fromEntries(['edits', 'reach', 'stacks'].map(k => [k, {}]));
-  await tab.load({ ...full, views: {}, work: { views: {}, quotes: {}, state: { ...empty, shared: {}, comments: [], copies: [] } } });
+  const full = await tab.result(), empty = Object.fromEntries(['edits', 'reach', 'stacks', 'marks'].map(k => [k, {}]));
+  await tab.load({ ...full, views: {}, work: { views: {}, quotes: {}, state: { ...empty, shared: {}, wordFrom: {}, comments: [], copies: [] } } });
   ok((await storedText(tab)).includes('MY NOTE'), 'the note is gone');
   ok((await alertText(tab)).includes('nothing for it'), 'asked', await alertText(tab));
 });
@@ -801,13 +802,15 @@ test('R4-4 what did not follow is what an act found, not what differs later', as
 
 const PADDED = [`<p data-edit="one" data-edit-group="x">A</p><p data-edit="two" data-edit-group="x" style="padding:0 50px">B</p>`, { css: 'p{margin:20px;width:200px;background:#ddd}' }];
 
-test('R4-4b an act on several parts takes them off that list', async b => {
+test('R4-4b a failure stays until that side of the part is set', async b => {
   const tab = await b.first();
   await tab.open(page('several', ...PADDED));
   await tab.choose('one'); await tab.field('Width', 80); await all(tab);
   ok(partsOf(await tab.result()).one.group.notFollowed?.length === 1, 'named first');
   await tab.choose('one'); await shiftChoose(tab, 'two'); await tab.press('Left');
   await tab.choose('one'); await shiftChoose(tab, 'two'); await tab.field('Up/down', 5);
+  ok(partsOf(await tab.result()).one.group.notFollowed?.length === 1, 'a move says nothing about the width', partsOf(await tab.result()).one.group);
+  await tab.choose('two'); await tab.field('Width', 160);
   ok(!partsOf(await tab.result()).one.group.notFollowed, 'still named', partsOf(await tab.result()).one.group);
 });
 
@@ -842,6 +845,91 @@ test('R4-r3 a moving SVG stands still', async b => {
   same([await x()], [was], 'it moves');
 });
 
+/* ---------- the fifth code review ---------- */
+
+const rescope = async (tab, value) => { await tab.press('Change'); await tab.ui(`([...R.querySelectorAll('input[name=scope]')].find(r => r.value === '${value}').click(), 1)`); await tab.press('OK'); };
+const widths = async tab => (await tab.boxes(['[data-edit=one]', '[data-edit=two]'])).map(x => x[2]);
+
+test('R5-1 narrowing or resetting takes back what a repeat really got', async b => {
+  const tab = await b.first();
+  await tab.open(page('narrowed', ...PADDED));
+  await tab.choose('one'); await tab.field('Width', 80); await all(tab);
+  same(await widths(tab), [80, 100], 'all');
+  await rescope(tab, 'one');
+  same(await widths(tab), [80, 300], 'this one only');
+  await rescope(tab, 'all');
+  same(await widths(tab), [80, 100], 'all again');
+  await tab.press('Reset this part');
+  same(await widths(tab), [200, 300], 'reset');
+  ok((await tab.result()).views.desktop.parts.length === 0, 'and nothing is left', (await tab.result()).views.desktop.parts);
+});
+
+test('R5-2 a side that did not fit says nothing about the letters', async b => {
+  const tab = await b.first();
+  await tab.open(page('letters', ...PADDED));
+  await tab.choose('one'); await tab.field('Width', 80); await all(tab);
+  await tab.choose('two'); await tab.field('Letter size', 30);
+  await tab.ui(`([...R.querySelectorAll('input[name=scope]')].find(r => r.value === 'one').click(), 1)`); await tab.press('OK');
+  await tab.choose('one'); await tab.field('Letter size', 16);
+  const two = own(await tab.result(), 'two');
+  ok(two.size === 30 && two.w === 100, 'its own letters stay', two);
+});
+
+test('R5-3 work taken on a page that lies differently names anew what a block touches', async b => {
+  const css = (x, y, top = 100) => sheet('swap.css', `p{position:absolute;width:100px;top:${top}px}[data-edit=basket]{left:${x}px}[data-edit=address]{left:${y}px}`);
+  const tab = await b.first();
+  await tab.send('Network.setCacheDisabled', { cacheDisabled: true });
+  const file = page('swap', `<p data-edit="basket">Basket</p><p data-edit="address">Address</p>`, { head: linked('swap.css') });
+  css(600, 100);
+  await tab.open(file);
+  await tab.press('Add in the middle');
+  const at = (await tab.result()).comments[0];
+  css(at.x, 2000, at.y);
+  await tab.reload(); if (await tab.has('Take the other')) await tab.press('Take the other'); await sleep(400);
+  const under = (await tab.result()).comments[0].touches;
+  css(2000, at.x, at.y);
+  await tab.reload(); await tab.press('Take the other'); await sleep(400);
+  const now = (await tab.result()).comments[0].touches;
+  ok(String(under) === 'basket' && String(now) === 'address', 'named anew', [under, now]);
+});
+
+test('R5-4 border width and italic are part of the looks', async b => {
+  const css = more => sheet('edge.css', `button{width:100px;height:40px;box-sizing:border-box;${more}}`);
+  const tab = await b.first();
+  await tab.send('Network.setCacheDisabled', { cacheDisabled: true });
+  for (const more of ['border:7px solid #333', 'border:1px solid #333;font-style:italic']) {
+    css('border:1px solid #333');
+    await tab.open(page('edge', `<button data-edit="buy">Buy</button>`, { head: linked('edge.css') }));
+    await tab.choose('buy'); await keep(tab);
+    css(more); await tab.reload();
+    ok(await tab.has('Take the other') && /buy.*looks/.test(await alertText(tab)), `taken in silence: ${more}`, await alertText(tab));
+  }
+});
+
+test('R5-5 saving and copying wait for a font that is on its way', async b => {
+  const tab = await b.first();
+  await tab.open(page('waits', `<p data-edit="a">Order</p>`, { css: 'p{display:inline-block}' }));
+  await tab.choose('a'); await tab.field('Sideways', 5);
+  // A font that arrives only when the test says so
+  await tab.frame(`(w.__fonts = d.fonts, w.__done = null, Object.defineProperty(d.fonts, 'status', { configurable: true, get: () => w.__done === true ? 'loaded' : 'loading' }),
+    Object.defineProperty(d.fonts, 'ready', { configurable: true, value: new Promise(r => w.__arrive = () => { w.__done = true; r(); }) }), 1)`);
+  await tab.ev(`(window.got = null, navigator.clipboard.write = async items => { window.got = await (await items[0].getType('text/plain')).text(); }, 1)`);
+  await tab.press('Copy for the agent'); await sleep(200);
+  const busy = await tab.ui(`[...R.querySelectorAll('button[aria-busy]')].map(x => x.textContent).join()`);
+  ok(busy === 'Copy for the agent' && await tab.ev('window.got') === null, 'it did not wait', busy);
+  await tab.frame(`(w.__arrive(), 1)`); await sleep(300);
+  ok(JSON.parse(await tab.ev('window.got')).format === 'edit-layer' && await tab.ui(`!!button('Copy for the agent')`), 'copied', (await tab.ev('window.got'))?.slice(0, 80));
+});
+
+/* ---------- the rules of groups, against a second model ---------- */
+
+for (let part = 0; part < 8; part++) {
+  test(`group rules, runs ${part * 40 + 1} to ${part * 40 + 40}`, async b => {
+    const most = await groupRules(b, { url: page(`group-${part}`, GROUP_BODY, { css: GROUP_CSS }), from: part * 40 + 1, to: part * 40 + 40 });
+    ok(most.acts > 200 && most.asked > 40, 'the runs did nothing', most);
+  });
+}
+
 /* ---------- random walks ---------- */
 
 for (const seed of [1, 2, 3]) {
@@ -854,7 +942,9 @@ for (const seed of [1, 2, 3]) {
 
 /* ---------- run ---------- */
 
-const only = process.argv[2], todo = cases.filter(c => !only || c.name.startsWith(only));
+// An argument is the start of a name, or "2/3" for the second third of all
+const only = process.argv[2], third = /^(\d+)\/(\d+)$/.exec(only ?? '');
+const todo = cases.filter((c, i) => third ? i % third[2] === third[1] - 1 : !only || c.name.startsWith(only));
 let next = 0, failed = 0;
 const started = Date.now();
 await Promise.all(Array.from({ length: Math.min(4, todo.length) }, async () => {
@@ -867,7 +957,7 @@ await Promise.all(Array.from({ length: Math.min(4, todo.length) }, async () => {
       console.log(`ok   ${name}`);
     } catch (e) {
       failed++;
-      console.log(`FAIL ${name}\n     ${e.message.slice(0, 600)}`);
+      console.log(`FAIL ${name}\n     ${e.message.slice(0, 1500)}`);
     } finally {
       clearTimeout(clock);
       await browser?.close();

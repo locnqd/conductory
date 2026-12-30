@@ -154,10 +154,10 @@ window.__check = (result, untouched) => {
         all.forEach((o, k) => {
           if (k + 1 === g.number || (g.scope === 'some' && !g.which.includes(k + 1)) || missed.includes(o)) return;
           const q = o.getBoundingClientRect();
-          const theirs = Object.entries(result.work.state.edits[name] || {}).find(([k]) => !k.startsWith('copy:') && d.querySelector(k) === o)?.[1] || {};
-          // One that holds another size was chosen or reset on its own
-          if (['w', 'h'].some(k => theirs[k] !== set[k])) return;
-          if ((set.w !== undefined && !near(q.width, r.width)) || (set.h !== undefined && !near(q.height, r.height))) say(p, 'a repeat has another size and is not named', [k + 1, q.width, q.height, r.width, r.height]);
+          // One whose side came from this part, which still holds it as its own, has it as large
+          const marks = result.work.state.marks[name] || {}, theirs = Object.entries(marks).find(([k]) => !k.startsWith('copy:') && d.querySelector(k) === o)?.[1] || {};
+          const given = k => set[k] !== undefined && !marks[p.selector]?.[k] && theirs[k] === g.number;
+          if ((given('w') && !near(q.width, r.width)) || (given('h') && !near(q.height, r.height))) say(p, 'a repeat has another size and is not named', [k + 1, q.width, q.height, r.width, r.height]);
         });
       }
     }
