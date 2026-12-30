@@ -47,11 +47,11 @@ const WORDS = {
   keep: 'Keep exactly like this', notes: 'Notes', hiddenParts: 'Hidden parts', comments: 'Comment blocks',
   comment: 'What should come here', shape: 'Shape', remove: 'Remove this block', block: 'Block {n}',
   chip: 'x {x}, y {y} ({dx}, {dy})',
-  hand: 'Save and send', save: 'Save to the project folder', copy: 'Copy for the agent', download: 'Download',
+  hand: 'Save and send', save: 'Save as a file …', where: 'In the dialog, choose the folder "{folder}", where this page lies.', whereAny: 'In the dialog, choose the folder that this page lies in.', noWords: 'Comment blocks without words: {n}. Show the first.', copy: 'Copy for the agent', download: 'Download',
   outLabel: 'Select all of this text, copy it, and paste it in the chat', loadTitle: 'Load a saved result',
   pasteLabel: 'Paste a saved or copied result', load: 'Load', fileLabel: 'Or choose a file',
-  notYet: 'No file saved yet.', afterReload: 'After the reload nothing is saved to the file by itself. Press "Save to the project folder" again.',
-  pending: 'Changes not saved yet…', saved: 'Saved to {name}, {time}', notSaved: 'NOT saved: {reason}',
+  notYet: 'No file saved yet.', afterReload: 'After the reload nothing is saved to the file by itself. Press "Save as a file …" again.',
+  pending: 'Changes not saved yet…', saved: 'Saved as {name}, {time}. Only the browser knows in which folder. Not sure? Use "{copy}" instead.', notSaved: 'NOT saved: {reason}',
   noStorage: 'This browser keeps nothing for this page: save or copy your work before you close it.',
   copied: 'Copied. Paste it in the chat.', copyFail: 'Copying was refused. Select the text below yourself.',
   downloaded: 'Downloaded {name}.', loaded: 'Loaded. Undo takes it back.', loadedPart: 'Loaded what still fits. Not loaded:',
@@ -261,6 +261,12 @@ function pictureSize() {
   return [px('width') || box[2] || r.width || 800, px('height') || box[3] || r.height || 600];
 }
 
+// The name of the folder that the page lies in, as text
+function folderName() {
+  try { return decodeURIComponent(location.pathname.split('/').slice(-2, -1)[0] || ''); } catch (e) { return ''; }
+}
+const samePage = id => id === settings.id || id === settings.keyId;
+
 function readSettings() {
   const tag = document.getElementById('edit-layer');
   let d = {};
@@ -268,13 +274,16 @@ function readSettings() {
   if (!isObj(d)) throw new Error('the settings must be an object');
   const fromName = (location.pathname.split('/').pop() || 'page').replace(/\.\w+$/, '').replace(/[^\w.-]+/g, '-').slice(0, 80) || 'page';
   if (d.id !== undefined && (typeof d.id !== 'string' || !/^[\w.-]{1,80}$/.test(d.id))) throw new Error('"id" must be 1 to 80 letters, digits, ".", "_" or "-"');
+  // Many folders hold an index page: without an id, such a page takes its folder's name
+  const folderId = fromName.toLowerCase() === 'index' && folderName().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^\w.-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '').slice(0, 80);
   // A words file beside the layer, such as words-vi.js; the settings of the page win over it
   const file = isObj(window.editLayerWords) ? window.editLayerWords : {}, own = {};
   for (const source of [file, d.ui]) if (isObj(source)) for (const [k, v] of Object.entries(source)) if (Object.hasOwn(WORDS, k) && typeof v === 'string') own[k] = v;
   words = { ...WORDS, ...own };
   try { lang = Intl.getCanonicalLocales(String(d.lang || file.lang || document.documentElement.lang || '').replace(/_/g, '-'))[0] || ''; } catch (e) { lang = ''; }
   settings = {
-    id: d.id || fromName, title: typeof d.title === 'string' ? d.title.slice(0, 200) : document.title, names: isObj(d.names) ? d.names : {},
+    // keyId names the work kept in the browser, and results saved under it still load
+    id: d.id || folderId || fromName, keyId: d.id || fromName, title: typeof d.title === 'string' ? d.title.slice(0, 200) : document.title, names: isObj(d.names) ? d.names : {},
     rev: typeof d.rev === 'string' || num(d.rev) ? d.rev : undefined,
     // The flat original of a rebuilt picture: only a file beside the page or a data: image
     underlay: typeof d.underlay === 'string' && /^(data:image\/|(?![a-z][a-z0-9+.-]*:|\/\/))/i.test(d.underlay) ? d.underlay : '',
@@ -858,7 +867,7 @@ function fromResult(r) {
   const str = (v, max) => typeof v === 'string' && v.length <= max;
   const box = b => isObj(b) && ['x', 'y', 'w', 'h'].every(k => num(b[k])) && b.w >= 0 && b.h >= 0;
   if (!isObj(r) || r.format !== 'edit-layer' || r.version !== 1 || !isObj(r.views) || !Array.isArray(r.comments) || r.comments.length > 200) fail('badJson');
-  if (r.id !== settings.id) fail('otherPage');
+  if (!samePage(r.id)) fail('otherPage');
   const st = empty(), lost = [];
   for (const [name, entry] of Object.entries(r.views)) {
     if (!Object.hasOwn(views, name) || !isObj(entry) || !Array.isArray(entry.parts) || entry.parts.length > 2000) fail('badJson');
@@ -934,7 +943,7 @@ async function load(text) {
 
 /* ---------- keeping and handing over (as on the board) ---------- */
 
-const KEY = () => `edit-layer:${location.pathname}:${settings.id}:${settings.rev ?? ''}`;
+const KEY = () => `edit-layer:${location.pathname}:${settings.keyId}:${settings.rev ?? ''}`;
 let version = 0, savedVersion = 0, exported = 0, handle = null, writing = false, timer, hadFile = false;
 let seen = null;       // revision of the stored work that this page knows
 let lastFile = null;   // what this page last wrote to the chosen file
@@ -1000,6 +1009,7 @@ function changed() {
   // What was said about the last action is over; a warning stays
   if ($.message.className !== 'bad') { $.message.textContent = ''; $.lost.replaceChildren(); }
   keepLocally();
+  if (!$.blank.hidden) wordless(true);
   if (!$.outwrap.hidden) $.out.value = latest;
   if (handle && !conflict) { status(t('pending')); clearTimeout(timer); timer = setTimeout(write, 800); }
 }
@@ -1008,7 +1018,7 @@ function changed() {
 function otherWork(found, mine) {
   if (!found || found === mine || found === written || found === lastFile) return false;
   if (lastFile !== null) return true;
-  try { const r = JSON.parse(found); return r.id === settings.id && (r.comments.length > 0 || Object.values(r.views).some(v => v.parts.length)) && JSON.stringify(r) !== latest; }
+  try { const r = JSON.parse(found); return samePage(r.id) && (r.comments.length > 0 || Object.values(r.views).some(v => v.parts.length)) && JSON.stringify(r) !== latest; }
   catch (e) { return false; }
 }
 
@@ -1042,9 +1052,24 @@ async function write() {
       savedVersion = exported = v;
       lastFile = written = text;
       remember('written', text);
-      if (v === version) status(t('saved', { name: target.name, time: new Date().toLocaleTimeString(lang || [], { hour: '2-digit', minute: '2-digit' }) }));
+      if (v === version) { status(t('saved', { name: target.name, time: new Date().toLocaleTimeString(lang || [], { hour: '2-digit', minute: '2-digit' }), copy: t('copy') })); wordless(true); }
     }
   } finally { writing = false; }
+}
+
+// Comment blocks without words are kept, but not sent off in silence
+const withoutWords = () => state.comments.filter(c => !c.text.trim());
+function wordless(show) {
+  const n = withoutWords().length;
+  $.blank.textContent = t('noWords', { n });
+  $.blank.hidden = !show || !n;
+}
+function pickWordless() {
+  const c = withoutWords()[0];
+  if (!c) return;
+  if (c.view !== view) show(c.view);
+  chooseBlock(c.id);
+  $.commentText.focus();
 }
 
 const fileName = () => `${settings.id}-layout.json`;
@@ -1052,11 +1077,13 @@ async function pickFile() {
   if (commit()) { changed(); render(); }
   if (conflict) return $.theirs.focus();
   try {
-    handle = await window.showSaveFilePicker({ suggestedName: fileName(), types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }] });
+    // With an id the dialog opens in the folder last chosen for it; an id holds at most 32 of these characters
+    handle = await window.showSaveFilePicker({ id: settings.id.replace(/[^\w-]/g, '_').slice(0, 32), suggestedName: fileName(), types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }] });
   } catch (e) {
     if (e?.name !== 'AbortError') status(t('notSaved', { reason: e?.message || '?' }), true);
     return;
   }
+  $.where.hidden = true;
   savedVersion = -1; lastFile = null; hadFile = true; remember('file', '1'); status(t('pending')); write();
 }
 async function copy() {
@@ -1064,9 +1091,9 @@ async function copy() {
   const text = latest, at = version;
   try {
     await navigator.clipboard.writeText(text);
-    exported = at; $.outwrap.hidden = true; report(t('copied'));
+    exported = at; $.outwrap.hidden = true; report(t('copied')); wordless(true);
   } catch (e) {
-    $.outwrap.hidden = false; $.out.value = text; $.out.focus(); $.out.select(); report(t('copyFail'), [], true);
+    $.outwrap.hidden = false; $.out.value = text; $.out.focus(); $.out.select(); report(t('copyFail'), [], true); wordless(true);
   }
 }
 function download() {
@@ -1077,6 +1104,7 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
   exported = version;
   report(t('downloaded', { name: a.download }));
+  wordless(true);
 }
 
 // Work that did not fit the page: every copy is kept, also over several changes of the page
@@ -1356,10 +1384,13 @@ function panel() {
     const css = v.win.getComputedStyle(e);
     $.name.textContent = nameOf(v, e);
     for (const k of ['x', 'y', 'w', 'h']) fill($[k], g.to[k]);
-    for (const [k, range] of [['dx', v.width], ['dy', 800]]) {
-      const slider = $[`${k}Slider`], reach = Math.max(range, Math.ceil(Math.abs(g[k])));
+    // A slider reaches half the view to each side. Further off, it stands at its end and the number tells the truth
+    for (const [k, size] of [['dx', v.width], ['dy', v.height]]) {
+      const slider = $[`${k}Slider`], reach = Math.floor(size / 2);
       slider.min = -reach; slider.max = reach;
-      fill(slider, g[k]); fill($[k], g[k]);
+      // Also while it has the focus, so that no key starts from an old place; not while it is held
+      if (!sliding) slider.value = g[k];
+      fill($[k], g[k]);
     }
     const textIt = writable(v, e);
     $.textLabel.hidden = !textIt;
@@ -2153,11 +2184,13 @@ function build() {
 
   const hand = make('hand', 'section', { className: 'hand' }, h('h2', { textContent: t('hand') }),
     make('storage', 'p', { className: 'bad', textContent: t('noStorage'), hidden: true }),
+    make('where', 'p', { className: 'small', hidden: true }),
     button('save', 'save', pickFile, { glyph: 'save', className: 'solid' }),
     make('status', 'p', { role: 'status' }),
     h('div', { className: 'bar' }, button('copy', 'copy', copy, { glyph: 'copy', className: 'line' }), button('download', 'download', download, { glyph: 'download', className: 'line' })),
     make('outwrap', 'label', { hidden: true }, t('outLabel'), make('out', 'textarea', { readOnly: true })),
     make('message', 'p'), make('lost', 'ul', { className: 'small' }),
+    make('blank', 'button', { type: 'button', className: 'line', hidden: true, onclick: pickWordless }),
     button('setAside', 'setAside', downloadSetAside, { glyph: 'download', className: 'line', hidden: true }));
 
   const beforeNote = make('beforeNote', 'section', { hidden: true }, h('h2', { textContent: t('before') }), h('p', { textContent: t('untouched') }));
@@ -2248,7 +2281,11 @@ function wire() {
     commit(); setNumber(key, Number($[key].value)); tidy(); $[key].blur(); done(); $[key].focus();
   });
   for (const [slider, key] of [['dxSlider', 'dx'], ['dySlider', 'dy']]) {
-    $[slider].addEventListener('input', () => { setNumber(key, Number($[slider].value)); draw(); panel(); changed(); });
+    $[slider].addEventListener('input', () => {
+      // By pointer one step of the track is many pixels: near the middle it takes hold of 0
+      if (sliding && Math.abs($[slider].value) <= $[slider].max / 25) $[slider].value = 0;
+      setNumber(key, Number($[slider].value)); draw(); panel(); changed();
+    });
     $[slider].addEventListener('change', () => { tidy(); endSlide(); done(); });
   }
   const style = (input, key, read) => {
@@ -2335,6 +2372,10 @@ async function start() {
     latest = JSON.stringify(result());
     const canSave = typeof window.showSaveFilePicker === 'function';
     $.save.hidden = !canSave;
+    // A page cannot choose the folder of its save dialog, so it says which one to choose
+    const folder = location.protocol === 'file:' ? folderName() : '';
+    $.where.textContent = folder ? t('where', { folder }) : t('whereAny');
+    $.where.hidden = !canSave;
     if (canSave && hadFile) status(t('afterReload'), true); else { hadFile = false; unsaved(); }
     wire();
     warnCalls = () => { $.callBox.hidden = !calls.length; $.callList.replaceChildren(...calls.map(c => h('li', { textContent: c }))); };

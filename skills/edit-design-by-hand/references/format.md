@@ -23,7 +23,7 @@ Optional settings, anywhere in the page (write every `<` in it as `\u003c`):
  "ui":{},"names":{"hero":"Big picture"},"views":{"desktop":1280,"phone":390}}</script>
 ```
 
-- `id`: letters, digits, `.`, `_`, `-`; names the saved file. Default: the page's file name.
+- `id`: letters, digits, `.`, `_`, `-`; names the saved file. Default: the page's file name; for `index.html`, its folder's name.
 - `rev`: your mark for this copy. A new one starts with no kept work.
 - `views`: widths in CSS pixels, or `[width, height]`. Default 1280×800 and 390×844. Add `"tablet":768` if it matters; the person can also switch it on.
 - `picture`: a page whose body holds only one inline `<svg>` is a picture, with one view in the SVG's own size. `true` or `false` overrides.
@@ -40,7 +40,7 @@ Optional settings, anywhere in the page (write every `<` in it as `\u003c`):
 
 ## Result
 
-The person saves `<id>-layout.json` into the project folder, or pastes it in the chat. They can rename it, so confirm the file's name, and that `id` and `rev` are those of your present copy.
+The person saves `<id>-layout.json`, or pastes the result in the chat. Look for the file in the page's folder; not there, ask where they saved it, and do not search their whole disk. They can rename it, so confirm the file's name, and that `id` and `rev` are those of your present copy.
 
 ```json
 {"format":"edit-layer","version":1,"id":"shop","rev":1,
@@ -56,11 +56,13 @@ The person saves `<id>-layout.json` into the project folder, or pastes it in the
 - `name` is for people, in the interface's words; find the part by `selector` and `quote`.
 - Only what changed is listed. **Untouched does not mean approved.** `set` says what the person changed: `position dimensions size color background hidden order text note keep`, and `copy` and `inside` for a copy.
 - `from` and `to`: what the browser renders at that view's width, in CSS pixels from the top left of the page (of the picture). Compare with `getBoundingClientRect()` plus the scroll. `to` is what they saw, also where new words moved other things.
+- A part inside a moved part moves along: its `from`, `to` and `distance` include that move. Its own share is its `distance` minus that of the nearest listed part around it (for a copy, around its source); adding both moves it twice. `distance` under `inside` is own share already.
+- Parts inside a moved part are not listed unless changed themselves.
 - `size` is the letter size. `order` is a `z-index`; in SVG, steps among the neighbours. `keep`: keep this part exactly like this.
 - `page.saved` is when the copy's file was last saved, in local time: compare it with the file (`stat`); a difference means the work was made on another version.
 - `set` with `copy`: a part the person duplicated, a **wish** that is not in the source. `copyOf` names the original; place, size and words are what to build.
 - `inside` on a copy: how parts within the source differed when the copy was made. Build the copy as the source's own markup with these applied, even where the source itself has since been changed back. Each entry finds its part within `copyOf` by `selector` and `quote` and holds only what differs from the source: `text`, `distance` (moved within the copy), `w`, `h`, `size`, `color`, `background`, `hidden`, `order`. `add` is a further copy of that part inside the copy, and `inside` may nest.
-- `group` on a repeated part: `number` is the one that was changed, from 1 in page order. `scope` is whom the place and looks cover: `one`, `some` (see `which`) or `all`; `words` holds the same (`scope`, `which`, `say`) for changed words. `say` is the person's own words and outranks `scope`. Give each covered part the same change and the same `distance`, not the same place. Without `words.scope` of `some` or `all`, change the words of that one part only, also when `scope` is `all`.
+- `group` on a repeated part: `number` is the one that was changed, from 1 in page order. `scope` is whom the place and looks cover: `one`, `some` (see `which`) or `all`; `words` holds the same (`scope`, `which`, `say`) for changed words. `say` is the person's own words and outranks `scope`. Give each covered part the same change and the same own share of `distance`, not the same place. Without `words.scope` of `some` or `all`, change the words of that one part only, also when `scope` is `all`.
 - Several parts moved together have one entry each.
 - `text`, `note` and `keep` hold for every view; the rest for its view only.
 - Comment blocks are no part of the design. Arrows and lines also have `start` and `end`. `touches` and `near` name parts.
