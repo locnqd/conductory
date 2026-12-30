@@ -12,7 +12,7 @@ At Tier 0 of the table below there is nothing to ask: the builder reads the resu
 > - Yes
 > - No, whoever builds it tries it and reads it once more.
 
-From `hardcore` on the same question has several answers: a reviewer who built none of it / a tester, an agent that tries the result on a real task / neither, the builder tries it and reads it once more. A tick at the reviewer is the yes, none there is the no. A tester alone replaces no reviewer: the report says "tried by a tester, read by nobody else".
+From `hardcore` on the same question has several answers: a reviewer who built none of it / a tester, an agent that tries the result on a real task / neither, the builder tries it and reads it once more. A tick at the reviewer is the yes. Only "neither", or the tester ticked alone, is the no. "The advisor chooses" or nothing ticked is no refusal: have it checked. A tester alone replaces no reviewer: the report says "tried by a tester, read by nobody else".
 
 Recommend one, with the reason; at Tier 2 "yes". Name in it every step that cannot be undone, every other case you know of that touches a limit, and every change to [files that steer agents](#files-that-steer-agents): a no covers these only when the question named them.
 
