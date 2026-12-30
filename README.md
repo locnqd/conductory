@@ -77,7 +77,7 @@ You can write in your own language. In front comes the sign that your program us
 | A serious product or a big decision, and you know the field, as a programmer or another professional does, and want to decide the technical part too | `advisor-partner hardcore` and your wish |
 | That, and a plan made together that the agent tries to break before you start | `advisor-partner extreme` and your wish |
 | Ideas, yours and the agent's, before anybody judges | `brainstorm` and the goal |
-| To arrange a page or a flyer by hand in your browser, and have it built like that | `arrange-layout` and what it is |
+| To move and change a web page or a picture with your own hands, and have it built exactly like that | `edit-design-by-hand` and what it is |
 | Another view on a choice | `second-opinion` and the choice |
 | Agreed work finished while you are away, by an agent, not in a chat | `work-while-away`, the plan, and when you are back |
 | To see how far a written plan really is | `progress-report` and the plan |
