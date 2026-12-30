@@ -10,19 +10,11 @@ Ask all of step 2, the three things before anything about the work itself, each 
 
 Only at `thorough`, a small, clear request, such as renaming a page, is an exception: ask only what nothing settles yet, say in one line what you took as settled, and go to Confirm with only the real risks. A large or vague wish is never small.
 
-## The last question of each box
-
-At most three questions about the work go into a box. Then comes this one, a single choice, in the user's language, without id or recommendation: "Is there anything else you want to say? If so, type it here."
-
-- "Go on"
-- "Explain something first": all of this box, or type which question, such as "explain A2"
-- "Ask another AI first": all of this box, or type which question
-
-"Go on", no answer or a typed idea: the other answers stand. In the chat, the same question is the last line.
+Say once, in the line above the first box: under any question they can type "explain first" or "ask another AI". No box gets a question for that, nor one that asks whether there is anything else.
 
 ## Confirm
 
-Ask by topic, in this order, three to a box. Each question holds in short numbered lines what it asks about; "as listed above" is not enough:
+Ask by topic, in this order, up to four to a box. Each question holds in short numbered lines what it asks about; "as listed above" is not enough:
 
 - "Is this what you want?": what is done, what is not, how they will see it, and what is not checked yet;
 - "What could go wrong": the three to five likeliest things in plain words: what happens, who is hurt, what we do about it. What else worries them? A real choice among these is a question of its own;

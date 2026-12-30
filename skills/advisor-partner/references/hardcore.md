@@ -19,7 +19,7 @@ The user wants to decide the technical part too. Ask as many questions as the wo
    - For a library: two to four candidates with version, licence, upkeep and known holes.
    - Always show the way of today as one of the ways.
 4. **Trying it first.** When a choice is costly, or you are not sure, offer a small trial against the way of today, with the same example and the same measure for both. Say what it costs. Run it only after a yes; "The advisor tests, then chooses" is one.
-5. **A second opinion:** when a choice is hard to undo or costly, or you are not sure, recommend it in that question. They ask for it with "Ask another AI first" in the last one, which itself recommends nothing. How: the page for asking of the skill `second-opinion` (optional integration: second-opinion).
+5. **A second opinion:** when a choice is hard to undo or costly, or you are not sure, recommend it in that question. They can also ask for it by typing "ask another AI" under any question. How: the page for asking of the skill `second-opinion` (optional integration: second-opinion).
 
 ## What can go wrong
 
