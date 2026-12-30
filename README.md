@@ -2,7 +2,7 @@
 
 **An advisor at your side when you work with AI.** You say what you want, in your own words. It helps you get clear on what you mean, weighs the options with you and recommends one. The big decisions stay yours.
 
-locnqd-skills is a set of 17 free skills: written instructions that your AI reads when it needs them. They are made for one person who works with an AI, in a chat app such as Claude, ChatGPT or Gemini, or with agents, AI programs that also do the work, such as Claude Code, Codex or Antigravity.
+locnqd-skills is a set of 18 free skills: written instructions that your AI reads when it needs them. They are made for one person who works with an AI, in a chat app such as Claude, ChatGPT or Gemini, or with agents, AI programs that also do the work, such as Claude Code, Codex or Antigravity.
 
 Sometimes one sentence says it all, and your AI can simply begin. Often there is more behind it, and then it helps to be asked. So the skills tell your AI to find out what you really want before it starts, to ask you before anything that cannot be undone, and, where your program can start a second agent, to have risky work checked by it. It is not only for code: a notice for the door, a big decision and a booking page all work the same way.
 
@@ -77,6 +77,7 @@ You can write in your own language. In front comes the sign that your program us
 | A serious product or a big decision, and you know the field, as a programmer or another professional does, and want to decide the technical part too | `advisor-partner hardcore` and your wish |
 | That, and a plan made together that the agent tries to break before you start | `advisor-partner extreme` and your wish |
 | Ideas, yours and the agent's, before anybody judges | `brainstorm` and the goal |
+| To arrange a page or a flyer by hand in your browser, and have it built like that | `arrange-layout` and what it is |
 | Another view on a choice | `second-opinion` and the choice |
 | Agreed work finished while you are away, by an agent, not in a chat | `work-while-away`, the plan, and when you are back |
 | To see how far a written plan really is | `progress-report` and the plan |

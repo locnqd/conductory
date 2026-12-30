@@ -53,5 +53,6 @@ They start by themselves when they fit, or when you name them in plain words, su
 | `record-decision` | Writes down why something was decided |
 | `define-terms` | Settles what the words of your project mean |
 | `write-doc` | Writes a page for the reader who needs it |
+| `arrange-layout` | Gives you a page in your browser on which you move the parts of a web page, a screen or a flyer by hand, then builds it like that. In Chrome and Edge it saves by itself, elsewhere you copy the result into the chat |
 | `write-post` | Writes a post or a message with you, such as for Facebook, an e-mail or a notice to customers. It asks for your story and your own words first |
 | `describe-change` | Writes what others read about a change in a project: a pull request, an issue, release notes |
