@@ -29,7 +29,7 @@ Each case goes into the brief with a way to check it. A case that touches the fi
 
 ## Confirm
 
-Ask as "Confirm" in [thorough](thorough.md) says, with the questions that are marked "from `hardcore` on".
+Ask as "Confirm" in [thorough](thorough.md) says: all of its questions, those marked "from `hardcore` on" included.
 
 Unless they took the way out above, the user picks every method themselves, before Confirm. A general "do what you think best" is a pick only for the choice they said it about, or when they handed over the whole work. Silence is none: that part waits. After Confirm, ask about a method again only when something new came up, and say what.
 

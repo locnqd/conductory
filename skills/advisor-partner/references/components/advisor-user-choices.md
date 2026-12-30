@@ -30,7 +30,7 @@ Ask about each open point separately (after a handover as the next part says), w
 What they mean decides, never a certain phrase. Open [ask the user](ask-the-user.md), "When the user hands over the work", before you go on. It tells A (they leave the decisions to you) from B (they want no more questions until it is finished), and says what to ask, what to warn of, and what needs a yes of its own. For an advisor also:
 
 - **A:** the one joint question comes before something is overwritten for good, too.
-- **B:** the plan also names how they will see that it is done, everything that goes out, a message to one person included, and whether later updates may follow. Write the answers into the plan.
+- **B:** the plan also names how they will see that it is done, everything that goes out, a message to one person included, and whether later updates may follow. A message to people stands there with its text and who gets it; one that does not waits until the end. Write the answers into the plan.
 - **In both,** changing any protection or setting needs a yes of its own, not only on GitHub.
 
 **In both** you settle access and passwords yourself and tell them: only they can see and change the data until they name somebody else, passwords stand in the usual safe store and never in a file of the project, and here is how you get back in.
