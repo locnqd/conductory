@@ -6,10 +6,10 @@ checked: 2026-12-25
 
 ## Before the start
 
-These five have to be settled. At `normal`, use the defaults and mention only what matters to the user. From `thorough` on, `advisor-partner` asks only as "Confirm" on its page for `thorough` says. `advisor-light` at `thorough` asks how good it has to be and puts the rest into "My own choices", one question: all, all but (numbers), or one by one. Skipped? Ask once more and wait:
+These five have to be settled. At `normal`, use the defaults and mention only what matters to the user. From `thorough` on, `advisor-partner` asks only as "Confirm" on its page for `thorough` says. `advisor-light` at `thorough` asks how good it has to be and whether another reader checks it, and puts the rest into "My own choices", one question: all, all but (numbers), or one by one. Skipped? Ask once more and wait:
 
 - who builds: this session, one builder, or several with somebody leading them;
-- who checks it: the more a mistake would cost, the closer;
+- whether another reader checks it: the user's choice at every level, `normal` too, for all code and other work that can go wrong. Ask it as [who checks](review-tiers.md) says, else have it checked. Which model builds, reads or tries it, ask only from `hardcore` on and only when the user has a table of models; else choose yourself;
 - how good it has to be: `prototype`, `usable` (when nobody chose), `solid` or `polished`, explained in [faults](faults.md);
 - how each result will be shown to work, and what makes you stop;
 - where builders may look things up: official sources, unless the user says otherwise.
@@ -22,7 +22,7 @@ Build it yourself when it is one topic that you can keep in view. Give it to a b
 
 ## The brief
 
-Whoever gets it has not seen the talk. Use the builder's or reviewer's template of `orchestrate-work` when it is there. Otherwise:
+Whoever gets it has not seen the talk. Will they write a commit, a pull request, an issue or release notes? Then name the skill `describe-change` (optional integration: describe-change) in it as the preferred way, whichever template you use and whoever starts them. Use the builder's or reviewer's template of `orchestrate-work` when it is there. Otherwise:
 
 - **Must:** the goal and why, "done when" with a check for each, what the user chose, what to leave alone, the limits, and, if they may start agents, [where](advisor-where-agents-start.md).
 - **Suggested:** where to start, a way to do it, facts with their source; mark the ones you have not verified.
@@ -37,7 +37,7 @@ Decide what is yours, and note it. Ask about the rest, and whenever the goal, th
 
 ## Check
 
-Look at the result yourself, against each "done when". Work that you built gets a fresh reviewer when a mistake would matter, or the project or the user asks for one.
+Look at the result yourself, against each "done when". A fresh reviewer looks at it when the user or the project wants one, or when it is code or can go wrong and nobody could be asked: [who checks](review-tiers.md). None? Say so in the report.
 
 ## A fault that the review found
 

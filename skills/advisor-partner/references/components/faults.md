@@ -60,10 +60,10 @@ Whoever repairs says what it costs, and the cheapest way that still stops the ha
 `normal` or no level: the lead takes that way and reports it, but asks before the user gets less than they asked for. From `thorough` on: ask the user which, also after a no because of the cost.
 
 ## When it does not get done
-Count the reviews of one goal that found a real fault, over all pull requests and reviewers.
+Count the reviews of one goal that found a real fault, over all pull requests and reviewers. Does no other reader check it? Then count the repairs that did not hold.
 
-- **After the second:** one more small fix is fine if all old faults are closed and only that is left.
-- **Otherwise stop patching.** Ask a fresh session whether the approach is right: give it the goal, the change and the faults, not your own idea. Whether the idea is worth it, the user decides. If the user chose `hardcore` or `extreme`, ask them first; a tick in their grant, the yes they gave before they left, counts. Then change the approach, or split off the part that fails when the rest can stand alone. One more review follows.
+- **After the second:** one more small fix is fine if every repair held, all old faults are closed and only that is left.
+- **Otherwise, and always after two repairs that did not hold, stop patching.** Ask a fresh session whether the approach is right: give it the goal, the change and the faults, not your own idea. Whether the idea is worth it, the user decides. If the user chose `hardcore` or `extreme`, ask them first; a tick in their grant, the yes they gave before they left, counts. Then change the approach, or split off the part that fails when the rest can stand alone. A fresh session builds it then. It gets the whole part with its goal, not only the list of faults: a list gets each place patched and leaves the cause. One more review follows, unless the user chose to have no other reader: then its builder proves it, as [who checks](review-tiers.md) says.
 - **Still a real fault, or a confirmed no, even at the first review?** Stop repairing that part at once. Ways on: another approach, split the part off, promise less and note the limit. Merging with it takes the user's yes. Who picks:
   - `normal` or no level: whoever leads. Nothing is deleted, and the report names it. Giving the user less than they asked for, or dropping a part, they ask. Under a grant or in handed-over work the agreed plan or the user's own words may settle that; else it waits as below.
   - `thorough`: the lead picks the technical way, the user decides on "not needed", on a repair that costs too much, and on less than promised.

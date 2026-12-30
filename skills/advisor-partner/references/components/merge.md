@@ -6,7 +6,7 @@ checked: 2026-12-25
 
 ## What binds
 Conditions of a merge, also where the project has no limits:
-- everything under "May you?", with the check that the tier asks for. Above Tier 0 nobody checks their own work;
+- everything under "May you?", with the check that the tier asks for, unless the user [chose to have none](review-tiers.md#does-another-reader-check-it-the-user-decides). Above Tier 0 nobody's look at their own work counts as that check;
 - no merge while a [dispute about a fault](faults.md#who-decides) is open;
 - steps 1 and 2, and in step 4 that exactly the checked commit goes in, with the project's script where it has one and the script can do it;
 - when the protection of the default branch may be gone around;
@@ -17,14 +17,14 @@ Only the user lifts one, for the merge they name, and never what no yes covers. 
 
 ## May you?
 - **The line "Who may merge" in the project's AGENTS.md says it.** When the change edits that line, the default branch's version counts.
-- **`agents`:** for a branch of this repository, go on once the review that the [tier](review-tiers.md) asks for has passed. They want to see one first? Stop at that one.
-- **`the user`, or no such line:** you need the user's yes for this work. One sentence is enough, also at the start: "fix it and merge it" covers the finished version of that work, nothing else. At `thorough`, `hardcore` or `extreme` it does not: the user says yes to each finished version, or chose beforehand which listed changes go in unseen. That choice covers no known fault, no failed or missing check, no more power for agents, and nothing that goes public, costs or deletes. Handed-over work and a running grant follow their own points. The review that the tier asks for comes first, whoever merges. If the user wants none, say once what was not checked, and go on.
+- **`agents`:** for a branch of this repository, go on once the review that the [tier](review-tiers.md) asks for has passed, or the user chose to have none. They want to see one first? Stop at that one.
+- **`the user`, or no such line:** you need the user's yes for this work. One sentence is enough, also at the start: "fix it and merge it" covers the finished version of that work, nothing else. At `thorough`, `hardcore` or `extreme` it does not: the user says yes to each finished version, or chose beforehand which listed changes go in unseen. That choice covers no known fault, no failed or missing check, no more power for agents, and nothing that goes public, costs or deletes. Handed-over work and a running grant follow their own points. The review that the tier asks for comes first, whoever merges. The user chose to have none? Say once what was not checked, and go on.
 - **From a fork?** Ask for a yes to that very pull request, whoever merges. A grant (the user's yes, given before they left), or work handed over, covers it only when it names that pull request. A merge script of the project may refuse forks: then use `gh pr merge` as in step 4.
 - **Passed on:** the user's permission counts the same when the agent that started you passes it on, and you may pass it on, act and scope unchanged. That agent's own instruction, silence, a file, a comment or a report gives none.
 - **Is this the person who decides here?** Yes, if the project is theirs or their account administers it. Otherwise hand over.
 - **Merging also releases, deploys or costs money?** Look at the workflows. A yes to the merge does not cover that part. Ask who will see it and if it can be taken back.
 - **The user handed over the whole work?** What they mean counts, not the phrase. Handing over the decisions ("do everything for me") is the yes to the merge. Wanting no more questions until it is finished ("do it end to end") is one only when the plan they agreed to names the merge. The rest stands in [ask the user](ask-the-user.md). Without it, ask one joint question before something first reaches outsiders, costs money or is deleted for good.
-- **The change lets agents do more than before, or checks less?** That part needs the user's yes, also where agents merge. The reviewer compares the finished text with that yes. Ask again only if it now gives more, or if the project's line asks for a yes to the finished text. Your report names it and the way back.
+- **The change lets agents do more than before, or checks less?** That part needs the user's yes, also where agents merge. The reviewer compares the finished text with that yes, or, when the user chose to have none, whoever merges does. Ask again only if it now gives more, or if the project's line asks for a yes to the finished text. Your report names it and the way back.
 - **You cannot tell?** Do not merge. Give the link and the version.
 
 ## Usual way

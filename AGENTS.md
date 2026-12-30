@@ -18,7 +18,7 @@ A yes from the user lifts a limit for what it names. No yes covers letting a sec
 Allowed without asking: use the login that `git` and `gh` have, push your own branch, open its pull request, comment and post its review status there, and delete the branch once it is merged and no open pull request points to it. Ask before anything else that others can see.
 - Who may merge: the user
 - Red CI: must be green
-- Second reader: every code change
+- Second reader: every change to code and skills
 - Serious known fault: merged after a yes to that fault
 - More authority for agents: ask again if it grew
 - Issues for leftover faults: not asked yet
