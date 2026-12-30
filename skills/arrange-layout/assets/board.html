@@ -48,12 +48,15 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:8px;pad
 .in ul{margin:0;padding-left:1.2em}
 .in table{width:100%;border-collapse:collapse}
 .in td,.in th{border:1px solid var(--line);padding:.2em .4em;text-align:left}
+#warn{margin:0 0 6px;font-size:13px}
 #pad{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 #pad button{padding:4px;font-size:13px;overflow-wrap:anywhere}
 #out,#paste{font:12px ui-monospace,monospace;height:120px}
 summary{cursor:pointer;margin-top:12px;font-weight:600}
 label{display:block;margin:8px 0 2px}
 .check{display:flex;gap:8px;align-items:center}
+#clash{margin:8px 12px;padding:4px 12px 12px;border:2px solid var(--warn);border-radius:8px}
+input[type=file]{width:100%}
 #live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #broken{margin:40px auto;max-width:560px;padding:20px;border:2px solid var(--warn);border-radius:8px}
 @media (max-width:800px){
@@ -82,6 +85,10 @@ label{display:block;margin:8px 0 2px}
   <button type="button" id="redo" data-t="redo"></button>
   <button type="button" id="reset" data-t="reset"></button>
 </header>
+<div id="clash" role="alert" hidden>
+  <p data-t="clash"></p>
+  <div class="bar"><button type="button" id="theirs" data-t="theirs"></button><button type="button" id="mine" data-t="mine"></button></div>
+</div>
 <main>
   <section data-label="canvas">
     <p class="hint" data-t="hint"></p>
@@ -102,6 +109,7 @@ label{display:block;margin:8px 0 2px}
     <select id="pick"></select>
     <div id="one" hidden>
       <div id="padwrap">
+        <p id="warn" class="bad" hidden></p>
         <div id="pad" role="group" data-label="moveSize">
           <button type="button" data-d="0,-1" data-t="up"></button>
           <button type="button" data-d="0,1" data-t="down"></button>
@@ -161,7 +169,7 @@ label{display:block;margin:8px 0 2px}
 const WORDS = {
   screen: 'Screen', desktop: 'Desktop', phone: 'Phone', zoom: 'Zoom', smaller: 'Smaller view', bigger: 'Bigger view',
   undo: 'Undo', redo: 'Redo', reset: "Back to the agent's draft", canvas: 'Layout', tools: 'Tools',
-  hint: 'Drag a block to move it, drag the round dot to resize it. On a touch screen, tap a block first. Keys: arrows move, Alt+arrows resize, Shift makes large steps.',
+  hint: 'Drag a block to move it, drag the round dot to resize it. On a touch screen, tap a block first. Keys: arrows move, Alt+arrows resize, Shift makes large steps. Resizing a block does not change its letter size: ask for that in a note.',
   hand: 'Hand over', save: 'Save to the project folder', copy: 'Copy for the agent', download: 'Download',
   outLabel: 'Select all of this text, copy it, and paste it in the chat', block: 'Block', none: 'Choose a block',
   moveSize: 'Move and resize', up: 'Up', down: 'Down', left: 'Left', right: 'Right', wider: 'Wider', narrower: 'Narrower', taller: 'Taller', shorter: 'Shorter',
@@ -174,22 +182,28 @@ const WORDS = {
   newText: 'New text', atPage: 'column {column}, row {row}, {span} wide, {rows} tall', atSheet: '{x} mm from the left, {y} mm from the top, {w} by {h} mm',
   said: '{name}: {place}', atEdge: '{name} cannot go further', added: '{name} added', hid: '{name} hidden', shown: '{name} is back',
   undone: 'Undone', redone: 'Redone', wasReset: "Back to the agent's draft. Undo brings your work back.",
-  cutOff: 'The text does not fit in this block', noStorage: 'This browser refuses to keep your work. Hand it over before you close the page.',
+  cutOff: 'The text does not fit in this block', keptStays: '{name} is marked "keep" and stays where it is, so this was not done.', noStorage: 'This browser refuses to keep your work. Hand it over before you close the page.',
   notYet: 'Not saving to a file yet.', afterReload: 'After the reload this page no longer saves by itself. Press "Save to the project folder" again.',
   pending: 'Changes not saved yet…', saved: 'Saved to {name}, {time}', notSaved: 'NOT saved: {reason}',
   copied: 'Copied. Paste it in the chat.', copyFail: 'Copying did not work. Copy the text in the field instead.', downloaded: 'Downloaded {name}.',
   loaded: 'Loaded. Undo takes it back.', loadedOld: 'Loaded onto a newer draft: only what you had changed was taken over. Undo takes it back.',
-  refused: 'Not loaded, nothing changed: {reason}', badJson: 'this is not a saved result', otherDraft: 'it belongs to another draft', badBlock: 'a block in it is damaged'
+  refused: 'Not loaded, nothing changed: {reason}', badJson: 'this is not a saved result', otherDraft: 'it belongs to another draft', badBlock: 'a block in it is damaged',
+  badChange: '"changed" does not match the block {id}', missing: 'blocks of the draft are missing from it',
+  lost: 'the newer draft no longer has, or changed the kind of, blocks you had changed: {names}',
+  clash: 'There is other work on this board, from another tab or window. Nothing has been written over it. Which should stay?', clashShort: 'there is other work, choose above',
+  theirs: 'Open the other work', mine: 'Keep what is on this screen',
+  unread: 'Work kept in this browser could not be read. It has been set aside, and the page starts from the draft.'
 };
 // Rows a new block takes on a page
 const TYPES = { heading: 2, text: 3, image: 5, button: 1, list: 4, card: 4, form: 6, menu: 1, table: 4, own: 3 };
-const ROW = 44, COLS = { desktop: 12, phone: 4 }, MAX_ROWS = 500, MAX_BLOCKS = 200;
+const ROW = 44, COLS = { desktop: 12, phone: 4 }, MAX_ROWS = 100000, MAX_BLOCKS = 200;
 
 const $ = id => document.getElementById(id);
 const t = (key, values = {}) => words[key].replace(/\{(\w+)\}/g, (m, k) => k in values ? values[k] : m);
 const clone = v => JSON.parse(JSON.stringify(v));
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const num = v => typeof v === 'number' && Number.isFinite(v);
+const isType = v => typeof v === 'string' && Object.hasOwn(TYPES, v);
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const str = (v, max = 5000) => typeof v === 'string' ? v.slice(0, max) : '';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -234,23 +248,138 @@ const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h 
 const reading = (list, view) => [...list].sort((a, b) => a[view].y - b[view].y || a[view].x - b[view].x);
 const bottom = (list, view) => Math.max(0, ...list.filter(b => !b.hidden && b[view]).map(b => b[view].y + b[view].h));
 
-// On a page blocks never overlap: the others give way downwards. `first` stays put, `last` gives way to all.
-function settle(list, view, first, last) {
+/* How blocks of a page make room. They never overlap, and as few as possible move:
+   - A block that passes others (a button, a key, a drag past their middle) trades places with them,
+     inside the room both had, so nothing else shifts.
+   - A block dropped into the middle of another lands before or after it.
+   - What is still in the way goes down just far enough, or aside when a block grows and there is room.
+     It remembers its `home` and goes back as soon as that is free.
+   - A block marked "keep" never gives way. The moved block goes to its far side; with no room there
+     nothing moves and the page says so. */
+const others = (list, view, me) => list.filter(o => o !== me && !o.hidden).map(o => ({ o, p: o[view] }));
+const same = (a, b) => ['x', 'y', 'w', 'h'].every(k => a[k] === b[k]);
+
+// Kept blocks are placed first, so they never give way; blocks already pushed come last, so they give way to all.
+function settle(list, view, first, last, aside, firm) {
   if (draft.sheet) return;
-  const rank = b => b.id === first ? 0 : b.id === last ? 3 : b.keep ? 1 : 2;
+  const rank = b => b.keep && b.id !== first ? 0 : b.id === first ? 1 : b.id === last ? 5 : b.home[view] ? 4 : firm?.(b) ? 2 : 3;
+  const want = b => b.home[view] || b[view];
+  const shown = list.filter(b => !b.hidden).sort((a, c) => rank(a) - rank(c) || want(a).y - want(c).y || want(a).x - want(c).x);
   const placed = [];
-  for (const b of list.filter(b => !b.hidden).sort((a, c) => rank(a) - rank(c) || a[view].y - c[view].y || a[view].x - c[view].x)) {
-    let hit;
-    while ((hit = placed.find(q => overlap(q, b[view])))) b[view].y = hit.y + hit.h;
-    placed.push(b[view]);
+  for (const b of shown) {
+    const p = b[view];
+    if (b.id === first) delete b.home[view];
+    const home = { ...want(b) };
+    let spot = { ...home }, hit;
+    while ((hit = placed.find(q => overlap(q, spot)))) spot.y = hit.y + hit.h;
+    if (aside && spot.y !== home.y) {
+      const beside = placed.filter(q => overlap(q, home)).flatMap(q => [q.x + q.w, q.x - home.w])
+        .filter(x => x >= 0 && x + home.w <= COLS[view] && Math.abs(x - home.x) <= spot.y - home.y)
+        .sort((a, c) => Math.abs(a - home.x) - Math.abs(c - home.x))
+        .find(x => !shown.some(o => o !== b && overlap(o[view], { ...home, x })));
+      if (beside !== undefined) spot = { ...home, x: beside };
+    }
+    Object.assign(p, spot);
+    if (same(p, home)) delete b.home[view]; else b.home[view] = home;
+    placed.push(p);
   }
+}
+
+// `me` went from `from` along axis `a`. Blocks it passed fill the room it left.
+function trade(list, view, me, from, a, dragged) {
+  const p = me[view], side = a === 'x' ? 'w' : 'h', c = a === 'x' ? 'y' : 'x', cs = a === 'x' ? 'h' : 'w';
+  const back = p[a] < from[a];
+  const shares = (q, r) => q[c] < r[c] + r[cs] && r[c] < q[c] + q[cs];
+  const candidates = others(list, view, me).filter(({ p: q }) => shares(q, from) && shares(q, p)
+    && (back ? q[a] + q[side] <= from[a] : q[a] >= from[a] + from[side]));
+  let group = [], edge = back ? p[a] : p[a] + p[side];
+  if (dragged) group = candidates.filter(({ p: q }) => (q[a] + q[side] / 2 > p[a] + p[side] / 2) === back);
+  else for (let more = true; more;) {
+    more = false;
+    for (const item of candidates) {
+      const q = item.p;
+      if (group.includes(item) || !(back ? q[a] + q[side] > edge : q[a] < edge)) continue;
+      group.push(item); more = true;
+      edge = back ? Math.min(edge, q[a]) : Math.max(edge, q[a] + q[side]);
+    }
+  }
+  if (!group.length) return false;
+  const start = Math.min(...group.map(g => g.p[a])), end = Math.max(...group.map(g => g.p[a] + g.p[side]));
+  const kept = group.filter(g => g.o.keep).map(g => g.o);
+  if (kept.length) {
+    // Leave them alone: go beyond when there is room, else not at all
+    const beyond = { ...p, [a]: back ? Math.min(p[a], start - p[side]) : Math.max(p[a], end) };
+    const fits = beyond[a] >= 0 && (a === 'y' || beyond.x + beyond.w <= COLS[view]);
+    if (fits && !others(list, view, me).some(({ o, p: q }) => o.keep && overlap(q, beyond))) { p[a] = beyond[a]; return true; }
+    return kept;
+  }
+  p[a] = back ? Math.min(p[a], start) : Math.max(p[a], end - p[side]);
+  const shift = back ? from[a] + from[side] - end : from[a] - start;
+  for (const g of group) { g.p[a] += shift; g.o.swapped[view] = true; delete g.o.home[view]; }
+  return true;
+}
+
+// A dropped block does not stay in the middle of another, nor on a kept one
+function land(list, view, me) {
+  const p = me[view], rest = others(list, view, me);
+  const middle = q => q.y + q.h / 2;
+  const above = () => rest.filter(({ p: q }) => q.y < p.y && overlap(q, p)).sort((a, b) => a.p.y - b.p.y);
+  let hits = above();
+  if (hits.length) {
+    const down = hits.some(h => h.o.keep) || middle(p) >= middle(hits[0].p);
+    for (; hits.length; hits = above()) p.y = down ? Math.max(...hits.map(h => h.p.y + h.p.h)) : hits[0].p.y;
+  }
+  const kept = rest.filter(r => r.o.keep).map(r => r.p);
+  let k;
+  while ((k = kept.find(q => overlap(q, p)))) {
+    const up = { ...p, y: k.y - p.h };
+    p.y = up.y >= 0 && middle(p) < middle(k) && !kept.some(q => overlap(q, up)) ? up.y : k.y + k.h;
+  }
+}
+
+// After the person moved or resized `me` from `from` on a page.
+// Returns the kept blocks that forbid it (then the caller puts everything back), else null.
+function makeRoom(list, view, me, from, resized, dragged) {
+  if (!draft.sheet) {
+    const p = me[view];
+    delete me.swapped[view];
+    if (resized) {
+      // Growing onto a kept block: grow to the other side when that side is free
+      const kept = others(list, view, me).filter(({ o, p: q }) => o.keep && overlap(q, p)).map(r => r.o);
+      if (kept.length) {
+        const other = { ...p, x: p.x - Math.max(0, p.w - from.w), y: p.y - Math.max(0, p.h - from.h) };
+        if (other.x < 0 || other.y < 0 || others(list, view, me).some(({ p: q }) => overlap(q, other))) return kept;
+        Object.assign(p, other);
+      }
+    } else {
+      // One axis trades: up and down first
+      const traded = (p.y !== from.y && trade(list, view, me, from, 'y', dragged)) || (p.x !== from.x && trade(list, view, me, from, 'x', dragged));
+      if (Array.isArray(traded)) return traded;
+      if (dragged) land(list, view, me);
+    }
+  }
+  settle(list, view, me.id, null, resized);
+  return null;
+}
+
+// On screen and aloud; no names: hides it again
+function warnKept(kept) {
+  $('warn').hidden = !kept;
+  $('warn').textContent = kept ? t('keptStays', { name: kept.map(fullName).join(', ') }) : '';
+  if (kept) say($('warn').textContent);
 }
 
 function readDraft(text) {
   const d = JSON.parse(text);
   if (!isObj(d) || (d.canvas !== 'page' && d.canvas !== 'sheet')) throw new Error('"canvas" must be "page" or "sheet"');
-  if (!Array.isArray(d.blocks) || d.blocks.length > MAX_BLOCKS) throw new Error('"blocks" must be a list');
-  draft = { id: str(d.id, 100) || 'draft', title: str(d.title, 200), lang: str(d.lang, 20), canvas: d.canvas, sheet: d.canvas === 'sheet' };
+  if (!Array.isArray(d.blocks) || d.blocks.length > MAX_BLOCKS) throw new Error(`"blocks" must be a list of at most ${MAX_BLOCKS}`);
+  // The id names the saved file, so it has to be safe in a file name
+  if (typeof d.id !== 'string' || !/^[\w.-]{1,80}$/.test(d.id)) throw new Error('"id" must be 1 to 80 letters, digits, ".", "_" or "-"');
+  const tooLong = (v, max) => typeof v === 'string' && v.length > max;
+  if (tooLong(d.title, 200)) throw new Error('"title" is longer than 200 characters');
+  let lang = '';
+  try { lang = Intl.getCanonicalLocales(str(d.lang, 35).replace(/_/g, '-'))[0] || ''; } catch (e) { /* not a language tag: use the browser's */ }
+  draft = { id: d.id, rev: typeof d.rev === 'string' || num(d.rev) ? d.rev : undefined, title: str(d.title, 200), lang, canvas: d.canvas, sheet: d.canvas === 'sheet' };
   words = { ...WORDS };
   if (isObj(d.ui)) for (const k in WORDS) if (typeof d.ui[k] === 'string') words[k] = d.ui[k];
   if (draft.sheet) {
@@ -260,11 +389,12 @@ function readDraft(text) {
   }
   const seen = new Set();
   draft.blocks = d.blocks.map((o, i) => {
-    if (!isObj(o) || !TYPES[o.type]) throw new Error(`block ${i + 1}: unknown "type"`);
-    const id = str(o.id, 100);
-    if (!id || seen.has(id)) throw new Error(`block ${i + 1}: "id" is missing or used twice`);
+    if (!isObj(o) || !isType(o.type)) throw new Error(`block ${i + 1}: unknown "type"`);
+    const id = o.id;
+    if (typeof id !== 'string' || !id || id.length > 100 || seen.has(id)) throw new Error(`block ${i + 1}: "id" is missing, too long or used twice`);
+    if (tooLong(o.text, 5000) || tooLong(o.name, 200)) throw new Error(`block ${i + 1}: "text" is longer than 5000 characters or "name" than 200`);
     seen.add(id);
-    const b = { id, type: o.type, name: str(o.name, 200), text: str(o.text), src: typeof o.src === 'string' ? o.src : '', hidden: o.hidden === true, note: '', keep: false, touched: {} };
+    const b = { id, type: o.type, name: str(o.name, 200), text: str(o.text), src: typeof o.src === 'string' ? o.src : '', hidden: o.hidden === true, note: '', keep: false, touched: {}, home: {}, swapped: {} };
     if (draft.sheet) { b.place = readPlace(o, 'place'); b.z = num(o.z) ? o.z : i + 1; }
     else for (const v of views()) b[v] = readPlace(o[v], v);
     return b;
@@ -277,6 +407,7 @@ function readDraft(text) {
       b[v] = draft.sheet ? fit({ x: 10, y: y ? y + 4 : 10, w: draft.size.w - 20, h: h * 8 }, v) : { x: 0, y, w: COLS[v], h: v === 'phone' && b.desktop.h > h ? b.desktop.h : h };
     }
     settle(draft.blocks, v);
+    draft.blocks.forEach(b => delete b.home[v]);
   }
   if (draft.sheet) restack(draft.blocks);
 }
@@ -288,13 +419,16 @@ const restack = list => [...list].sort((a, b) => a.z - b.z).forEach((b, i) => b.
 let blocks, view, sel = null, zoom = 1, past = [], future = [], last, pull = null;
 const find = id => blocks.find(b => b.id === id);
 const label = b => (b.type === 'own' && b.name) || t(b.type);
-const fullName = b => { const first = b.text.split('\n')[0].slice(0, 40); return first ? `${label(b)}: ${first}` : label(b); };
+const firstLine = b => b.text.split('\n')[0];
+const named = (b, text) => text ? `${label(b)}: ${text}` : label(b);
+const fullName = b => named(b, firstLine(b).length > 40 ? firstLine(b).slice(0, 40) + '…' : firstLine(b));
 const where = p => draft.sheet ? t('atSheet', p) : t('atPage', writePlace(p));
 const say = text => { $('live').textContent = ''; $('live').textContent = text; };
 const tell = (text, bad) => { $('message').textContent = text; $('message').className = bad ? 'bad' : 'hint'; say(text); };
 
 // One undo step for whatever changed since the last one
 function commit() {
+  stopPull();   // a drag that is under way is never part of anything
   const now = JSON.stringify(blocks);
   if (now === last) return false;
   past.push(last); if (past.length > 300) past.shift();
@@ -303,25 +437,72 @@ function commit() {
 }
 function done(message) { const moved = commit(); if (moved) changed(); render(); if (message) say(message); }
 function travel(from, to, message) {
-  stopPull();
   if (commit()) changed();
   if (!from.length) return;
+  warnKept(null);
   to.push(last); last = from.pop(); blocks = JSON.parse(last);
   changed(); render(); say(message);
 }
 
 /* ---------- keeping and handing over ---------- */
 
-const KEY = () => `arrange-layout:${draft.id}:${hash}`;
-let version = 0, savedVersion = 0, handle = null, writing = false, timer, hadFile = false;
+// Where the board lies is part of the key: a copy in another project starts clean
+const KEY = () => `arrange-layout:${location.pathname}:${draft.id}:${hash}`;
+let version = 0, savedVersion = 0, exported = 0, handle = null, writing = false, timer, hadFile = false;
+let seen = null;       // revision of the stored work that this page knows
+let lastFile = null;   // what this page last wrote to the chosen file
+let written = null;    // the last text this board wrote to any file, also before a reload
+let conflict = null;   // other work met in storage or in the file; nothing is written until the person chooses
+let storageBad = false, locked = false;
 
-function keepLocally() {
-  try {
-    localStorage.setItem(KEY(), JSON.stringify({ result: result(), view, file: hadFile }));
-    $('storage').hidden = true;
-  } catch (e) { $('storage').hidden = false; }
+// What is finished: a drag that is under way is left out
+const settled = () => pull ? JSON.parse(pull.was) : blocks;
+const revisionOf = raw => { try { return JSON.parse(raw).rev; } catch (e) { return raw; } };
+const storageFailed = () => { storageBad = true; $('storage').hidden = false; };
+
+// True when somebody else stored work that this page has not seen
+function storedElsewhere(raw) {
+  if (raw === null || revisionOf(raw) === seen) return false;
+  try { if (JSON.stringify(JSON.parse(raw).result) === latest) { seen = revisionOf(raw); return false; } } catch (e) { /* damaged: ask */ }
+  return true;
 }
+function keepLocally() {
+  if (conflict || locked) return;
+  try {
+    const raw = localStorage.getItem(KEY());
+    if (storedElsewhere(raw)) return clash({ raw });
+    const rev = `${Date.now()}-${Math.random()}`;
+    localStorage.setItem(KEY(), JSON.stringify({ rev, result: JSON.parse(latest), homes: settled().map(b => [b.id, b.home]) }));
+    seen = rev; storageBad = false; $('storage').hidden = true;
+  } catch (e) { storageFailed(); }
+}
+const remember = (part, value) => { try { localStorage.setItem(`${KEY()}:${part}`, value); } catch (e) { storageFailed(); } };
 function status(text, bad) { $('status').textContent = text; $('status').className = bad ? 'bad' : ''; }
+
+function clash(found) {
+  conflict = found;
+  clearTimeout(timer);
+  $('clash').hidden = false;
+  if (handle) status(t('notSaved', { reason: t('clashShort') }), true);
+}
+
+// The person chose: the other work, or what is on this screen
+function resolve(takeOther) {
+  if (!conflict) return;
+  commit();
+  const { raw, file } = conflict;
+  try {
+    if (takeOther) {
+      const other = file !== undefined ? { result: JSON.parse(file) } : JSON.parse(localStorage.getItem(KEY()) ?? raw);
+      blocks = restore(other).list;
+    }
+    if (raw !== undefined) seen = revisionOf(localStorage.getItem(KEY()));
+  } catch (e) { return tell(t('refused', { reason: e.message }), true); }
+  if (file !== undefined) lastFile = file;
+  conflict = null; $('clash').hidden = true;
+  latest = ''; savedVersion = -1;
+  commit(); changed(); render();
+}
 
 // Call after every change of the blocks; does nothing when the result is still the same
 let latest = '';
@@ -331,36 +512,57 @@ function changed() {
   latest = now;
   version++;
   keepLocally();
-  if (!$('outwrap').hidden) $('out').value = JSON.stringify(result());
-  if (handle) { status(t('pending')); clearTimeout(timer); timer = setTimeout(write, 800); }
+  if (!$('outwrap').hidden) $('out').value = latest;
+  if (handle && !conflict) { status(t('pending')); clearTimeout(timer); timer = setTimeout(write, 800); }
+}
+
+// Other work in the chosen file: changed since this page wrote it, or, before the first write,
+// different work of this same draft
+function otherWork(found, mine) {
+  if (!found || found === mine || found === written || found === lastFile) return false;
+  if (lastFile !== null) return true;
+  try { const r = JSON.parse(found); return r.draft === hash && r.changed.length > 0 && JSON.stringify(r) !== latest; }
+  catch (e) { return false; }
 }
 
 // One writer at a time. It goes on until the file holds the latest state.
 async function write() {
   if (writing) return;
   writing = true;
-  while (handle && savedVersion !== version) {
-    const target = handle, v = version;
-    let stream;
-    try {
-      stream = await target.createWritable();
-      await stream.write(JSON.stringify(result(), null, 1) + '\n');
-      await stream.close();
-    } catch (e) {
-      try { await stream.abort(); } catch (ignored) { /* already closed */ }
+  try {
+    while (handle && !conflict && savedVersion !== version) {
+      const target = handle, v = version;
+      const text = JSON.stringify(JSON.parse(latest), null, 1) + '\n';
+      let stream;
+      try {
+        let found = '';
+        try { found = await (await target.getFile()).text(); } catch (e) { /* no file yet */ }
+        if (target !== handle) continue;
+        let raw = null;
+        try { raw = localStorage.getItem(KEY()); } catch (e) { /* storage refused */ }
+        if (!locked && storedElsewhere(raw)) { clash({ raw }); break; }
+        if (otherWork(found, text)) { clash({ file: found }); break; }
+        stream = await target.createWritable();
+        await stream.write(text);
+        await stream.close();
+      } catch (e) {
+        try { await stream.abort(); } catch (ignored) { /* already closed */ }
+        if (target !== handle) continue;
+        status(t('notSaved', { reason: (e && (e.message || e.name)) || '?' }), true);
+        break;
+      }
       if (target !== handle) continue;
-      status(t('notSaved', { reason: (e && (e.message || e.name)) || '?' }), true);
-      break;
+      savedVersion = exported = v;
+      lastFile = written = text;
+      remember('written', text);
+      if (v === version) status(t('saved', { name: target.name, time: new Date().toLocaleTimeString(draft.lang || [], { hour: '2-digit', minute: '2-digit' }) }));
     }
-    if (target !== handle) continue;
-    savedVersion = v;
-    if (v === version) status(t('saved', { name: target.name, time: new Date().toLocaleTimeString(draft.lang || [], { hour: '2-digit', minute: '2-digit' }) }));
-  }
-  writing = false;
+  } finally { writing = false; }
 }
 
 async function pickFile() {
   if (commit()) { changed(); render(); }
+  if (conflict) return $('theirs').focus();
   // A second press with a file already chosen writes it now; after a failure it asks for the file again.
   if (handle && !$('status').classList.contains('bad')) { savedVersion = -1; return write(); }
   try {
@@ -369,15 +571,17 @@ async function pickFile() {
     if (e.name !== 'AbortError') status(t('notSaved', { reason: e.message || e.name }), true);
     return;
   }
-  savedVersion = -1; hadFile = true; keepLocally(); status(t('pending')); write();
+  savedVersion = -1; lastFile = null; hadFile = true; remember('file', '1'); status(t('pending')); write();
 }
 
-const fileName = () => `${draft.id.replace(/[^\w.-]+/g, '-')}-layout.json`;
+const fileName = () => `${draft.id}-layout.json`;
 
 function result() {
+  const current = settled();
   const out = { format: 'arrange-layout', version: 1, id: draft.id, draft: hash, canvas: draft.canvas };
+  if (draft.rev !== undefined) out.rev = draft.rev;
   if (draft.sheet) out.size = draft.size;
-  out.blocks = blocks.map(b => {
+  out.blocks = current.map(b => {
     const o = { id: b.id, type: b.type };
     if (draft.sheet) Object.assign(o, writePlace(b.place), { z: b.z });
     else for (const v of views()) o[v] = writePlace(b[v]);
@@ -386,50 +590,112 @@ function result() {
     if (b.type === 'own' && (b.touched.added || b.touched.name)) o.name = b.name;
     return o;
   });
-  const shown = blocks.filter(b => !b.hidden);
+  const shown = current.filter(b => !b.hidden);
   const ids = v => reading(shown, v).map(b => b.id);
   out.order = draft.sheet ? ids('place') : { desktop: ids('desktop'), phone: ids('phone') };
-  out.changed = blocks.map(b => ({ id: b.id, what: Object.keys(b.touched) })).filter(c => c.what.length);
+  if (!draft.sheet) {
+    // Places that the page gave while making room, not the person
+    const pushed = v => current.filter(b => (b.home[v] || b.swapped[v]) && !draft.blocks.some(o => o.id === b.id && same(o[v], b[v]))).map(b => b.id);
+    out.pushed = { desktop: pushed('desktop'), phone: pushed('phone') };
+  }
+  out.changed = current.map(b => ({ id: b.id, what: Object.keys(b.touched) })).filter(c => c.what.length);
   return out;
 }
 
-// Turns a saved result back into blocks. Throws before anything is changed.
+// A place of a result: null unless it is complete and of the right kind
+function strictPlace(o, view) {
+  if (!isObj(o)) return null;
+  const keys = draft.sheet ? ['x', 'y', 'w', 'h'] : ['column', 'row', 'span', 'rows'];
+  const good = draft.sheet ? v => num(v) && v >= 0 : v => Number.isInteger(v) && v >= 1;
+  if (!keys.every(k => good(o[k]))) return null;
+  const [a, b, c, d] = keys.map(k => o[k]);
+  return draft.sheet ? { x: a, y: b, w: c, h: d } : { x: a - 1, y: b - 1, w: c, h: d };
+}
+
+// Turns a result (pasted, from a file or stored) into blocks. Checks all of it first and throws;
+// it works on a copy of the draft, so nothing changes when it is refused.
 function fromResult(r) {
-  const fail = key => { throw new Error(t(key)); };
-  if (!isObj(r) || r.format !== 'arrange-layout' || r.version !== 1 || !Array.isArray(r.blocks) || !Array.isArray(r.changed) || r.blocks.length > MAX_BLOCKS * 2) fail('badJson');
+  const fail = (key, values) => { throw new Error(t(key, values)); };
+  const WHAT = ['added', 'text', 'name', 'hidden', 'note', 'keep', 'z', ...views()];
+  if (!isObj(r) || r.format !== 'arrange-layout' || r.version !== 1 || !Array.isArray(r.blocks) || !Array.isArray(r.changed)
+    || r.blocks.length > MAX_BLOCKS * 2 || ('draft' in r && typeof r.draft !== 'string')) fail('badJson');
   if (r.id !== draft.id || r.canvas !== draft.canvas) fail('otherDraft');
-  const same = r.draft === hash;
-  const touched = new Map(r.changed.map(c => (isObj(c) && typeof c.id === 'string' && Array.isArray(c.what)) ? [c.id, c.what] : fail('badJson')));
-  const list = clone(draft.blocks), seen = new Set();
-  for (const o of r.blocks) {
-    if (!isObj(o) || typeof o.id !== 'string' || !o.id || o.id.length > 100 || seen.has(o.id) || !TYPES[o.type]) fail('badBlock');
-    seen.add(o.id);
-    if (typeof o.hidden !== 'boolean' || typeof o.keep !== 'boolean' || typeof o.note !== 'string') fail('badBlock');
-    if (('text' in o && typeof o.text !== 'string') || ('name' in o && typeof o.name !== 'string') || (draft.sheet && !num(o.z))) fail('badBlock');
-    const what = (touched.get(o.id) || []).filter(w => ['added', 'text', 'name', 'hidden', 'note', 'keep', 'z', ...views()].includes(w));
-    const places = {};
-    for (const v of views()) places[v] = readPlace(draft.sheet ? o : o[v], v) || fail('badBlock');
-    let b = list.find(x => x.id === o.id);
-    if (b && b.type !== o.type) { if (same) fail('badBlock'); continue; }
-    if (!b) {
-      if (!what.includes('added')) { if (same) fail('badBlock'); continue; }
-      b = { id: o.id, type: o.type, name: '', text: '', src: '', hidden: false, note: '', keep: false, touched: {}, z: 0 };
-      list.push(b);
-      what.push('text', 'name', 'hidden', 'note', 'keep', 'z', ...views());
-    }
-    // Onto a newer draft only what the person touched is taken over.
-    const take = k => same || what.includes(k);
-    for (const v of views()) if (take(v) || !b[v]) b[v] = places[v];
-    for (const k of ['hidden', 'keep']) if (take(k)) b[k] = o[k];
-    if (take('note')) b.note = str(o.note);
-    if (take('z') && draft.sheet) b.z = o.z;
-    if ('text' in o && take('text')) b.text = str(o.text);
-    if ('name' in o && take('name')) b.name = str(o.name, 200);
-    for (const w of touched.get(o.id) || []) if (what.includes(w)) b.touched[w] = true;
+  // Without "draft" (written by hand) or with another one, only what "changed" names is taken over
+  const sameDraft = r.draft === hash;
+  const mine = new Map();
+  for (const c of r.changed) {
+    if (!isObj(c) || typeof c.id !== 'string' || mine.has(c.id) || !Array.isArray(c.what) || !c.what.every(w => WHAT.includes(w))) fail('badJson');
+    mine.set(c.id, c.what);
   }
-  for (const v of views()) settle(list, v);
+  if ('pushed' in r && !(isObj(r.pushed) && Object.values(r.pushed).every(ids => Array.isArray(ids) && ids.every(id => typeof id === 'string')))) fail('badJson');
+  const list = clone(draft.blocks), byId = new Map(), lost = [], apply = [];
+  for (const o of r.blocks) {
+    if (!isObj(o) || typeof o.id !== 'string' || !o.id || o.id.length > 100 || byId.has(o.id) || !isType(o.type)) fail('badBlock');
+    byId.set(o.id, o);
+    const what = mine.get(o.id) || [], says = w => what.includes(w) || what.includes('added');
+    if (typeof o.hidden !== 'boolean' || typeof o.keep !== 'boolean' || typeof o.note !== 'string' || o.note.length > 5000) fail('badBlock');
+    if (('text' in o && (typeof o.text !== 'string' || o.text.length > 5000)) || ('name' in o && (typeof o.name !== 'string' || o.name.length > 200))) fail('badBlock');
+    if (draft.sheet && !(num(o.z) && o.z > 0)) fail('badBlock');
+    const places = {};
+    for (const v of views()) places[v] = strictPlace(draft.sheet ? o : o[v], v) || fail('badBlock');
+    const b = list.find(x => x.id === o.id);
+    // What differs from the draft must be named in "changed"
+    if ((what.includes('text') && !('text' in o)) || (what.includes('name') && !('name' in o))) fail('badChange', { id: o.id });
+    if ((o.note && !says('note')) || (o.keep && !says('keep'))) fail('badChange', { id: o.id });
+    if ('text' in o && !says('text') && !(b && o.text === b.text)) fail('badChange', { id: o.id });
+    if ('name' in o && !says('name') && !(b && o.name === b.name)) fail('badChange', { id: o.id });
+    if (sameDraft && b && o.hidden !== b.hidden && !what.includes('hidden')) fail('badChange', { id: o.id });
+    const added = what.includes('added');
+    if (sameDraft && (b ? b.type !== o.type || added : !added)) fail('badBlock');
+    if (b && !added && b.type === o.type) apply.push({ b, o, what, places });
+    else if (!b && added) apply.push({ b: null, o, what, places });
+    else if (what.length) lost.push(o.id);
+  }
+  for (const id of mine.keys()) if (!byId.has(id)) fail('badJson');
+  if (sameDraft && draft.blocks.some(b => !byId.has(b.id))) fail('missing');
+  // A newer draft that no longer has what the person decided about: say which, take nothing
+  if (lost.length) fail('lost', { names: lost.join(', ') });
+  for (let { b, o, what, places } of apply) {
+    if (!b) {
+      b = { id: o.id, type: o.type, name: '', text: '', src: '', hidden: false, note: '', keep: false, touched: {}, home: {}, swapped: {}, z: 0 };
+      list.push(b);
+      what = WHAT;
+    }
+    const take = k => sameDraft || what.includes(k) || (o.keep && (k === 'z' || views().includes(k)));
+    for (const v of views()) if (take(v)) {
+      const p = fit({ ...places[v] }, v);
+      if (!same(p, places[v])) fail('badBlock');   // does not fit on this canvas
+      b[v] = p;
+      // Older results have no "pushed"
+      if (r.pushed?.[v]?.includes(b.id)) b.swapped[v] = true;
+    }
+    for (const k of ['hidden', 'keep']) if (take(k)) b[k] = o[k];
+    if (take('note')) b.note = o.note;
+    if (draft.sheet && take('z')) b.z = o.z;
+    if ('text' in o && take('text')) b.text = o.text;
+    if ('name' in o && take('name')) b.name = o.name;
+    for (const w of mine.get(o.id) || []) b.touched[w] = true;
+  }
+  // Onto a newer draft a changed stacking order is kept as a whole order, not as single numbers
+  if (draft.sheet && !sameDraft && r.changed.some(c => c.what.includes('z'))) {
+    const both = list.filter(b => byId.has(b.id));
+    const slots = both.map(b => draft.blocks.find(o => o.id === b.id)?.z ?? Infinity).sort((a, b) => a - b);
+    both.sort((a, b) => byId.get(a.id).z - byId.get(b.id).z).forEach((b, i) => b.z = slots[i]);
+  }
+  for (const v of views()) settle(list, v, null, null, false, b => b.touched[v]);
   if (draft.sheet) restack(list);
-  return { list, same };
+  return { list, same: sameDraft };
+}
+
+// What this page stored: a result, and where pushed blocks go back to
+function restore(stored) {
+  if (!isObj(stored)) throw new Error(t('badJson'));
+  const out = fromResult(stored.result);
+  for (const [id, home] of Array.isArray(stored.homes) ? stored.homes : []) {
+    const b = out.list.find(o => o.id === id);
+    for (const v of views()) if (b && home?.[v]) b.home[v] = fit({ ...home[v] }, v);
+  }
+  return out;
 }
 
 function load(text) {
@@ -528,7 +794,7 @@ function render() {
     const inner = node.firstChild, cut = inner.scrollHeight > inner.clientHeight + 2;
     node.classList.toggle('cut', cut);
     node.title = cut ? t('cutOff') : '';
-    node.setAttribute('aria-label', `${fullName(b)}. ${where(p)}${cut ? '. ' + t('cutOff') : ''}`);
+    node.setAttribute('aria-label', `${fullName(b).replace(/[.。]+$/, '')}. ${where(p)}${cut ? '. ' + t('cutOff') : ''}`);
   }
   if (focused && focused !== document.activeElement && focused.isConnected) focused.focus({ preventScroll: true });
   renderPanel();
@@ -542,6 +808,8 @@ function renderPanel() {
   $('one').hidden = !b;
   $('pick').replaceChildren(new Option(t('none'), ''), ...reading(blocks.filter(x => !x.hidden), view).map(x => new Option(fullName(x), x.id)));
   $('pick').value = sel || '';
+  // The select cuts long names off; the title has them in full
+  $('pick').title = b ? named(b, firstLine(b)) : '';
   if (b) {
     const put = (id, value) => { if ($(id).value !== value) $(id).value = value; };
     put('text', b.text); put('note', b.note); put('name', b.name);
@@ -551,14 +819,14 @@ function renderPanel() {
   }
   const hidden = blocks.filter(x => x.hidden);
   $('tray').hidden = !hidden.length;
-  $('hiddenlist').replaceChildren(...hidden.map(x => { const button = el('button', '', t('back', { name: fullName(x) })); button.type = 'button'; button.onclick = () => bringBack(x.id); return button; }));
+  $('hiddenlist').replaceChildren(...hidden.map(x => { const button = el('button', '', t('back', { name: named(x, firstLine(x)) })); button.type = 'button'; button.onclick = () => bringBack(x.id); return button; }));
   $('undo').setAttribute('aria-disabled', !past.length && JSON.stringify(blocks) === last);
   $('redo').setAttribute('aria-disabled', !future.length);
   for (const e of $('views').children) e.setAttribute('aria-pressed', e.dataset.view === view);
 }
 
 function select(id, focus) {
-  if (sel !== id) { if (commit()) changed(); sel = id; render(); }
+  if (sel !== id) { if (commit()) changed(); sel = id; warnKept(null); render(); }
   if (focus && id) nodes.get(id).focus({ preventScroll: true });
 }
 
@@ -568,26 +836,28 @@ function select(id, focus) {
 function step(kind, a, b2, large) {
   const b = sel && find(sel);
   if (!b) return;
-  stopPull(); commit();
-  const p = b[view], before = { ...p };
+  commit();
+  const p = b[view], before = { ...p }, was = clone(blocks);
   const n = draft.sheet ? draft.grid * (large ? 10 : 1) : (large ? 3 : 1);
   if (kind === 'move') { p.x += a * n; p.y += b2 * n; } else { p.w += a * n; p.h += b2 * n; }
   // A block that grows at the right edge of a page grows to the left
   if (kind === 'size' && !draft.sheet) p.x = Math.min(p.x, COLS[view] - Math.min(p.w, COLS[view]));
   fit(p, view);
-  if (['x', 'y', 'w', 'h'].every(k => p[k] === before[k])) { render(); say(t('atEdge', { name: label(b) })); return; }
-  // Going down on a page passes the block below instead of pushing it away
-  if (kind === 'move' && b2 > 0 && !draft.sheet) {
-    const under = reading(blocks.filter(o => o !== b && !o.hidden && overlap(o[view], p)), view).find(o => o[view].y >= before.y);
-    if (under) { under[view].y = before.y; p.y = before.y + under[view].h; }
-  }
+  if (same(p, before)) { render(); say(t('atEdge', { name: label(b) })); return; }
   b.touched[view] = true;
-  settle(blocks, view, b.id);
-  done(t('said', { name: label(b), place: where(p) }));
+  const kept = makeRoom(blocks, view, b, before, kind === 'size', false);
+  if (kept || same(b[view], before)) {
+    blocks = was; render();
+    if (kept) warnKept(kept); else say(t('atEdge', { name: label(b) }));
+    return;
+  }
+  warnKept(null);
+  done(t('said', { name: label(b), place: where(b[view]) }));
   nodes.get(b.id).scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 function restackStep(direction) {
+  commit();
   const b = find(sel);
   if (!b) return;
   // The next shown block that lies over or under this one; hidden ones do not count
@@ -600,6 +870,7 @@ function restackStep(direction) {
 
 // Typed text, note and switch. A touched mark goes away when the value is the draft's again.
 function edit(key, value) {
+  stopPull();
   const b = find(sel);
   if (!b) return;
   const origin = draft.blocks.find(o => o.id === b.id) || { note: '', keep: false, text: null, name: null };
@@ -626,7 +897,7 @@ function addBlock() {
   const type = $('type').value;
   let n = 1;
   while (find(`new-${n}`)) n++;
-  const b = { id: `new-${n}`, type, name: '', text: t('newText'), src: '', hidden: false, note: '', keep: false, touched: { added: true } };
+  const b = { id: `new-${n}`, type, name: '', text: t('newText'), src: '', hidden: false, note: '', keep: false, touched: { added: true }, home: {}, swapped: {} };
   if (draft.sheet) {
     const { w, h } = draft.size;
     b.place = fit({ x: 10, y: 10, w: w / 2, h: Math.min(TYPES[type] * 8, h / 2) }, 'place');
@@ -675,15 +946,19 @@ function wireCanvas() {
       if (draft.sheet) p.h = Math.min(p.h, draft.size.h - p.y);
     } else { p.x = from.x + snap(dx, unit.x); p.y = from.y + snap(dy, unit.y); }
     fit(p, view);
-    if (['x', 'y', 'w', 'h'].some(k => p[k] !== from[k])) b.touched[view] = true;
-    settle(blocks, view, b.id);
+    if (!same(p, from)) {
+      const kept = makeRoom(blocks, view, b, from, pull.size, true);
+      warnKept(kept);
+      // Forbidden, or landed where it started
+      if (kept || same(b[view], from)) blocks = JSON.parse(pull.was); else b.touched[view] = true;
+    } else warnKept(null);
     render();
   });
   canvas.addEventListener('pointerup', e => {
     if (!pull || e.pointerId !== pull.pointer) return;
     const { id, moved } = pull, b = find(id);
     pull = null;
-    if (moved) done(t('said', { name: label(b), place: where(b[view]) }));
+    if (moved) done($('warn').hidden ? t('said', { name: label(b), place: where(b[view]) }) : $('warn').textContent);
   });
   const cancel = e => { if (pull && e.pointerId === pull.pointer) stopPull(); };
   canvas.addEventListener('pointercancel', cancel);
@@ -723,14 +998,21 @@ function wire() {
     $(key).addEventListener('input', () => edit(key, $(key).value));
     $(key).addEventListener('change', () => done());
   }
-  $('keep').onchange = () => { commit(); edit('keep', $('keep').checked); done(); };
-  $('hide').onclick = () => { commit(); const b = find(sel); setHidden(b, true); sel = null; done(t('hid', { name: label(b) })); $('pick').focus(); };
+  $('keep').onchange = () => {
+    const on = $('keep').checked;
+    commit();
+    // A kept block stays where it is now
+    const b = find(sel);
+    if (on) b.home = {};
+    edit('keep', on); done();
+  };
+  $('hide').onclick = () => { commit(); const b = find(sel); setHidden(b, true); for (const v of views()) settle(blocks, v); sel = null; done(t('hid', { name: label(b) })); $('pick').focus(); };
   $('pick').onchange = () => { select($('pick').value || null); if (sel) nodes.get(sel).scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
   $('add').onclick = addBlock;
   $('undo').onclick = () => travel(past, future, t('undone'));
   $('redo').onclick = () => travel(future, past, t('redone'));
-  $('reset').onclick = () => { stopPull(); commit(); blocks = clone(draft.blocks); done(); tell(t('wasReset')); };
-  $('views').onclick = e => { if (!e.target.dataset.view) return; if (commit()) changed(); view = e.target.dataset.view; keepLocally(); render(); };
+  $('reset').onclick = () => { commit(); blocks = clone(draft.blocks); done(); tell(t('wasReset')); };
+  $('views').onclick = e => { if (!e.target.dataset.view) return; if (commit()) changed(); view = e.target.dataset.view; remember('view', view); render(); };
   $('smaller').onclick = () => { zoom = Math.max(0.5, zoom / 1.25); render(); };
   $('bigger').onclick = () => { zoom = Math.min(4, zoom * 1.25); render(); };
   $('save').onclick = pickFile;
@@ -738,7 +1020,9 @@ function wire() {
     if (commit()) { changed(); render(); }
     const text = JSON.stringify(result());
     try {
+      const at = version;
       await navigator.clipboard.writeText(text);
+      exported = at;
       $('outwrap').hidden = true; tell(t('copied'));
     } catch (e) {
       $('outwrap').hidden = false; $('out').value = text; $('out').focus(); $('out').select(); tell(t('copyFail'), true);
@@ -749,6 +1033,7 @@ function wire() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(result(), null, 1) + '\n'], { type: 'application/json' }));
     const a = el('a'); a.href = url; a.download = fileName(); document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
+    exported = version;
     tell(t('downloaded', { name: a.download }));
   };
   $('load').onclick = () => load($('paste').value);
@@ -758,7 +1043,14 @@ function wire() {
     $('file').value = '';
   };
   addEventListener('resize', render);
-  addEventListener('beforeunload', e => { if (handle && savedVersion !== version) e.preventDefault(); });
+  $('theirs').onclick = () => resolve(true);
+  $('mine').onclick = () => resolve(false);
+  // Another tab of this board stored something
+  addEventListener('storage', e => { if (e.key === KEY() && !conflict && !locked && storedElsewhere(e.newValue)) clash({ raw: e.newValue }); });
+  // Warn when closing would lose something
+  addEventListener('beforeunload', e => {
+    if ((handle && savedVersion !== version) || ((conflict || storageBad) && exported !== version)) e.preventDefault();
+  });
 }
 
 function start() {
@@ -784,19 +1076,26 @@ function start() {
   view = draft.sheet ? 'place' : (innerWidth < 700 ? 'phone' : 'desktop');
   blocks = clone(draft.blocks);
 
-  // Work kept from before
-  let kept = null;
+  // Work kept from before. Reading does not depend on whether the browser still lets us write.
+  let raw = null, unread = false;
   try {
-    localStorage.setItem(`${KEY()}:probe`, '1'); localStorage.removeItem(`${KEY()}:probe`);
-    kept = localStorage.getItem(KEY());
-  } catch (e) { $('storage').hidden = false; }
-  if (kept) {
+    raw = localStorage.getItem(KEY());
+    const kept = localStorage.getItem(`${KEY()}:view`);
+    if (views().includes(kept)) view = kept;
+    hadFile = localStorage.getItem(`${KEY()}:file`) === '1';
+    written = localStorage.getItem(`${KEY()}:written`);
+  } catch (e) { storageFailed(); }
+  try { localStorage.setItem(`${KEY()}:probe`, '1'); localStorage.removeItem(`${KEY()}:probe`); } catch (e) { storageFailed(); }
+  if (raw !== null) {
     try {
-      const k = JSON.parse(kept);
-      blocks = fromResult(k.result).list;
-      if (views().includes(k.view)) view = k.view;
-      hadFile = k.file === true;
-    } catch (e) { /* damaged: start from the draft */ }
+      const stored = JSON.parse(raw);
+      blocks = restore(stored).list;
+      seen = stored.rev;
+    } catch (e) {
+      // Set it aside before anything can replace it; if that fails, never write over it
+      unread = true; seen = revisionOf(raw);
+      try { localStorage.setItem(`${KEY()}:unread`, raw); } catch (e2) { locked = true; storageFailed(); }
+    }
   }
   last = JSON.stringify(blocks);
   latest = JSON.stringify(result());
@@ -805,6 +1104,7 @@ function start() {
   if (canSave) status(t(hadFile ? 'afterReload' : 'notYet'), hadFile);
   wire();
   render();
+  if (unread) tell(t('unread'), true);
 }
 
 start();
