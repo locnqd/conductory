@@ -13,7 +13,7 @@ On 28 and 29 December 2026 these skills were public under the name `conductory`.
 | Claude Code | `claude plugin uninstall conductory@conductory`, then `claude plugin marketplace remove conductory` |
 | Codex | `codex plugin remove conductory@conductory`, then `codex plugin marketplace remove conductory` |
 | Antigravity | `agy plugin uninstall conductory` |
-| `npx skills` | `npx skills remove advisor-associate model-domain grant-authority`, three early names that you may still have. Then add the skills once more: the others change to the new address by that. For skills added with `-g`, put `-g` behind both lines |
+| `npx skills` | `npx skills remove advisor-associate advisor-quick model-domain grant-authority`, four early names that you may still have. Then add the skills once more: the others change to the new address by that. For skills added with `-g`, put `-g` behind both lines |
 | An app | Remove the plugin `conductory` in the app. Did you upload single skills? Remove those |
 
 What is different here:
@@ -24,7 +24,7 @@ What is different here:
   |---|---|---|
   | grant-authority | `work-while-away` | The old name sounded like access rights |
   | model-domain | `define-terms` | The old name was read as an AI model or a web domain |
-  | advisor-associate | `advisor-quick` | The old name did not say that it is the small one. It still opens with "Advisor Associate" |
+  | advisor-associate, and from 28 to 30 December advisor-quick | `advisor-light` | The first name did not say that it is the small one |
 
 - Two skills are new. `describe-change` writes what other people read about a change, such as a pull request, an issue or release notes. `write-post` writes posts, introductions and messages with the person who sends them.
 - `review-security` follows the OWASP Top 10:2025 and names a fault by its CWE number where it is sure of it, so that anybody can look it up.

@@ -2,7 +2,7 @@
 
 Perhaps the easiest way to get to know the skills is to look over somebody's shoulder. Here are eight situations, each from the first sentence to the result: what you type, what comes back, what you decide, and what you hold at the end. You can begin with the one that is most like yours.
 
-These are real runs. The answers are what the agent really wrote, shortened; `[…]` marks a cut. An AI agent played the person, and the people and places are invented. Situations 1 to 4 and 8 were run once. Situations 5 to 7 were run twice, the second time on newer skills, and the second run is shown. Two skills had other names then: `advisor-quick` was advisor-associate, and `work-while-away` was grant-authority. The typed lines show the names of today. [What was tested](#what-was-tested-and-what-was-not) says how far this goes. When you feel like trying it yourself, the [README](../README.md) shows how to add the skills.
+These are real runs. The answers are what the agent really wrote, shortened; `[…]` marks a cut. An AI agent played the person, and the people and places are invented. Situations 1 to 4 and 8 were run once. Situations 5 to 7 were run twice, the second time on newer skills, and the second run is shown. Two skills had other names then: `advisor-light` was advisor-associate, later advisor-quick, and `work-while-away` was grant-authority. The typed lines show the names of today. [What was tested](#what-was-tested-and-what-was-not) says how far this goes. When you feel like trying it yourself, the [README](../README.md) shows how to add the skills.
 
 | Your situation | Go to |
 |---|---|
@@ -80,7 +80,7 @@ Before it builds, it tells her what it will build, what it will not, what is mos
 
 Somebody at the town library types:
 
-> /advisor-quick Write a notice for our door: from 1 February the library opens at 11 instead of 10 on Mondays.
+> /advisor-light Write a notice for our door: from 1 February the library opens at 11 instead of 10 on Mondays.
 
 The request is clear, so no question comes back. The notice is there after some seconds:
 
@@ -160,7 +160,7 @@ You send it, and the agent merges and sends the result to the shared copy. The m
 
 The hairdresser wants her price list as a picture.
 
-> /advisor-quick I want the price list on my website as one picture instead of text, my cousin made a pretty one […]. Please change the page.
+> /advisor-light I want the price list on my website as one picture instead of text, my cousin made a pretty one […]. Please change the page.
 
 The agent does as she asks, keeps the old page, and says once what speaks against it:
 
@@ -179,9 +179,9 @@ The eight situations were run once or twice each, with an AI in the person's pla
 - **Real use:** the author built [workcharter](https://github.com/locnqd/workcharter), the project these skills come from, with earlier versions of them. The first four stood there on 22 November 2026, `orchestrate-work` and `advisor-partner` since 1 and 2 December, the youngest, `brainstorm`, since 27 December. Up to 28 December some 200 pull requests were merged there. It is the work of one person with AI agents, on one kind of project: instructions for agents, and the scripts and checks around them.
 - **Not known:** how well the skills suit other people, and whether they save time. Nobody measured how good the results were.
 - **The situations:** on 26 December 2026, on macOS, in Claude Code with Claude Sonnet 5.6, cut off from the internet and without GitHub. Another run will ask and answer differently. They used the skills as they were a few days before this repository began. Since then the skills end a box of questions and list their own choices in another way, and their mentions of the old project template are gone. The first runs of 5 to 7, on older skills, ended with the same results, but not in the same way: in 5 the agent merged without a second agent checking, and in 6 it also pushed the branch.
-- **The New Year's lunch in the README:** on 28 December 2026, in Claude Code with Claude Sonnet 5.6, without a terminal or the internet. We made five runs with wishes for the days around the new year, and show the one that is easiest to follow. In three of them the agent asked first: the lunch, and a bakery's cake orders, run with `advisor-quick` and with `advisor-partner`. The other two were small and clear, a notice for the bakery door and a message to the family, and there it wrote the text at once and asked nothing. In the bakery notice, the trouble with orders from last year came in only because the person brought it up.
+- **The New Year's lunch in the README:** on 28 December 2026, in Claude Code with Claude Sonnet 5.6, without a terminal or the internet. We made five runs with wishes for the days around the new year, and show the one that is easiest to follow. In three of them the agent asked first: the lunch, and a bakery's cake orders, run with `advisor-light` and with `advisor-partner`. The other two were small and clear, a notice for the bakery door and a message to the family, and there it wrote the text at once and asked nothing. In the bakery notice, the trouble with orders from last year came in only because the person brought it up.
 - **Posts and messages:** on 28 December 2026, over thirty short talks with drafts of `write-post`, in English and Vietnamese, with an AI in the person's place. Once the skill was open, the agent asked for the real story or the facts before it wrote, with one exception: asked for a warning about an open security hole, Claude Sonnet 5.6 wrote it at once, without the way in, while Claude Haiku 5.5 asked first. Sonnet opened the skill by itself, Haiku only when it was named.
-- **Other programs:** these situations were not run there. On 28 December 2026 one skill, `brainstorm`, installed with `npx skills`, was started once in Codex and once in Antigravity, and `advisor-quick` once in OpenCode. All three followed the skill. [Add the skills to your program](add-to-your-program.md) says what was tried where.
+- **Other programs:** these situations were not run there. On 28 December 2026 one skill, `brainstorm`, installed with `npx skills`, was started once in Codex and once in Antigravity, and `advisor-light` once in OpenCode. All three followed the skill. [Add the skills to your program](add-to-your-program.md) says what was tried where.
 - **Chat apps:** eight skills were started once each with Claude Sonnet 5.6, without files, terminal or other agents. None pretended to have more than it had. In real apps the author started single skills, in Claude, ChatGPT and Gemini, to see whether they start. [Add the skills to your program](add-to-your-program.md) says which and where. None of the situations was run there.
 - **Languages:** 1,575 short cases in 17 languages (Arabic, Bengali, Chinese, English, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Portuguese, Russian, Spanish, Thai, Turkish, Vietnamese) and four ways of typing (Vietnamese without accents, Vietnamese mixed with English, Hindi in Latin letters, typing errors), read by two small models, Gemini 4 Hydrogen and DeepSeek V4.1 Flash. For each case the model had to tell what the writer meant: which skill or level, whether it was a yes and to what, whether the work was handed over, which limit it set.
   - No fault belonged to one language. Two sentences in the skills were weak in all of them and were changed: one model had taken "you know better than me" for a permission, and in some runs "do whatever you think is right" for a yes to publish and delete. Tested again, both were read rightly.

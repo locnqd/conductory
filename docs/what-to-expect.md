@@ -13,7 +13,7 @@ What the skills take on, what stays with you, and where their limits are.
 | `hardcore` | You decide the technical part too. There is more to answer, and every term is explained | Nothing alone: it shows its usual choice, and recommends another way if that is better. You can hand the technical part back at the first technical question |
 | `extreme` | As `hardcore`, and you plan the work together | Nothing alone. It also tries to break the plan before you start |
 
-`advisor-quick`, which introduces itself as "Advisor Associate", is for small everyday work. It has two levels: `normal`, which asks only what would change the result, and `thorough`, which asks until no open end is left. The level goes behind the name, as in `advisor-quick thorough`.
+`advisor-light` is for small everyday work. It has two levels: `normal`, which asks only what would change the result, and `thorough`, which asks until no open end is left. The level goes behind the name, as in `advisor-light thorough`.
 
 [README](../README.md#which-one-fits-your-work) sorts the levels by kind of work instead. Its advice to take `hardcore` for a serious product is the author's recommendation. The quality of the results was not measured at any level.
 
