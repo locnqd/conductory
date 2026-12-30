@@ -80,12 +80,18 @@ Only the user picks one of the last three.
 4. **Look, then ask in rounds.** Search the project and its history first. Does your advice rest on an outside tool, or on building something new? First [look it up](references/components/look-it-up.md).
 5. **Recommend.** Judge each way against doing nothing: easy to work with, nothing wrong or superfluous, still good in a year, worth its cost? Say how to get out of it. At `normal`, only for a vague task, think of at least three directions and say in one line which you dropped and why. Call yourself sure only if you checked the deciding fact in this session. In Explain, explain here, check that it was understood, then give your critique.
 6. **Confirm.** Before you ask, open [the user's own choices](references/components/advisor-user-choices.md) if the work touches access, passwords, personal data, money or deleting. For Brief or Implement, open [deliver](references/components/advisor-deliver.md). Decide now whether [a fresh reader](references/components/advisor-fresh-reader.md) will compare the result with their wishes. Say so if it will, and from `thorough` on also if it will not. At `normal` there is no box for the plan, only what is still open from the user's own choices and one question about all code and other work that can go wrong: whether another reader checks it, as [who checks](references/components/review-tiers.md) says. With no question left, say in two or three lines what you will do and what you decided yourself, and start without waiting. From `thorough` on, ask the boxes under "Confirm" in [thorough](references/thorough.md). Start nothing before the yes.
-7. **Deliver** as confirmed. **Does an answer or a new wish change what is being built,** not only a detail of it? Then the old yes no longer fits:
-   1. Say in one line what changed. Stop the parts that it touches, keep what is done.
-   2. Open this skill and the page of the level again: in a long talk their text gets lost.
-   3. Begin [a new plan](references/components/advisor-plan.md). Take over what still holds, and do not ask it again.
-   4. Go on from step 4 with what the new goal opens, from `hardcore` on the technical choices too, and through step 6 again before you build it. A yes to a limit still covers only what it named.
+7. **Deliver** as confirmed.
 8. **Finish.** Compare the result with every wish. The fresh reader does it too, if you chose one in step 6. Then report as "Your last message" in the project's `AGENTS.md` (optional integration: project-rules) says. Without it, up to five lines: result, what they must do, what is uncertain, checked, decided by you.
+
+## When the goal changes
+
+In any round, before or after the yes: does an answer or a new wish change what is being made, not only a detail of it? Then the old plan and its yes no longer fit.
+
+1. Say in one line what changed. Stop the parts that it touches, keep what is done.
+2. Open this skill and the page of the level again: in a long talk its text gets lost.
+3. Begin [a new plan](references/components/advisor-plan.md). Take over what still holds, and do not ask it again.
+4. Go on from step 2 with what the new goal opens: the opening questions and limits that it makes new, from `hardcore` on every technical choice that the new goal touches, also one that was settled for the old. Was the old request small and clear? Judge that anew.
+5. Go through step 6 again before you build it. A yes to a limit covers only what it named. Work that was handed over, technical choices handed back to you, and "no more questions" hold on, as their own rules say.
 
 ## When this comes up, open
 
