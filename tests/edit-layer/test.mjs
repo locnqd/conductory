@@ -112,7 +112,7 @@ test('round trip: groups, copies, nested, scaled and rotated parts, two views, w
 /* ---------- saving and loading ---------- */
 
 const TWO = [`<p data-edit="a">First words</p><p data-edit="b">Second words</p>`, { css: 'p{width:200px;margin:20px}' }];
-const addSave = async (tab) => { await tab.press('Save as a file …'); await sleep(500); };
+const addSave = async (tab) => { await tab.press('Save as a file … (beta)'); await sleep(500); };
 
 test('1 Escape takes new words back everywhere', async b => {
   const file = newFile(), tab = await b.first();
@@ -135,7 +135,7 @@ test('2 two tabs that save to one file never both write over each other', async 
   }
   for (const [i, tab] of tabs.entries()) { await tab.choose('a'); await tab.field(i ? 'Up/down' : 'Sideways', i ? 22 : 11); }
   file.slow = 700;
-  await Promise.all(tabs.map(async tab => { await tab.press('Save as a file …'); }));
+  await Promise.all(tabs.map(async tab => { await tab.press('Save as a file … (beta)'); }));
   await sleep(3500);
   const said = [await status(tabs[0]), await status(tabs[1])];
   ok(file.writes.length === 1, 'the file was written over', [file.writes.length, said]);
@@ -1158,6 +1158,50 @@ test('F-2 a frame takes the parts at the level it is drawn over, never a part wi
     await sweep(tab, [boxes[2][0] + 5, boxes[2][1] + 5], [boxes[1][0] + 30, boxes[1][1] + 30]);
     ok(await chosenNames(tab) === 'card1,card2', `${view}: from the ground of the section`, await chosenNames(tab));
   }
+});
+
+/* ---------- handing over ---------- */
+
+// A real click on a button of the layer
+async function click(tab, name) {
+  const at = await tab.ui(`(() => { const b = button(${JSON.stringify(name)}); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+  for (const type of ['mousePressed', 'mouseReleased']) await tab.send('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 });
+  await sleep(200);
+}
+const asksToLeave = async tab => {
+  const n = tab.events.length;
+  await tab.reload();
+  return tab.events.slice(n).some(e => e.method === 'Page.javascriptDialogOpening');
+};
+
+test('H-1 copying is the large button on top, and the status and the question on leaving go by it', async b => {
+  const tab = await b.first();
+  await tab.open(page('hand', ...TWO));
+  const boxes = await tab.ui(`['Copy for the agent', 'Save as a file … (beta)', 'Download'].map(n => { const r = button(n).getBoundingClientRect(); return [r.y, r.width, r.height]; })`);
+  ok(boxes.slice(1).every(x => boxes[0][0] < x[0] && boxes[0][1] * boxes[0][2] > 1.5 * x[1] * x[2]), 'copy is on top and larger', boxes);
+  ok(!await asksToLeave(tab), 'nothing done, nothing asked');
+  await tab.choose('a'); await tab.field('Sideways', 5);
+  ok(await status(tab) === 'Kept in this browser. Not yet copied since the last change.', 'not yet', await status(tab));
+  ok(await asksToLeave(tab), 'asked before the work was handed over');
+  await tab.ev(`navigator.clipboard.writeText = async () => {}`);
+  await click(tab, 'Copy for the agent');
+  ok(/^Kept in this browser\. Copied at \d/.test(await status(tab)), 'copied at', await status(tab));
+  ok(!await asksToLeave(tab), 'copied work is not asked about');
+  ok(/Copied at \d/.test(await status(tab)), 'still known after a reload', await status(tab));
+  await tab.choose('a'); await tab.field('Sideways', 9);
+  ok(/Not yet copied/.test(await status(tab)), 'a change after copying', await status(tab));
+  await tab.press('Undo');
+  ok(/Copied at/.test(await status(tab)), 'undone to what was copied', await status(tab));
+});
+
+test('H-2 saved work counts as handed over', async b => {
+  const file = newFile(), tab = await b.first();
+  await disk(tab, file);
+  await tab.open(page('handsave', ...TWO));
+  await tab.choose('a'); await tab.field('Sideways', 5);
+  await click(tab, 'Save as a file … (beta)'); await sleep(600);
+  ok((await status(tab)).startsWith('Saved as'), 'saved', await status(tab));
+  ok(!await asksToLeave(tab), 'saved work is not asked about');
 });
 
 /* ---------- rules for every page, on random ones (rules.mjs) ---------- */

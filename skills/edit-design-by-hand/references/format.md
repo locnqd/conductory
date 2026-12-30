@@ -40,7 +40,7 @@ Optional settings, anywhere in the page (write every `<` in it as `\u003c`):
 
 ## Result
 
-The person saves `<id>-layout.json`, or pastes the result in the chat. Look for the file in the page's folder; not there, ask where they saved it, and do not search their whole disk. They can rename it, so confirm the file's name, and that `id` and `rev` are those of your present copy.
+The person presses "Copy for the agent" and pastes the result in the chat. They can also save it as `<id>-layout.json`: "Save as a file … (beta)" writes it again at every change, "Download" once. Look for the file in the page's folder; not there, ask where they saved it, and do not search their whole disk. They can rename it, so confirm the file's name, and that `id` and `rev` are those of your present copy.
 
 ```json
 {"format":"edit-layer","version":4,"id":"shop","rev":1,

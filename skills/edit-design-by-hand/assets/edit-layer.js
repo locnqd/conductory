@@ -47,12 +47,12 @@ const WORDS = {
   keep: 'Keep exactly like this', notes: 'Notes', hiddenParts: 'Hidden parts', comments: 'Comment blocks',
   comment: 'What should come here', shape: 'Shape', remove: 'Remove this block', block: 'Block {n}',
   chip: 'x {x}, y {y} ({dx}, {dy})',
-  hand: 'Save and send', save: 'Save as a file …', where: 'In the dialog, choose the folder "{folder}", where this page lies.', whereAny: 'In the dialog, choose the folder that this page lies in.', noWords: 'Comment blocks without words: {n}. Show the first.', copy: 'Copy for the agent', download: 'Download',
+  hand: 'Send and save', save: 'Save as a file … (beta)', where: 'In the dialog, choose the folder "{folder}", where this page lies.', whereAny: 'In the dialog, choose the folder that this page lies in.', noWords: 'Comment blocks without words: {n}. Show the first.', copy: 'Copy for the agent', download: 'Download',
   outLabel: 'Select all of this text, copy it, and paste it in the chat', loadTitle: 'Load a saved result',
   pasteLabel: 'Paste a saved or copied result', load: 'Load', fileLabel: 'Or choose a file',
-  notYet: 'No file saved yet.', afterReload: 'After the reload nothing is saved to the file by itself. Press "Save as a file …" again.',
+  notYet: 'Not copied yet.', afterReload: 'After the reload nothing is saved to the file by itself. Press "Save as a file …" again.',
   pending: 'Changes not saved yet…', saved: 'Saved as {name}, {time}. Only the browser knows in which folder. Not sure? Use "{copy}" instead.', notSaved: 'NOT saved: {reason}',
-  noStorage: 'This browser keeps nothing for this page: save or copy your work before you close it.',
+  noStorage: 'This browser keeps nothing for this page: copy or save your work before you close it.',
   copied: 'Copied. Paste it in the chat.', copyFail: 'Copying was refused. Select the text below yourself.',
   downloaded: 'Downloaded {name}.', loaded: 'Loaded. Undo takes it back.', loadedPart: 'Loaded what still fits. Not loaded:',
   refused: 'Not loaded, nothing changed: {reason}', badJson: 'this is not a result of this tool', otherPage: 'it belongs to another page',
@@ -76,9 +76,9 @@ const WORDS = {
   unread: 'Work kept in this browser did not fit the page any more. A copy of it has been set aside.', setAside: 'Download the work set aside',
   newerWork: 'Newer work arrived while the question was open; here is the question again.', clash: 'There is other work on this page, from another tab or window. Nothing has been written over it. Which should stay?',
   clashShort: 'there is other work, choose above',
-  leftStored: 'This tab keeps nothing in this browser now: save or copy your work.', fileLeft: 'The file was left as it is. Press "Save as a file …" to choose where to save.', undone: 'Undone', redone: 'Redone', wasReset: 'Everything is back to the original. Undo takes it back.',
+  leftStored: 'This tab keeps nothing in this browser now: copy or save your work.', fileLeft: 'The file was left as it is. Press "Save as a file …" to choose where to save.', undone: 'Undone', redone: 'Redone', wasReset: 'Everything is back to the original. Undo takes it back.',
   many: '{n} parts chosen', align: 'Line up', left: 'Left', centre: 'Centre', right: 'Right', top: 'Top', middle: 'Middle', bottom: 'Bottom', gapx: 'Equal gaps across', gapy: 'Equal gaps down', mixed: 'mixed', duplicate: 'Duplicate', copyOf: 'copy of {name}', drop: 'Remove this copy', askTitle: '"{name}" repeats. Which ones get this change?', one: 'This one only', some: 'These:', all: 'All {n}', which: 'Numbers, such as 1, 3, 5-7, or click them', say: 'Or say it in your own words', ok: 'OK', scopeOne: 'This change: this one only', scopeSome: 'This change: {list}', scopeAll: 'This change: all {n}', change: 'Change', likely: 'These look like repeats. Do the others get it too?', addTablet: 'Add tablet', tablet: 'Tablet', before: 'Before', beforeKey: 'Show the page as before (hold \\)', snap: 'Snap', held: '{parent} holds this part, so this would change nothing you can see. Move that one instead.', alone: 'Nothing overlaps it here, so you see no difference yet.', stuck: 'The page holds this part where it is in depth, so this would change nothing you can see.', pick: 'Select {name}', olderPage: 'It was made on another version of this page', moved: 'Moved from the original', colour: 'Colour',
-  fill: 'Fill colour', kept: 'Kept in this browser. No file saved yet.', editHint: 'Enter: done · Shift+Enter: new line · Esc: cancel', kHeading: 'Heading', kText: 'Text', kLink: 'Link', kButton: 'Button', kImage: 'Image', kTable: 'Table', kRows: 'Rows', kRow: 'Row', kCell: 'Cell', kList: 'List', kItem: 'Item', kForm: 'Form', kLabel: 'Label', kField: 'Field', kMenu: 'Menu', kHeader: 'Header', kFooter: 'Footer', kDrawing: 'Drawing', kVideo: 'Video', kShape: 'Shape', kGroup: 'Group', kBox: 'Box',
+  fill: 'Fill colour', kept: 'Kept in this browser. Not yet copied since the last change.', keptHere: 'Kept in this browser.', atCopy: 'Copied at {time}.', atSave: 'Saved at {time}.', editHint: 'Enter: done · Shift+Enter: new line · Esc: cancel', kHeading: 'Heading', kText: 'Text', kLink: 'Link', kButton: 'Button', kImage: 'Image', kTable: 'Table', kRows: 'Rows', kRow: 'Row', kCell: 'Cell', kList: 'List', kItem: 'Item', kForm: 'Form', kLabel: 'Label', kField: 'Field', kMenu: 'Menu', kHeader: 'Header', kFooter: 'Footer', kDrawing: 'Drawing', kVideo: 'Video', kShape: 'Shape', kGroup: 'Group', kBox: 'Box',
   askWords: 'The words of "{name}": change which ones?', wordsOne: 'Words: this one only', wordsSome: 'Words: {list}', wordsAll: 'Words: all {n}', scopeSay: 'Your own words: "{say}"', untouched: 'This is the untouched page. Press "Before" again, or let go of \\, to come back.', snapped: '{axis} {d}, on the line of {part}', pageMiddle: 'the middle of the page', addShort: 'Add', copyWords: 'Words inside a copy cannot be changed here. Write the new words in its note.', moreBelow: 'More of the page below: scroll', liesOver: 'The copy lies over "{name}". Drag it away.',
 };
 
@@ -200,7 +200,8 @@ ul button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hand{margin-top:auto;max-height:45%;overflow:auto;background:var(--panel);border-top:1px solid var(--line);gap:6px}
 .hand button{min-height:28px}
 .hand .bar{align-items:stretch}
-.hand .bar button{flex:1 1 110px}
+.hand .bar button{flex:1 1 110px;font-size:12px}
+.hand>.solid{min-height:44px;font-size:15px;font-weight:600;flex:none}
 .bar input[type=range]{width:96px}
 .over:focus-visible{outline:1px solid var(--soft);outline-offset:2px}
 .live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -1576,7 +1577,7 @@ async function load(text) {
 /* ---------- keeping and handing over ---------- */
 
 const KEY = () => `edit-layer:${location.pathname}:${settings.keyId}:${settings.rev ?? ''}`;
-let version = 0, savedVersion = 0, exported = 0, handle = null, writing = false, timer, hadFile = false;
+let version = 0, savedVersion = 0, handed = null, handle = null, writing = false, timer, hadFile = false;
 let seen = null;       // revision of the stored work that this page knows
 let lastFile = null;   // what this page last wrote to the chosen file
 let written = null;    // the last text this page wrote to any file, also before a reload
@@ -1607,8 +1608,19 @@ function keepLocally() {
     kept = true; unsaved();
   } catch (e) { storageFailed(); }
 }
-// No file is chosen: say so, and where the work is meanwhile
-const unsaved = () => { if (!handle && !hadFile) status(t(kept ? 'kept' : 'notYet')); };
+// Handed over is what was copied or saved, told apart by the work in it: [work, when, how]
+const markOf = text => text && hashOf(JSON.stringify(JSON.parse(text).work.state));
+const isHanded = () => !!handed && handed[0] === markOf(latest);
+const handedText = () => `${kept ? `${t('keptHere')} ` : ''}${t(handed[2], { time: new Date(handed[1]).toLocaleTimeString(lang || [], { hour: '2-digit', minute: '2-digit' }) })}`;
+function handOver(text, how) {
+  handed = [markOf(text), Date.now(), how];
+  remember('handed', JSON.stringify(handed));
+}
+// No file is being written: say whether the work was handed over, and where it is meanwhile
+const unsaved = () => {
+  if (handle || (hadFile && !handed)) return;
+  status(isHanded() ? handedText() : t(kept ? 'kept' : 'notYet'));
+};
 const remember = (part, value) => { try { localStorage.setItem(`${KEY()}:${part}`, value); } catch (e) { storageFailed(); } };
 function status(text, bad) { $.status.textContent = text; $.status.className = bad ? 'bad' : 'small'; }
 
@@ -1692,6 +1704,7 @@ function changed() {
   // What was said about the last action is over; a warning stays
   if ($.message.className !== 'bad') { $.message.textContent = ''; $.lost.replaceChildren(); }
   keepLocally();
+  if (!kept) unsaved();
   if (!$.blank.hidden) wordless(true);
   if (!$.outwrap.hidden) $.out.value = latest;
   if (handle && !conflict) { status(t('pending')); clearTimeout(timer); timer = setTimeout(write, 800); }
@@ -1756,7 +1769,8 @@ async function write() {
         break;
       }
       if (target !== handle) continue;
-      savedVersion = exported = v;
+      savedVersion = v;
+      handOver(text, 'atSave');
       lastFile = written = text;
       remember('written', text);
       if (v === version) { status(t('saved', { name: target.name, time: new Date().toLocaleTimeString(lang || [], { hour: '2-digit', minute: '2-digit' }), copy: t('copy') })); wordless(true); }
@@ -1809,13 +1823,14 @@ async function pickFile() {
 }
 async function copy() {
   if (commit()) { changed(); render(); }
-  let text = latest, at = version;
-  const settled = async () => { await whenSettled($.copy); text = latest; at = version; return text; };
+  let text = latest;
+  const settled = async () => { await whenSettled($.copy); return text = latest; };
   try {
     // A click opens the clipboard for a moment only, so it is handed the text before that is ready
     if (unsettled(Object.values(views)).length) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': settled().then(x => new Blob([x], { type: 'text/plain' })) })]);
     else await navigator.clipboard.writeText(text);
-    exported = at; $.outwrap.hidden = true; report(t('copied')); wordless(true);
+    handOver(text, 'atCopy'); status(handedText());
+    $.outwrap.hidden = true; report(t('copied')); wordless(true);
   } catch (e) {
     await settled();
     $.outwrap.hidden = false; $.out.value = text; $.out.focus(); $.out.select(); report(t('copyFail'), [], true); wordless(true);
@@ -1828,7 +1843,7 @@ async function download() {
   const a = h('a', { href: url, download: fileName() });
   root.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
-  exported = version;
+  handOver(latest, 'atSave'); status(handedText());
   report(t('downloaded', { name: a.download }));
   wordless(true);
 }
@@ -2990,11 +3005,11 @@ function build() {
 
   const hand = make('hand', 'section', { className: 'hand' }, h('h2', { textContent: t('hand') }),
     make('storage', 'p', { className: 'bad', textContent: t('noStorage'), hidden: true }),
-    make('where', 'p', { className: 'small', hidden: true }),
-    button('save', 'save', pickFile, { glyph: 'save', className: 'solid' }),
+    button('copy', 'copy', copy, { glyph: 'copy', className: 'solid' }),
     make('status', 'p', { role: 'status' }),
-    h('div', { className: 'bar' }, button('copy', 'copy', copy, { glyph: 'copy', className: 'line' }), button('download', 'download', download, { glyph: 'download', className: 'line' })),
-    make('outwrap', 'label', { hidden: true }, t('outLabel'), make('out', 'textarea', { readOnly: true })),
+    h('div', { className: 'bar' }, button('save', 'save', pickFile, { glyph: 'save', className: 'line' }), button('download', 'download', download, { glyph: 'download', className: 'line' })),
+    make('where', 'p', { className: 'small', hidden: true }),
+    make('outwrap', 'label', { hidden: true }, t('outLabel'), make('out', 'textarea', { readOnly: true, oncopy: () => { handOver(latest, 'atCopy'); status(handedText()); } })),
     make('message', 'p'), make('lost', 'ul', { className: 'small' }),
     make('blank', 'button', { type: 'button', className: 'line', hidden: true, onclick: pickWordless }),
     button('setAside', 'setAside', downloadSetAside, { glyph: 'download', className: 'line', hidden: true }));
@@ -3138,7 +3153,8 @@ function wire() {
   addEventListener('resize', render);
   addEventListener('storage', e => { if (e.key === KEY() && !conflict && !locked && storedElsewhere(e.newValue)) clash({ raw: e.newValue }); });
   addEventListener('beforeunload', e => {
-    if ((handle && savedVersion !== version) || ((conflict || storageBad || locked) && exported !== version)) e.preventDefault();
+    // Asked while there is work that was neither copied nor saved since its last change
+    if (!isHanded() && (!blank(state) || (handle && savedVersion !== version))) e.preventDefault();
   });
 }
 
@@ -3150,6 +3166,7 @@ async function restore() {
     if (Object.hasOwn(views, kept)) view = kept;
     hadFile = localStorage.getItem(`${KEY()}:file`) === '1';
     written = localStorage.getItem(`${KEY()}:written`);
+    handed = JSON.parse(localStorage.getItem(`${KEY()}:handed`) || 'null');
   } catch (e) { storageFailed(); }
   try { localStorage.setItem(`${KEY()}:probe`, '1'); localStorage.removeItem(`${KEY()}:probe`); } catch (e) { storageFailed(); }
   if (raw === null) return;

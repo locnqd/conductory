@@ -40,6 +40,8 @@ export async function launch() {
     };
     const send = (method, params = {}) => new Promise((ok, no) => { waiting.set(++id, { ok, no }); ws.send(JSON.stringify({ id, method, params })); });
     for (const d of ['Page', 'Runtime', 'Network']) await send(`${d}.enable`);
+    // The question before leaving a page is answered with "leave"; `events` keeps that it was asked
+    handlers.push(d => { if (d.method === 'Page.javascriptDialogOpening') send('Page.handleJavaScriptDialog', { accept: true }).catch(() => {}); });
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     const t = {
       send, events, on: h => handlers.push(h),
