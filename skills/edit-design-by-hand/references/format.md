@@ -65,7 +65,7 @@ The person saves `<id>-layout.json`, or pastes the result in the chat. Look for 
 - `group` on a repeated part: `number` is the one that was changed, from 1 in page order. `scope` is whom the place and looks cover: `one`, `some` (see `which`) or `all`; `words` holds the same (`scope`, `which`, `say`) for changed words. `say` is the person's own words and outranks `scope`. Give each covered part the same change and the same own share of `distance`, not the same place. Without `words.scope` of `some` or `all`, change the words of that one part only, also when `scope` is `all`.
 - Several parts moved together have one entry each.
 - `text`, `note` and `keep` hold for every view; the rest for its view only.
-- Comment blocks are no part of the design. Arrows and lines also have `start` and `end`. `touches` and `near` name parts.
+- Comment blocks are no part of the design. Arrows and lines also have `start` and `end`. `touches` and `near` name parts. A block does not follow a box that scrolls inside the page: its place is the page as it stood when the block was drawn.
 
 Put the changes into the source in the source's own way (margins, grid, order), then measure against `to`. A result loaded into a changed page applies what still fits, by selector and words, and lists the rest.
 

@@ -152,6 +152,8 @@ aside.right{overflow:hidden}
   linear-gradient(#0004,#0000) top/100% 10px no-repeat scroll,linear-gradient(#0000,#0004) bottom/100% 10px no-repeat scroll,var(--panel)}
 .ask{flex:none;max-height:60%;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:8px;padding:10px;border:2px solid var(--accent);border-radius:10px}
 .line3{display:grid;grid-template-columns:74px 66px 1fr;gap:6px;align-items:center;color:var(--soft)}
+.line3 .unit input{padding-left:3px;padding-right:15px}
+.line3 .unit::after{right:3px}
 .line3>*{color:var(--text)}
 .line3>span{color:var(--soft)}
 .six{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
@@ -332,6 +334,25 @@ function atTop(v, fn, boxes = true) {
     .filter(e => e.scrollLeft || e.scrollTop).map(e => [e, e.scrollLeft, e.scrollTop]);
   for (const [e] of was) e.scrollTo(0, 0);
   try { return fn(); } finally { for (const [e, x, y] of was) e.scrollTo(x, y); }
+}
+
+// What of a part the boxes around it let through, or null: a box that scrolls or cuts off hides the rest
+function uncut(v, e) {
+  let { x, y, w, h: ht } = measure(v, e), place = v.win.getComputedStyle(e).position;
+  const root = v.doc.documentElement;
+  for (let p = e.parentElement; p && p !== root && place !== 'fixed'; p = p.parentElement) {
+    // The body's overflow is the page's own, unless the root element has one
+    if (p === v.doc.body && v.win.getComputedStyle(root).overflow === 'visible') break;
+    const css = v.win.getComputedStyle(p);
+    // An absolute part passes by the boxes that do not hold it
+    if (place === 'absolute' && css.position === 'static' && css.transform === 'none') continue;
+    place = css.position;
+    if (css.overflowX === 'visible' && css.overflowY === 'visible') continue;
+    const c = measure(v, p), right = Math.min(x + w, c.x + c.w), bottom = Math.min(y + ht, c.y + c.h);
+    x = Math.max(x, c.x); y = Math.max(y, c.y); w = right - x; ht = bottom - y;
+    if (w <= 0 || ht <= 0) return null;
+  }
+  return { x, y, w, h: ht };
 }
 
 // Call inside atTop
@@ -824,7 +845,8 @@ function result() {
     atTop(v, () => {
       for (const e of candidates(v)) {
         if (v.win.getComputedStyle(e).visibility === 'hidden') continue;
-        const r = measure(v, e);
+        const r = uncut(v, e);
+        if (!r) continue;
         const gap = Math.max(r.x - box.x - box.w, box.x - r.x - r.w, r.y - box.y - box.h, box.y - r.y - r.h);
         // A part that holds the whole block is where it stands, not what it covers
         if (gap <= 0 && !(r.x <= box.x && r.y <= box.y && r.x + r.w >= box.x + box.w && r.y + r.h >= box.y + box.h && r.w * r.h > 20 * box.w * box.h)) touches.push(nameOf(v, e));
