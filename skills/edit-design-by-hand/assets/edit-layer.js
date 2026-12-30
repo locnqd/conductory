@@ -62,7 +62,7 @@ const WORDS = {
   sizeHeld: 'The page does not let this part be {asked}; it is {real}.', tooMany: 'There is no room for more here: a result holds no more than 200 comment blocks and 500 copies.',
   oldVersion: 'it was made by an older version of this tool and cannot be loaded', byHand: 'The file was changed by hand: only its "work" is read, not the rest',
   differs: 'This work does not match this page. Nothing has been changed.', differsKept: 'Work kept in this browser does not match this page. Nothing has been loaded or written over.', diffRev: 'Version of the page (rev): {theirs} in the work, {mine} here',
-  diffView: '{view}: {theirs} in the work, {mine} here', diffGone: '{view}: the work has nothing for it', orphan: '{name}: the repeat that its changes came from is not here, so it keeps them as its own', takeOther: 'Take the other', keepMine: 'Keep mine', close: 'Close',
+  diffView: '{view}: {theirs} in the work, {mine} here', diffGone: '{view}: the work has nothing for it', byPlace: '{name}: this repeat is found only by its place in the page, check that it is the same one', orphan: '{name}: the repeat that its changes came from is not here, so it keeps them as its own', takeOther: 'Take the other', keepMine: 'Keep mine', close: 'Close',
   keptChoices: 'Take the other loads what fits of it; Keep mine goes on without it. Either way a copy of it is set aside first. Close leaves it as it is, and nothing is then kept in this browser.',
   clashChoices: 'What gives way is set aside first. Close leaves both as they are, and this tab stops saving there.', noRoom: 'No copy could be kept in this browser, so nothing was changed.',
   cantMove: 'This part cannot be moved or sized exactly here (a 3D transform, or a piece of text in a drawing). Write what you want in the note.',
@@ -525,8 +525,6 @@ function prepare(v, frame) {
   // How every part looked untouched: compared when work comes in
   v.looks = new Map([...v.key.keys()].map(e => [e, lookOf(v, e)]));
   v.borders = new Map([...v.key.keys()].map(e => [e, borderOf(v, e)]));
-  // What a part already has of what can be set, where setting it again would change nothing
-  v.type = new Map([...v.key.keys()].map(e => [e, typeOf(v, e)]));
   // Words as they were, for finding the part in the source
   v.quote = new Map([...v.key.keys()].map(e => [e, e.textContent.replace(/\s+/g, ' ').trim().slice(0, 60)]));
   groups(v);
@@ -541,16 +539,6 @@ function lookOf(v, e) {
   return hashOf(LOOKED.map(n => css[n]).join('|')).slice(0, 4);
 }
 // The widest side of the border. Kept as a number: a browser makes it fit its own pixels, at every zoom anew
-function typeOf(v, e) {
-  const css = v.win.getComputedStyle(e), paint = isSvg(e) ? 'fill' : 'color', ink = css[paint];
-  // A colour also goes to all that lies inside, and a background takes a picture away
-  const solid = c => (c.startsWith('rgb(') ? hex(c) : undefined);
-  return {
-    size: r1(parseFloat(css.fontSize)),
-    color: [...e.querySelectorAll('*')].every(c => v.win.getComputedStyle(c)[paint] === ink) ? solid(ink) : undefined,
-    background: css.backgroundImage === 'none' ? solid(css.backgroundColor) : undefined,
-  };
-}
 const borderOf = (v, e) => { const css = v.win.getComputedStyle(e); return r1(Math.max(...['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(css[`border${side}Width`]) || 0))); };
 // The marked parts and those to keep, in page order. No names: the same page gives the same list
 function watched(v, st) {
@@ -727,17 +715,9 @@ const PLACE = ['dx', 'dy'], GEOMETRY = [...PLACE, 'w', 'h'];
 const given = new Map();   // [view, part, side] -> the part it came from
 // Whether a part's own value went from `a` to `b`; no distance at all is the same as none
 const changes = (k, a, b) => PLACE.includes(k) ? (a ?? 0) !== (b ?? 0) : a !== b;
-// Whether `x` is what the untouched part has already
-function isOriginal(v, key, k, x) {
-  const e = v.el.get(key), of = e?.originalPart || e;
-  if (!of || x === undefined) return false;
-  // Equal as written, to one decimal: 80 is not the 79.6 that the words gave
-  if (k === 'w' || k === 'h') return r1(x) === r1(v.base.get(of)[k]);
-  return k === 'text' ? x === v.originalText(of) : String(x).toLowerCase() === String(v.type.get(of)?.[k]);
-}
 // A repeat takes a change along where the property came through the group. Else it has to have nothing of
 // its own there, and already be where the changed part was
-const follows = (v, other, k, mark, value, had) => mark !== undefined || (PLACE.includes(k) ? !value && !had : value === undefined && (had === undefined || isOriginal(v, other, k, had)));
+const follows = (mark, value, had, k) => mark !== undefined || [value, had].every(x => PLACE.includes(k) ? !x : x === undefined);
 const numberOf = (v, key) => (v.groupOf.get(v.el.get(key))?.keys.indexOf(key) ?? -1) + 1;
 const numbers = (v, key, list) => list.map(k => numberOf(v, k)).filter(Boolean).sort((a, b) => a - b);
 const giverOf = mark => mark?.replace(/^!/, '');
@@ -777,31 +757,24 @@ function setEdit(key, values, only) {
   values = { ...values };
   if (can && !can.move) { delete values.dx; delete values.dy; }
   if (can && !can.size) { delete values.w; delete values.h; }
-  if (!Object.keys(values).length) return;
-  // The first change to a repeated part asks, once, whom it covers: after a drag, not during it
-  const asked = !only && key === sel && !gesture && !sliding && askOnce(key);
+  // No distance is nothing: it is never stored
+  for (const k of PLACE) if (values[k] === 0) values[k] = undefined;
   const had = editOf(state, view, key) || {}, next = { ...had };
-  // A part that was never moved may stand elsewhere than its own place, after other words above it
-  let from = had;
-  if (PLACE.some(k => values[k] !== undefined && had[k] === undefined)) {
-    const a = around(v, e, effective(v, state).edits), g = geometry(e);
-    from = { dx: r1(g.dx - a.dx), dy: r1(g.dy - a.dy), ...had };
-  }
-  for (const k in values) assign(next, k, values[k]);
-  put(state.edits[view], key, next);
   // What the person sets on a part itself is its own from now on. A place or side that is only written again,
   // as beside a new size, sets nothing
-  const set = Object.keys(values).filter(k => !GEOMETRY.includes(k) || changes(k, from[k], next[k]));
+  const set = Object.keys(values).filter(k => !GEOMETRY.includes(k) || changes(k, had[k], values[k]));
+  if (!set.length) return;
+  // The first change to a repeated part asks, once, whom it covers: after a drag, not during it
+  const asked = !only && key === sel && !gesture && !sliding && askOnce(key);
+  for (const k in values) assign(next, k, values[k]);
+  put(state.edits[view], key, next);
   for (const k of set) setMark(state, view, key, k);
   // Parts chosen together are changed alone: their repeats outside the choice stay where they are
   if (only) return;
   // A reach just asked for takes every part it names; later changes only those that still follow along
   if (asked) return claim('scope');
-  // The others are told both halves of a place, of which each alone says where the other lies
-  const moved = set.some(k => PLACE.includes(k));
-  const told = Object.keys(values).filter(k => !GEOMETRY.includes(k) || changes(k, had[k], next[k]) || (PLACE.includes(k) && moved));
-  for (const other of reached(v, key, 'scope')) for (const k of told) {
-    if (follows(v, other, k, marksOf(state, view, other)[k], editOf(state, view, other)?.[k], had[k])) give(v, other, k, next[k], key);
+  for (const other of reached(v, key, 'scope')) for (const k of set) {
+    if (follows(marksOf(state, view, other)[k], editOf(state, view, other)?.[k], had[k], k)) give(v, other, k, next[k], key);
   }
 }
 function setShared(key, name, value) {
@@ -815,7 +788,7 @@ function setShared(key, name, value) {
   if (asked) return claim('wordScope');
   const got = [];
   for (const other of reached(v, key, 'wordScope')) {
-    if (follows(v, other, 'text', own(state.wordFrom, other), sharedOf(state, other)?.text, had) && giveWords(v, other, value, key)) got.push(other);
+    if (follows(own(state.wordFrom, other), sharedOf(state, other)?.text, had, 'text') && giveWords(v, other, value, key)) got.push(other);
   }
   if (sharedOf(state, key)?.wordScope) narrow(key, got);
 }
@@ -919,16 +892,6 @@ const effective = (v, st) => ({
 });
 
 const depth = e => { let n = 0; while ((e = e.parentElement)) n++; return n; };
-// How far the parts around this one were moved: it goes with them
-function around(v, e, edits) {
-  let dx = 0, dy = 0;
-  for (let p = e.parentElement; p; p = p.parentElement) {
-    const ed = v.key.has(p) && edits.get(v.key.get(p));
-    if (ed) { dx += ed.dx || 0; dy += ed.dy || 0; }
-  }
-  return { dx, dy };
-}
-
 // A clone takes no marks and no copies with it, and lies on the page without taking room, so nothing moves
 function cloneOf(v, original) {
   const e = original.cloneNode(true);
@@ -1008,7 +971,7 @@ function apply(v, st = before ? empty() : state) {
     // First everything that can move the others, such as new words, then the places
     const set = new Map(list.map(([, e]) => [e, styler(v, e)]));
     for (const [key, e] of list) restyle(v, st, e, set.get(e), edits.get(key) || {}, words.get(key));
-    for (const [key, e] of list) position(v, e, set.get(e), { ...(e.originalPart && { dx: 0, dy: 0 }), ...edits.get(key) }, edits);
+    for (const [key, e] of list) position(v, e, set.get(e), edits.get(key) || {});
     for (const e of keyed) { v.el.delete(v.key.get(e)); v.key.delete(e); v.base.delete(e); }
   });
 }
@@ -1077,11 +1040,12 @@ function restyle(v, st, e, set, edit, text) {
 }
 const isInline = (v, e) => !isSvg(e) && v.win.getComputedStyle(e).display === 'inline' && !e.matches('img,input,select,textarea,video');
 
-function position(v, e, set, edit, edits) {
-  const sizing = edit.w !== undefined || edit.h !== undefined, moving = edit.dx !== undefined || edit.dy !== undefined;
-  if (!sizing && !moving) return;
-  const base = v.base.get(e), inline = isInline(v, e) && !sizing && !e.originalPart;
-  const a = around(v, e, edits), want = [base.x + a.dx + (edit.dx || 0), base.y + a.dy + (edit.dy || 0)];
+// A move is a distance from where the page puts the part with everything else applied. The list is by
+// depth, so the boxes around a part have moved by now and took it along
+function position(v, e, set, edit) {
+  if (!edit.dx && !edit.dy) return;
+  const sizing = edit.w !== undefined || edit.h !== undefined, inline = isInline(v, e) && !sizing && !e.originalPart;
+  const home = measure(v, e), want = [home.x + (edit.dx || 0), home.y + (edit.dy || 0)];
   const was = e.getAttribute('style');
   if (inline) set('position', 'relative');
   const put = mover(set, inline), rule = ruleOf(v, e, put, [0, 0], 100);
@@ -1104,80 +1068,21 @@ let gesture = null;   // a drag under way: {was: state as JSON, ...}
 // What is finished; a drag under way is left out
 const settled = () => gesture?.was ? parseState(gesture.was) : state;
 
-// A change that comes to nothing leaves neither a value nor a mark: a size or look that the untouched part
-// has already, unless repeats still hold it from this one, and a place that shows no difference
-function dropNothing() {
-  let dropped = false;
-  const drop = (name, key, k) => {
-    const edit = { ...editOf(state, name, key) };
-    delete edit[k];
-    put(state.edits[name], key, edit);
-    setMark(state, name, key, k);
-    // Who did not take it has nothing left to fail at
-    for (const [other, marks] of Object.entries(state.marks[name])) if (marks[k] === `!${key}` && editOf(state, name, other)?.[k] === undefined) setMark(state, name, other, k);
-    dropped = true;
-  };
-  for (const v of Object.values(views)) {
-    const held = (key, k) => Object.values(state.marks[v.name]).some(marks => marks[k] === key);
-    for (const theirs of [true, false]) for (const [key, edit] of Object.entries(state.edits[v.name])) for (const k of ['w', 'h', 'size', 'color', 'background']) {
-      if (!!marksOf(state, v.name, key)[k] === theirs && isOriginal(v, key, k, edit[k]) && (theirs || !held(key, k))) drop(v.name, key, k);
-    }
-  }
-  for (const theirs of [true, false]) for (const [key, shared] of Object.entries(state.shared)) {
-    const v = Object.values(views).find(x => x.el.has(key));
-    if (!v || !!own(state.wordFrom, key) !== theirs || !isOriginal(v, key, 'text', shared.text) || (!theirs && Object.values(state.wordFrom).includes(key))) continue;
-    const next = { ...shared };
-    delete next.text;
-    put(state.shared, key, next);
-    delete state.wordFrom[key];
-    dropped = true;
-  }
-  return dropHome() || dropped;
-}
-// A move that ends where the part would be anyway is no change. Where it would be elsewhere without, as
-// after other words above it, "here" is a change of its own and stays
-function dropHome() {
-  if (state === arrived) return (arrived = null, false);
-  const before = parseState(last);
-  let dropped = false;
-  for (const v of Object.values(views)) {
-    const home = Object.entries(state.edits[v.name]).filter(([key, e]) => v.el.has(key) && !v.el.get(key).originalPart && (e.dx === 0 || e.dy === 0) && !e.dx && !e.dy
-      && JSON.stringify(e) !== JSON.stringify(editOf(before, v.name, key)));
-    if (!home.length) continue;
-    const boxes = () => { apply(v, state); return atTop(v, () => home.map(([key]) => measure(v, v.el.get(key)))); };
-    const was = boxes();
-    for (const [key, { dx, dy, ...rest }] of home) put(state.edits[v.name], key, rest);
-    const now = boxes();
-    home.forEach(([key, edit], i) => {
-      if (['x', 'y', 'w', 'h'].some(k => Math.abs(was[i][k] - now[i][k]) > 0.5)) return put(state.edits[v.name], key, edit);
-      for (const k of PLACE) {
-        setMark(state, v.name, key, k);
-        for (const [other, marks] of Object.entries(state.marks[v.name])) if (marks[k] === `!${key}` && editOf(state, v.name, other)?.[k] === undefined) setMark(state, v.name, other, k);
-      }
-      dropped = true;
-    });
-    apply(v);
-  }
-  return dropped;
-}
-// Work that was just taken in is as its file says: none of its places was set now
-let arrived = null;
 // A reach without any change left is forgotten
 function forget() {
-  for (const [name, map] of Object.entries(state.reach)) for (const [key, reach] of Object.entries(map)) if (!reach.say && !editOf(state, name, key)) delete map[key];
+  // The one that is being asked about stays until the answer is given
+  const open = (key, kind, name) => key === asking && kind === askKind && name === view;
+  for (const [name, map] of Object.entries(state.reach)) for (const [key, reach] of Object.entries(map)) if (!reach.say && !editOf(state, name, key) && !open(key, 'scope', name)) delete map[key];
   for (const [key, shared] of Object.entries(state.shared)) {
-    if (shared.wordScope && !shared.wordScope.say && shared.text === undefined) delete shared.wordScope;
+    if (shared.wordScope && !shared.wordScope.say && shared.text === undefined && !open(key, 'wordScope', view)) delete shared.wordScope;
     if (!Object.keys(shared).length) delete state.shared[key];
   }
 }
 function commit() {
   stopGesture();
   findStayed();
-  const dropped = dropNothing();
-  // What was dropped is still on the page: a width of its own keeps the part from flowing
-  if (dropped) { forget(); applyAll(); }
   const now = JSON.stringify(state);
-  if (now === last) return dropped;
+  if (now === last) return false;
   past.push(last); if (past.length > 1000) past.shift();
   future.length = 0; last = now;
   return true;
@@ -1271,7 +1176,7 @@ function shown(v, st) {
 // check value over both
 function result() {
   const st = settled();
-  const out = { format: 'edit-layer', version: 3, id: settings.id, page: pageId };
+  const out = { format: 'edit-layer', version: 4, id: settings.id, page: pageId };
   if (settings.rev !== undefined) out.rev = settings.rev;
   out.views = {};
   for (const v of Object.values(views)) {
@@ -1332,10 +1237,8 @@ const SHARED = { text: v => isStr(v, 5000), note: v => isStr(v, 5000), keep: v =
 function inspect(r, spare) {
   const fail = key => { throw new Error(t(key)); };
   const need = x => { if (!x) fail('badJson'); return x; };
-  if (isObj(r) && r.format === 'edit-layer' && (r.version === 1 || r.version === 2)) fail('oldVersion');
-  need(isObj(r) && r.format === 'edit-layer' && r.version === 3);
-  // The work of an earlier form says nothing about what came through a group
-  if (isObj(r.work?.state) && !r.work.state.marks) fail('oldVersion');
+  if (isObj(r) && r.format === 'edit-layer' && [1, 2, 3].includes(r.version)) fail('oldVersion');
+  need(isObj(r) && r.format === 'edit-layer' && r.version === 4);
   if (!samePage(r.id)) fail('otherPage');
   const work = need(isObj(r.work) && r.work), from = need(isObj(work.state) && work.state), quotes = need(isObj(work.quotes) && work.quotes);
   const at = name => (name === 'tablet' && spare) || (Object.hasOwn(views, name) ? views[name] : null);
@@ -1440,7 +1343,17 @@ function inspect(r, spare) {
     const now = (need(FROM(mark)), keyIn(first, key)), here = now && giver(first, now, mark);
     if (here) take(st.wordFrom, now, here);
   }
-  differs.push(...[...orphans].slice(0, 6).map(name => t('orphan', { name })), ...(orphans.size > 6 ? [t('more', { n: orphans.size - 6 })] : []));
+  const listed = (key, names) => [...[...names].slice(0, 6).map(name => t(key, { name })), ...(names.size > 6 ? [t('more', { n: names.size - 6 })] : [])];
+  differs.push(...listed('orphan', orphans));
+  // On another version of the page, repeats that only their place tells apart can have changed places unseen
+  if (older) differs.push(...listed('byPlace', new Set(Object.keys(work.views).flatMap(name => {
+    const v = at(name), box = key => key.split(' > ')[0];
+    return [...Object.keys(st.edits[name]), ...Object.keys(st.shared)].flatMap(key => {
+      const e = v.el.get(key), group = e && v.groupOf.get(e);
+      const alike = group && key.includes(' > ') && group.keys.some(k => k !== key && box(k) === box(key) && v.quote.get(v.el.get(k)) === v.quote.get(e));
+      return alike ? [nameOf(v, e)] : [];
+    });
+  }))));
   const ids = new Set(), names = list => Array.isArray(list) && list.length <= 20 && list.every(x => isStr(x, 2000));
   for (const c of from.comments) {
     need(isObj(c) && Number.isInteger(c.id) && !ids.has(c.id) && Object.hasOwn(work.views, c.view) && SHAPES.includes(c.shape) && [c.x, c.y, c.w, c.h].every(num) && isStr(c.text, 5000));
@@ -1564,7 +1477,7 @@ function question(title, lines, choices) {
 function use(out) {
   setBefore(false); commit();
   adopt(out.spare);
-  state = arrived = fillViews(out.state); sel = block = null; many = []; asking = null; orderNote = sizeNote = null;
+  state = fillViews(out.state); sel = block = null; many = []; asking = null; orderNote = sizeNote = null;
   applyAll();
 }
 const asKept = r => JSON.stringify({ result: r });
@@ -1722,7 +1635,7 @@ function otherWork(found, mine) {
   if (lastFile !== null) return true;
   try {
     const r = JSON.parse(found);
-    return !(r.format === 'edit-layer' && r.version === 3 && samePage(r.id) && blank(r.work.state)) && JSON.stringify(r) !== latest;
+    return !(r.format === 'edit-layer' && r.version === 4 && samePage(r.id) && blank(r.work.state)) && JSON.stringify(r) !== latest;
   } catch (e) { return true; }
 }
 
@@ -2236,12 +2149,17 @@ function chooseBlock(id) {
   block = id; sel = null; many = []; render();
 }
 
-// The part's own offset now; taken from where it is rendered when it was never moved
-function offset(e) {
-  const v = cur(), edit = editOf(state, view, sel) || {}, a = around(v, e, effective(v, state).edits), g = geometry(e);
-  return { dx: edit.dx ?? r1(g.dx - a.dx), dy: edit.dy ?? r1(g.dy - a.dy), around: a };
+// The part's own move; a place that is asked for is this and what is missing to it
+function offset(key) {
+  const { dx = 0, dy = 0 } = editOf(state, view, key) || {};
+  return { dx, dy };
 }
-function moveTo(e, dx, dy) { setEdit(sel, { dx: r1(dx), dy: r1(dy) }); apply(cur()); }
+function moveTo(dx, dy) { setEdit(sel, { dx: r1(dx), dy: r1(dy) }); apply(cur()); }
+// A new size can shift where the page puts a part, as in a centred row: it is moved back to its corner
+function pin(at) {
+  const to = geometry(part()).to, o = offset(sel), back = a => Math.abs(at[a] - to[a]) > 0.5 ? at[a] - to[a] : 0;
+  if (back('x') || back('y')) moveTo(o.dx + back('x'), o.dy + back('y'));
+}
 
 // What the page really made of a new size is what is kept, and where that is another one, it is said
 function fit(key) {
@@ -2263,15 +2181,15 @@ function setNumber(key, value) {
   if (!e || !Number.isFinite(value) || Math.abs(value) >= 1e5) return;
   const v = cur(), g = geometry(e);
   if (key === 'w' || key === 'h') {
-    const o = offset(e);
     sizeNote = null;
-    setEdit(sel, { w: g.to.w, h: g.to.h, dx: o.dx, dy: o.dy, [key]: Math.max(1, r1(value)) });
+    setEdit(sel, { w: g.to.w, h: g.to.h, [key]: Math.max(1, r1(value)) });
     apply(v);
     fit(sel);
+    pin(g.to);
   } else {
-    const o = offset(e), axis = key.at(-1), d = axis === 'x' ? 'dx' : 'dy';
-    o[d] = (key === 'x' || key === 'y' ? value - g.from[axis] : value) - o.around[d];
-    moveTo(e, o.dx, o.dy);
+    const o = offset(sel), axis = key.at(-1), d = `d${axis}`;
+    o[d] += value - (key === axis ? g.to[axis] : g[d]);
+    moveTo(o.dx, o.dy);
   }
 }
 
@@ -2284,8 +2202,8 @@ function nudge(kind, x, y) {
     else { c.w = r1(c.w + x); c.h = r1(c.h + y); }
     nameAround(c);
   } else if (kind === 'move') {
-    const o = offset(e);
-    moveTo(e, o.dx + x, o.dy + y);
+    const o = offset(sel);
+    moveTo(o.dx + x, o.dy + y);
   } else {
     const g = geometry(e);
     setNumber(x ? 'w' : 'h', x ? g.to.w + x : g.to.h + y);
@@ -2365,8 +2283,8 @@ const toggle = key => chooseMany(chosen().includes(key) ? chosen().filter(k => k
 
 // Offsets of several parts, and moving each of them by its own amount
 const offsets = keys => keys.map(key => {
-  const v = cur(), e = v.el.get(key), own = editOf(state, view, key) || {}, a = around(v, e, effective(v, state).edits), g = geometry(e);
-  return { key, dx: own.dx ?? r1(g.dx - a.dx), dy: own.dy ?? r1(g.dy - a.dy), to: g.to, from: g.from, around: a };
+  const g = geometry(cur().el.get(key));
+  return { key, ...offset(key), to: g.to, from: g.from };
 });
 function moveEach(list, by) {
   for (const o of list) {
@@ -2400,8 +2318,8 @@ function spread(p) {
 function setDistance(axis, value) {
   if (!Number.isFinite(value) || Math.abs(value) >= 1e5) return;
   commit();
-  for (const o of offsets(chosen())) setEdit(o.key, { dx: o.dx, dy: o.dy, [`d${axis}`]: r1(value - o.around[`d${axis}`]) }, true);
-  apply(cur()); done();
+  moveEach(offsets(chosen()), o => { const d = value - (o.to[axis] - o.from[axis]); return axis === 'x' ? [d, 0] : [0, d]; });
+  done();
 }
 
 /* ---------- duplicates ---------- */
@@ -2436,17 +2354,21 @@ function duplicate() {
   const original = e.originalPart || e, now = effective(v, state);
   if (Object.keys(state.stacks[view]).some(k => original.contains(v.el.get(k)))) return report(t('cantCopy'), [], true);
   const id = 1 + Math.max(0, ...state.copies.map(c => c.id)), key = `copy:${id}`;
-  const a = around(v, original, now.edits), g = geometry(e), edit = { ...now.edits.get(sel) };
-  delete edit.hidden; delete edit.order;
+  const g = geometry(e), edit = { ...now.edits.get(sel) };
+  delete edit.hidden; delete edit.order; delete edit.dx; delete edit.dy;
   // As large as it stands now, also when new words made it grow
   for (const k of ['w', 'h']) if (Math.abs(g.to[k] - g.from[k]) > 0.5) edit[k] = g.to[k];
   const at = freePlace(v, original, g.to);
   const inner = e.originalPart ? state.copies.find(c => `copy:${c.id}` === sel)?.inner : innerOf(v, original, now);
   if (state.copies.length >= MOST.copies || (inner && !fitsIn(inner))) return report(t('tooMany'), [], true);
   state.copies.push({ id, view, of: v.key.get(original), ...(inner?.length && { inner }) });
-  state.edits[view][key] = { ...edit, dx: r1(at.x - g.from.x - a.dx), dy: r1(at.y - g.from.y - a.dy) };
+  put(state.edits[view], key, edit);
   const text = now.words.get(sel);
   if (text !== undefined) state.shared[key] = { text };
+  apply(v);
+  // Its move is counted from where the page put it
+  const landed = geometry(v.el.get(key)).to;
+  put(state.edits[view], key, { ...edit, ...(r1(at.x - landed.x) && { dx: r1(at.x - landed.x) }), ...(r1(at.y - landed.y) && { dy: r1(at.y - landed.y) }) });
   apply(v);
   sel = key; block = null; asking = null;
   v.el.get(key).scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -2567,7 +2489,7 @@ function down(event) {
     commit();
     const c = comment(), e = part();
     if (c) Object.assign(g, { type: 'blockSize', from: { ...c }, was: JSON.stringify(state) });
-    else Object.assign(g, { type: 'size', from: geometry(e).to, offset: offset(e), was: JSON.stringify(state) });
+    else Object.assign(g, { type: 'size', from: geometry(e).to, offset: offset(sel), was: JSON.stringify(state) });
   } else if (drawing) {
     commit();
     g.type = 'draw';
@@ -2687,6 +2609,7 @@ function move(event) {
   } else if (g.type === 'size') {
     setEdit(sel, { dx: g.offset.dx, dy: g.offset.dy, w: Math.max(4, Math.round(g.from.w + mx)), h: Math.max(4, Math.round(g.from.h + my)) });
     apply(v);
+    pin(g.from);
   } else if (g.type === 'draw') {
     const x = r1(g.start.x - g.o.left), y = r1(g.start.y - g.o.top);
     state = JSON.parse(g.was);
@@ -2724,7 +2647,7 @@ function up(event) {
     chooseMany([...new Set([...g.add, ...hit])]);
   } else {
     if (g.moved && g.was) askAfter(g.was);
-    if (g.moved && g.type === 'size') { sizeNote = null; fit(sel); }
+    if (g.moved && g.type === 'size') { sizeNote = null; fit(sel); pin(g.from); }
     if (g.moved && (g.type === 'blockMove' || g.type === 'blockSize')) nameAround(comment());
     if (g.moved) done();
     else if (g.type === 'move' && g.together) choose(g.key);
@@ -2766,11 +2689,7 @@ function writeInPlace(e) {
   $.edit.focus(); $.edit.select();
 }
 function setText(key, value) {
-  const v = cur(), e = v.el.get(key);
-  // The words it had at first are no change, also for a copy, which had those of its original
-  // Where others follow, the first words typed again are words for all of them, not each its own again
-  const reach = reachOf(state, key, 'wordScope'), back = value === v.originalText(e.originalPart || e) && !(reach && reach.mode !== 'one');
-  setShared(key, 'text', back ? undefined : value.slice(0, 5000));
+  setShared(key, 'text', value.slice(0, 5000));
   applyAll(); changed(); draw(); askBox();
 }
 

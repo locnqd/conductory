@@ -14,7 +14,7 @@ Work on a **copy**: plain HTML with sample data and the calls to the backend cut
 
 The person opens the file by double-click, at a computer (made for 1200 px and wider). Mark what they should move with `data-edit="name"`; without marks any element can be chosen. Marks and `id`s make the parts easy to find again after the page changes.
 
-Give parts that repeat, such as cards the backend makes, a common `data-edit-group="card"`, which marks them too: they need no `data-edit` of their own. The person then says whether a change covers this one, some or all: in each view once for its place and looks, and once for its words in all views, which are never carried over with the rest. Unmarked rows of alike siblings are asked about too, with "this one only" preselected.
+Give parts that repeat, such as cards the backend makes, a common `data-edit-group="card"`, which marks them too: they need no `data-edit` of their own. Where the backend may list them in another order, give each member, or the box around each, a `data-edit` name of its own: without one, members with the same words are found by their place only. The person then says whether a change covers this one, some or all: in each view once for its place and looks, and once for its words in all views, which are never carried over with the rest. Unmarked rows of alike siblings are asked about too, with "this one only" preselected.
 
 Optional settings, anywhere in the page (write every `<` in it as `\u003c`):
 
@@ -43,7 +43,7 @@ Optional settings, anywhere in the page (write every `<` in it as `\u003c`):
 The person saves `<id>-layout.json`, or pastes the result in the chat. Look for the file in the page's folder; not there, ask where they saved it, and do not search their whole disk. They can rename it, so confirm the file's name, and that `id` and `rev` are those of your present copy.
 
 ```json
-{"format":"edit-layer","version":3,"id":"shop","rev":1,
+{"format":"edit-layer","version":4,"id":"shop","rev":1,
  "page":{"saved":"2026-12-30T09:15:00","hash":"5f0c1a9e"},
  "views":{"desktop":{"width":1280,"height":800,"parts":[
    {"name":"hero","selector":"[data-edit=\"hero\"]","quote":"Fresh bread",
@@ -55,11 +55,12 @@ The person saves `<id>-layout.json`, or pastes the result in the chat. Look for 
  "work":{},"check":"9b0c2f41"}
 ```
 
-Build from `views` and `comments`. A change that comes to nothing, such as a move taken back or a size the part has anyway, has no entry. `work` is the layer's own state, the only thing it loads again: do not read or edit it. It names repeats by selector, so it follows them when a page lists them in another order. `check` catches a change made by accident, not one made to deceive: reading `views` yourself checks nothing, so before you build from a file, load it into a clean copy and compare the entries that the layer then gives.
+Build from `views` and `comments`. `work` is the layer's own state, the only thing it loads again: do not read or edit it. It names repeats by selector, so it follows them when a page lists them in another order. `check` catches a change made by accident, not one made to deceive: reading `views` yourself checks nothing, so before you build from a file, load it into a clean copy and compare the entries that the layer then gives.
 
 - `name` is for people, in the interface's words; find the part by `selector` and `quote`.
 - Only what changed is listed. **Untouched does not mean approved.** `set` says what the person changed: `position dimensions size color background hidden order text note keep`, and `copy` and `inside` for a copy.
 - `from` and `to`: what the browser renders at that view's width, in CSS pixels from the top left of the page (of the picture). Compare with `getBoundingClientRect()` plus the scroll. **`to` decides**: it is what the person saw, also where new words or a moved part around it shifted things.
+- A move is kept as a distance from where the page would put the part with all other changes, so moved parts still follow new words above them; 0 is no move and has no entry. A size, colour or words that were set stay listed, also when equal to the original.
 - A part inside a moved part moves along and is not listed unless changed itself. Where both are listed, place the outer one first, then see how far the inner one still is from its `to`: moving it by `to` minus `from` can move it twice.
 - `size` is the letter size. `order` is a `z-index`. `keep`: keep this part exactly like this.
 - `stacks` of a view, in drawings (SVG) only: for each element whose children were put in another order, its `name`, `selector` and `order`, the selectors of its choosable children from back to front. In front and Behind move the chosen part alone there.
@@ -76,7 +77,7 @@ Put the changes into the source in the source's own way (margins, grid, order), 
 
 ## Loading a result
 
-The layer takes it in without a word only where it fits as a whole: the same `id`, the same `rev`, the same page content, the same view widths and heights, every view of this page (a tablet view that was only switched on and holds nothing is not missed), `check` as written, every part found again, able to take what was done to it, and, once rendered, every part and every part inside a copy where, as large and worded as the file's own `views` say, within 0.5 px. It also compares the marked parts and those to keep as they are untouched, place and size to 1 px, colours, letters (also italic), borders, their width to about 1 px, and visibility, so a changed stylesheet or font is noticed on parts that nobody changed too. Pictures, shadows and unmarked things stay unseen: compare a kept part with the original by eye. A repeat whose changes came from one that is gone keeps them as its own, and is listed. Otherwise it changes nothing, lists what differs, and the person picks: take the other (what fits of it, after a copy of the present work has been set aside in the browser) or keep their own. Work kept in the browser is treated the same way when the page opens, nothing can be edited while such a question is open, and where newer work arrives meanwhile, it asks again. A page that holds something else at every load, such as the time of day, therefore asks every time. A result of format version 1 or 2 is refused, and so is one of version 3 without `work.state.marks`, or with numbers as marks, the forms before.
+The layer takes it in without a word only where it fits as a whole: the same `id`, the same `rev`, the same page content, the same view widths and heights, every view of this page (a tablet view that was only switched on and holds nothing is not missed), `check` as written, every part found again, able to take what was done to it, and, once rendered, every part and every part inside a copy where, as large and worded as the file's own `views` say, within 0.5 px. It also compares the marked parts and those to keep as they are untouched, place and size to 1 px, colours, letters (also italic), borders, their width to about 1 px, and visibility, so a changed stylesheet or font is noticed on parts that nobody changed too. Pictures, shadows and unmarked things stay unseen: compare a kept part with the original by eye. A repeat whose changes came from one that is gone keeps them as its own, and is listed. On other page content, a changed repeat that only its place tells apart is listed as such. Otherwise it changes nothing, lists what differs, and the person picks: take the other (what fits of it, after a copy of the present work has been set aside in the browser) or keep their own. Work kept in the browser is treated the same way when the page opens, nothing can be edited while such a question is open, and where newer work arrives meanwhile, it asks again. A page that holds something else at every load, such as the time of day, therefore asks every time. A result of an older format version is refused.
 
 ## What the layer cannot do
 

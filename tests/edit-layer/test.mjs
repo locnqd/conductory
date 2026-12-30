@@ -562,7 +562,7 @@ test('R2-r2 repeats that did not take the words are named', async b => {
 test('versions 1 and 2 are refused and said', async b => {
   const tab = await b.first();
   await tab.open(at('versions', 1));
-  for (const version of [1, 2]) {
+  for (const version of [1, 2, 3]) {
     await tab.load({ format: 'edit-layer', version, id: 'versions', views: {} });
     ok((await tab.ui('R.textContent')).includes('older version'), `version ${version}`);
   }
@@ -943,15 +943,6 @@ test('R6-1 rows moved and moved back flow again with the words above them', asyn
   }
 });
 
-test('R6-2 a size or colour set back to what the part has leaves nothing on any repeat', async b => {
-  const tab = await b.first();
-  await tab.open(page('nothing', ...ROWS(['one', 'two'])));
-  await tab.choose('one'); await tab.field('Letter size', 20); await all(tab);
-  await tab.field('Letter size', 14); await tab.field('Width', 150); await tab.field('Width', 100);
-  const left = (await tab.result()).work.state;
-  ok(!Object.keys(left.edits.desktop).length && !Object.keys(left.marks.desktop).length, 'left behind', [left.edits.desktop, left.marks.desktop]);
-});
-
 test('R6-3 after another order of the repeats, what one gave is still its', async b => {
   const tab = await b.first();
   await tab.send('Network.setCacheDisabled', { cacheDisabled: true });
@@ -973,17 +964,51 @@ test('R6-3 after another order of the repeats, what one gave is still its', asyn
   ok(own(await tab.result(), 'three').dx === 16 && !now.marks.desktop['[data-edit="three"]'] && now.wordFrom['[data-edit="three"]'] === undefined, 'kept as its own', now);
 });
 
-test('R6-4 a width typed back to what the words give lets the part grow again, one beside it stays', async b => {
+/* ---------- the seventh code review ---------- */
+
+test('R7-1 children given their own width back inside a widened box keep it', async b => {
   const tab = await b.first();
-  await tab.open(page('fit', '<span data-edit="price" style="display:inline-block">270.000</span>'));
-  const width = async () => (await tab.boxes(['[data-edit=price]']))[0][2];
-  await tab.choose('price');
-  const natural = Math.round(await width() * 10) / 10, near = natural + 0.4;
-  await tab.field('Width', near);
-  ok((await tab.result()).work.state.edits.desktop['[data-edit="price"]']?.w !== undefined, 'a width beside the natural one stays', [natural, near]);
-  await tab.field('Width', natural);
-  await tab.field('Words', '270.000 and more');
-  ok(await width() > natural + 20, 'it grows with its words', [natural, await width()]);
+  await tab.open(page('wide', '<div data-edit="box" style="width:200px"><p data-edit="one" data-edit-group="x">Row</p><p data-edit="two" data-edit-group="x">Row</p></div>', { css: 'p{margin:0}' }));
+  await tab.choose('box'); await tab.field('Width', 300);
+  await tab.choose('one'); await tab.field('Width', 200); await all(tab);
+  same((await tab.boxes(['[data-edit=one]', '[data-edit=two]'])).map(x => x[2]), [200, 200], 'as set');
+  ok(own(await tab.result(), 'one').w === 200 && own(await tab.result(), 'two').w === 200, 'and listed', (await tab.result()).work.state.edits);
+});
+
+test('R7-2 rows moved sideways and back follow the words above them, and so does a move up or down', async b => {
+  const tab = await b.first();
+  await tab.open(page('down', ...ROWS(['one', 'two'])));
+  const grow = async words => { await tab.choose('head'); await tab.field('Words', words); };
+  await grow('Shop\nis\nopen');
+  await tab.choose('one'); await tab.field('Sideways', 16); await all(tab); await tab.field('Sideways', 0);
+  await grow('Shop\nis\nopen\nall\nday');
+  same(await tops(tab, ['one', 'two']), [100, 120], 'below the longer heading');
+  // 50 below where they were on the untouched page, and then the heading grows on
+  await tab.choose('one'); await tab.field('Up/down', 90);
+  await grow('Shop');
+  same(await tops(tab, ['one', 'two']), [30, 50], 'the move holds, the flow too');
+  ok((await tab.result()).work.state.edits.desktop['[data-edit="two"]'].dy === 10, 'a move from where the page puts them', (await tab.result()).work.state.edits);
+});
+
+test('R7-3 on another version of the page, repeats that only their place tells apart are named', async b => {
+  const tab = await b.first();
+  await tab.send('Network.setCacheDisabled', { cacheDisabled: true });
+  const cards = names => [names.map(n => `<div><h2>${n}</h2><button data-edit-group="buy">Buy</button></div>`).join('')];
+  await tab.open(page('places', ...cards(['Tea', 'Rice'])));
+  await tab.dblclick('[data-edit-group=buy]'); await tab.key('Escape');
+  await tab.field('Sideways', 16); await tab.press('OK');
+  page('places', ...cards(['Rice', 'Tea']));
+  await tab.reload();
+  ok(/this repeat is found only by its place/.test(await alertText(tab)), 'named', await alertText(tab));
+});
+
+test('R7-4 the question stays open while it is answered, whatever the values come to', async b => {
+  const tab = await b.first();
+  await tab.open(page('open', ...ROWS(['one', 'two', 'three'])));
+  await tab.choose('one'); await tab.field('Sideways', 16); await all(tab);
+  await tab.choose('two'); await tab.field('Sideways', 0);
+  await tab.ui(`(q('input[name=scope][value=some]').click(), 1)`);
+  ok(await tab.ui(`[...R.querySelectorAll('input[name=scope]')].some(e => e.offsetParent)`), 'still asking', await tab.ui('R.textContent'));
 });
 
 /* ---------- the rules of groups, against a second model ---------- */
@@ -991,7 +1016,7 @@ test('R6-4 a width typed back to what the words give lets the part grow again, o
 for (let part = 0; part < 8; part++) {
   test(`group rules, runs ${part * 40 + 1} to ${part * 40 + 40}`, async b => {
     const most = await groupRules(b, { url: page(`group-${part}`, ''), from: part * 40 + 1, to: part * 40 + 40 });
-    ok(most.acts > 200 && most.asked > 40 && most.grown && most.loaded && most.copies && most.phone, 'the runs did nothing', most);
+    ok(most.acts > 200 && most.asked > 40 && most.grown && most.boxes && most.loaded && most.copies && most.phone, 'the runs did nothing', most);
   });
 }
 

@@ -1,44 +1,55 @@
 // What a change to a repeated part does, said a second time, in plain data and apart from the layer:
-// random short runs on a group of an ordinary, a padded and a turned member, below a heading in the flow
-// of the page, on desktop and phone, with a duplicate and, in the middle of a run, another page: its
-// members in another order, one more and one fewer. After every act each member has to hold what this
-// model holds, in the work and on the page. The seed says which run
+// random short runs on a group in a box, below a heading in the flow of the page, on desktop and phone.
+// Its members differ in every value; all but the turned one are as wide as the box leaves them. The box
+// is resized, the heading grows and shrinks, a member is duplicated and, in the middle of a run, the page
+// is another one: its members in another order, one more and one fewer. After every act each member has to
+// hold what this model holds, in the work and on the page. The seed says which run
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const CSS = 'body{margin:0;font:14px/20px sans-serif}h1{margin:0;font:14px/20px sans-serif}p{margin:0 0 150px 60px;width:200px;background:#ddd;color:#000}[data-edit=b]{padding:0 50px}[data-edit=c]{transform:rotate(30deg)}';
+// Classes, so that a duplicate, which takes no marks with it, looks the same
+const CSS = 'body{margin:0;font:14px/20px sans-serif}h1{margin:0;font:14px/20px sans-serif}#box{width:300px;display:flow-root}p{margin:0 0 150px 60px;line-height:20px}.a{color:#000000;background:#dddddd}.b{margin-left:20px;padding:0 50px;font-size:16px;color:#111111;background:#cccccc}.c{width:200px;transform:rotate(30deg);color:#222222;background:#bbbbbb}.d{margin-left:40px;font-size:12px;color:#333333;background:#aaaaaa}';
 const NAMES = ['a', 'b', 'c'], VIEWS = ['desktop', 'phone'];
-// What the page gives each member: the padded one is never narrower than its padding, the turned one
-// takes no size
-const WIDTH = { a: 200, b: 300, c: 200, d: 200 };
-const ORIGINAL = { h: 20, size: 14, color: '#000000', background: '#dddddd', text: 'Buy' };
-const original = (j, p) => p === 'w' ? WIDTH[j] : ORIGINAL[p];
+// What the page gives each member untouched. The padded one is never narrower than its padding, the
+// turned one takes no size
+const ORIGINAL = {
+  a: { h: 20, size: 14, color: '#000000', background: '#dddddd', text: 'Buy' },
+  b: { h: 20, size: 16, color: '#111111', background: '#cccccc', text: 'Add' },
+  c: { h: 20, size: 14, color: '#222222', background: '#bbbbbb', text: 'Pay' },
+  d: { h: 20, size: 12, color: '#333333', background: '#aaaaaa', text: 'Get' },
+};
+const LEFT = { a: 60, b: 20, c: 60, d: 40 }, BOX = 300;
+// How wide the page makes a member of its own: as wide as the box leaves it
+const wide = (j, box) => j === 'c' ? 200 : (box ?? BOX) - LEFT[j];
 const least = (j, p, v) => p === 'w' && j === 'b' ? Math.max(v, 100) : v;
 const sized = p => p === 'w' || p === 'h';
 const can = (j, p) => !(j === 'c' && sized(p));
 // The other pages: who is on them, in this order
 const PAGES = [['b', 'd', 'a'], ['d', 'c', 'a'], ['c', 'b', 'd']];
-// The heading has one line, or three
-const GROWN = 'Shop\nis\nopen', DOWN = 40;
+// The heading has one line, two or three
+const HEADS = ['Shop', 'Shop\nis', 'Shop\nis\nopen'];
+const lower = heading => (heading.split('\n').length - 1) * 20;
 
-const page = names => `<!doctype html><html><head><meta charset="utf-8"><script src="edit-layer.js"></script><style>${CSS}</style></head><body><h1 data-edit="h">Shop</h1>${
-  names.map(n => `<p data-edit="${n}" data-edit-group="x">Buy</p>`).join('')}
+const page = names => `<!doctype html><html><head><meta charset="utf-8"><script src="edit-layer.js"></script><style>${CSS}</style></head><body><h1 data-edit="h">Shop</h1><div data-edit="box" id="box">${
+  names.map(n => `<p class="${n}" data-edit="${n}" data-edit-group="x">${ORIGINAL[n].text}</p>`).join('')}</div>
 <script type="application/json" id="edit-layer">{"id":"rules","views":{"desktop":1000,"phone":390}}</script></body></html>`;
 
 /* ---------- the rules ---------- */
 
 // In each view a member holds values (`val`, absent is as on the page) and, for each, from which member
 // it came through the group (`via`, its name, '!' before it where it was not taken). `reach` says whom a
-// member's later changes take along. The words, and whom they reach, are the same in every view
+// member's later changes take along. The words, and whom they reach, are the same in every view. Nothing
+// is ever dropped by itself; only a move by 0 is no move
 const copy = x => JSON.parse(JSON.stringify(x));
 const fresh = () => ({ val: {}, via: {} });
 const start = () => ({
-  names: [...NAMES], grown: false, copies: [],
-  views: Object.fromEntries(VIEWS.map(v => [v, { mem: Object.fromEntries(NAMES.map(n => [n, fresh()])), reach: {} }])),
+  names: [...NAMES], heading: undefined, copies: [],
+  views: Object.fromEntries(VIEWS.map(v => [v, { mem: Object.fromEntries(NAMES.map(n => [n, fresh()])), reach: {}, box: undefined }])),
   words: { mem: Object.fromEntries(NAMES.map(n => [n, fresh()])), reach: {} },
 });
 const PLACE = ['dx', 'dy'], GEOMETRY = ['dx', 'dy', 'w', 'h'], LOOKS = ['w', 'h', 'size', 'color', 'background'];
 const changes = (p, a, b) => PLACE.includes(p) ? (a ?? 0) !== (b ?? 0) : a !== b;
+const kept = (p, v) => PLACE.includes(p) && !v ? undefined : v;
 const set = (object, key, value) => { if (value === undefined) delete object[key]; else object[key] = value; };
 const giver = x => x.replace(/^!/, '');
 
@@ -60,12 +71,11 @@ function store(m, view, f) {
 }
 
 const covered = (f, i, r) => !r || r.mode === 'one' ? [] : f.names.filter(j => j !== i && (r.mode === 'all' || r.which.includes(j)));
-// Else than through the group, a member follows where it has nothing and already is where the changed one was
-const follows = (f, j, p, had) => f.mem[j].via[p] !== undefined || (PLACE.includes(p) ? !f.mem[j].val[p] && !had
-  : f.mem[j].val[p] === undefined && (had === undefined || had === original(j, p)));
+// Else than through the group, a member follows where neither it nor the changed one had anything
+const follows = (f, j, p, had) => f.mem[j].via[p] !== undefined || (PLACE.includes(p) ? !f.mem[j].val[p] && !had : f.mem[j].val[p] === undefined && had === undefined);
 function give(f, j, p, v, from) {
   const x = f.mem[j];
-  if (v === undefined) { delete x.val[p]; delete x.via[p]; return; }
+  if (kept(p, v) === undefined) { delete x.val[p]; delete x.via[p]; return; }
   if (can(j, p)) x.val[p] = least(j, p, v);
   x.via[p] = can(j, p) && x.val[p] === v ? from : `!${from}`;
 }
@@ -107,50 +117,30 @@ function alone(f, i, words) {
   for (const p of Object.keys(x.val)) if ((p === 'text') === words && x.via[p] === undefined) delete x.val[p];
   return base;
 }
-// What comes to nothing goes: a size or look that the member has on the untouched page anyway, unless
-// others hold it from this one; and a place of 0, 0 that was set just now and shows no difference
-function prune(f, before, delta) {
-  const drop = (i, p) => {
-    delete f.mem[i].val[p]; delete f.mem[i].via[p];
-    for (const j of f.names) if (f.mem[j].via[p] === `!${i}` && f.mem[j].val[p] === undefined) delete f.mem[j].via[p];
-  };
-  const held = (i, p) => f.names.some(j => f.mem[j].via[p] === i);
-  for (const theirs of [true, false]) for (const i of f.names) for (const p of [...LOOKS, 'text']) {
-    const x = f.mem[i];
-    if ((x.via[p] !== undefined) === theirs && x.val[p] !== undefined && x.val[p] === original(i, p) && (theirs || !held(i, p))) drop(i, p);
-  }
-  if (before) for (const i of f.names) {
-    const { val } = f.mem[i], geometry = o => JSON.stringify({ ...o, text: undefined }, Object.keys(o).sort());
-    if ((val.dx === 0 || val.dy === 0) && !val.dx && !val.dy && geometry(val) !== geometry(before.mem[i].val)
-      && (!delta || val.w !== undefined || val.h !== undefined)) for (const p of PLACE) drop(i, p);
-  }
-  // A reach without any change left is forgotten
+// A reach without any change left is forgotten, once the question about it is answered
+function forget(f) {
   for (const i of f.names) {
     if (!Object.keys(f.mem[i].val).some(p => p !== 'text')) delete f.reach[i];
     if (f.mem[i].val.text === undefined) delete f.wreach[i];
   }
 }
-// Where a member without a place of its own stands, after the heading above it
-const shown = (val, p, delta) => val[p] ?? (p === 'dy' && GEOMETRY.every(q => val[q] === undefined) ? delta : 0);
 // The person sets `values` on member i, whose own they are from then on. Returns the state from before
 // where a question opens
-function own(f, i, values, delta) {
+function own(f, i, values) {
   const words = 'text' in values, reach = words ? f.wreach : f.reach, base = copy(f), had = { ...f.mem[i].val };
-  // Words taken away again ask nothing
+  const changed = Object.keys(values).filter(p => !GEOMETRY.includes(p) || changes(p, had[p], values[p]));
+  if (!changed.length) return null;
   const asked = !reach[i] && !(words && values.text === undefined);
   if (asked) {
-    const one = words ? new Set(f.names.map(j => f.mem[j].val.text ?? 'Buy')).size > 1 : Object.keys(had).some(p => p !== 'text');
+    const one = words ? new Set(f.names.map(j => f.mem[j].val.text ?? ORIGINAL[j].text)).size > 1 : Object.keys(had).some(p => p !== 'text');
     reach[i] = { mode: one ? 'one' : 'all', which: [] };
   }
-  const changed = Object.keys(values).filter(p => !GEOMETRY.includes(p) || changes(p, had[p] ?? (PLACE.includes(p) ? shown(had, p, delta) : undefined), values[p]));
-  const moved = changed.some(p => PLACE.includes(p));
-  const told = Object.keys(values).filter(p => !GEOMETRY.includes(p) || changes(p, had[p], values[p]) || (PLACE.includes(p) && moved));
-  for (const p of Object.keys(values)) set(f.mem[i].val, p, values[p]);
+  for (const p of Object.keys(values)) set(f.mem[i].val, p, kept(p, values[p]));
   for (const p of changed) delete f.mem[i].via[p];
   const got = [];
   if (asked) claim(f, base, i, words);
   else {
-    for (const j of covered(f, i, reach[i])) for (const p of told) if (follows(f, j, p, had[p])) { give(f, j, p, values[p], i); got.push(j); }
+    for (const j of covered(f, i, reach[i])) for (const p of changed) if (follows(f, j, p, had[p])) { give(f, j, p, values[p], i); got.push(j); }
     if (words && reach[i]) narrow(f, i, got);
   }
   return asked ? base : null;
@@ -158,9 +148,8 @@ function own(f, i, values, delta) {
 // Picks a reach, as the radio buttons and the field for numbers do
 function pick(f, base, i, words, mode, which, step) {
   const reach = words ? f.wreach : f.reach;
-  if (!reach[i]) return;   // forgotten meanwhile: there was no change left to give
   if (mode !== reach[i].mode) { reach[i] = { mode, which: reach[i].which }; claim(f, base, i, words); step(); }
-  if (mode === 'some' && reach[i]) { reach[i] = { mode, which }; claim(f, base, i, words); step(); }
+  if (mode === 'some') { reach[i] = { mode, which }; claim(f, base, i, words); step(); }
 }
 // The work on another page: what names a member that is not there goes, what it gave stays where it is
 function load(m, names) {
@@ -177,7 +166,9 @@ function load(m, names) {
   strip(m.words.mem, m.words.reach);
   m.copies = m.copies.filter(c => names.includes(c.of));
   m.names = [...names];
-  for (const v of VIEWS) { const f = flat(m, v); prune(f, null, 0); store(m, v, f); }
+  // The box reads otherwise with other members: what was set on it is listed as not found, not taken
+  for (const v of VIEWS) m.views[v].box = undefined;
+  for (const v of VIEWS) { const f = flat(m, v); forget(f); store(m, v, f); }
 }
 
 /* ---------- a run ---------- */
@@ -195,7 +186,7 @@ const reachSaid = r => r ? (r.mode === 'some' ? `some ${[...r.which].sort()}` : 
 const said = m => ({
   members: VIEWS.flatMap(v => [...m.names].sort().map(n => ({ view: v, member: n, val: sorted({ ...m.views[v].mem[n].val, ...m.words.mem[n].val }),
     via: sorted({ ...m.views[v].mem[n].via, ...m.words.mem[n].via }), reach: reachSaid(m.views[v].reach[n]), wreach: reachSaid(m.words.reach[n]) }))),
-  copies: m.copies, grown: m.grown,
+  boxes: VIEWS.map(v => m.views[v].box ?? null), copies: m.copies.map(({ at, box, ...c }) => c), heading: m.heading ?? null,
 });
 
 // Runs in the page: one act by the list, the fields and the buttons, and what the work then holds
@@ -227,6 +218,7 @@ window.__do = act => {
     else if (p === 'text') send(labelled('Words'), v, 'input', 'change');
     else send(labelled({ dx: 'Sideways', dy: 'Up/down', w: 'Width', h: 'Height' }[p]), v, 'change');
   } else if (act.kind === 'grow') send(labelled('Words'), act.v, 'input', 'change');
+  else if (act.kind === 'box') send(labelled('Width'), act.v, 'change');
   else if (act.kind === 'duplicate') press('Duplicate');
   else if (act.kind === 'scope') press('Change', act.row);
   else if (act.kind === 'reset') press('Reset this part');
@@ -257,33 +249,39 @@ window.__work = (view, names) => {
     }
     return { view: v, member: n, val: sorted(val), via: sorted(via), reach: reach(held), wreach: reach(shared.wordScope) };
   }));
-  const copies = (st?.copies || []).map(c => ({ key: 'copy:' + c.id, view: c.view, of: name(c.of), entry: sorted(st.edits[c.view]['copy:' + c.id] || {}) }));
-  const pages = [...names].map(n => {
-    const e = d.querySelector(at(n)), r = e.getBoundingClientRect(), css = getComputedStyle(e);
-    return { member: n, x: r.x, y: r.y, w: r.width, h: r.height, size: parseFloat(css.fontSize), color: css.color, background: css.backgroundColor, hidden: css.visibility === 'hidden', text: e.textContent };
-  });
-  return { said: { members, copies, grown: !!st?.shared[at('h')]?.text }, pages, wrong };
+  // A move is not part of what a duplicate is made of: where it lies is looked at on the page
+  const copies = (st?.copies || []).map(c => { const { dx, dy, ...entry } = st.edits[c.view]['copy:' + c.id] || {};
+    return { view: c.view, of: name(c.of), entry: sorted(entry), text: st.shared['copy:' + c.id]?.text ?? null }; });
+  const look = (member, e) => { const r = e.getBoundingClientRect(), css = d.defaultView.getComputedStyle(e);
+    return { member, x: r.x, y: r.y, w: r.width, h: r.height, size: parseFloat(css.fontSize), color: css.color, background: css.backgroundColor, hidden: css.visibility === 'hidden', text: e.textContent }; };
+  const pages = [...names].map(n => look(n, d.querySelector(at(n))));
+  const made = [...d.querySelectorAll('[data-edit-copy]')].map(e => look('copy', e));
+  const boxes = ['desktop', 'phone'].map(v => st?.edits[v][at('box')]?.w ?? null);
+  return { said: { members, boxes, copies, heading: st?.shared[at('h')]?.text ?? null }, pages, made, wrong };
 };`;
 
 const rgb = hex => `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
-// What of the model the page does not show
-function offPage(m, view, pages, untouched) {
-  return pages.flatMap(is => {
-    const j = is.member, val = { ...m.views[view].mem[j].val, ...m.words.mem[j].val }, was = untouched.find(x => x.member === j);
-    const placed = GEOMETRY.some(p => val[p] !== undefined);
-    const want = { x: was.x + (val.dx || 0), y: was.y + (placed ? val.dy || 0 : m.grown ? DOWN : 0), ...(j !== 'c' && { w: val.w ?? was.w, h: val.h ?? was.h }), size: val.size ?? was.size,
-      color: val.color ? rgb(val.color) : was.color, background: val.background ? rgb(val.background) : was.background, hidden: !!val.hidden, text: val.text ?? was.text };
+// What of the model the page does not show. A move counts from where the page puts the member now
+function offPage(m, view, pages, made, untouched) {
+  const down = lower(m.heading ?? 'Shop'), box = m.views[view].box;
+  const off = (j, is, want) => Object.entries(want).filter(([k, x]) => typeof x === 'number' ? Math.abs(x - is[k]) > 0.6 : x !== is[k]).map(([k, x]) => `${j} ${k}: ${is[k]} for ${x}`);
+  const members = pages.flatMap(is => {
+    const j = is.member, val = { ...m.views[view].mem[j].val, ...m.words.mem[j].val }, was = untouched.find(x => x.member === j), o = ORIGINAL[j];
     // A turned part moves as one; its box is its own
-    return Object.entries(want).filter(([k, x]) => typeof x === 'number' ? Math.abs(x - is[k]) > 0.6 : x !== is[k]).map(([k, x]) => `${j} ${k}: ${is[k]} for ${x}`);
+    return off(j, is, { x: was.x + (val.dx || 0), y: was.y + down + (val.dy || 0), ...(j !== 'c' && { w: val.w ?? wide(j, box), h: val.h ?? o.h }), size: val.size ?? o.size,
+      color: rgb(val.color ?? o.color), background: rgb(val.background ?? o.background), hidden: !!val.hidden, text: val.text ?? o.text });
   });
+  // A duplicate stays where it was put, below the same words
+  const copies = m.copies.filter(c => c.view === view).flatMap((c, n) => made[n] ? off('copy', made[n], { ...c.box, y: c.box.y + down }) : ['no duplicate on the page']);
+  return [...members, ...copies];
 }
 
-const VALUES = { dx: [-20, 0, 0, 15, 40], dy: [-10, 0, 0, 25], w: [80, 150, 200, 240, 300], h: [20, 30, 60], size: [10, 14, 16, 30], color: ['#000000', '#cc0000', '#00aa00'],
-  background: ['#dddddd', '#ffee00', '#99ccff'], hidden: [true, undefined], text: ['Buy', 'Pay', 'Take'] };
+const VALUES = { dx: [-20, 0, 0, 15, 40], dy: [-40, -20, 0, 0, 25, 40], w: [80, 150, 240, 280], h: [20, 30, 60], size: [12, 14, 16, 30], color: ['#000000', '#111111', '#cc0000'],
+  background: ['#dddddd', '#ffee00', '#99ccff'], hidden: [true, undefined], text: ['Buy', 'Add', 'Take'] };
 
 export async function groupRules(browser, { url, from, to, acts = 10 }) {
   const file = fileURLToPath(url), tab = await browser.first();
-  const count = { acts: 0, asked: 0, grown: 0, loaded: 0, copies: 0, phone: 0 };
+  const count = { acts: 0, asked: 0, grown: 0, loaded: 0, copies: 0, phone: 0, boxes: 0 };
   const open = async names => { fs.writeFileSync(file, page(names)); await tab.reload(); await tab.ev(DRIVER); };
   fs.writeFileSync(file, page(NAMES));
   await tab.open(url);
@@ -300,31 +298,34 @@ export async function groupRules(browser, { url, from, to, acts = 10 }) {
     const read = () => tab.ev(`__work(${JSON.stringify(view)}, ${JSON.stringify(m.names)})`);
     const step = () => { const now = JSON.stringify(said(m)); if (now !== history.at(-1)) { history.push(now); states.push(copy(m)); } else states[states.length - 1] = copy(m); };
     for (let k = 0; k < acts; k++) {
-      const roll = next(), i = of(m.names), name = i, delta = m.grown ? DOWN : 0;
+      const roll = next(), i = of(m.names), name = i;
       if (next() < 0.2) view = of(VIEWS);
       const answer = () => { const mode = of([undefined, 'one', 'some', 'all', 'all']); return { mode, ...(mode === 'some' && { which: of([[1], [2], [3], [1, 2], [2, 3], [1, 3]]) }) }; };
       // Numbers as typed, as the members that have them on this page
       const members = which => which?.map(n => m.names[n - 1]);
       let f = flat(m, view), act;
+      const down = lower(m.heading ?? 'Shop'), box = m.views[view].box;
+      // The distance that the fields show: the move, and how far the words above have pushed
+      const shownAt = (val, p) => (val[p] ?? 0) + (p === 'dy' ? down : 0);
       // Keeps what was done to the view and notes it as one step of the history
-      const done = before => { prune(f, before, delta); store(m, view, f); step(); };
-      if (roll < 0.46) {
+      const done = () => { store(m, view, f); step(); };
+      if (roll < 0.44) {
         const p = of(Object.keys(VALUES).filter(p => can(i, p))), val = f.mem[i].val;
-        const now = PLACE.includes(p) ? shown(val, p, delta) : p === 'w' ? val.w ?? WIDTH[i] : p === 'h' ? val.h ?? ORIGINAL.h : p === 'size' ? val.size ?? 14
-          : p === 'hidden' ? val.hidden : val[p] ?? ORIGINAL[p];
+        const now = PLACE.includes(p) ? shownAt(val, p) : p === 'w' ? val.w ?? wide(i, box) : p === 'hidden' ? val.hidden : val[p] ?? ORIGINAL[i][p];
         const v = p === 'hidden' ? (val.hidden ? undefined : true) : of(VALUES[p].filter(x => x !== now));
         act = { kind: 'set', view, name, p, v, ...answer() };
-      } else if (roll < 0.58) {
+      } else if (roll < 0.55) {
         const words = next() < 0.3, reach = (words ? f.wreach : f.reach)[i];
         if (!reach) continue;
         const a = answer();
         act = { kind: 'scope', view, name, words, row: words && f.reach[i] ? 1 : 0, ...a, mode: a.mode || 'one' };
-      } else if (roll < 0.63) act = { kind: 'reset', view, name };
-      else if (roll < 0.7) act = { kind: 'chosen', view, name, other: of(m.names.filter(n => n !== i)), p: of(PLACE), v: of([-15, 0, 20, 35]) };
-      else if (roll < 0.76) act = { kind: 'grow', view, name: 'h', v: m.grown ? 'Shop' : GROWN };
-      else if (roll < 0.8) { if (m.copies.length) continue; act = { kind: 'duplicate', view, name }; }
-      else if (roll < 0.87) { if (String(m.names) !== String(NAMES)) continue; act = { kind: 'load', names: of(PAGES) }; }
-      else if (roll < 0.95) act = { kind: 'undo' };
+      } else if (roll < 0.6) act = { kind: 'reset', view, name };
+      else if (roll < 0.66) act = { kind: 'chosen', view, name, other: of(m.names.filter(n => n !== i)), p: of(PLACE), v: of([-15, 0, 20, 40]) };
+      else if (roll < 0.73) act = { kind: 'grow', view, name: 'h', v: of(HEADS.filter(x => x !== (m.heading ?? 'Shop'))) };
+      else if (roll < 0.79) act = { kind: 'box', view, name: 'box', v: of([250, 300, 500].filter(x => x !== (box ?? BOX))) };
+      else if (roll < 0.83) { if (m.copies.length || i === 'c') continue; act = { kind: 'duplicate', view, name }; }
+      else if (roll < 0.89) { if (String(m.names) !== String(NAMES)) continue; act = { kind: 'load', names: of(PAGES) }; }
+      else if (roll < 0.96) act = { kind: 'undo' };
       else act = { kind: 'reload' };
       log.push(act);
       count.acts++;
@@ -353,53 +354,60 @@ export async function groupRules(browser, { url, from, to, acts = 10 }) {
         asked = await tab.ev(`__do(${JSON.stringify(act)})`);
         let base = null;
         if (act.kind === 'set') {
-          const { p, v } = act, val = f.mem[i].val, before = copy(f);
-          let typed = { [p]: v };
-          if (sized(p) || PLACE.includes(p)) typed = { dx: shown(val, 'dx', delta), dy: shown(val, 'dy', delta), ...(sized(p) && { w: val.w ?? WIDTH[i], h: val.h ?? ORIGINAL.h }), ...typed };
-          const values = Object.fromEntries(Object.entries(typed).map(([q, x]) => [q, sized(q) ? least(i, q, x) : x]));
-          if (i === 'c') { delete values.w; delete values.h; }
-          // Words typed as they were, where nobody else follows, are no words of one's own
-          if (p === 'text' && v === 'Buy' && !(f.wreach[i] && f.wreach[i].mode !== 'one')) values.text = undefined;
-          base = own(f, i, values, delta);
-          done(before);
-          if (base && act.mode) { f = flat(m, view); pick(f, base, i, p === 'text', act.mode, members(act.which), () => done(copy(flat(m, view)))); }
+          const { p, v } = act, val = f.mem[i].val;
+          let values = { [p]: v };
+          if (PLACE.includes(p)) values = { [p]: v - (p === 'dy' ? down : 0) };
+          // A size is written with both sides, each as it is now where the person set none
+          if (sized(p)) values = { w: least(i, 'w', p === 'w' ? v : val.w ?? wide(i, box)), h: p === 'h' ? v : val.h ?? ORIGINAL[i].h };
+          base = own(f, i, values);
+          // The change with its question, and each answer, are steps of their own
+          if (base) { done(); if (act.mode) pick(f, base, i, p === 'text', act.mode, members(act.which), done); }
+          forget(f); done();
         } else if (act.kind === 'scope') {
           const other = alone(f, i, act.words);
-          pick(f, other, i, act.words, act.mode, members(act.which), () => done(copy(flat(m, view))));
-          done(copy(flat(m, view)));
+          pick(f, other, i, act.words, act.mode, members(act.which), done);
+          forget(f); done();
         } else if (act.kind === 'reset') {
-          const before = copy(f);
           for (const j of m.names) if (j !== i) { takeBack(f, j, i, false); takeBack(f, j, i, true); }
           f.mem[i] = fresh(); delete f.reach[i]; delete f.wreach[i];
-          done(before);
+          forget(f); done();
         } else if (act.kind === 'chosen') {
-          const before = copy(f);
           for (const j of [i, act.other]) {
-            const x = f.mem[j], values = { dx: shown(x.val, 'dx', delta), dy: shown(x.val, 'dy', delta) };
-            if (changes(act.p, values[act.p], act.v)) delete x.via[act.p];
-            Object.assign(x.val, values, { [act.p]: act.v });
+            const x = f.mem[j], v = act.v - (act.p === 'dy' ? down : 0);
+            if (changes(act.p, x.val[act.p], v)) { delete x.via[act.p]; set(x.val, act.p, kept(act.p, v)); }
           }
-          done(before);
+          forget(f); done();
         } else if (act.kind === 'grow') {
-          m.grown = act.v !== 'Shop'; count.grown += m.grown;
+          m.heading = act.v; count.grown += act.v !== 'Shop';
+          step();
+        } else if (act.kind === 'box') {
+          m.views[view].box = act.v; count.boxes++;
           step();
         } else {
-          // A duplicate is no member: what it holds is taken as made, and nothing done to the group changes it
-          const got = (await read()).said.copies.at(-1);
-          if (!got || got.of !== i || got.view !== view) fail(`no duplicate of ${i} in ${view}: ${JSON.stringify(got)}`);
-          m.copies.push(got); count.copies++;
+          // A duplicate has what its source has, as large as that is now; no move, no hiding
+          const val = f.mem[i].val, o = ORIGINAL[i], w = val.w ?? wide(i, box);
+          const entry = sorted({ size: val.size, color: val.color, background: val.background, h: val.h, ...((val.w !== undefined || w !== wide(i)) && { w }) });
+          const got = await read(), made = got.made.at(-1);
+          const want = { w, h: val.h ?? o.h, size: val.size ?? o.size, color: rgb(val.color ?? o.color), background: rgb(val.background ?? o.background), hidden: false, text: val.text ?? o.text };
+          const differs = Object.entries(want).filter(([key, x]) => typeof x === 'number' ? Math.abs(x - made?.[key]) > 0.6 : x !== made?.[key]);
+          if (differs.length) fail(`the duplicate of ${i} has not ${JSON.stringify(differs)}: ${JSON.stringify(made)}`);
+          const over = got.pages.find(x => x.member !== 'c' && !x.hidden && made.x < x.x + x.w - 1 && x.x < made.x + made.w - 1 && made.y < x.y + x.h - 1 && x.y < made.y + made.h - 1);
+          if (over) fail(`the duplicate of ${i} lies on ${over.member}`);
+          // From here on it keeps that place, below whatever the heading becomes
+          m.copies.push({ view, of: i, entry, text: val.text ?? null, box: { x: made.x, y: made.y - down, w: made.w, h: made.h } });
+          count.copies++;
           step();
         }
-        // The question goes with its reach, which a move back to where the part stood can end at once
-        const wanted = act.kind === 'scope' || (!!base && !!(act.p === 'text' ? m.words.reach : m.views[view].reach)[i]);
+        const wanted = act.kind === 'scope' || !!base;
         if (asked !== wanted) fail(`asked: ${asked} for ${wanted}`);
         count.asked += asked;
       }
       const got = await read(), mine = said(m);
       const wrong = mine.members.map((x, n) => [x, got.said.members[n]]).filter(([x, y]) => JSON.stringify(x) !== JSON.stringify(y));
       if (wrong.length) fail(wrong.slice(0, 3).map(([x, y]) => `the model has ${JSON.stringify(x)}, the layer ${JSON.stringify(y)}`).join('; '));
-      if (JSON.stringify([mine.copies, mine.grown]) !== JSON.stringify([got.said.copies, got.said.grown])) fail(`copies or heading: ${JSON.stringify([mine.copies, mine.grown])} for ${JSON.stringify([got.said.copies, got.said.grown])}`);
-      const off = [...got.wrong, ...offPage(m, view, got.pages, untouched.get(String(m.names)))];
+      const rest = x => JSON.stringify([x.boxes, x.copies, x.heading]);
+      if (rest(mine) !== rest(got.said)) fail(`box, copies or heading: ${rest(mine)} for ${rest(got.said)}`);
+      const off = [...got.wrong, ...offPage(m, view, got.pages, got.made, untouched.get(String(m.names)))];
       if (off.length) fail(off.slice(0, 3).join('; '));
     }
     function fail(what) { throw new Error(`seed ${seed}: ${what}\n     ${log.map(a => JSON.stringify(a)).join('\n     ')}`); }
