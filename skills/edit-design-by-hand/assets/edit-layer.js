@@ -31,6 +31,8 @@ guard.content = "connect-src data: blob:; form-action 'none'";
 
 const WORDS = {
   loading: 'Loading the page…', broken: 'The editing layer cannot start: {reason}',
+  noStyles: 'The editing layer cannot start: this page’s security policy refuses its styles. Ask the agent to take that policy out of this copy, never out of the source.',
+  shadow: 'Not all of this page is shown here: some of it lies in a shadow root. Ask the agent to put that into the copy as ordinary elements.',
   parts: 'Parts', values: 'Values', calls: 'The page tried to reach the network. It was blocked, but check that this copy has its calls cut out:',
   original: 'Original', strength: 'Strength of the original', gone: 'Reset this part', looks: 'Looks', move: 'Position', about: 'Note',
   toolbar: 'Editing tools', screen: 'Screen', desktop: 'Desktop', phone: 'Phone', picture: 'Picture', zoom: 'Zoom', fit: 'Fit',
@@ -257,10 +259,12 @@ function mount() {
 
 /* ---------- the copy of the page, one frame per view ---------- */
 
-let picture = false, views = {}, view = '', source = '';
+let picture = false, views = {}, view = '', source = '', shadowed = false;
 
 // The page as it is rendered now, without anything that runs
 function snapshot() {
+  // A copy of the markup leaves shadow roots behind. Open ones can be told, closed ones cannot
+  shadowed = [...document.querySelectorAll('*')].some(e => e.shadowRoot);
   const copy = document.documentElement.cloneNode(true);
   const live = document.querySelectorAll('style'), styles = copy.querySelectorAll('style');
   live.forEach((st, i) => {   // styles that a script wrote into the rules only
@@ -2117,6 +2121,13 @@ const askedScope = () => (asking && asking === sel && reachOf(state, asking, ask
 const inside = (x, y, w, ht) => ({ left: `${Math.max(2, Math.min(cur().width * z - w - 2, x))}px`, top: `${Math.max(2, Math.min(cur().height * z - ht - 2, y))}px` });
 const keepIn = (node, x, y) => Object.assign(node.style, inside(x, y, node.offsetWidth, node.offsetHeight));
 
+// The piece of a box that is seen in the view, in the view's own pixels; null where none of it is
+function onScreen(x, y, w, ht) {
+  const left = Math.max(x, 0), top = Math.max(y, 0), right = Math.min(x + w, cur().width * z), bottom = Math.min(y + ht, cur().height * z);
+  return right >= left && bottom >= top ? { x: left, y: top, w: right - left, h: bottom - top } : null;
+}
+const offScreen = r => !onScreen(r.left * z, r.top * z, r.width * z, r.height * z);
+
 // Everything drawn over the page: outline, corner, label, guides, marks and comment blocks
 function draw() {
   const v = cur();
@@ -2158,7 +2169,11 @@ function draw() {
     shape.dataset.id = x.id;
     // The words stay inside the shape; an arrow or a line has them beside its start
     const open = thin(x.shape), inset = x.shape === 'circle' ? 0.15 : 0;
-    const room = open ? { x: a.x, y: a.y, w: 180, h: 44 } : { x: tl.x + w * inset, y: tl.y + ht * inset, w: w * (1 - 2 * inset), h: ht * (1 - 2 * inset) };
+    // A label stays with what is seen of its block, and goes with it out of sight
+    const seen = onScreen(tl.x, tl.y, w, ht);
+    if (!seen) return shape;
+    const room = open ? { x: Math.min(Math.max(a.x, seen.x), seen.x + seen.w), y: Math.min(Math.max(a.y, seen.y), seen.y + seen.h), w: 180, h: 44 }
+      : { x: seen.x + seen.w * inset, y: seen.y + seen.h * inset, w: seen.w * (1 - 2 * inset), h: seen.h * (1 - 2 * inset) };
     const full = `${t('block', { n: i + 1 })}${x.text ? ': ' + x.text : ''}`;
     // A label of what has scrolled under a pinned box is not drawn over it
     const under = pinnedOver(v, room.x / z + 1, room.y / z + 1, p => room.y / z + v.doc.scrollingElement.scrollTop >= p.getBoundingClientRect().bottom - 1);
@@ -2176,13 +2191,13 @@ function draw() {
   if (grip) place($.grip, grip.x - 8, grip.y - 8, 16, 16);
   $.marks.replaceChildren(...(before ? [] : notes()).map((key, i) => {
     const part = v.el.get(key), r = part.getBoundingClientRect();
-    if (pinnedOver(v, r.right - 1, r.top + 1, p => !p.contains(part))) return '';
+    if (offScreen(r) || pinnedOver(v, r.right - 1, r.top + 1, p => !p.contains(part))) return '';
     const m = h('button', { type: 'button', className: 'mark', textContent: i + 1, title: noteOf(key), tabIndex: -1 });
     Object.assign(m.style, inside(r.right * z - 10, r.top * z - 16, 24, 20));
     m.onclick = () => choose(key);
     return m;
   }));
-  if (cut) {
+  if (cut && !offScreen(e.getBoundingClientRect())) {
     const r = e.getBoundingClientRect(), line = h('div', { className: 'chip cut', textContent: t('cutOff') });
     $.marks.append(line);
     keepIn(line, r.left * z, r.bottom * z + 4);
@@ -2190,7 +2205,7 @@ function draw() {
   const scope = askedScope();
   if (scope && !before && !gesture && !sliding) {
     const group = v.groupOf.get(e), reach = new Set([sel, ...covered(v, sel, scope)]);
-    $.marks.append(...group.keys.filter(k => v.el.has(k)).map(k => {
+    $.marks.append(...group.keys.filter(k => v.el.has(k) && !offScreen(v.el.get(k).getBoundingClientRect())).map(k => {
       const r = v.el.get(k).getBoundingClientRect(), n = h('div', { className: reach.has(k) ? 'num on' : 'num', textContent: group.keys.indexOf(k) + 1 });
       Object.assign(n.style, inside(r.right * z - 26, r.top * z + 2, 24, 20));
       return n;
@@ -3383,7 +3398,8 @@ function build() {
   const right = make('values', 'aside', { className: 'right', ariaLabel: t('values') }, ask,
     h('div', { className: 'scroll' }, beforeNote, make('empty', 'section', {}, h('p', { className: 'small', textContent: t('none') })), partFields, commentFields, manyFields), hand);
 
-  app.replaceChildren(bar, h('p', { className: 'guideline', textContent: t('hint'), title: t('hint') }), questionBox, callBox, make('main', 'main', {}, left, make('stage', 'div', { className: 'stage' }, make('sheet', 'div', { className: 'sheet' }, make('view', 'div', { className: 'view' }),
+  app.replaceChildren(bar, h('p', { className: 'guideline', textContent: t('hint'), title: t('hint') }),
+    ...(shadowed ? [h('p', { className: 'alert', role: 'alert', textContent: t('shadow') })] : []), questionBox, callBox, make('main', 'main', {}, left, make('stage', 'div', { className: 'stage' }, make('sheet', 'div', { className: 'sheet' }, make('view', 'div', { className: 'view' }),
     make('track', 'div', { className: 'track', ariaHidden: 'true' }, make('thumb', 'div', { className: 'thumb' })), make('below', 'div', { className: 'below', textContent: t('moreBelow') }))), right),
     make('live', 'div', { className: 'live', ariaLive: 'polite' }));
 }
@@ -3571,6 +3587,14 @@ async function start() {
       snapping = localStorage.getItem(`${KEY()}:snap`) !== '0';
     } catch (e) { /* storage is reported by restore() */ }
     mount();
+    // A strict policy of the page refuses the layer's own styles: said in a bare line, in place of a broken surface
+    if (getComputedStyle(app).display !== 'flex') {
+      root.host.remove();
+      document.body.inert = false;
+      document.documentElement.style.overflow = '';
+      document.body.prepend(h('p', { role: 'alert', textContent: t('noStyles') }));
+      return;
+    }
     build();
     const wait = h('p', { className: 'wait', textContent: t('loading') });
     $.view.append(wait);

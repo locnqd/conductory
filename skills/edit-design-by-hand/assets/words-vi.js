@@ -28,6 +28,8 @@ window.editLayerWords = {
  "fileLeft": "Tệp được để nguyên. Bấm \"{save}\" để chọn nơi lưu.",
  "loading": "Đang mở trang…",
  "broken": "Lớp chỉnh sửa không chạy được: {reason}",
+ "noStyles": "Lớp chỉnh sửa không chạy được: chính sách bảo mật của trang này chặn kiểu dáng của nó. Hãy nhờ trợ lý gỡ chính sách đó khỏi bản sao này, đừng gỡ khỏi mã nguồn.",
+ "shadow": "Trang này không hiện đầy đủ ở đây: một phần nằm trong shadow root. Hãy nhờ trợ lý đưa phần đó vào bản sao bằng các phần tử thường.",
  "parts": "Các phần",
  "values": "Thông số",
  "calls": "Trang này đã thử kết nối mạng. Đã chặn, nhưng hãy kiểm tra xem bản sao đã cắt hết các lệnh gọi chưa:",

@@ -1727,6 +1727,48 @@ test('L-3 Behind with nothing left to do says so and is no step, and the drawing
   }
 });
 
+test('L-5 labels and badges of what has scrolled out of sight are not drawn, of what is partly seen lie on that piece', async b => {
+  const tab = await b.first();
+  const css = 'body{margin:0;height:3000px;font:16px sans-serif}div{position:absolute;left:40px;width:300px;height:60px}[data-edit=high]{top:40px}[data-edit=low]{top:2900px}';
+  await tab.open(page('far', '<div data-edit="high">High</div><div data-edit="low">Low</div>', { css }));
+  const scroll = y => inFrame(tab, `w.scrollTo(0, ${y}); return w.scrollY`).then(() => sleep(150));
+  const drawn = () => tab.ui(`(() => { const o = q('.over').getBoundingClientRect(); return [...R.querySelectorAll('.tag, .mark')].filter(x => x.offsetParent).map(x => { const r = x.getBoundingClientRect();
+    return [x.classList[0], x.textContent, r.top >= o.top && r.bottom <= o.bottom + 1]; }); })()`);
+  for (const [name, y] of [['high', 0], ['low', 3000]]) {
+    await scroll(y);
+    await tab.choose(name); await tab.field('Note: what should change here', `note ${name}`);
+    await tab.ui(`([...R.querySelectorAll('button')].find(b => b.ariaLabel === 'Rectangle').click(), 1)`); await sleep(100);
+    await tab.press('Add in the middle');
+    await tab.field('What should come here', `block ${name}`);
+  }
+  for (const [name, y] of [['high', 0], ['low', 3000]]) {
+    await scroll(y);
+    const got = await drawn();
+    ok(got.length === 2 && got.every(x => x[2]) && got.some(x => x[1].includes(`block ${name}`)), `only what is at the ${name} end`, got);
+  }
+  await scroll(1200);
+  ok(!(await drawn()).length, 'nothing from either end in the middle', await drawn());
+  // The first block lies in the middle of the first screen: scrolled so that only its foot is seen
+  await scroll(0);
+  const foot = await tab.ui(`(() => { const s = q('.over svg rect').getBoundingClientRect(), o = q('.over').getBoundingClientRect(); return (s.bottom - o.top) / (o.height / 800) - 30; })()`);
+  await scroll(Math.round(foot));
+  const part = (await drawn()).filter(x => x[0] === 'tag');
+  ok(part.length === 1 && part[0][2], 'a label on the piece that is seen', [foot, part]);
+});
+
+test('L-6 a shadow root is named at the start, and a policy that refuses the styles is said in a bare line', async b => {
+  const tab = await b.first();
+  await tab.open(page('shadow', '<div><template shadowrootmode="open"><p>In the shadow</p></template></div><p>Out</p>'));
+  ok((await tab.ui(`[...R.querySelectorAll('[role=alert]')].filter(x => x.offsetParent).map(x => x.textContent).join()`)).includes('shadow root'), 'named', '');
+  const strict = path.join(DIR, 'strict.html');
+  fs.copyFileSync(fileURLToPath(page('plain', '<p>Plain</p>')), strict);
+  fs.writeFileSync(strict, fs.readFileSync(strict, 'utf8').replace('<head>', `<head><meta http-equiv="Content-Security-Policy" content="style-src 'self'">`));
+  await tab.send('Page.navigate', { url: pathToFileURL(strict).href });
+  await sleep(1500);
+  const got = await tab.ev(`[!!document.querySelector('edit-layer-ui'), document.body.inert, document.body.innerText]`);
+  ok(!got[0] && !got[1] && got[2].includes('refuses its styles') && got[2].includes('Plain'), 'said, and the page left as it is', got);
+});
+
 /* ---------- run ---------- */
 
 // An argument is the start of a name, or "2/3" for the second third of all
