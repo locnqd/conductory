@@ -9,6 +9,7 @@ This page describes how a skill in this repository is changed, from the first id
 - A skill is a procedure for a case that comes back. An agent that sees only the description opens it at the right moment, and finishes the job with the skill's folder alone.
 - Does a skill for this job exist? Improve that one.
 - The skills are stable. A change needs a case where today's text goes wrong: show it, with the new text beside the old.
+- Some ideas for `edit-design-by-hand` were tried already: [what we tried and left out](docs/research/README.md). A trial of your own goes into `docs/research/experiments/SHORT_NAME/`, with the question, how it was measured and what came out, and each run in `results/` under its day. What follows from it gets a row in [the findings](docs/research/findings.md).
 
 ## The way
 
