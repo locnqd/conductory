@@ -373,13 +373,19 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
       else if (then === 2) {
         // What is seen of each duplicate and part: itself, or another of them over it
         const seen = () => tab.ev(`${IN} const all = [...d.querySelectorAll('[data-edit], [data-edit-copy]')], out = [];
-          for (const [i, e] of all.entries()) {
-            e.scrollIntoView({ block: 'center' });
+          for (const e of all) {
+            // Only the page is scrolled: scrollIntoView would also scroll a box that cuts off, which the layer puts
+            // back a frame later, so that what is read in between is not what a person sees
+            const at = e.getBoundingClientRect();
+            w.scrollBy(at.x + at.width / 2 - w.innerWidth / 2, at.y + at.height / 2 - w.innerHeight / 2);
             const r = e.getBoundingClientRect();
             out.push([0.1, 0.5, 0.9].some(fx => [0.1, 0.5, 0.9].some(fy => { const top = d.elementsFromPoint(r.x + r.width * fx, r.y + r.height * fy)[0], p = top?.closest('[data-edit], [data-edit-copy]');
               return !!p && (e.contains(top) || !p.contains(e)); })) ? e.dataset.editCopy || e.dataset.edit : null);
           }
-          w.scrollTo(0, 0); return out.filter(Boolean); })()`);
+          w.scrollTo(0, 0);
+          const scrolled = [...d.body.querySelectorAll('*')].filter(e => e.scrollTop || e.scrollLeft).map(e => e.dataset.edit || e.localName);
+          if (scrolled.length) throw new Error('looking scrolled ' + scrolled);
+          return out.filter(Boolean); })()`);
         for (let n = 0; n < 3; n++) {
           const onCopy = d.chance(0.7), button = d.pick(['Behind', 'Behind', 'In front']);
           if (!onCopy) await choose(tab, name);
