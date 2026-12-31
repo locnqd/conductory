@@ -15,7 +15,7 @@ description: Writes the title and text of a commit, pull request, issue, changel
 **The usual way:**
 1. **The project's own way comes first:** its last titles or entries, its CONTRIBUTING, a commitlint file, and its templates, such as `.github/pull_request_template.md`. Open the template yourself: `gh pr create` with a text of yours does not show it. Write like them, also when you know a nicer way. It has none? Take the table below without asking, and tell the user in one line which standard you took.
 2. **Begin with the reader:** what they can do now, what no longer goes wrong, or what they have to change. Then why. How it was done only as far as somebody needs it to judge.
-3. **Leave the workshop out:** your plan, rounds of review, tiers, numbers of findings, models. Not "F2 from review 2", but "a name that begins with = no longer runs as a formula". The record of a review goes where the project keeps it, such as a comment.
+3. **Leave the workshop out:** your plan, rounds of review, kinds of check, numbers of findings, models. Not "F2 from review 2", but "a name that begins with = no longer runs as a formula". The record of a review goes where the project keeps it, such as a comment.
 4. **Say what is not known,** in the text itself: what nobody tried, what does not work yet. In a changelog only what the reader would run into.
 5. **The change grew after you wrote?** Write title and text anew for the whole change as it is now, not a history of its versions.
 6. **Keep it short:** a few sentences without headings for a small change, half a page for a large one. Then read it once as a stranger.

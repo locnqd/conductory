@@ -41,7 +41,7 @@ Older titles stay as they are. A merge commit keeps the title that GitHub gives 
 Each skill is installed alone, so pages that several skills need lie in each of them, in `references/components/`, `assets/` or `scripts/`. The copies must be the same. Edit one, then copy it to the others:
 
 ```bash
-python3 scripts/check.py --copy skills/merge-work/references/components/merge.md
+python3 scripts/check.py --copy skills/merge-work/references/components/faults.md
 ```
 
 ## Form

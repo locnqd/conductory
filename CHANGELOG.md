@@ -19,6 +19,17 @@ No skill was renamed or removed. [How to update in your program](docs/add-to-you
 
 **Taken out of both advisors:** "do everything for me" and "stop asking and finish it" no longer have a special meaning: the advisor goes on asking, and neither is a yes to a merge. To let an agent go on alone, type `work-while-away`. The advice in 1.1.0 to put the words of every message into the plan for that case no longer applies.
 
+**Different in every skill that builds, checks or merges:**
+
+- **Work ends when it is handed over to you,** with who checked it, what is uncertain and whether the automatic checks passed. The AI merges only the changes that you picked for it by name, in the chat. It asks once, at every level, and no answer means no. "Fix this and merge it" is such a yes, for exactly that. Does a merge itself publish something or cost money? Then you are asked about that beside it, and without a yes the change is handed over to you.
+- **The line "Who may merge: agents" no longer allows anything.** Did your agents merge by themselves? They now ask, and say so once. Look whether a merge script of your project reads the line before you delete it. [The other lines](docs/project-rules.md) stay.
+- **Agents no longer post a review status on GitHub.** The result stands in the hand-over or in a comment. Does your project let nothing be merged without that status? Then change this setting on GitHub, or nothing can be merged there.
+- **The AI takes back its own merge only with your yes,** given beforehand, and goes past a protection of GitHub only after a question that names the change.
+- **A failed check, no automatic checks, or changed old tests:** none of these is merged without a word. The AI asks about a failed check, says beforehand what it will try itself where a project has no checks, and asks when something that an old test protected is no longer checked.
+- **A second agent that checks the work:** you are no longer asked about harmless work, small code and a `prototype`. Dangerous work that nobody checked comes to you as a draft that says so in its first line, unless you turned a reader down knowing that danger.
+- **`prototype` now means a draft to click and try,** with invented data, that is thrown away. Afterwards you are asked how good the real thing has to be. Does an older plan of yours say `prototype` for something you want to keep? The AI asks before it throws anything away.
+- **`progress-report`** shows finished work that is not merged yet as "waits for you", beside the percentage. In a project without automatic checks, the trial agreed beforehand counts as proof.
+
 ## 1.1.0
 
 No skill was renamed or removed since 1.0.0. [How to update in your program](docs/add-to-your-program.md). If you added the skills on 29 or 30 December, read the note on `advisor-quick` under 1.0.0 too.

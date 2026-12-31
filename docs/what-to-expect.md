@@ -26,9 +26,10 @@ Five questions always go to you, each by itself: who can see or change your data
 ## When it asks for your yes
 
 - **No settings needed.** From the start, the skills ask for your yes before something is deleted for good, published or paid for, or goes into the main version of your project.
+- **Work ends when it is handed over to you:** with who checked it, what is uncertain and whether the automatic checks passed. You are asked once whether the AI may put finished changes into the main version of your project itself, and you pick each one by name. No answer means no, and the work goes on meanwhile. "Fix this and merge it" is a yes to exactly that. A fault that is known, a check that failed, and whatever goes public, costs or deletes is still asked about by itself.
 - **To let an agent go on alone,** start `work-while-away`. It asks beforehand about everything that needs you, and leaves the rest waiting.
-- **Whether a second agent checks the work** is yours too. For all code, and whatever else can go wrong, you are asked once before it starts. It finds what the builder overlooks and takes longer; without it, a dangerous fault can slip in, and the report says that nobody else looked.
-- **What needs no yes:** in a project with Git, the agent may put its work on a branch of its own, and open a pull request for it. While you are away, it may also undo its own merge, but only if that brings back exactly the old state, the automatic checks are as the project asks, the project does not say to wait, and none of the exceptions in the skill applies, such as a merge that had closed a security hole.
+- **Whether a second agent checks the work** is yours too. You are asked once before it starts. It finds what the builder overlooks and takes longer; without it, a dangerous fault can slip in, and the report says that nobody else looked. You are not asked about harmless work, such as a typing error in a text, nor about small code: it changes one behaviour and nothing that others rely on, can be taken back whole, and a test that failed before now passes. Nor about a `prototype`, a draft that is thrown away. The report then says that nobody else read it. What touches money, passwords, access or deleting, could show private data to others, damage stored data or send something out, brings in a new outside package or changes the rules for agents never counts as small.
+- **What needs no yes:** in a project with Git, the agent may put its work on a branch of its own, and open a pull request for it. Undoing its own merge while you are away does need your yes, given beforehand. Even then it does so only once, after telling you, and only if that brings back exactly the old state, nobody merged anything since, the automatic checks are as the project asks, the project does not say to wait, and none of the exceptions in the skill applies, such as a merge that had closed a security hole.
 - To choose otherwise for one project, see [your project's rules](project-rules.md).
 
 ## Where the limits are
@@ -46,7 +47,7 @@ They start by themselves when they fit, or when you name them in plain words, su
 | Skill | What it does |
 |---|---|
 | `orchestrate-work` | Leads several agents: splits the work, has it checked, puts it together |
-| `merge-work` | Takes a finished change through its check and into the main version of your project, or undoes that |
+| `merge-work` | Takes a finished change through its check and hands it over; puts it into the main version of your project when you picked it for that, or undoes that |
 | `review-work` | Checks a change that somebody else built |
 | `review-security` | Looks for ways to do harm with a change |
 | `plan-work` | Writes work down so that another session can go on with it |
