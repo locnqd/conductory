@@ -15,6 +15,8 @@ No skill was renamed or removed. [How to update in your program](docs/add-to-you
 - **Questions are easier to read:** first the question, then what happens today, then why it is asked. The first question of each box names the topics that are settled, asked now and still to come.
 - **The start is a question of its own,** in at most five lines. Points that the advisor concluded by itself and that would be costly if wrong are asked before it.
 
+**A second opinion on a decision shows what it rests on:** a model that can read files looks for the pages that could change its answer, says that something is missing only after a search, and ends with a list of what it read whole, in part or not at all.
+
 **Taken out of both advisors:** "do everything for me" and "stop asking and finish it" no longer have a special meaning: the advisor goes on asking, and neither is a yes to a merge. To let an agent go on alone, type `work-while-away`. The advice in 1.1.0 to put the words of every message into the plan for that case no longer applies.
 
 ## 1.1.0
