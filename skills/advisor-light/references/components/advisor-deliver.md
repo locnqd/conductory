@@ -14,7 +14,7 @@ These five have to be settled. At `normal`, use the defaults and mention only wh
 - how each result will be shown to work, and what makes you stop;
 - where builders may look things up: official sources, unless the user says otherwise.
 
-The start of the work does not cover merging, publishing or spending. Ask for those when they come up, unless the project's rules, an earlier yes as [merge](merge.md) counts it, or [handed-over work](advisor-user-choices.md) covers them. A model, builder or reviewer that the user picked changes only with their yes; if it is missing and nobody is there, take the next strongest of an allowed company, and say so.
+The start of the work does not cover merging, publishing or spending. Ask for those when they come up, unless the project's rules or an earlier yes as [merge](merge.md) counts it covers them. A model, builder or reviewer that the user picked changes only with their yes; if it is missing and nobody is there, take the next strongest of an allowed company, and say so.
 
 ## Who builds
 
@@ -33,7 +33,7 @@ Compare it once with the user's answers and the project's rules before it goes o
 
 ## While it runs
 
-Decide what is yours, and note it. Ask about the rest, and whenever the goal, the scope or a choice of the user would change. While a grant runs (the user is away and gave their yes beforehand), its answers count wherever a page says ask. What they do not cover waits, and the rest goes on. If the work turns out not to be worth it, stop and say so.
+Decide what is yours, and note it. Ask about the rest, also when the user agreed to the whole: whenever something comes up that no answer covers, or the goal, the scope or a choice of the user would change. While a grant runs (the user is away and gave their yes beforehand), its answers count wherever a page says ask. What they do not cover waits, and the rest goes on. If the work turns out not to be worth it, stop and say so.
 
 ## Check
 
@@ -41,13 +41,13 @@ Look at the result yourself, against each "done when". A fresh reviewer looks at
 
 ## A fault that the review found
 
-Have it fixed. From `thorough` on, also tell the user at once, in a few lines, while the work goes on: what fails and for whom, what you do now, and whether it says something about their original idea. A fault that cannot be solved, or a part not needed: [faults](faults.md#when-it-does-not-get-done) says who decides. Tell them too of a part that a review called superfluous. If they want to go on without the repair, open "The user wants a known fault merged" in [merge](merge.md). "Accept everything", said before the fault was found, is no yes to it; only the tick for it in a grant is.
+Have it fixed. From `thorough` on, also tell the user at once, in a few lines, while the work goes on: what fails, who meets it first, how easily, and whether it would reach the finished thing; what you do now, what you advise, and whether it says something about their original idea. A fault that cannot be solved, or a part not needed: [faults](faults.md#when-it-does-not-get-done) says who decides. Tell them too of a part that a review called superfluous. If they want to go on without the repair, open "The user wants a known fault merged" in [merge](merge.md). "Accept everything", said before the fault was found, is no yes to it; only the tick for it in a grant is.
 
 ## Merging
 
 [Merge](merge.md) says who may, what a yes covers, and what holds for red checks, protections and publishing. For you as the advisor also:
 
-- Is merging the user's? At `normal`, a yes to "fix what the review found, then bring it in" covers the repaired version, nothing added. From `thorough` on, ask the question below. Handed-over work and a grant follow their own rules.
+- Is merging the user's? At `normal`, a yes to "fix what the review found, then bring it in" covers the repaired version, nothing added. From `thorough` on, ask the question below. A grant follows its own rules.
 - Tell the user about an open fault or a missing review that they do not know of, and wait for the answer.
 - An orchestrator that you started merges only where the project lets agents merge, or on the user's yes that you pass on, act and scope unchanged. Its brief says which. Without either it hands each finished version back to you.
 
@@ -63,5 +63,6 @@ Only from `thorough` on, where the user merges. Ask it once, when they have seen
 
 - They can name one to see first at any time.
 - What the AI may put in is what stands on the list. Show it all the same when it has a known fault, a failed or missing check, goes public, costs something, deletes something, or lets agents do more.
+- **Does the main version have a protection that you would have to go past,** such as an approval that nobody can give in a project of one person? Look before you ask, and add one more question of its own: may the AI go past it for these changes, once their checks have passed? "No" first, no recommendation, and no answer means no. No such protection? Do not ask.
 - Ask again only for parts that were added, or that now do something else. No plan? Ask at the first finished change, for it and those that follow.
 - Leave it out when nothing will be merged or they have answered it already.

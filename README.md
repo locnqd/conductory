@@ -4,6 +4,8 @@
 
 locnqd-skills is a set of 18 free skills: written instructions that your AI reads when it needs them. They are made for one person who works with an AI, in a chat app such as Claude, ChatGPT or Gemini, or with agents, AI programs that also do the work, such as Claude Code, Codex or Antigravity.
 
+This began after three projects had to be started over, because the author and the AI had not understood each other. So the advisor asks as much as it can, and does not guess.
+
 Sometimes one sentence says it all, and your AI can simply begin. Often there is more behind it, and then it helps to be asked. So the skills tell your AI to find out what you really want before it starts, to ask you before anything that cannot be undone, and, where your program can start a second agent, to have risky work checked by it. It is not only for code: a notice for the door, a big decision and a booking page all work the same way.
 
 ## What it looks like

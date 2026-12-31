@@ -2,6 +2,21 @@
 
 The newest version stands on top. Its number is the one in `plugin.json` and `.claude-plugin/plugin.json`.
 
+## 1.2.0
+
+No skill was renamed or removed. [How to update in your program](docs/add-to-your-program.md).
+
+**Different when you use `advisor-partner`:**
+
+- **It asks much more.** From `thorough` on, it goes on asking until nothing that would change the result is left to guess, and it asks again when something unforeseen comes up during the work.
+- **`normal` is no longer what you get without a level.** Type it when you want few questions. Without a level the advisor offers `thorough`, `hardcore` and `extreme`, and takes `thorough` if you do not answer.
+- **It shows you what it understood** before it recommends anything: as a small scene, with the words that can mean two things and with what it is guessing. You correct what is wrong.
+- **Every new wish is asked about,** also after you said yes to the start, and also when the advisor thinks that the plan has it already.
+- **Questions are easier to read:** first the question, then what happens today, then why it is asked. The first question of each box names the topics that are settled, asked now and still to come.
+- **The start is a question of its own,** in at most five lines. Points that the advisor concluded by itself and that would be costly if wrong are asked before it.
+
+**Taken out of both advisors:** "do everything for me" and "stop asking and finish it" no longer have a special meaning: the advisor goes on asking, and neither is a yes to a merge. To let an agent go on alone, type `work-while-away`. The advice in 1.1.0 to put the words of every message into the plan for that case no longer applies.
+
 ## 1.1.0
 
 No skill was renamed or removed since 1.0.0. [How to update in your program](docs/add-to-your-program.md). If you added the skills on 29 or 30 December, read the note on `advisor-quick` under 1.0.0 too.

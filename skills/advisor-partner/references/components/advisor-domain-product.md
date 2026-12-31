@@ -2,7 +2,9 @@
 
 Load when the objective is what to build, for whom, or in what order. It feeds your research and your questions; it never replaces them.
 
-The level decides what you do with it. `normal`: read it in silence, and ask only what the level allows. `thorough`: ask every open question of the first list. `hardcore` and `extreme` (`advisor-partner` only): ask every open question of both lists. What the user handed back to you, or chose not to take part in, you settle and list instead, in both lists; the choices that always go to the user stay questions. Two or more of these pages are open? The second list only of the one closest to the subject; of the code or design page beside it, first its question whether they want to take part, then only what they chose there. Do they leave out all of it? Then you also settle the tools and methods of that subject. Ask nothing twice in other words, also not what the opening questions or another list already asked. Turn each into a question with two to four options for this very work. Leave out what is answered or does not fit, and settle the rest as the level says.
+`thorough`: ask every open question of the first list. `hardcore` and `extreme` (`advisor-partner` only): of both lists, the second one only from the page closest to the subject. `normal`: read it in silence, and ask only what the level allows. What the user left to you or chose not to take part in, you settle and list, except the choices that always go to the user.
+
+Turn each into a question for this very work, with two to four options. Leave out what is answered, was asked in other words, or does not fit. Is the code or design page open beside a closer one? Then first ask its question whether they want to take part, and settle its tools and methods if they do not.
 
 ## Questions that need no special knowledge
 
@@ -24,15 +26,6 @@ The level decides what you do with it. `normal`: read it in silence, and ask onl
 - Which parts are basic, which improve with more, and which only delight?
 - How is it rolled out: to whom first, how can it be switched off, and what happens to people who used the old way?
 - Which price model, plan limits and terms, and how can each be changed later?
-
-## Frameworks to draw on
-
-- Jobs to be done: frame demand as the progress an end user wants, not as a feature.
-- Opportunity-solution tree: link one outcome to the opportunities and the solutions that could serve it, so no idea stands alone.
-- Kano model: sort features into basic, performance and delight, to see what end users expect and what they only reward.
-- Assumption mapping: rank assumptions by risk and evidence, and test the riskiest first.
-- Impact-versus-effort or a scoring model: order candidates, and treat the score as a prompt for discussion, not a verdict.
-- Outcome-based roadmaps: plan around outcomes with time horizons, not dated feature lists.
 
 ## Red lines
 

@@ -4,7 +4,7 @@ What the skills take on, what stays with you, and where their limits are.
 
 ## How much would you like to take part?
 
-`advisor-partner` works at four levels. They differ in how much you decide yourself, and so in how much you are asked. Only you choose one of the last three. If you name no level, the advisor offers all four when you type its name, and takes `normal` when you hand over the work.
+`advisor-partner` works at four levels. They differ in how much you decide yourself, and so in how much you are asked. From `thorough` on, the advisor asks as much as it can, until nothing that would change the result is left to guess. Only you change the level. If you name none, the advisor offers `thorough`, `hardcore` and `extreme`, and takes `thorough` if you do not answer. You get `normal` only when you type it.
 
 | Level | Your part | What the advisor settles, and shows you |
 |---|---|---|
@@ -21,13 +21,13 @@ What the skills take on, what stays with you, and where their limits are.
 
 At every level you decide what you want, for whom, and when it is good enough. A change to an idea that you named is yours too.
 
-Five questions always go to you, each by itself: who can see or change your data, where a password or key is kept, which personal information reaches somebody else, what costs money, and what is erased for good. If you hand over the work, in whatever words, the advisor settles the first two. With "do everything for me", it asks about the other three when one of them comes up. With "stop asking and finish it", it asks once, before the work, about every gap in the plan. What touches a limit and is not in the plan waits until the end.
+Five questions always go to you, each by itself: who can see or change your data, where a password or key is kept, which personal information reaches somebody else, what costs money, and what is erased for good. A sentence such as "do everything for me" does not change that, and is no yes to merging either.
 
 ## When it asks for your yes
 
 - **No settings needed.** From the start, the skills ask for your yes before something is deleted for good, published or paid for, or goes into the main version of your project.
-- **One yes can cover a whole plan.** If you say "stop asking and finish it", the agent first makes sure the plan names what will be published, paid, deleted and merged, tells you so once, and then does it without asking again. "Do everything for me" is also a yes to merging what has been checked.
-- **Whether a second agent checks the work** is yours too. For all code, and whatever else can go wrong, you are asked once before it starts. It finds what the builder overlooks, takes longer and may use more of your quota; without it, a dangerous fault can slip in, and the report says that nobody else looked.
+- **To let an agent go on alone,** start `work-while-away`. It asks beforehand about everything that needs you, and leaves the rest waiting.
+- **Whether a second agent checks the work** is yours too. For all code, and whatever else can go wrong, you are asked once before it starts. It finds what the builder overlooks, takes longer; without it, a dangerous fault can slip in, and the report says that nobody else looked.
 - **What needs no yes:** in a project with Git, the agent may put its work on a branch of its own, and open a pull request for it. While you are away, it may also undo its own merge, but only if that brings back exactly the old state, the automatic checks are as the project asks, the project does not say to wait, and none of the exceptions in the skill applies, such as a merge that had closed a security hole.
 - To choose otherwise for one project, see [your project's rules](project-rules.md).
 

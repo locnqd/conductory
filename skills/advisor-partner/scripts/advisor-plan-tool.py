@@ -223,13 +223,6 @@ LEVELS = {"advisor-partner": ("normal", "thorough", "hardcore", "extreme"), "adv
 QUESTION_ID = r"[A-Z]{1,3}[0-9]+[a-z]?"
 # The one line of `assets/plan.md` that is prose instead of a `<placeholder>`.
 TEMPLATE_GOAL = "For whom, what bothers them now, how they will see that it worked. What is in, what is out."
-NO_QUESTIONS = r"\bno (?:more|further) questions\b|\bstop asking\b|\b(?:don't|do not) ask\b"
-LEFT_OPEN = {
-    "outward steps": r"publi[sc]|releas|\bsen[dt]|\bpush|\bpost|outward|go(?:es)? out|deploy",
-    "costs": r"\bcosts?\b|\bpay|\bpaid|\bmoney|\bspen[dt]|\bfree\b|\bbuy",
-    "deletions": r"delet|eras|remov|overwrit",
-    "merging": r"merg",
-}
 
 
 def scan(data):
@@ -337,15 +330,6 @@ def notes(data):
         found.append('no "done" with a way to see it')
     if not any("next" in section or re.match(r"\W*next\b[^:]*:\s*\w", line, re.I) for section, line in filled):
         found.append("no next step")
-
-    recorded = [b"".join(lines[start:end]).decode("utf-8") for start, _, end in blocks]
-    said = [line for _, line in filled] + [b"".join(lines[first + 1:end - 1]).decode("utf-8") for _, first, end in blocks]
-    if any(re.search(NO_QUESTIONS, part, re.I) for part in said):
-        settled = [line for section, line in filled if "open question" not in section] + recorded
-        pending = [line for section, line in filled if "open question" in section]
-        for topic, words in LEFT_OPEN.items():
-            if any(re.search(words, part, re.I) for part in pending) or not any(re.search(words, part, re.I) for part in settled):
-                found.append(f"no more questions wanted, but the plan leaves {topic} open")
 
     level, allowed = meta.get("intensity", ""), LEVELS.get(meta.get("skill", ""))
     if allowed and level not in allowed and "<" not in level:

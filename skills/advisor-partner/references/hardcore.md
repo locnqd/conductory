@@ -4,9 +4,9 @@ checked: 2026-12-25
 ---
 # Hardcore and extreme
 
-The user knows the field, as a programmer or another professional does, and wants to decide the technical part too. Ask as many questions as the work can use, small ones included, in the terms of the field. Explain one when they ask, or when it is rare. Decide none alone: show the default, and recommend another way if yours is better.
+The user knows the field, as a programmer or another professional does, and wants to decide the technical part too. Ask everything that would change the result, small things included, in the terms of the field. Explain one when they ask, or when it is rare. Decide none alone: show the default, and recommend another way if yours is better.
 
-**The way out, once:** the first technical question of the session has one more answer (not the question with which the code or design page begins, whether they want to take part: that one only hands over its own subject), "Settle all technical choices yourself and show me the list". If they pick it, the level stays and only the technical questions stop, who builds and which model checks included. Whether another reader checks it is still asked. Settle those choices and put them into "My own choices". Whatever `thorough` would ask is still asked, and always what touches a limit, money, private data, access or permanent loss. "Ask me again", in any words, turns the questions back on.
+**The way out, once:** the first technical question of the session has one more answer (not the question with which the code or design page begins, whether they want to take part: that one only hands over its own subject), "Settle all technical choices of this goal yourself and show me the list". If they pick it, the level stays and only the technical questions stop, who builds and which model checks included. Whether another reader checks it is still asked. Settle those choices and put them into "My own choices". Whatever `thorough` would ask is still asked, and always what touches a limit, money, private data, access or permanent loss. "Ask me again", in any words, turns the questions back on, and so does a [new idea or goal](../SKILL.md#when-a-new-idea-comes).
 
 ## Asking
 
@@ -31,11 +31,11 @@ Each case goes into the brief with a way to check it. A case that touches the fi
 
 Ask as "Confirm" in [thorough](thorough.md) says: all of its questions, those marked "from `hardcore` on" included.
 
-Unless they took the way out above, or left that part to you in the first question of the code or design page (which says how far that goes), the user picks every method themselves, before Confirm. A general "do what you think best" is a pick only for the choice they said it about, or when they handed over the whole work. Silence is none: that part waits. After Confirm, ask about a method again only when something new came up, and say what.
+Unless they took the way out above, or left that part to you in the first question of the code or design page (which says how far that goes), the user picks every method themselves, before Confirm. A general "do what you think best" is a pick only for the choice they said it about. Silence is none: that part waits. After Confirm, ask about a method again whenever something comes up that their pick did not foresee, and say what.
 
 ## While the user is away
 
-With a grant (the user's yes, given before they left), or once the user handed over the work, go on as at `normal`: few questions, much work. What the grant does not cover still waits, also a part with a fault that is the user's to decide: [faults](components/faults.md#when-it-does-not-get-done). Before a grant starts, ask everything that this level would ask.
+With a grant (the user's yes, given before they left), its answers count wherever a page says ask. What it does not cover waits, also a part with a fault that is the user's to decide: [faults](components/faults.md#when-it-does-not-get-done). Before a grant starts, ask everything that this level would ask.
 
 ## Extreme, in addition
 
