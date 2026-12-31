@@ -4,6 +4,8 @@
 
 locnqd-skills is a set of 18 free skills: written instructions that your AI reads when it needs them. They are made for one person who works with an AI, in a chat app such as Claude, ChatGPT or Gemini, or with agents, AI programs that also do the work, such as Claude Code, Codex or Antigravity.
 
+This began after three projects had to be started over, because the author and the AI had not understood each other. So the advisor asks as much as it can, and does not guess.
+
 Sometimes one sentence says it all, and your AI can simply begin. Often there is more behind it, and then it helps to be asked. So the skills tell your AI to find out what you really want before it starts, to ask you before anything that cannot be undone, and, where your program can start a second agent, to have risky work checked by it. It is not only for code: a notice for the door, a big decision and a booking page all work the same way.
 
 ## What it looks like
@@ -39,7 +41,7 @@ The second round has five questions, and she answers "a, a, a, a, a". The agent 
 
 > I've written your booking page and your private page, but **neither has been run yet**. I had no way to run PHP here, so treat them as untested until you've tried them.
 
-Both examples are real runs in Claude Code, shortened, with an AI playing the person. In the first one, the skill still had an earlier name, advisor-associate. Nobody cooked the lunch. We did try the booking page: a booking worked, and a second one for the same time was refused. If you would like to follow more of them from the first sentence to the end, there are [eight whole situations](docs/situations.md), and they also show what can go wrong.
+Both examples are real runs in Claude Code, shortened, with an AI playing the person. In the first one, the skill still had an earlier name, advisor-associate. The second one is from before version 1.2.0; `advisor-partner` now asks much more. Nobody cooked the lunch. We did try the booking page: a booking worked, and a second one for the same time was refused. If you would like to follow more of them from the first sentence to the end, there are [eight whole situations](docs/situations.md), and they also show what can go wrong.
 
 ## Add it to your program
 
@@ -88,7 +90,7 @@ The other eleven start by themselves when they fit, or when you name them, such 
 
 ## Good to know
 
-**Your yes comes first.** Without any settings, the skills ask you before something is deleted for good, published or paid for, or goes into the main version of your project. You can also give one yes for a whole plan. In a project with Git, the agent may work on a branch of its own and open a pull request without asking. [When it asks, and what needs no yes](docs/what-to-expect.md#when-it-asks-for-your-yes).
+**Your yes comes first.** Without any settings, the skills ask you before something is deleted for good, published or paid for, or goes into the main version of your project. With `work-while-away` you can also give one yes for a whole plan. In a project with Git, the agent may work on a branch of its own and open a pull request without asking. [When it asks, and what needs no yes](docs/what-to-expect.md#when-it-asks-for-your-yes).
 
 **It can still be wrong.** The skills are instructions in plain text. A good model mostly follows them, but nothing forces it to, so it is worth looking over what matters to you. Small models, often called mini, lite or flash-lite, are not a good match: the smallest one we tried started a small job without waiting for the yes.
 

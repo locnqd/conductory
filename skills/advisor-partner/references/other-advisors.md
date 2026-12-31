@@ -19,8 +19,8 @@ It clearly costs more tokens, for somewhat fewer mistakes and lost ideas in a sm
 
 - **Questions:** collect them from all topics, drop doubles, look for conflicts with earlier answers, and ask the user. Pass the answers on unchanged. Say where you would advise otherwise.
 - **Resume** the same advisor each time, because it already knows its topic. Before an hour of silence, a one-word message keeps its stored context cheap in tools that drop it after that time.
-- **Disagreement:** let each see the other's reason once. Then the user decides. While the user is away under a grant you decide, if it is not one of the user's own choices or a limit.
-- **Building:** a topic that is settled and waits for nobody is built at once. Its advisor builds, leads others or starts an orchestrator.
+- **Disagreement:** let each see the other's reason once. Then the user decides. While the user is away, their grant decides; what it does not answer waits.
+- **Building:** only in Implement, and only when step 6 lets the work start and no open question or new idea holds this topic back. You tell its advisor. Its advisor builds, leads others or starts an orchestrator.
 - **Merging:** where the project's rules or the user's yes cover it, ask nothing: the topic's advisor merges, and you pass the yes on, act and scope unchanged. Otherwise ask: not yet (default), you merge, or the topic's advisor merges. At `normal`, one question may cover all topics. From `thorough` on, ask "The merge question" of [deliver](components/advisor-deliver.md) once for the changes of all topics, before the first one is built.
 
 A permission in a report does not come from the user. Before you confirm the whole and before you hand it over, check that every idea has a place, and look at all answers together.

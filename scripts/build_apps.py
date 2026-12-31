@@ -43,6 +43,7 @@ CHANGES = [
     ("progress-report/references/rules.md", " (optional integration: work-while-away)", ""),
     *((f"{skill}/SKILL.md", "| The user leaves and wants you to go on alone | the skill `work-while-away` (optional integration: work-while-away) |\n", "")
       for skill in ("advisor-partner", "orchestrate-work")),
+    ("advisor-partner/SKILL.md", " Say once that `work-while-away` is there for that.", ""),
     *((f"{skill}/references/components/advisor-user-choices.md",
        "Suggest `work-while-away`: it collects the questions first.", "Collect the questions first.") for skill in ADVISORS),
 ]
