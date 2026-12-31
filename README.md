@@ -16,7 +16,7 @@ Sometimes one sentence says it all, and your AI can simply begin. Often there is
 
 You wrote one sentence, it believed that it understood, and you find out at the end.
 
-**What helps:** `advisor-partner` asks before it builds, shows you what it understood as a small scene, and asks again when you have a new wish. `advisor-light` does the same on a small scale, for everyday things. No clear wish yet? `brainstorm` collects ideas with you, and you pick.
+**What helps:** `advisor-partner` asks before it builds, shows you what it understood as a small scene, and asks again when you have a new wish. Only at its quickest level, `normal`, does it ask little and begin at once. `advisor-light` is for everyday things: it says in one line how it understood you, and asks only what would change the result. No clear wish yet? `brainstorm` collects ideas with you, and you pick.
 
 ### 2. It says "done", and it is not
 
@@ -28,13 +28,13 @@ Whoever built something overlooks their own faults, and an AI is no different.
 
 It deletes a file, publishes a page or merges a change, because that seemed to be the next step.
 
-**What helps:** the skills that do such work ask you first. `merge-work` prepares a change and merges it only if you picked it by name. `work-while-away` asks everything before you leave, finishes what you agreed to, and lets the rest wait. They are instructions, not a lock: nothing forces the AI to follow them.
+**What helps:** the skills ask you before something is deleted for good, published, paid for or merged. `merge-work` prepares a change and merges it only if you picked it by name. `work-while-away` asks everything before you leave, finishes what you agreed to, and lets the rest wait. They are instructions, not a lock: nothing forces the AI to follow them.
 
 ### 4. You cannot put it into words, or you are not sure
 
 "A bit more to the left" takes ten messages. Or you have a choice to make, and your AI simply agrees with you.
 
-**What helps:** with `edit-design-by-hand` you move and change the parts of a page or a picture yourself, and the agent builds exactly that. `second-opinion` asks other models, which answer before they see your options. It can also have a model play very different users and show where they would get stuck.
+**What helps:** with `edit-design-by-hand` you move and change the parts of a page or a picture yourself, and the agent builds exactly that. `second-opinion` asks other models, which answer before they see your options. Before another company's model reads your project for the first time, it is told to ask you. It can also have a model play very different users and show where they would get stuck.
 
 ### 5. The next session knows nothing
 
@@ -64,11 +64,11 @@ For work, start with `advisor-partner` and your wish. For everyday things, and i
 | **Gemini** | One skill at a time, as a folder ✅ in the author's own account. [The steps](docs/add-to-your-program.md#gemini-web-or-mac-app) | `@advisor-light`, or `/advisor-light` |
 | **Antigravity** app | One skill at a time, as a folder 📖. [The steps](docs/add-to-your-program.md#antigravity-app-) | `/advisor-light` |
 
-✅ means that we tried this way of adding the skills: in a terminal we ran these lines, and in an app the author did it by hand, in their own account. 📖 means that we only read about it in the maker's own pages. Upload a ZIP file without unpacking it. Only Gemini and the Antigravity app want folders, so unpack it for them. One way for each program is enough; with two, you would have every skill twice. Updating, removing and what each program needs: [every program step by step](docs/add-to-your-program.md).
+✅ means that we tried this way of adding the skills: in a terminal we ran these lines, and in an app the author did it by hand, in their own account. 📖 means that we only read about it in the maker's own pages. Upload a ZIP file without unpacking it. Only Gemini and the Antigravity app want folders: for Gemini, unpack [the ZIP file for chat apps](https://github.com/locnqd/skills/archive/refs/heads/apps.zip), for the Antigravity app the main one. One way for each program is enough; with two, you would have every skill twice. Updating, removing and what each program needs: [every program step by step](docs/add-to-your-program.md).
 
 ## Which one fits your work?
 
-You can write in your own language. In front comes the sign that your program uses in the tables above: `/`, `@` or `$`. In Claude Code the full name is the sure one, such as `/locnqd-skills:advisor-partner thorough`; the tables below leave out what comes in front. In ChatGPT you simply say it, such as "use advisor-partner thorough: …".
+You can write in your own language. In front comes the sign that your program uses in the tables above: `/`, `@` or `$`. In Claude Code, type the full name, such as `/locnqd-skills:advisor-partner thorough`; the tables below leave out what comes in front. In ChatGPT you simply say it, such as "use advisor-partner thorough: …", with `@locnqd-skills` in front if you added it as a plugin.
 
 **The advisor, by how much you want to decide**
 
@@ -88,7 +88,7 @@ Without a level, `advisor-partner` offers `thorough`, `hardcore` and `extreme`, 
 |---|---|
 | Ideas, yours and the agent's, before anybody judges | `brainstorm` and the goal |
 | To move and change a web page or a picture with your own hands, and have it built exactly like that | `edit-design-by-hand` and what it is |
-| Another view on a choice | `second-opinion` and the choice |
+| Another view on a choice | `second-opinion` and the choice, in the session where you are working on it. In a new session, add "ask other models": else the AI there may give its own view |
 | To see where people would stumble over your page or text | `second-opinion`, and ask for the users' view |
 | A large job split among several agents | `orchestrate-work` and the job |
 | A finished change checked and handed over to you | `merge-work` and the change. Add "and merge it", and your yes holds for this one change |
@@ -97,14 +97,14 @@ Without a level, `advisor-partner` offers `thorough`, `hardcore` and `extreme`, 
 
 ## All 18 skills
 
-**Only you start these**, by typing their name:
+**These four start only when you type their name:**
 
 - [`advisor-partner`](skills/advisor-partner/SKILL.md): finds out what you want, recommends a way, then does the work or has it done. Four levels, from few questions to planning together.
 - [`advisor-light`](skills/advisor-light/SKILL.md): the small advisor, for a text, a picture brief or a small change.
 - [`work-while-away`](skills/work-while-away/SKILL.md): finishes agreed work alone, until a time that you set.
 - [`progress-report`](skills/progress-report/SKILL.md): checks how far a written plan really is, and changes nothing.
 
-**These also start by themselves** when they fit. With a small model, and in Codex, it is surer to name them.
+**The other 14 also start by themselves** when they fit. With a small model, and in Codex, it is surer to name them.
 
 *Build and check*
 
@@ -127,7 +127,7 @@ Without a level, `advisor-partner` offers `thorough`, `hardcore` and `extreme`, 
 
 - [`write-doc`](skills/write-doc/SKILL.md): writes a page for the reader who needs it.
 - [`write-post`](skills/write-post/SKILL.md): writes a post or a message with you, from your own story and words.
-- [`describe-change`](skills/describe-change/SKILL.md): writes commits, pull requests, issues and release notes.
+- [`describe-change`](skills/describe-change/SKILL.md): writes the titles and texts of commits, pull requests, issues and release notes.
 
 ## Good to know
 
@@ -135,7 +135,7 @@ Without a level, `advisor-partner` offers `thorough`, `hardcore` and `extreme`, 
 
 **It can still be wrong.** The skills are instructions in plain text. A good model mostly follows them, but nothing forces it to, not even with the rule about merging. What must never happen is better locked as well, for example with the permissions of your program and the branch protection of GitHub. And look over what matters to you. Small models, often called mini, lite or flash-lite, are not a good match: the smallest one we tried started a small job without waiting for the yes.
 
-**What you install.** Text files, a small Python script that helps the two advisors keep their plan, and the JavaScript with which you edit a design in the browser. Where your project's own instructions say something else, the advisors are told to follow the project. More questions take more of your time, and more agents use more of your quota; how much, we have not measured.
+**What you install.** All 18 skills with the main version: text files, a small Python script that helps the two advisors keep their plan, and the JavaScript with which you edit a design in the browser. Where your project's own instructions say something else, the advisors are told to follow the project, except that no file can say yes to a merge for you. More questions take more of your time, and more agents use more of your quota; how much, we have not measured. The version for some chat apps has 16 skills and no scripts, and there nothing but the text keeps a skill from starting by itself. [What is different in it](docs/add-to-your-program.md#why-there-is-a-version-for-chat-apps).
 
 **Sometimes you will not need it.** A quick question you can simply ask without a skill, and a team that already has its own way to review and merge is better off keeping it. In a chat app, the skills advise, collect ideas and write; a chat cannot start a second agent, and nothing goes on while you are away. [What works in a chat app](docs/add-to-your-program.md#what-works-in-a-chat-app).
 
