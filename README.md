@@ -1,8 +1,8 @@
 # locnqd-skills
 
-This repository holds 18 free skills: written instructions that your AI reads when it needs them.
+This repository holds 18 free skills: written instructions that your AI reads when it needs them. You can read every one of them yourself before you add it.
 
-They began when the author noticed that they and the AI had not understood each other, and three projects had to be started over. So the advisor would rather ask one question too many than guess once. For code, products, design and marketing it brings its own lists of questions.
+They began when the author noticed that they and the AI had not understood each other. So the advisor would rather ask one question too many than guess once. For various domains it brings its own lists of questions.
 
 **The heart of it is `advisor-partner`, an advisor at your side.** You say what you want, in your own words. You do not have to know exactly yet: finding that out is part of the work. It helps you get clear on what you mean, weighs the options with you and recommends one. Then it leads the work as well: it builds, or has it built. The big decisions stay yours, and the AI merges only what you picked by name. [The whole way, in six steps](docs/what-to-expect.md#from-the-idea-to-the-hand-over).
 
