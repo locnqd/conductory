@@ -3,6 +3,8 @@
 window.editLayerWords = {
  "lang": "vi",
  "copyHere": "{name}: ở đây không nhân bản được phần này",
+  "notHere": "{name}: phần này không hiện ở đây nên không đổi được gì",
+  "orderHere": "{name}: thứ tự bên trong không đổi được ở đây",
   "wordsHere": "{name}: chữ của nó không đổi được ở đây",
  "looksOther": "{view}, {name}: kết quả ghi {theirs}, trang này hiện {mine}",
  "seenOther": "{view}, {name}: không còn như lúc lưu ({what})",
@@ -211,6 +213,7 @@ window.editLayerWords = {
 "atCopy": "Đã sao chép lúc {time}.",
 "atSave": "Đã lưu lúc {time}.",
 "notLanded": "Ở đây không làm chính xác được, nên chỗ hoặc thứ tự của chính trang được giữ lại cho:",
+"copyCut": "Không nhân đôi: có phần thuộc về nó sẽ bị cắt mất ở đây. Hãy chuyển phần đó vào trong, hoặc nhân đôi khung trước.",
 "noCopy": "Không nhân đôi: ở đây bản sao sẽ không giống phần này. Hãy viết điều bạn muốn vào ghi chú.",
 "noBox": "Ở khung nhìn này phần này không có khung riêng (có thể không được hiện), nên không sửa được ở đây.",
 "cutOff": "Khung chứa cắt mất một phần: không thấy được hết.",

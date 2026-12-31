@@ -13,7 +13,7 @@
 // change of a part inside is in the duplicate as in the source.
 // New words in a duplicate give it the size that its source has with the same words, and no size is kept for it.
 // Duplicates inside duplicates lie in them as they did beside their sources, and nothing done to an original
-// afterwards changes them. Words go only to the part they
+// afterwards changes them, and no less is seen of them there. Words go only to the part they
 // belong to.
 // A frame chooses nothing that the boxes around it keep out of sight.
 // "In front" and "Behind" make no duplicate and no part disappear under ground that is no part.
@@ -83,7 +83,7 @@ export function makePage(d, kind) {
   };
   // A card with words in bold and a list, in a box of its own
   kinds.holder = () => el('div', el('div', el('h3', 'Big <b>sale</b>', { style: 'margin:4px 0' }) + '<style>.none{color:green}</style>'
-    + el('p', words(), { style: pad() }) + el('ul', el('li', words()) + el('li', words())), { style: `width:${d.int(220, 340)}px;padding:${d.int(4, 16)}px;background:#ddd`, attrs: 'data-card' }), { style: `padding:${d.int(10, 30)}px;width:420px`, attrs: 'data-holder' });
+    + el('p', words(), { style: pad() }) + el('ul', el('li', words()) + el('li', words())), { style: `width:${d.int(220, 340)}px;padding:${d.int(4, 16)}px;background:#ddd;${d.chance(0.4) ? 'overflow:hidden;' : ''}`, attrs: 'data-card' }), { style: `padding:${d.int(10, 30)}px;width:420px;${d.chance(0.3) ? 'overflow:hidden;' : ''}`, attrs: 'data-holder' });
   // A list that shows its first row only, and two buttons where the other rows would be
   kinds.scroller = () => {
     const row = d.int(30, 50);
@@ -114,7 +114,7 @@ const measure = tab => tab.ev(`${IN} w.scrollTo(0, 0);
 // Every element of the page itself: its box from the top of the page, what it looks like, its state
 const itself = tab => tab.ev(`${IN} w.scrollTo(0, 0); return [...d.body.querySelectorAll('*')].filter(e => !e.closest('[data-edit-copy]') && !/^(script|style)$/i.test(e.tagName)).map(e => {
     const r = e.getBoundingClientRect(), css = w.getComputedStyle(e);
-    return [e.dataset.edit || e.localName, Math.round(r.x + w.scrollX), Math.round(r.y + w.scrollY), Math.round(r.width), Math.round(r.height), css.color, css.backgroundColor, css.fontWeight, css.borderBottomWidth, css.letterSpacing, css.outlineStyle, css.marginTop, css.fill, css.stroke, css.opacity, e.checked || ''].join(); }); })()`);
+    return [e.dataset.edit || e.localName, Math.round(r.x + w.scrollX), Math.round(r.y + w.scrollY), Math.round(r.width), Math.round(r.height), ...[...css].map(n => n + ':' + css.getPropertyValue(n)), e.checked || ''].join(); }); })()`);
 // Pulls a part down on a page scrolled to it: what is wrong with the scroll or with where the part is
 async function pulled(tab, name, lift) {
   await tab.ev(`${IN} const e = d.querySelector('[data-edit="${name}"]'); w.scrollTo(0, Math.max(0, e.getBoundingClientRect().y + w.scrollY - ${lift})); })()`);
@@ -225,16 +225,26 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
     await step('duplicate the price', () => tab.press('Duplicate'));
     if (d.chance(0.6)) await step('words in the duplicate', () => type(tab, 'Words', d.pick(['No', 'Two\nlines'])));
     if (d.chance(0.6)) await step('move the duplicate', () => type(tab, 'Up/down', d.int(20, 70)));
+    if (d.chance(0.3)) await step('move the duplicate aside', () => type(tab, 'Sideways', d.int(-40, 260)));
     // Where the duplicates lie in what they are duplicates beside
     const placed = () => tab.ev(`${IN} w.scrollTo(0, 0); const at = (x, o) => { const r = x.getBoundingClientRect(), a = o.getBoundingClientRect(); return [r.x - a.x, r.y - a.y, r.width, r.height].map(Math.round); };
       const source = d.querySelector('[data-edit="${card}"]'), one = d.querySelector('[data-edit-copy="copy:1"]'), made = [...d.querySelectorAll('[data-edit-copy]')].find(c => c.querySelector('h3'));
       return one && [at(one, source), made ? at([...made.querySelectorAll('p')].at(-1), made) : null]; })()`);
+    // How much of each, in its own measures, the boxes around it let be seen
+    const seen = () => tab.ev(`${IN} w.scrollTo(0, 0); const of = x => { const r = x.getBoundingClientRect(); let [a, b, c, e] = [r.left, r.top, r.right, r.bottom];
+        for (let p = x.parentElement; p && p !== d.body; p = p.parentElement) if (w.getComputedStyle(p).overflow !== 'visible') { const o = p.getBoundingClientRect(); [a, b, c, e] = [Math.max(a, o.left), Math.max(b, o.top), Math.min(c, o.right), Math.min(e, o.bottom)]; }
+        return [Math.max(0, c - a), Math.max(0, e - b)].map(Math.round); };
+      const one = d.querySelector('[data-edit-copy="copy:1"]'), made = [...d.querySelectorAll('[data-edit-copy]')].find(c => c.querySelector('h3'));
+      return one && [of(one), made ? of([...made.querySelectorAll('p')].at(-1)) : null]; })()`);
     await choose(tab, card);
     if (!await tab.has('Duplicate')) return;
     await step('duplicate the card', () => tab.press('Duplicate'));
     const both = await placed();
     if (both?.[1] && !near(both[0], both[1], 1.5)) fail('r', `inside the duplicated card the duplicate lies at ${both[1]}, beside its source at ${both[0]}`);
     if (both?.[1]) tally.nested = 1;
+    const shows = await seen();
+    if (shows?.[1] && (shows[1][0] < shows[0][0] - 2 || shows[1][1] < shows[0][1] - 2)) fail('t', `of the duplicate inside the duplicated card ${shows[1]} is seen, beside its source ${shows[0]}`);
+    if (/would be cut off/.test(await ui(tab, `R.querySelector('.hand').textContent`))) tally.cut = 1;
     if (d.chance(0.5)) { await step('move it', () => type(tab, 'Sideways', d.int(20, 200))); }
     await choose(tab, holder);
     if (await tab.has('Duplicate')) await step('duplicate what holds the card', () => tab.press('Duplicate'));
@@ -393,8 +403,10 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
       await unchanged('making');
       const after = await measure(tab), why = await ui(tab, `R.querySelector('.hand').textContent`);
       const made = await tab.ev(`${IN} return [...d.querySelectorAll('[data-edit-copy]')].some(c => !${had}.includes(c.dataset.editCopy)); })()`);
+      // ... or for what a box in it that cuts off would cut away
+      const cuts = () => tab.ev(`${IN} const e = d.querySelector('[data-edit="${name}"]'); return [e, ...e.querySelectorAll('*')].some(x => !(x instanceof w.SVGElement) && w.getComputedStyle(x).overflow !== 'visible'); })()`);
       // In a drawing whose rules would tell one more child apart there is none
-      if (!made && /Not duplicated/.test(why) && !target.svg && !await outward() && !await centred() && target.box[2] && target.box[3]) fail('k', `${name} is not duplicated`);
+      if (!made && /Not duplicated/.test(why) && !target.svg && !await outward() && !await centred() && !(/would be cut off/.test(why) && await cuts()) && target.box[2] && target.box[3]) fail('k', `${name} is not duplicated`);
       if (after.copies.length > now.copies.length) {
         const unlike = await tab.ev(`${IN} w.scrollTo(0, 0);
           const inside = e => { const o = e.getBoundingClientRect(), range = d.createRange(); range.selectNodeContents(e);

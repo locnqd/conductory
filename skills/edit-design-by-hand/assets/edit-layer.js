@@ -58,14 +58,14 @@ const WORDS = {
   copied: 'Copied. Paste it in the chat.', copyFail: 'Copying was refused. Select the text below yourself.',
   downloaded: 'Downloaded {name}.', loaded: 'Loaded. Undo takes it back.', loadedPart: 'Loaded what still fits. Not loaded:',
   refused: 'Not loaded, nothing changed: {reason}', badJson: 'this is not a result of this tool', otherPage: 'it belongs to another page',
-  missing: '{name}: the part is no longer there', inexact: '{name}: its place or size cannot be set exactly here', wordsHere: '{name}: its words cannot be changed here', copyHere: '{name}: no duplicate of it can be made here',
+  missing: '{name}: the part is no longer there', inexact: '{name}: its place or size cannot be set exactly here', wordsHere: '{name}: its words cannot be changed here', copyHere: '{name}: no duplicate of it can be made here', notHere: '{name}: it is not shown here, so nothing of it can be changed', orderHere: '{name}: the order inside cannot be changed here',
   looksOther: '{view}, {name}: the result has {theirs}, this page shows {mine}', more: '… and {n} more differences',
   seenOther: '{view}, {name}: not as it was when this was saved ({what})', seenPlace: 'place', seenSize: 'size', seenLooks: 'looks', seenCount: '{view}: the work was saved with {theirs} marked parts, this page has {mine}',
   sizeHeld: 'The page does not let this part be {asked}; it is {real}.', tooMany: 'There is no room for more here: a result holds no more than 200 comment blocks, 500 copies, and copies 6 deep inside one another.',
   oldVersion: 'it was made by an older version of this tool and cannot be loaded', byHand: 'The file was changed by hand: only its "work" is read, not the rest',
   differs: 'This work does not match this page. Nothing has been changed.', differsKept: 'Work kept in this browser does not match this page. Nothing has been loaded or written over.', diffRev: 'Version of the page (rev): {theirs} in the work, {mine} here',
   notLanded: 'Not possible exactly here, so the page’s own place or order holds again for:',
-  noCopy: 'Not duplicated: a copy would not look like this part here. Write what you want in the note.', noBox: 'This part has no box of its own in this view (it may not be shown here), so it cannot be changed here.',
+  noCopy: 'Not duplicated: a copy would not look like this part here. Write what you want in the note.', copyCut: 'Not duplicated: something that belongs to it would be cut off here. Move it inside, or duplicate the box first.', noBox: 'This part has no box of its own in this view (it may not be shown here), so it cannot be changed here.',
   cutOff: 'Its box cuts it off here: not all of it is seen.',
   diffView: '{view}: {theirs} in the work, {mine} here', diffGone: '{view}: the work has nothing for it', byPlace: '{name}: this repeat is found only by its place in the page, check that it is the same one', orphan: '{name}: the repeat that its changes came from is not here, so it keeps them as its own', takeOther: 'Take the other', keepMine: 'Keep mine', close: 'Close',
   keptChoices: 'Take the other loads what fits of it; Keep mine goes on without it. Either way a copy of it is set aside first. Close leaves it as it is, and nothing is then kept in this browser.',
@@ -540,6 +540,8 @@ function prepare(v, frame) {
   });
   // How every part looked untouched: compared when work comes in
   v.looks = new Map([...v.key.keys()].map(e => [e, lookOf(v, e)]));
+  v.boxed = new Set([...v.key.keys()].filter(e => e !== v.doc.body && (v.base.get(e).w || v.base.get(e).h)));
+  v.sighted = new Set([...v.boxed].filter(e => v.win.getComputedStyle(e).visibility !== 'hidden'));
   v.borders = new Map([...v.key.keys()].map(e => [e, borderOf(v, e)]));
   // Words as they were, for finding the part in the source
   v.quote = new Map([...v.key.keys()].map(e => [e, e.textContent.replace(/\s+/g, ' ').trim().slice(0, 60)]));
@@ -678,14 +680,23 @@ function spoken(e) {
 // Eligibility is of the untouched part: words that the layer wrote, also none, do not end it
 const reworded = new WeakSet();
 // Words go only to the part they belong to
-const UNSHOWN = 'script,style,template,title,noscript,iframe,textarea';
+const UNSHOWN = 'script,style,template,title,noscript,iframe,textarea,audio,video,object,canvas,meter,progress';
 const shows = e => !e.closest(`head,${UNSHOWN}`) && !e.querySelector(UNSHOWN);
 const textual = e => !!e && shows(e) && (reworded.has(e) || (isSvg(e) ? /^(text|tspan)$/.test(e.localName) && ![...e.children].length
   : !e.matches('img,input,select,textarea,br,hr,video,canvas,iframe') && !!e.textContent.trim() && [...e.querySelectorAll('*')].every(c => c.matches(INLINE))));
 // New words replace all that is inside: not where a part inside is marked or has a change, in any view
 const hasWork = (st, key) => !!st && (Object.hasOwn(st.shared, key) || Object.values(st.edits).some(x => Object.hasOwn(x, key)));
-const writable = (v, e, st = state) => textual(e) && !(e.originalPart || v.source.get(e) || e).querySelector(MARKS)
+const writable = (v, e, st = state) => textual(e) && offered(v, e, 'sighted') && !(e.originalPart || v.source.get(e) || e).querySelector(MARKS)
   && ![...e.querySelectorAll('*')].some(c => c.originalPart || (v.key.has(c) && hasWork(st, v.key.get(c))));
+// Whether the person can have acted on a part: at some width it, or a repeat of it, has a box (`boxed`),
+// for words one that is also seen (`sighted`)
+const offered = (v, e, had) => {
+  const key = v.key.get(e.originalPart || v.source.get(e) || e);
+  return [v, ...Object.values(views)].some(w => {
+    const x = w.el.get(key), group = x && w.groupOf.get(x);
+    return !!x && (group ? group.keys.map(k => w.el.get(k)) : [x]).some(y => w[had].has(y));
+  });
+};
 const textOf = e => {
   const walk = n => n.nodeType === 3 ? n.textContent.replace(/\s+/g, ' ') : n.localName === 'br' ? '\n' : [...n.childNodes].map(walk).join('');
   return walk(e).split('\n').map(l => l.trim()).join('\n').trim();
@@ -1155,7 +1166,7 @@ function addCopy(v, c, { edits, words }) {
   // In a drawing the copy is one more child, which rules can tell: then there is none
   const drawing = original.ownerSVGElement && layerFor(v, original);
   const own = drawing ? [drawing, ...drawing.querySelectorAll('*')].filter(x => !x.closest('[data-edit-copy]')) : [];
-  const looks = () => own.map(x => lookOf(v, x)).join();
+  const looks = () => own.map(x => allOf(v, x)).join();
   const was = looks();
   const e = duplicateOf(v, original, edits.get(key), words.get(key), c.inner, copy => {
     copy.setAttribute('data-edit-copy', key);
@@ -1165,6 +1176,19 @@ function addCopy(v, c, { edits, words }) {
   v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(original)); v.quote.set(e, v.quote.get(original));
   v.copies.push(e);
   v.undo.push(() => { e.remove(); v.key.delete(e); v.el.delete(key); v.base.delete(e); v.quote.delete(e); v.copies = v.copies.filter(x => x !== e); });
+}
+
+// Said after every duplicate is made, so that none takes it from the box of its source: a duplicate has
+// a life of its own, also where it lies inside the drawing that is hidden
+function hide(v, e) {
+  for (const x of [e, ...e.querySelectorAll('*')]) styler(v, x)('visibility', 'hidden');
+  for (const c of e.querySelectorAll('[data-edit-copy]')) for (const x of [c, ...c.querySelectorAll('*')]) styler(v, x)('visibility', 'visible');
+}
+
+// Everything a drawing's element computes to, and where it lies
+function allOf(v, x) {
+  const all = pseudo => { const css = v.win.getComputedStyle(x, pseudo); return pseudo && css.content === 'none' ? '' : [...css].map(n => css.getPropertyValue(n)).join(); };
+  return [all(null), all('::before'), all('::after'), JSON.stringify(x.getBoundingClientRect())].join();
 }
 
 // Puts the frame back to the original, then applies everything in `st`
@@ -1205,10 +1229,7 @@ function apply(v, st = before ? empty() : state) {
     arrange(v, edits);
     v.home = new Map(); v.unlanded = new Map(v.unordered);
     for (const [key, e] of list) position(v, e, set.get(e), edits.get(key) || {});
-    // What is hidden takes the copies made inside it along
-    for (const e of v.copies) if ([...edits].some(([k, edit]) => edit.hidden && v.el.get(k) !== e.originalPart && v.el.get(k)?.contains(e.originalPart))) {
-      for (const x of [e, ...e.querySelectorAll('*')]) styler(v, x)('visibility', 'hidden');
-    }
+    for (const [key, e] of list) if (edits.get(key)?.hidden) hide(v, e);
     for (const e of keyed) { v.el.delete(v.key.get(e)); v.key.delete(e); v.base.delete(e); }
   });
   se.scrollTo(...scroll);
@@ -1255,7 +1276,6 @@ function restyle(v, st, e, set, edit, text) {
     for (const c of e.querySelectorAll('*')) styler(v, c)(svg ? 'fill' : 'color', edit.color);
   }
   if (edit.background && !svg) { set('background-color', edit.background); set('background-image', 'none'); }
-  if (edit.hidden) { set('visibility', 'hidden'); for (const c of e.querySelectorAll('*')) styler(v, c)('visibility', 'hidden'); }
   const layered = isLayered(e);
   if (layered && edit.order > 0) set('z-index', String(edit.order));
   if (edit.order && !svg && !layered) {
@@ -1562,6 +1582,7 @@ function inspect(r, spare) {
       const item = fields(q, { ...FIELDS, text: SHARED.text }, ['of', 'add', 'inner']), e = find(v, q.of, source);
       if (!e) return [];
       need(q.inner === undefined || q.add === true);
+      if (!offered(v, e, 'boxed')) { lost.push(`${viewName(v.name)}, ${t('notHere', { name: nameOf(v, e) })}`); return []; }
       const within = q.inner === undefined ? [] : inner(v, e, q.inner, level + 1);
       return [{ of: v.key.get(e), ...(q.add === true && { add: true }), ...item, ...(within.length && { inner: within }) }];
     });
@@ -1572,6 +1593,7 @@ function inspect(r, spare) {
     const v = at(c.view), e = find(v, c.of);
     copies.set(`copy:${c.id}`, e ? c.view : null);
     if (!e || e === v.doc.body) continue;
+    if (!offered(v, e, 'boxed')) { lost.push(`${viewName(v.name)}, ${t('notHere', { name: nameOf(v, e) })}`); continue; }
     const within = c.inner === undefined ? [] : inner(v, e, c.inner, 0);
     st.copies.push({ id: c.id, view: c.view, of: v.key.get(e), ...(within.length && { inner: within }) });
   }
@@ -1579,7 +1601,9 @@ function inspect(r, spare) {
   const keyIn = (v, key, name) => {
     if (/^copy:\d+$/.test(key)) { need(copies.has(key) && (!name || copies.get(key) === null || copies.get(key) === name)); return copies.get(key) && key; }
     const e = find(v, key);
-    return e && v.key.get(e);
+    if (!e || offered(v, e, 'boxed')) return e && v.key.get(e);
+    lost.push(`${viewName(v.name)}, ${t('notHere', { name: nameOf(v, e) })}`);
+    return null;
   };
   // Another part of the group of `key` that the work only names: found again, or gone
   const mate = (v, key, named) => {
@@ -1597,7 +1621,11 @@ function inspect(r, spare) {
   for (const name of Object.keys(work.views)) {
     const v = at(name);
     for (const [key, q] of Object.entries(from.edits[name] || {})) {
-      const edit = fields(q, FIELDS), now = keyIn(v, key, name);
+      const edit = fields(q, FIELDS), now = keyIn(v, key, name), e = now && v.el.get(now);
+      // A duplicate is removed, not hidden; a drawing has no background, and only words have a size
+      if (now && /^copy:/.test(now)) delete edit.hidden;
+      if (e && isSvg(e)) delete edit.background;
+      if (e && !e.textContent.trim()) delete edit.size;
       if (now) take(st.edits[name], now, edit);
     }
     for (const [key, q] of Object.entries(from.reach[name] || {})) {
@@ -1612,7 +1640,10 @@ function inspect(r, spare) {
     for (const [key, list] of Object.entries(from.stacks[name] || {})) {
       need(Array.isArray(list) && list.length <= 2000 && list.every(k => isStr(k, 2000)));
       const parent = keyIn(v, key, name);
-      if (parent) take(st.stacks[name], parent, list.map(k => keyIn(v, k, name)).filter(Boolean));
+      if (!parent) continue;
+      // Only a drawing has an order of its own that the layer changes
+      if (v.el.get(parent) && isSvg(v.el.get(parent))) take(st.stacks[name], parent, list.map(k => keyIn(v, k, name)).filter(Boolean));
+      else lost.push(`${viewName(v.name)}, ${t('orderHere', { name: nameOf(v, v.el.get(parent)) })}`);
     }
   }
   for (const [key, q] of Object.entries(from.shared)) {
@@ -1829,7 +1860,12 @@ function keepLocally() {
   } catch (e) { storageFailed(); }
 }
 // Handed over is what was copied or saved, all of that text, however it is spaced: [its hash, when, how]
-const markOf = text => text && hashOf(JSON.stringify(JSON.parse(text)));
+// A page that gives no date of its own has the time it was loaded: that is no other version, its hash tells
+const markOf = text => {
+  if (!text) return text;
+  const { check, page, ...rest } = JSON.parse(text);
+  return hashOf(JSON.stringify([rest, page?.hash]));
+};
 const isHanded = () => !!handed && handed[0] === markOf(latest);
 const handedText = () => `${kept ? `${t('keptHere')} ` : ''}${t(handed[2], { time: new Date(handed[1]).toLocaleTimeString(lang || [], { hour: '2-digit', minute: '2-digit' }) })}`;
 function handOver(text, how) {
@@ -2582,7 +2618,7 @@ function order(step) {
   commit();
   orderNote = null;
   // In a drawing a step is one place among the neighbours, for this part alone
-  if (isSvg(e)) { restack(v, sel, (i, n) => Math.max(0, Math.min(n, i + step))); apply(v); return done(); }
+  if (e.ownerSVGElement) { restack(v, sel, (i, n) => Math.max(0, Math.min(n, i + step))); apply(v); return done(); }
   const now = effective(v, state).edits.get(sel)?.order || 0;
   // past everything it lies on
   const layered = isLayered(e);
@@ -2840,13 +2876,27 @@ function looksSame(v, source, copy, wasHidden) {
 
 // ... and the copies that belong to the source, against those made inside the copy: each like its own, and
 // as far from the whole. `keys` are where those of the source are found
-function insideSame(v, source, copy, inner, keys, key) {
+function insideSame(v, source, copy, inner, keys, key, unseen) {
   return (inner || []).every((item, i) => {
     if (!item.add) return true;
     const a = v.el.get(keys(i)) || v.inner.get(keys(i)), b = v.inner.get(`${key}/${i}`);
     if (!a || !b) return false;
     const [from, to] = atTop(v, () => [[a, source], [b, copy]].map(([x, root]) => { const r = measure(v, x), o = measure(v, root); return [r.x - o.x, r.y - o.y]; }));
-    return from.every((n, j) => Math.abs(n - to[j]) <= 1) && looksSame(v, a, b, item.hidden) && insideSame(v, source, copy, item.inner, j => `${keys(i)}/${j}`, `${key}/${i}`);
+    return from.every((n, j) => Math.abs(n - to[j]) <= 1) && looksSame(v, a, b, unseen || item.hidden) && insideSame(v, source, copy, item.inner, j => `${keys(i)}/${j}`, `${key}/${i}`, unseen || item.hidden);
+  });
+}
+
+// Whether less is seen of a part that belongs to the copy than of the same beside the source
+function cutInside(v, inner, keys, key) {
+  return (inner || []).some((item, i) => {
+    const a = v.el.get(keys(i)) || v.inner.get(keys(i)), b = v.inner.get(`${key}/${i}`);
+    if (!a || !b) return false;
+    const [from, to] = atTop(v, () => [a, b].map(x => {
+      const r = measure(v, x), u = uncut(v, x);
+      return u && [u.x - r.x, u.y - r.y, u.x + u.w - r.x, u.y + u.h - r.y];
+    }));
+    return !!from && (!to || to[0] > from[0] + 1 || to[1] > from[1] + 1 || to[2] < from[2] - 1 || to[3] < from[3] - 1)
+      || cutInside(v, item.inner, j => `${keys(i)}/${j}`, `${key}/${i}`);
   });
 }
 
@@ -2866,6 +2916,8 @@ function duplicate() {
   const theirs = [], inner = e.originalPart ? state.copies.find(c => `copy:${c.id}` === sel)?.inner : innerOf(v, original, now, theirs);
   if (state.copies.length >= MOST.copies || (inner && !fitsIn(inner))) return report(t('tooMany'), [], true);
   const kept = JSON.stringify(state);
+  // Not seen now, by its own change or by its box's: the duplicate is seen all the same
+  const unseen = v.win.getComputedStyle(e).visibility === 'hidden';
   state.copies.push({ id, view, of: v.key.get(original), ...(inner?.length && { inner }) });
   put(state.edits[view], key, edit);
   const text = now.words.get(sel);
@@ -2878,14 +2930,16 @@ function duplicate() {
     apply(v);
   }
   // No half a copy: it looks as its source does, with all that is in it, or there is none
-  if ([...v.unlanded.keys()].some(k => k === key || k.startsWith(`${key}/`)) || !v.el.get(key) || !looksSame(v, v.el.get(sel), v.el.get(key), now.edits.get(sel)?.hidden)
-    || !insideSame(v, v.el.get(sel), v.el.get(key), inner, e.originalPart ? i => `${sel}/${i}` : i => theirs[i], key)) {
+  const theirKeys = e.originalPart ? i => `${sel}/${i}` : i => theirs[i] ?? inner[i].of;
+  const refused = [...v.unlanded.keys()].some(k => k === key || k.startsWith(`${key}/`)) || !v.el.get(key) || !looksSame(v, v.el.get(sel), v.el.get(key), unseen)
+    || !insideSame(v, v.el.get(sel), v.el.get(key), inner, theirKeys, key, unseen) ? 'noCopy' : cutInside(v, inner, theirKeys, key) && 'copyCut';
+  if (refused) {
     state = parseState(kept); apply(v);
-    report(t('noCopy'), [], true);
+    report(t(refused), [], true);
     return render();
   }
   // An earlier refusal is not about this copy
-  if ($.message.textContent === t('noCopy')) $.message.textContent = '';
+  if ([t('noCopy'), t('copyCut')].includes($.message.textContent)) $.message.textContent = '';
   sel = key; block = null; asking = null;
   reveal(v, v.el.get(key));
   done(t('chosen', { name: nameOf(v, v.el.get(key)) }));
