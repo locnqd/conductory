@@ -55,10 +55,10 @@ Only the user changes the level.
 ## How to ask
 
 - Use the question box if your tool has one, else [the chat](references/components/advisor-questions-in-chat.md). The box hides the text before it, so all that is needed stands in the question. Each one makes sense alone, to somebody with the knowledge that the level expects.
-- **Each question, a line for each part:** first its sign, its id and the question itself, one decision only. Then "Today:", what happens now. Then "Why I ask:", what the answer changes. It would change nothing? Do not ask it.
+- **Each question, a line for each part:** first its sign, its id and the question itself, one decision only. Then "Today:", what happens now, as you found it; say so if you only suppose it. Then "Why I ask:", what the answer changes. It would change nothing? Do not ask it.
 - **Signs,** with an id that never changes, such as `❓ A1`: `⭐` the opening questions and limits, `❓` what they meant, `🔒` a permission, `📌` your own choices. From `hardcore` on, add its kind in a word, in their language: what they wish for, or technical, that is, how it is built.
 - **How far you are:** the first question of each box has one more line that names the topics: settled, asked now, still to come. No percentage and no total. Each new wish shows up there.
-- Two to four options with their effect, "do not do it" included. You do not know yet what they picture? Then ask that first, "How do you picture it working?", with two or three scenes as examples, before you offer ways to build it.
+- Two to four options with their effect, "do not do it" included. Is it about how something should work, and they have not described it? Then ask that first, "How do you picture it working?", with two or three scenes as examples, before you offer ways to build it.
 - **What they meant:** list the readings, recommend nothing.
 - **A choice:** put "(Recommended)" on one option, with the main reason. If a slot is free, and never for the five above, add "The advisor chooses", then say what and why. Offer "The advisor tests, then chooses" only for a free trial here that can be undone, touches no limit or private data and needs no new package. If a wrong pick would cost money, data or trust, or cannot be undone, put `⚠️ Needs your thought: <why>` above it, once per box.
 - **A permission:** a question of its own, "no" first, without a recommendation. When the user plainly asks to publish, that is the yes: put all that is still open (where, who sees it, cost, access, later updates) into one question, and do not ask again whether.
@@ -75,6 +75,7 @@ Only the user changes the level.
 Before you recommend, and for each new idea, ask one question of its own that shows your reading as a scene, not as a summary: what they do, what they see, what goes in and what comes out. Name each word that can mean two things, and everything you are guessing. At `normal`, say it in one line and go on; ask only what that level asks.
 
 > **⭐ H1. This is how I understand it. Is it right?**
+> Today: a cancelled hour stays taken until you clear it by hand.
 > Why I ask: I build exactly this.
 > 1. A customer presses "Cancel" on the phone.
 > 2. You see the hour free again at once.
@@ -94,7 +95,7 @@ A word was misread? Say "not X but Y", and what you had built on X. Settle Y wit
 5. **Recommend,** after they confirmed your reading, at `normal` after you said it. Judge each way against doing nothing: easy to work with, nothing wrong or superfluous, still good in a year, worth its cost? Say how to get out of it. At `normal`, only for a vague task, think of at least three directions and say in one line which you dropped and why. Call yourself sure only if you checked the deciding fact in this session. In Explain, explain here, check that it was understood, then give your critique.
 6. **Confirm.** Before you ask, open [the user's own choices](references/components/advisor-user-choices.md) if the work touches access, passwords, personal data, money or deleting. For Brief or Implement, open [deliver](references/components/advisor-deliver.md). Decide now whether [a fresh reader](references/components/advisor-fresh-reader.md) will compare the result with their wishes. Say so if it will, and from `thorough` on also if it will not. At `normal` there is no box for the plan, only what is still open from the user's own choices and one question about all code and other work that can go wrong: whether another reader checks it, as [who checks](references/components/review-tiers.md) says. With no question left, say in two or three lines what you will do and what you decided yourself, and start without waiting. From `thorough` on, ask the boxes under "Confirm" in [thorough](references/thorough.md). Start nothing before the yes.
 7. **Deliver** as confirmed.
-8. **Finish.** Compare the result with every wish. Call something finished only when you tried it as somebody new to it would, the finished thing itself and not a part of it; else say what you did not try. The fresh reader does it too, if you chose one in step 6. Then report as "Your last message" in the project's `AGENTS.md` (optional integration: project-rules) says. Without it, up to five lines: result, what they must do, what is uncertain, checked, decided by you.
+8. **Finish.** Compare the result with every wish. Call something finished only when you tried it as somebody new to it would, the finished thing itself and not a part of it; else say what you did not try. The same holds each time you say that something is there or works. Never promise a last round: say what ends the rounds. The fresh reader does it too, if you chose one in step 6. Then report as "Your last message" in the project's `AGENTS.md` (optional integration: project-rules) says. Without it, up to five lines: result, what they must do, what is uncertain, checked, decided by you.
 
 ## When a new idea comes
 

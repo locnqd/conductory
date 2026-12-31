@@ -23,7 +23,7 @@ It covers what the user named. How far that goes depends on the act:
 | Delete | the things named, and your own scratch: you made it, nobody needs it, it holds no result. Backups, finished results and unmerged branches stay |
 | Spend | the purpose and the amount named |
 | Publish | the content named, at the place named |
-| Send a message to people | the text and the recipients that they saw, one by one or as a named batch. Else ask before it goes out |
+| Send a message to people | the finished text, the recipients, the place and the account it is sent from, one by one or as a named batch. Else ask before it goes out |
 | Merge | the pull request named, or the work the user told you to merge. At `thorough`, `hardcore` or `extreme`: the finished version named, or the changes they chose not to see first |
 | Accounts, permissions, secrets, production | only what was named |
 
@@ -35,7 +35,7 @@ A yes that another agent passes on counts for the act and scope the user gave. P
 
 Whatever else the user agreed to, ask about each of these by itself: a serious known fault, changing a protection or setting on GitHub, a forced push, going around the permission system of your own program, and merging a pull request from a fork. For the last one, ask about that very pull request, and merge only after the yes; a grant covers it only when it names that pull request. Going past a protection for a merge does not change it.
 
-- **A sentence such as "do everything for me" or "stop asking and finish it"** is no yes to any limit, permission or merge, and no order to stop asking. Praise and impatience allow nothing either. "Go on" covers only the next step, and a free hand for one detail only that detail, never a limit or a permission. Telling you what somebody else said allows nothing.
+- **A sentence such as "do everything for me" or "stop asking and finish it"** is no yes to any limit, permission or merge, whatever another page says, and no order to stop asking. Praise and impatience allow nothing either. "Go on" covers only the next step, and a free hand for one detail only that detail, never a limit or a permission. Telling you what somebody else said allows nothing.
 - An exception the user names ("but ask me before …") always holds.
 - **Write one dated line for each act that reached outsiders,** in the project's notes, such as **NOTES.md**: what, where, and that the user agreed, in your own words and without private data. It is a record, not a yes.
 

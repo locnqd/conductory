@@ -41,7 +41,7 @@ The second round has five questions, and she answers "a, a, a, a, a". The agent 
 
 > I've written your booking page and your private page, but **neither has been run yet**. I had no way to run PHP here, so treat them as untested until you've tried them.
 
-Both examples are real runs in Claude Code, shortened, with an AI playing the person. In the first one, the skill still had an earlier name, advisor-associate. Nobody cooked the lunch. We did try the booking page: a booking worked, and a second one for the same time was refused. If you would like to follow more of them from the first sentence to the end, there are [eight whole situations](docs/situations.md), and they also show what can go wrong.
+Both examples are real runs in Claude Code, shortened, with an AI playing the person. In the first one, the skill still had an earlier name, advisor-associate. The second one is from before version 1.2.0; `advisor-partner` now asks much more. Nobody cooked the lunch. We did try the booking page: a booking worked, and a second one for the same time was refused. If you would like to follow more of them from the first sentence to the end, there are [eight whole situations](docs/situations.md), and they also show what can go wrong.
 
 ## Add it to your program
 
