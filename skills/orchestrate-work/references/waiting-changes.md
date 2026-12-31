@@ -7,7 +7,7 @@ checked: 2026-12-22
 ## Usual way
 Wait for the first change to be merged and do other work meanwhile. A change that edits the same lines, or comes from a fork, always waits. When there is no other work and no rule of the project forbids it, build the second on the first one's branch:
 
-1. Open its pull request against the first one's branch. Leave it pointing there until the first is merged. Until then do not merge it, call it finished or post a review status.
+1. Open its pull request against the first one's branch. Leave it pointing there until the first is merged. Until then do not merge it, call it finished or post a verdict.
 2. When the first gets a fix, merge that branch into the second.
 3. After the first is merged, check that the second now points to the default branch, take in the default branch, and push. Then CI and the review look at what will really land. If nothing changed, make an empty commit: changing the target alone started no CI run.
 

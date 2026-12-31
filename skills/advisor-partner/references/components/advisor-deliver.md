@@ -6,15 +6,15 @@ checked: 2026-12-25
 
 ## Before the start
 
-These five have to be settled. At `normal`, use the defaults and mention only what matters to the user. From `thorough` on, `advisor-partner` asks as "The first boxes" and "Confirm" on its page for `thorough` say. `advisor-light` at `thorough` asks how good it has to be and whether another reader checks it, and puts the rest into "My own choices", one question: all, all but (numbers), or one by one. Skipped? Ask once more and wait:
+These five have to be settled. At `normal`, use the defaults and mention only what matters to the user. From `thorough` on, `advisor-partner` asks as "The first boxes" and "Confirm" on its page for `thorough` say. `advisor-light` at `thorough` asks how good it has to be and, unless it is harmless work, small code or a `prototype`, whether another reader checks it, and puts the rest into "My own choices", one question: all, all but (numbers), or one by one. Skipped? Ask once more and wait:
 
 - who builds: this session, one builder, or several with somebody leading them;
-- whether another reader checks it: the user's choice at every level, `normal` too, for all code and other work that can go wrong. Ask it as [who checks](review-tiers.md) says, else have it checked. Which model builds, reads or tries it, ask only from `hardcore` on and only when the user has a table of models; else choose yourself;
-- how good it has to be: `prototype`, `usable` (when nobody chose), `solid` or `polished`, explained in [faults](faults.md);
+- whether another reader checks it: the user's choice at every level, `normal` too, except for [harmless work, small code and a `prototype`](how-good-and-who-checks.md#when-you-do-not-ask), where nobody asks. Ask it as [when you ask](how-good-and-who-checks.md#when-you-ask) says, else have it checked: [who checks](review-tiers.md). Which model builds, reads or tries it, ask only from `hardcore` on and only when the user has a table of models; else choose yourself;
+- how good it has to be: `prototype`, `usable` (when nobody chose), `solid` or `polished`, explained in [how good does it have to be](how-good-and-who-checks.md#how-good-does-it-have-to-be);
 - how each result will be shown to work, and what makes you stop;
 - where builders may look things up: official sources, unless the user says otherwise.
 
-The start of the work does not cover merging, publishing or spending. Ask for those when they come up, unless the project's rules or an earlier yes as [merge](merge.md) counts it covers them. A model, builder or reviewer that the user picked changes only with their yes; if it is missing and nobody is there, take the next strongest of an allowed company, and say so.
+The start of the work does not cover merging, publishing or spending. Merging is [a question of its own](ask-the-user.md#the-merge-question), asked with the last questions about the plan. Ask for the others when they come up, unless the project's rules or an earlier yes covers them, as [ask the user](ask-the-user.md) counts it. A model, builder or reviewer that the user picked changes only with their yes; if it is missing and nobody is there, take the next strongest of an allowed company, and say so.
 
 ## Who builds
 
@@ -37,32 +37,16 @@ Decide what is yours, and note it. Ask about the rest, also when the user agreed
 
 ## Check
 
-Look at the result yourself, against each "done when". A fresh reviewer looks at it when the user or the project wants one, or when it is code or can go wrong and nobody could be asked: [who checks](review-tiers.md). None? Say so in the report.
+Look at the result yourself, against each "done when". A fresh reviewer looks at it when the user or the project wants one, or when it is neither [harmless work, small code nor a `prototype`](how-good-and-who-checks.md#when-you-do-not-ask) and nobody asked, or when a danger applies that the question did not name: [who checks](review-tiers.md). None? Say so in the report.
 
 ## A fault that the review found
 
-Have it fixed. From `thorough` on, also tell the user at once, in a few lines, while the work goes on: what fails, who meets it first, how easily, and whether it would reach the finished thing; what you do now, what you advise, and whether it says something about their original idea. A fault that cannot be solved, or a part not needed: [faults](faults.md#when-it-does-not-get-done) says who decides. Tell them too of a part that a review called superfluous. If they want to go on without the repair, open "The user wants a known fault merged" in [merge](merge.md). "Accept everything", said before the fault was found, is no yes to it; only the tick for it in a grant is.
+Have it fixed. From `thorough` on, also tell the user at once, in a few lines, while the work goes on: what fails, who meets it first, how easily, and whether it would reach the finished thing; what you do now, what you advise, and whether it says something about their original idea. A fault that cannot be solved, or a part not needed: [faults](faults.md#when-it-does-not-get-done) says who decides. Tell them too of a part that a review called superfluous. If they want to go on without the repair, open [a known fault](ask-the-user.md#a-known-fault). "Accept everything", said before the fault was found, is no yes to it; only the tick for it in a grant is.
 
-## Merging
+## Hand over
 
-[Merge](merge.md) says who may, what a yes covers, and what holds for red checks, protections and publishing. For you as the advisor also:
+Every work ends with [the hand-over](finish-review.md#hand-over); [before each push](finish-review.md#before-each-push), look for secrets. For you as the advisor also:
 
-- Is merging the user's? At `normal`, a yes to "fix what the review found, then bring it in" covers the repaired version, nothing added. From `thorough` on, ask the question below. A grant follows its own rules.
 - Tell the user about an open fault or a missing review that they do not know of, and wait for the answer.
-- An orchestrator that you started merges only where the project lets agents merge, or on the user's yes that you pass on, act and scope unchanged. Its brief says which. Without either it hands each finished version back to you.
-
-### The merge question
-Only from `thorough` on, where the user merges. Ask it once, when they have seen the plan with its list of changes and before anything is built. Recommend none:
-
-> 🔒 **A finished change goes into the main version of your project, the one that later work builds on. Which of these do you want to see before that?** <every change on the list, by name>
-> - **Show me each one first.** Each waits until you say yes.
-> - **Show me only some.** You name them, the AI puts in the others once their checks have passed.
-> - **The AI puts in all of them** once their checks have passed. You read about them in the report.
->
-> Until you answer, I show you each one. Whatever you pick, I still ask before anything goes public, costs money or is deleted, and when I know of a fault.
-
-- They can name one to see first at any time.
-- What the AI may put in is what stands on the list. Show it all the same when it has a known fault, a failed or missing check, goes public, costs something, deletes something, or lets agents do more.
-- **Does the main version have a protection that you would have to go past,** such as an approval that nobody can give in a project of one person? Look before you ask, and add one more question of its own: may the AI go past it for these changes, once their checks have passed? Name each change; the yes covers only the pull request that brings it. "No" first, no recommendation, and no answer means no. No such protection? Do not ask.
-- Ask again only for parts that were added, or that now do something else. No plan? Ask at the first finished change, for it and those that follow.
-- Leave it out when nothing will be merged or they have answered it already.
+- An agent that you started, an orchestrator included, merges nothing. It hands each finished version back to you, and its brief says so.
+- The user picked changes for you to merge? [The merge question](ask-the-user.md#the-merge-question) says how far that reaches and what to open.
