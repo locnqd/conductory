@@ -24,7 +24,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { launch, sleep } from './browser.mjs';
+import { launch, removeAtEnd, sleep } from './browser.mjs';
 
 const WIDTH = 800, HEIGHT = 760;
 
@@ -694,6 +694,7 @@ export async function rules(browser, { dir, from, to, acts, kind, each }) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [from = 1, to = 20] = process.argv.slice(2).map(Number);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'edit-layer-rules-'));
+  removeAtEnd(dir);
   fs.copyFileSync(path.join(process.env.LAYER || path.join(path.dirname(fileURLToPath(import.meta.url)), '../../skills/edit-design-by-hand/assets'), 'edit-layer.js'), path.join(dir, 'edit-layer.js'));
   const browser = await launch();
   try {
@@ -703,6 +704,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`pages ${from}-${to}: ${found.length} findings ${JSON.stringify(total)}`);
   } finally {
     await browser.close();
-    fs.rmSync(dir, { recursive: true, force: true });
   }
 }
