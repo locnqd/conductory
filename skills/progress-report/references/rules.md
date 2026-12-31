@@ -21,14 +21,14 @@ Use any written list of tasks with evidence you can inspect, with or without wei
 
 ## Evidence verification and statuses
 
-Each Todo row takes one of three statuses: `done`, `in progress`, or `open`.
+Each Todo row takes one of four statuses: `done`, `waits for you`, `in progress`, or `open`. A finished change that was handed over, is no draft and is not merged yet gets `waits for you`: it is shown beside the percentage and never counts toward it.
 
 - **Evidence rule (`done`):** a Todo line counts toward completion only with concrete, directly verified evidence:
   - a **merged pull request** (verify from the forge that it is merged onto the target branch and that its checks are green, or, where the plan and the project do not ask for green, that a written reason says why each red one is no real fault; name it in the report. A red check that shows the result is not there leaves the line open), or
   - a **delivered file** (read it and verify that the named file exists where expected and holds the result the Todo line names; a placeholder, stub, template copy, `draft` status, or file unchanged since before the work does not verify; otherwise the line is `in progress` if active work exists, else `open`).
 - **Checked `[x]` without verified evidence:** if a Todo line is marked `[x]` but names no evidence, or the stated evidence does not verify (the pull request is not merged, a check is not green and that exception does not hold, or the delivered file is missing, unchanged since before the work, or still a placeholder, stub, template copy, or `draft` status), set `status` to `open` (or `in progress` if active unmerged work exists, such as an open pull request or branch), explain what is missing or failed to verify in the `evidence` column, and do not count its weight.
 - **Unchecked `[ ]` with verified evidence:** if the evidence verifies (for example, the pull request is merged as above, or the delivered file exists and holds the named result rather than a placeholder, stub, template copy, `draft` status, or unchanged file) even though the Todo line is still unchecked `[ ]`, count it as `done` (include its weight in the overall percentage) and note the checkbox mismatch in the report without editing the plan.
-- **In-progress work (shown apart, not counted):** active unmerged work (an open or draft pull request, an active branch, or `In flight` items) gets status `in progress` in the table, is shown apart from completed work in its own section (for example **In progress (not counted)**), and never counts toward the overall percentage (no partial credit).
+- **In-progress work (shown apart, not counted):** other active unmerged work (an open or draft pull request, an active branch, or `In flight` items) gets status `in progress` in the table, is shown apart from completed work in its own section (for example **In progress (not counted)**), and never counts toward the overall percentage (no partial credit).
 - **Open work:** unstarted lines — and unverified lines (whether `[x]` or `[ ]`, including a missing, unchanged, placeholder, stub, template copy, or `draft` file) with no active work in flight — get status `open`.
 
 ## Report format
@@ -38,7 +38,7 @@ Each Todo row takes one of three statuses: `done`, `in progress`, or `open`.
   `| task | weight | status | evidence | decided for the user | next step |`
 
 - **`decided for the user`:** list any documented decisions the agent took for the user on that task, with their reasons. Use `none` when no documented agent decision applies to that task.
-- **`next step`:** state what remains for that task (`none` when `done`; what is missing or waiting on review, CI, merge or decision when `in progress` or `open`).
+- **`next step`:** state what remains for that task (`none` when `done`; what is missing or waiting on review, CI, merge or decision when `waits for you`, `in progress` or `open`).
 - **In progress apart:** below or beside the table, show in-progress work in a separate **In progress (not counted)** list so active branches or open pull requests stay visible without inflating completion.
 - **Overall percentage:** when every Todo line has a weight and the weights sum to 100, report the overall percentage as the sum of the weights of `done` lines with verified evidence.
 
