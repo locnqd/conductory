@@ -4,7 +4,7 @@
 This is only a look at it. After each merge, .github/workflows/check.yml runs this and pushes the result to `apps`.
 
 A ChatGPT plugin does not show a skill that only the user may start, and a Gemini chat refuses a skill that contains a script.
-So this version has neither the settings for that nor scripts, and one skill less. Everything else is word for word the same.
+So this version has neither the settings for that nor scripts, and two skills less. Everything else is word for word the same.
 """
 import shutil
 import subprocess
@@ -16,8 +16,9 @@ import check
 ROOT = check.ROOT
 OUT = ROOT / "build" / "apps"
 ADVISORS = ("advisor-light", "advisor-partner")
-# Without its setting, only its description says that the user starts it. Two of four models we tried opened it by themselves.
-SKILLS_LEFT_OUT = ("work-while-away",)
+# work-while-away: without its setting, only its description says that the user starts it. Two of four models we tried opened it by themselves.
+# edit-design-by-hand: its page needs a folder that the person can open, and holds a script; nobody tried whether Gemini takes it.
+SKILLS_LEFT_OUT = ("work-while-away", "edit-design-by-hand")
 LEFT_OUT = [
     *(f"{skill}/scripts/advisor-plan-tool.py" for skill in ADVISORS),
     *(f"{skill}/agents/openai.yaml" for skill in (*ADVISORS, "progress-report")),
@@ -35,7 +36,10 @@ CHANGES = [
        "plan, read it again, and never lose or change an answer in it.") for skill in ADVISORS),
     *((f"{skill}/assets/plan.md", "<written by the tool: the question with its options, then the user's words>",
        "<the question with its options, then the user's words>") for skill in ADVISORS),
-    # What points at the skill left out
+    # What points at the skills left out
+    *((f"{skill}/references/components/advisor-domain-design.md",
+       "**I change it myself:** they move and change the parts by hand, with the skill `edit-design-by-hand` (optional integration: edit-design-by-hand), then",
+       "**I say what goes where:** they tell you in the chat, part by part, then") for skill in ADVISORS),
     ("progress-report/references/rules.md", " (optional integration: work-while-away)", ""),
     *((f"{skill}/SKILL.md", "| The user leaves and wants you to go on alone | the skill `work-while-away` (optional integration: work-while-away) |\n", "")
       for skill in ("advisor-partner", "orchestrate-work")),
@@ -48,7 +52,7 @@ An advisor at your side when you work with AI. You say what you want, in your ow
 
 This is the version of [locnqd-skills](https://github.com/locnqd/skills) for Gemini, and for ChatGPT where you can only add a plugin. [How to add them](https://github.com/locnqd/skills/blob/main/docs/add-to-your-program.md).
 
-It has no scripts, no setting that hides some of the skills in such a plugin, and no `work-while-away`, which needs that setting. For Claude, Claude Code, Codex, Antigravity, ChatGPT with an upload under **Skills**, and other programs, the [main version](https://github.com/locnqd/skills) is the right one.
+It has no scripts, no setting that hides some of the skills in such a plugin, no `work-while-away`, which needs that setting, and no `edit-design-by-hand`, which needs a folder that you can open. For Claude, Claude Code, Codex, Antigravity, ChatGPT with an upload under **Skills**, and other programs, the [main version](https://github.com/locnqd/skills) is the right one.
 
 **Please change nothing here.** GitHub makes this branch from `main` after each merge there, and would overwrite your change. The message of each commit names the commit of `main` it came from. Licence: [MIT](LICENSE).
 """

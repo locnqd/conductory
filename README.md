@@ -2,7 +2,7 @@
 
 **An advisor at your side when you work with AI.** You say what you want, in your own words. It helps you get clear on what you mean, weighs the options with you and recommends one. The big decisions stay yours.
 
-locnqd-skills is a set of 17 free skills: written instructions that your AI reads when it needs them. They are made for one person who works with an AI, in a chat app such as Claude, ChatGPT or Gemini, or with agents, AI programs that also do the work, such as Claude Code, Codex or Antigravity.
+locnqd-skills is a set of 18 free skills: written instructions that your AI reads when it needs them. They are made for one person who works with an AI, in a chat app such as Claude, ChatGPT or Gemini, or with agents, AI programs that also do the work, such as Claude Code, Codex or Antigravity.
 
 Sometimes one sentence says it all, and your AI can simply begin. Often there is more behind it, and then it helps to be asked. So the skills tell your AI to find out what you really want before it starts, to ask you before anything that cannot be undone, and, where your program can start a second agent, to have risky work checked by it. It is not only for code: a notice for the door, a big decision and a booking page all work the same way.
 
@@ -77,6 +77,7 @@ You can write in your own language. In front comes the sign that your program us
 | A serious product or a big decision, and you know the field, as a programmer or another professional does, and want to decide the technical part too | `advisor-partner hardcore` and your wish |
 | That, and a plan made together that the agent tries to break before you start | `advisor-partner extreme` and your wish |
 | Ideas, yours and the agent's, before anybody judges | `brainstorm` and the goal |
+| To move and change a web page or a picture with your own hands, and have it built exactly like that | `edit-design-by-hand` and what it is |
 | Another view on a choice | `second-opinion` and the choice |
 | Agreed work finished while you are away, by an agent, not in a chat | `work-while-away`, the plan, and when you are back |
 | To see how far a written plan really is | `progress-report` and the plan |
@@ -93,6 +94,6 @@ The other eleven start by themselves when they fit, or when you name them, such 
 
 **Sometimes you will not need it.** A quick question you can simply ask without a skill, and a team that already has its own way to review and merge is better off keeping it. In a chat app, the skills advise, collect ideas and write; a chat cannot start a second agent, and nothing goes on while you are away. [What works in a chat app](docs/add-to-your-program.md#what-works-in-a-chat-app).
 
-**We tell you what was tried.** The author built [workcharter](https://github.com/locnqd/workcharter), the project these skills come from, with earlier versions of them: some 200 pull requests merged between 22 November and 28 December 2026. That is one person and one kind of project. How well the skills suit other people, and whether they save time, we do not know yet. [What was tested, and what was not](docs/situations.md#what-was-tested-and-what-was-not).
+**We tell you what was tried.** The author built [workcharter](https://github.com/locnqd/workcharter), the project these skills come from, with earlier versions of them: some 200 pull requests merged between 22 November and 28 December 2026. That is one person and one kind of project. How well the skills suit other people, and whether they save time, we do not know yet. [What was tested, and what was not](docs/situations.md#what-was-tested-and-what-was-not). [What we tried and left out](docs/research/README.md).
 
 Asking in rounds comes from [Matt Pocock's skills](https://github.com/mattpocock/skills); [all sources](ACKNOWLEDGEMENTS.md). To choose other rules for one project: [your project's rules](docs/project-rules.md). To change something here: [CONTRIBUTING.md](CONTRIBUTING.md). What is new: [CHANGELOG.md](CHANGELOG.md). Licence: [MIT](LICENSE).

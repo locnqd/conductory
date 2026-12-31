@@ -54,5 +54,6 @@ They start by themselves when they fit, or when you name them in plain words, su
 | `record-decision` | Writes down why something was decided |
 | `define-terms` | Settles what the words of your project mean |
 | `write-doc` | Writes a page for the reader who needs it |
+| `edit-design-by-hand` | Gives you a copy of your web page, a new draft or a picture in your browser, at a computer. You drag its parts, type positions, change words, sizes and colours, and leave notes; then the agent puts exactly that into the real source. When you are done, you copy the result into the chat; saving it as a file is still in beta |
 | `write-post` | Writes a post or a message with you, such as for Facebook, an e-mail or a notice to customers. It asks for your story and your own words first |
 | `describe-change` | Writes what others read about a change in a project: a pull request, an issue, release notes |

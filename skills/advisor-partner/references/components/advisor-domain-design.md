@@ -22,6 +22,7 @@ The level decides what you do with it. `normal`: read it in silence, and ask onl
 
 - **The advisor chooses,** or **show me the finished draft:** you settle the list below. With the second they see the draft and can change it before it is built further.
 - **I pick among two or three rough drafts:** make them before Confirm, in a scratch folder, nothing of the project touched. Ask from the list below only what the picked one leaves open.
+- **I change it myself:** they move and change the parts by hand, with the skill `edit-design-by-hand` (optional integration: edit-design-by-hand), then you settle the look with them.
 - **I decide with you step by step:** the whole list, arrangement first, then type and colour, then details.
 
 Offer it for a new or largely changed design, not for a small repair. Rough drafts carry the real content and differ in the arrangement, not only in colour.
