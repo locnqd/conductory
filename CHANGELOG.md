@@ -8,10 +8,10 @@ No skill was renamed or removed since 1.0.0. [How to update in your program](doc
 
 **New:**
 
-- **`edit-design-by-hand`**: change the design of a web page or a picture yourself. On your computer, you open a working copy in the browser; your live website stays untouched. Drag, size, reword and colour the parts, leave notes, press "Copy for the agent" and paste the result into the chat. The agent then updates the real page or gives you the finished picture. Tried only in Chrome on macOS so far. The version for chat apps does not have it. [What it can and cannot do](skills/edit-design-by-hand/references/format.md).
-- **Take part in the code or the design:** at `hardcore` and `extreme`, `advisor-partner` asks which parts of it you want to decide yourself, such as tests, structure or the order of steps.
+- **`edit-design-by-hand`**: change the design of a web page or a picture yourself. On your computer, you open a working copy in the browser; your live website stays untouched. Drag, size, reword and colour the parts, leave notes, press "Copy for the agent" and paste the result into the chat. The agent then updates the real page or gives you the finished picture. Editing was tried only in Chrome on macOS so far. The version for chat apps does not have it. [What it can and cannot do](skills/edit-design-by-hand/references/format.md).
+- **Take part in the code or the design:** at `hardcore` and `extreme`, `advisor-partner` asks which parts of the code you want to decide yourself, such as tests, structure or the order of steps. For a new design or a large change to one, it asks how you want to take part: choose among drafts, change one yourself or decide together step by step.
 - **When your goal changes,** both advisors start a new plan, keep the answers that still fit and ask what the new goal opens.
-- **A larger new project:** from `thorough` on, `advisor-partner` asks whether you want a ready-made starting point.
+- **A larger new project:** from `thorough` on, both advisors ask whether you want a ready-made starting point.
 
 **Different when you use the advisors:**
 
@@ -21,7 +21,7 @@ No skill was renamed or removed since 1.0.0. [How to update in your program](doc
 - **You want no more questions until it is finished?** Then put the words of every message to people, and who gets it, into the plan. A message that does not stand there waits until the end. Before, its kind was enough.
 - **A question is unclear, or two of your answers contradict each other?** The advisor explains it, with an example or a picture where that helps, or shows both answers, and asks again.
 
-**Repaired:** agents now tell the agents they start to use `describe-change` for commits, pull requests, issues and release notes, so that titles and texts follow the way of your project.
+**Repaired:** agents now recommend `describe-change` to the agents they start for commits, pull requests, issues and release notes, so that titles and texts follow the way of your project.
 
 ## 1.0.0
 
