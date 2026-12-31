@@ -10,11 +10,44 @@ const CHROME = process.env.CHROME || {
   win32: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
 }[process.platform] || 'google-chrome';
 
+// Browsers that are still open, by profile, with the temporary folder that Chrome made for itself
+const open = new Map(), ends = [];
+let stopping = false;
+const remove = folder => { try { fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch {} };
+const ownFolder = profile => {
+  try { const own = path.dirname(fs.readlinkSync(path.join(profile, 'SingletonSocket'))); return /^(com\.google|org\.chromium)\./i.test(path.basename(own)) ? own : null; } catch { return null; }
+};
+const gone = proc => new Promise(r => { if (!proc.pid || proc.exitCode !== null || proc.signalCode !== null) return r(); proc.once('exit', r); });
+const drop = profile => {
+  for (const folder of new Set([open.get(profile)?.own, ownFolder(profile), profile])) if (folder) remove(folder);
+  open.delete(profile);
+};
+const end = () => { for (const profile of [...open.keys()]) drop(profile); for (const fn of ends.splice(0)) fn(); };
+const kill = () => { for (const { proc } of open.values()) proc.kill('SIGKILL'); };
+
+// Removes a folder when the program ends, also when it is stopped half way
+export const removeAtEnd = folder => ends.push(() => remove(folder));
+process.on('exit', () => { kill(); end(); });
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, async () => {
+  if (stopping) return;
+  stopping = true;
+  // A browser that still runs would write its folders again
+  kill();
+  await Promise.all([...open.values()].map(b => gone(b.proc)));
+  await sleep(200);
+  end();
+  process.removeAllListeners(signal);
+  process.kill(process.pid, signal);
+});
+
 // One browser with a profile of its own, thrown away by close()
 export async function launch() {
+  if (stopping) await new Promise(() => {});
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'edit-layer-chrome-'));
   const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check',
-    '--use-mock-keychain', '--disable-background-networking', 'about:blank'], { stdio: 'ignore' });
+    // On a Mac, Chrome copies its whole program into a temporary folder at each start, and some copies stayed there
+    '--disable-features=MacAppCodeSignClone', '--use-mock-keychain', '--disable-background-networking', '--disable-component-update', 'about:blank'], { stdio: 'ignore' });
+  open.set(profile, { proc });
   let failed = null;
   proc.on('error', e => failed = e);
   const portFile = path.join(profile, 'DevToolsActivePort');
@@ -22,7 +55,8 @@ export async function launch() {
     if (failed) throw new Error(`Chrome did not start (${failed.message}). Set CHROME to its program.`);
     await sleep(50);
   }
-  const port = fs.readFileSync(portFile, 'utf8').split('\n')[0];
+  const [port, browser] = fs.readFileSync(portFile, 'utf8').split('\n');
+  if (open.has(profile)) open.get(profile).own = ownFolder(profile);
   const targets = async () => (await fetch(`http://127.0.0.1:${port}/json`)).json();
   const sockets = [];
 
@@ -132,13 +166,16 @@ export async function launch() {
     },
     async close() {
       for (const ws of sockets) ws.close();
-      const gone = new Promise(r => { if (proc.exitCode !== null) return r(); proc.on('exit', r); });
-      proc.kill();
+      // Asked to close, Chrome removes its own temporary folder; ended by a signal, it leaves that behind
+      const ask = new WebSocket(`ws://127.0.0.1:${port}${browser}`);
+      let asked = false;
+      ask.onopen = () => { asked = true; ask.send(JSON.stringify({ id: 1, method: 'Browser.close' })); };
+      ask.onerror = () => { if (!asked) proc.kill(); };
       const hard = setTimeout(() => proc.kill('SIGKILL'), 3000);
-      await gone;
+      await gone(proc);
       clearTimeout(hard);
       await sleep(200);
-      fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      drop(profile);
     },
   };
 }
