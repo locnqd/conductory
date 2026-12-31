@@ -2134,6 +2134,22 @@ test('Q-2 a frame takes nothing that a bar covers whole', async b => {
   ok(await chosenNames(tab) === 'row2,row3,row4', 'what is seen', await chosenNames(tab));
 });
 
+test('Q-4 a frame takes no row that the header of its own list covers whole', async b => {
+  const tab = await b.first();
+  const rows = [1, 2, 3, 4].map(i => `<div data-edit="row${i}" style="height:40px;background:#cde">Row ${i}</div>`).join('');
+  await tab.open(page('own-header', `<div style="padding:20px"><div style="height:200px;width:200px;overflow:auto"><div style="position:sticky;top:0;height:60px;background:#eee">Head</div>${rows}<div style="height:300px"></div></div></div>`));
+  await tab.frame(`(d.querySelector('div div').scrollTop = 40, 1)`);
+  await sweep(tab, [240, 195], [150, 40]);
+  ok(await chosenNames(tab) === 'row2,row3,row4', 'what is seen', await chosenNames(tab));
+});
+
+test('Q-5 a frame takes a row that shows beside a bar over its middle', async b => {
+  const tab = await b.first();
+  await tab.open(page('middle-bar', `<div style="padding:20px;width:240px"><div data-edit="one" style="height:40px;background:#cde">One</div><div data-edit="two" style="height:40px;background:#dec">Two</div></div><div style="position:fixed;left:70px;top:0;width:140px;height:200px;background:#eee">Bar</div>`));
+  await sweep(tab, [280, 130], [230, 30]);
+  ok(await chosenNames(tab) === 'one,two', 'both rows', await chosenNames(tab));
+});
+
 test('Q-3 an order in a drawing with a description and gradients is taken in again', async b => {
   const tab = await b.first();
   const kids = '<desc>About</desc><metadata>m</metadata><title>Art</title><linearGradient id="g"><stop/></linearGradient><clipPath id="c"><rect width="9" height="9"/></clipPath>';

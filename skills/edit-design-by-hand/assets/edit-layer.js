@@ -2749,6 +2749,22 @@ function isGround(v, e, key, p) {
   if (!candidates(v).some(o => o !== e && e.contains(o))) return false;
   return !(textual(e) && (!marked(v) || [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())));
 }
+// Whether somewhere in this piece of a part, in the window of its view, no stuck or fixed box lies over it,
+// a few points being asked. A box that holds the part, or that the part holds, is its own. A duplicate
+// that lies there is looked through. A point that only a box around the part answers, as at a scrollbar,
+// tells nothing. The browser is asked what a press would hit: what lets the pointer through is not seen
+function bared(v, e, left, top, right, bottom) {
+  if (right <= left || bottom <= top) return false;
+  const spread = (from, to) => { const edge = Math.min(0.5, (to - from) / 2); return [0, 1, 2, 3, 4].map(i => from + edge + (to - from - 2 * edge) * i / 4); };
+  const pinned = n => {
+    for (; n; n = n.parentElement) if (/^(fixed|sticky)$/.test(v.win.getComputedStyle(n).position) && !n.contains(e) && !e.contains(n)) return true;
+    return false;
+  };
+  const xs = spread(left, right);
+  const hit = spread(top, bottom).flatMap(y => xs.map(x => v.doc.elementsFromPoint(x, y).find(n => e.contains(n) || !n.closest('[data-edit-copy],[data-edit-holder]'))));
+  const told = hit.filter(n => n && (n === e || !n.contains(e)));
+  return !told.length || told.some(n => !pinned(n));
+}
 // What a frame means: what it touches of the parts right inside the box that holds it. A box that holds the
 // whole frame, or that alone only surrounds what was hit, is looked into; no part comes with one inside it
 function framed(v, b) {
@@ -2759,16 +2775,15 @@ function framed(v, b) {
     if (!inside.has(p)) inside.set(p, []);
     inside.get(p).push(e);
   }
-  // Of a part only what the boxes around it, and bars that are not its own, leave to be seen
+  // Of a part only what the boxes around it leave to be seen, and no bar lies over
   const o = v.picture ? v.picture.getBoundingClientRect() : { left: 0, top: 0 };
   const touches = e => {
     if (v.win.getComputedStyle(e).visibility === 'hidden') return false;
-    const cut = uncut(v, e), seen = cut && (v.picture ? cut
-      : seenOf(v, { left: cut.x, top: cut.y, width: cut.w, height: cut.h }, p => !p.contains(e) && !e.contains(p)));
+    const seen = uncut(v, e);
     if (!seen) return false;
     const x = seen.x + o.left, y = seen.y + o.top;
-    return seenBoxes(v, e).some(r => Math.max(r.left, x) < Math.min(r.right, x + seen.w, b.x + b.w) && Math.min(r.right, x + seen.w) > b.x
-      && Math.max(r.top, y) < Math.min(r.bottom, y + seen.h, b.y + b.h) && Math.min(r.bottom, y + seen.h) > b.y);
+    return seenBoxes(v, e).some(r => bared(v, e, Math.max(r.left, x, b.x), Math.max(r.top, y, b.y),
+      Math.min(r.right, x + seen.w, b.x + b.w), Math.min(r.bottom, y + seen.h, b.y + b.h)));
   };
   const holds = r => r.left <= b.x && r.top <= b.y && r.right >= b.x + b.w && r.bottom >= b.y + b.h;
   const within = r => r.left >= b.x && r.top >= b.y && r.right <= b.x + b.w && r.bottom <= b.y + b.h;

@@ -102,11 +102,13 @@ export function makePage(d, kind) {
       + [0, 1].map(i => el('button', `B${i}`, { style: `position:absolute;left:${10 + i * 90}px;top:${row + d.int(8, 20)}px;width:60px;height:30px`, attrs: 'data-free' })).join(''),
       { mark: false, style: 'position:relative;height:140px;width:300px', attrs: 'data-scroller' });
   };
-  // A list that the page scrolls under a bar which stays at the top
+  // A list that scrolls, the page or itself, under a header which stays at its top
   kinds.barred = () => {
-    const row = d.int(30, 50);
-    return el('div', el('div', words(), { mark: false, style: `position:sticky;top:0;z-index:1;height:${d.int(row, 90)}px;overflow:hidden;background:#eee` })
-      + [0, 1, 2, 3].map(i => el('div', `Item ${i}`, { style: `height:${row}px;width:200px;background:#cde`, attrs: 'data-item' })).join(''), { mark: false, style: 'width:300px;padding-bottom:20px', attrs: 'data-barred' });
+    const row = d.int(30, 50), bar = d.int(row, 90), own = d.chance(0.5);
+    const inner = el('div', words(), { mark: false, style: `position:sticky;top:0;z-index:1;height:${bar}px;overflow:hidden;background:#eee`, attrs: 'data-bar' })
+      + [0, 1, 2, 3].map(i => el('div', `Item ${i}`, { style: `height:${row}px;width:200px;background:#cde`, attrs: 'data-item' })).join('');
+    return el('div', own ? el('div', inner + '<div style="height:300px"></div>', { mark: false, style: `height:${bar + 3 * row}px;width:240px;overflow:auto` }) : inner,
+      { mark: false, style: 'width:300px;padding-bottom:20px', attrs: 'data-barred' });
   };
   // Parts tied to one another: a numbered list, a group of radios, the last of its box
   kinds.tied = () => el('div', el('ol', [0, 1, 2].map(() => el('li', words())).join(''), { mark: d.chance(0.5) })
@@ -283,9 +285,11 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
   if (await tab.ev(`${IN} return !!d.querySelector('[data-barred]'); })()`)) {
     // A frame from the ground below a list into the bar that covers its first row
     log.push('a frame into a bar over a list');
-    const ends = await tab.ev(`${IN} const rows = [...d.querySelector('[data-barred]').querySelectorAll('[data-item]')]; w.scrollTo(0, rows[0].previousElementSibling.parentElement.getBoundingClientRect().y + w.scrollY + rows[0].offsetHeight);
-      const F = f.getBoundingClientRect(), z = F.width / f.offsetWidth, a = rows[0].getBoundingClientRect(), b = rows[3].getBoundingClientRect(), bar = rows[0].previousElementSibling.getBoundingClientRect();
-      return { x: F.x + (b.right + 30) * z, y: F.y + (b.bottom + 8) * z, to: [-60, bar.bottom / 2 - b.bottom - 8], z, under: a.bottom <= bar.bottom + 0.5, names: rows.slice(1).map(x => x.dataset.edit) }; })()`);
+    // Where the list scrolls by itself, it shows three rows at first: the first under the header, then two
+    const ends = await tab.ev(`${IN} const head = d.querySelector('[data-barred] [data-bar]'), box = head.parentElement, rows = [...box.querySelectorAll('[data-item]')], own = !box.hasAttribute('data-barred');
+      w.scrollTo(0, box.getBoundingClientRect().y + w.scrollY + (own ? -30 : rows[0].offsetHeight)); if (own) box.scrollTop = rows[0].offsetHeight;
+      const F = f.getBoundingClientRect(), z = F.width / f.offsetWidth, a = rows[0].getBoundingClientRect(), bar = head.getBoundingClientRect(), b = rows[own ? 2 : 3].getBoundingClientRect();
+      return { x: F.x + (b.right + 60) * z, y: F.y + (b.bottom - 2) * z, to: [-90, bar.y + bar.height / 2 - b.bottom + 2], z, under: a.bottom <= bar.bottom + 0.5, names: rows.slice(1, own ? 3 : 4).map(x => x.dataset.edit) }; })()`);
     if (ends.under) {
       await drag(tab, ends, ...ends.to);
       const chosen = await ui(tab, `[...R.querySelectorAll('aside.left li button[aria-current=true]')].map(b => b.textContent).sort().join()`);
@@ -293,7 +297,7 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
       tally.barred = 1;
       await tab.key('Escape');
     }
-    await tab.ev(`${IN} w.scrollTo(0, 0); })()`);
+    await tab.ev(`${IN} w.scrollTo(0, 0); for (const e of d.querySelectorAll('[data-barred] div')) e.scrollTop = 0; })()`);
   }
   for (let act = 0; act < acts; act++) {
     const prior = now, marked = now.parts.filter(p => p.name && !p.unshown), target = d.pick(marked), name = target.name, roll = d.int(1, 100);
