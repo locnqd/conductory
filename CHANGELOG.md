@@ -2,9 +2,19 @@
 
 The newest version stands on top. Its number is the one in `plugin.json` and `.claude-plugin/plugin.json`.
 
-## 1.2.0
+## 2.0.0
 
-No skill was renamed or removed. [How to update in your program](docs/add-to-your-program.md).
+No skill was renamed or removed. It is a new first number because an old habit, a line in your project's rules or an older plan may no longer work as before.
+
+**What you have to do:**
+
+- **Update** as [the page for your program](docs/add-to-your-program.md) says. We have not tried these steps again for this version.
+- **Your agents merged by themselves?** They now ask you. Look whether a merge script of your project reads the line "Who may merge" before you delete it.
+- **Your project on GitHub lets nothing be merged without the review status that agents used to post?** Change this setting, or nothing can be merged there.
+- **You typed `advisor-partner` without a level and liked the few questions?** Type `advisor-partner normal`.
+- **An older plan of yours says `prototype` for something you want to keep?** Change the word, or say so when the AI asks: a `prototype` is now thrown away.
+
+Version 1.2.0 was never released. Its number stood in the project from 31 December 2026 on, so your program may show it: then you have a part of what stands here, and the update brings the rest.
 
 **Different when you use `advisor-partner`:**
 
@@ -24,14 +34,14 @@ No skill was renamed or removed. [How to update in your program](docs/add-to-you
 **Different in every skill that builds, checks or merges:**
 
 - **Work ends when it is handed over to you,** with who checked it, what is uncertain and whether the automatic checks passed. The AI merges only the changes that you picked for it by name, in the chat. It asks once, at every level, and no answer means no. "Fix this and merge it" is such a yes, for exactly that. Does a merge itself publish something or cost money? Then you are asked about that beside it, and without a yes the change is handed over to you.
-- **The line "Who may merge: agents" no longer allows anything.** Did your agents merge by themselves? They now ask, and say so once. Look whether a merge script of your project reads the line before you delete it. [The other lines](docs/project-rules.md) stay.
-- **Agents no longer post a review status on GitHub.** The result stands in the hand-over or in a comment. Does your project let nothing be merged without that status? Then change this setting on GitHub, or nothing can be merged there.
+- **The line "Who may merge: agents" no longer allows anything.** Agents that merged by themselves now ask, and say so once. [The other lines](docs/project-rules.md) stay.
+- **Agents no longer post a review status on GitHub.** The result stands in the hand-over or in a comment.
 - **The AI takes back its own merge only with your yes,** given beforehand, and goes past a protection of GitHub only after a question that names the change. In a project without automatic checks, the question about taking back says what it will try first.
 - **A failed check, no automatic checks, or changed old tests:** none of these is merged without a word. The AI asks about a failed check, says beforehand what it will try itself where a project has no checks, and asks when something that an old test protected is no longer checked.
 - **A fault whose cause nobody knows:** the AI first makes it happen again, then tests the possible causes one at a time. It cannot make it happen? Then it repairs nothing on a guess and tells you what it tried. After a repair it looks for damage already done, such as wrong stored data, and asks before it changes that data.
 - **A second agent that checks the work:** you are no longer asked about harmless work, small code and a `prototype`. Dangerous work that nobody checked comes to you as a draft that says so in its first line, unless you turned a reader down knowing that danger.
 - **`orchestrate-work` no longer looks at your AI quota;** only `work-while-away` does. After two reviews that each found a real fault, its report also names the automatic check that would have caught it, or says that none could.
-- **`prototype` now means a draft to click and try,** with invented data, that is thrown away. Afterwards you are asked how good the real thing has to be. Does an older plan of yours say `prototype` for something you want to keep? The AI asks before it throws anything away.
+- **`prototype` now means a draft to click and try,** with invented data, that is thrown away. Afterwards you are asked how good the real thing has to be. An older plan may have meant a version to keep: the AI asks before it throws anything away.
 - **`progress-report`** shows finished work that is not merged yet as "waits for you", beside the percentage. In a project without automatic checks, the trial agreed beforehand counts as proof.
 
 ## 1.1.0
