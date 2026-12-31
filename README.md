@@ -4,7 +4,7 @@ This repository holds 18 free skills: written instructions that your AI reads wh
 
 They began after three projects had to be started over, because the author and the AI had not understood each other. So the advisor asks as much as it can, and does not guess. For code, products, design and marketing it brings its own lists of questions.
 
-**The heart of it is `advisor-partner`, an advisor at your side.** You say what you want, in your own words. It helps you get clear on what you mean, weighs the options with you and recommends one. After your yes, it leads the work as well: it builds, or has it built. If you want, a second agent that built none of it looks for faults, and those that matter are repaired. At the end you read what was checked and what is still uncertain. You start one skill, and it brings in others when it needs them. The big decisions stay yours, and the AI merges only what you picked by name. [The whole way, in six steps](docs/what-to-expect.md#from-the-idea-to-the-hand-over).
+**The heart of it is `advisor-partner`, an advisor at your side.** You say what you want, in your own words. It helps you get clear on what you mean, weighs the options with you and recommends one. Then it leads the work as well: it builds, or has it built. Unless you choose the quickest level, it starts only after your yes. If you want, a second agent that built none of it looks for faults, and those that matter are repaired. At the end you read what was checked and what is still uncertain. You start one skill, and it brings in others when it needs them. The big decisions stay yours, and the AI merges only what you picked by name. [The whole way, in six steps](docs/what-to-expect.md#from-the-idea-to-the-hand-over).
 
 You can use the other 17 without the advisor too: [all of them, one line each](#all-18-skills).
 
@@ -16,7 +16,7 @@ Sometimes one sentence says it all, and your AI can simply begin. Often there is
 
 You wrote one sentence, it believed that it understood, and you find out at the end.
 
-**What helps:** `advisor-partner` asks before it builds, shows you what it understood as a small scene, and asks again when you have a new wish. Only at its quickest level, `normal`, does it ask little and begin at once. `advisor-light` is for everyday things: it says in one line how it understood you, and asks only what would change the result. No clear wish yet? `brainstorm` collects ideas with you, and you pick.
+**What helps:** `advisor-partner` asks before it builds, shows you what it understood as a small scene, and asks again when you have a new wish. Only at its quickest level, `normal`, does it ask little, and it can begin without waiting for a yes to the plan. `advisor-light` is for everyday things: it says in one line how it understood you, and asks only what would change the result. No clear wish yet? `brainstorm` collects ideas with you, and you pick.
 
 ### 2. It says "done", and it is not
 
@@ -28,7 +28,7 @@ Whoever built something overlooks their own faults, and an AI is no different.
 
 It deletes a file, publishes a page or merges a change, because that seemed to be the next step.
 
-**What helps:** the skills ask you before something is deleted for good, published, paid for or merged. `merge-work` prepares a change and merges it only if you picked it by name. `work-while-away` asks everything before you leave, finishes what you agreed to, and lets the rest wait. They are instructions, not a lock: nothing forces the AI to follow them.
+**What helps:** the skills need your permission before something is deleted for good, published, paid for or merged. `merge-work` prepares a change and merges it only if you picked it by name. `work-while-away` asks everything before you leave, finishes what you agreed to, and lets the rest wait. They are instructions, not a lock: nothing forces the AI to follow them.
 
 ### 4. You cannot put it into words, or you are not sure
 
@@ -97,7 +97,7 @@ Without a level, `advisor-partner` offers `thorough`, `hardcore` and `extreme`, 
 
 ## All 18 skills
 
-**These four start only when you type their name:**
+**These four are meant to start only when you ask for them,** by their name:
 
 - [`advisor-partner`](skills/advisor-partner/SKILL.md): finds out what you want, recommends a way, then does the work or has it done. Four levels, from few questions to planning together.
 - [`advisor-light`](skills/advisor-light/SKILL.md): the small advisor, for a text, a picture brief or a small change.
