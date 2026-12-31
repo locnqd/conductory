@@ -53,4 +53,19 @@ Five questions always go to you, each by itself: who can see or change your data
 
 ## What the other skills do
 
-[README](../README.md#all-18-skills) names every skill in one line, and says which ones start by themselves. It is surer to name them with a small model, which often opened none by itself in our trials, and in Codex, which shows its model only their names.
+They start by themselves when they fit, or when you name them in plain words, such as "use merge-work for this branch". It is surer to name them with a small model, which often opened none by itself in our trials, and in Codex, which shows its model only their names.
+
+| Skill | What it does |
+|---|---|
+| `orchestrate-work` | Leads several agents: splits the work, has it checked, puts it together |
+| `merge-work` | Takes a finished change through its check and hands it over; puts it into the main version of your project when you picked it for that, or undoes that |
+| `review-work` | Checks a change that somebody else built |
+| `review-security` | Looks for ways to do harm with a change |
+| `plan-work` | Writes work down so that another session can go on with it |
+| `research-question` | Answers a question with sources, and says how sure it is |
+| `record-decision` | Writes down why something was decided |
+| `define-terms` | Settles what the words of your project mean |
+| `write-doc` | Writes a page for the reader who needs it |
+| `edit-design-by-hand` | Gives you a copy of your web page, a new draft or a picture in your browser, at a computer. You drag its parts, type positions, change words, sizes and colours, and leave notes; then the agent puts exactly that into the real source. When you are done, you copy the result into the chat; saving it as a file is still in beta |
+| `write-post` | Writes a post or a message with you, such as for Facebook, an e-mail or a notice to customers. It asks for your story and your own words first |
+| `describe-change` | Writes what others read about a change in a project: a pull request, an issue, release notes |
