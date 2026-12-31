@@ -2,6 +2,17 @@
 
 What the skills take on, what stays with you, and where their limits are.
 
+## From the idea to the hand-over
+
+Small work needs only one skill: type `advisor-light` and your wish, and it usually does the rest itself. Larger work goes the same way, with more skills. You start the advisor; the others mostly come in by themselves.
+
+1. **Your wish.** You say what you want, in your own words, to `advisor-light` or `advisor-partner`. Only ideas so far? `brainstorm` collects them with you.
+2. **Questions and plan.** You see how the advisor understood you, and what it recommends. You are asked what it cannot know; [how much, you choose](#how-much-would-you-like-to-take-part). Where a mistake would matter, you are also asked whether a second agent checks the work, and where there is something to merge, [what the AI may merge](#when-it-asks-for-your-yes), that is, put into the main version of your project. If you chose to be asked more, building waits for your yes to the plan. If the work has to go on in a new chat, `plan-work` writes it down.
+3. **Building.** The advisor does the work or has it done; `orchestrate-work` leads several agents. You are asked when something needs [your yes](#when-it-asks-for-your-yes), and, depending on the level, when something new comes up.
+4. **Checking.** With a second agent, `review-work` guides the check, and `review-security` looks for ways to do harm. Without one, the builder reads the work once more. Faults that matter are repaired. You are asked if one is to stay in.
+5. **Hand-over.** The work ends here. You get the result, or on GitHub a pull request, a finished change that waits to be merged. With it you read who checked it, what is uncertain and whether the automatic checks passed. For a change that is finished already, `merge-work` does this step.
+6. **After it, you merge,** if there is something to merge. Or the AI merges what you picked by name once the checks have passed, with `merge-work`.
+
 ## How much would you like to take part?
 
 `advisor-partner` works at four levels. They differ in how much you decide yourself, and so in how much you are asked. From `thorough` on, the advisor asks as much as it can, until nothing that would change the result is left to guess. Only you change the level. If you name none, the advisor offers `thorough`, `hardcore` and `extreme`, and takes `thorough` if you do not answer. You get `normal` only when you type it.
@@ -26,7 +37,7 @@ Five questions always go to you, each by itself: who can see or change your data
 ## When it asks for your yes
 
 - **No settings needed.** From the start, the skills ask for your yes before something is deleted for good, published or paid for, or goes into the main version of your project.
-- **Work ends when it is handed over to you:** with who checked it, what is uncertain and whether the automatic checks passed. You are asked once whether the AI may put finished changes into the main version of your project itself, and you pick each one by name. No answer means no, and the work goes on meanwhile. "Fix this and merge it" is a yes to exactly that. A fault that is known, a check that failed, and whatever goes public, costs or deletes is still asked about by itself.
+- **What the AI may merge:** where there is something to merge, you are asked once whether the AI may put finished changes into the main version of your project itself, and you pick each one by name. No answer means no, and the work goes on meanwhile. "Fix this and merge it" is a yes to exactly that. A fault that is known, a check that failed, and whatever goes public, costs or deletes is still asked about by itself.
 - **To let an agent go on alone,** start `work-while-away`. It asks beforehand about everything that needs you, and leaves the rest waiting.
 - **Whether a second agent checks the work** is yours too. You are asked once before it starts. It finds what the builder overlooks and takes longer; without it, a dangerous fault can slip in, and the report says that nobody else looked. You are not asked about harmless work, such as a typing error in a text, nor about small code: it changes one behaviour and nothing that others rely on, can be taken back whole, and a test that failed before now passes. Nor about a `prototype`, a draft that is thrown away. The report then says that nobody else read it. What touches money, passwords, access or deleting, could show private data to others, damage stored data or send something out, brings in a new outside package or changes the rules for agents never counts as small.
 - **What needs no yes:** in a project with Git, the agent may put its work on a branch of its own, and open a pull request for it. Undoing its own merge while you are away does need your yes, given beforehand. Even then it does so only once, after telling you, and only if that brings back exactly the old state, nobody merged anything since, the automatic checks are as the project asks, the project does not say to wait, and none of the exceptions in the skill applies, such as a merge that had closed a security hole.
