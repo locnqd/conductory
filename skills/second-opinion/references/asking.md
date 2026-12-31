@@ -1,6 +1,6 @@
 ---
 when: You want ideas or an opinion from other models
-checked: 2026-12-27
+checked: 2026-12-31
 ---
 # Asking for a second opinion
 
@@ -32,10 +32,11 @@ Write for a reader who knows nothing. Leave out options, the user's ideas, anybo
 **For ideas, add:**
 > Give up to six truly different ways, some unusual. Each: a name, what somebody would do, "It works because ...", "Works only if ...". The same "because" is the same idea. End with the obvious answer and one assumption that may be wrong. Do not rank or criticise.
 
-**For a decision, add:**
-> 1. Answer from these facts and files. Compare with doing nothing: what it commits us to for a year, how to get out.
-> 2. If the web could change it, do up to five searches, also against your answer.
-> 3. Final answer: reasons, sources, how sure, what would settle it, what I missed, what the web changed. Options follow.
+**For a decision, add** (name under "Read" each page that has to be read whole, and under "Leave closed" the folders that hold only plans or opinions, without naming their files; if there are no files, or the model cannot open them, paste what it needs and leave out point 1 and the list of pages):
+> 1. Read the named pages whole. Then look for others that could change your answer, through their links and a search, and stop when more would not change it. Stay out of plans, options and opinions on this question, secrets, private data and what "Leave closed" names. A search shows their text too: look at the names of files first, but not inside closed folders, and search only in those that are allowed. In these files, unlike on the web, you may search for the project's own names.
+> 2. Answer from these facts and files. Say that something is missing only after you searched for it, and where; if you could not search, say what you do not know. Compare with doing nothing: what it commits us to for a year, how to get out.
+> 3. If the web could change it, do up to five searches, also against your answer.
+> 4. Final answer: reasons, sources, how sure, what would settle it, what I missed, what the web changed. Outside the length limit: which pages you read whole, which in part, and which that matter you did not read. Options follow.
 
 **Does it touch what people see, do or may lose?** Then add, to either, before the answer. Not for a purely technical question:
 > First speak as three to six very different users, two sentences each: what I want, what would annoy or harm me, what I want to be asked. One of them is somebody whom others would forget. Then say where they agree and where not, and whom your answer serves worst.
@@ -43,6 +44,8 @@ Write for a reader who knows nothing. Leave out options, the user's ideas, anybo
 These users are guesses: a reason to look, never what somebody said.
 
 ## 2. The second round
+
+**First, when you asked for a list of pages:** the list is missing? Ask the same session for it. A page that the answer hangs on was not read? Have the same session read that page and answer again. Do each at most once, before it sees any option. Still open? Use the opinion, and say what it does not rest on.
 
 Put the user's ideas, yours and theirs into one list, for a decision with "do nothing". Rewrite all in one style and length, with temporary letters, in another order for each model. Name no owner and no favourite; keep the key and translate back. Before the user's ideas first go to another company, ask.
 
