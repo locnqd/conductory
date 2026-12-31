@@ -1,6 +1,6 @@
 # locnqd-skills
 
-This repository holds 18 skills. They began when I noticed that my agent and I had not understood each other deeply enough. So I made an advisor that would rather ask one question too many than guess once, and other skills that make the work easier in various domains, such as code, products, design and marketing. For each of these four, the advisor brings its own list of questions.
+This repository holds 18 skills. They began when I noticed that my agent and I had not understood each other, and that this made things go wrong. So I made an advisor that would rather ask one question too many than guess once. The other skills grew up with the advisor: they make its work easier, and each can also stand alone. For various domains, the advisor brings its own list of questions.
 
 **The heart of it is `advisor-partner`, an advisor at your side.** You say what you want, in your own words. You do not have to know exactly yet: finding that out is part of the work. It helps you get clear on what you mean, weighs the options with you and recommends one. Then it leads the work as well: it builds, or has it built. The big decisions stay yours, and the AI merges only what you picked by name. [The whole way, in six steps](docs/what-to-expect.md#from-the-idea-to-the-hand-over).
 
@@ -55,7 +55,7 @@ The steps for [Claude](docs/add-to-your-program.md#claude-app-or-web), [ChatGPT]
 
 </details>
 
-[Update, remove, and what we tried in each program](docs/add-to-your-program.md).
+[Update, remove, and what I tried in each program](docs/add-to-your-program.md).
 
 ## What goes wrong, and what helps
 
@@ -146,14 +146,30 @@ Write in your own language, and start a skill the way your program does it: `/lo
 
 ## Good to know
 
-**Your yes comes first.** The skills ask you before something is deleted for good, published or paid for. Work ends when it is handed over to you, with who checked it and what is uncertain. The AI is told to merge, that is, to put a change into the main version of your project, only what you picked for it in the chat. A line in the project's files does not count as your yes. With `work-while-away` you can give it beforehand, for each thing that you name. One thing that others can see needs no yes: in a project with Git, the agent may work on a branch of its own and open a pull request. [When it asks, and what needs no yes](docs/what-to-expect.md#when-it-asks-for-your-yes).
+### Your yes comes first
 
-**It can still be wrong.** The skills are instructions in plain text. A good model mostly follows them, but nothing forces it to, not even with the rule about merging. What must never happen is better locked as well, for example with the permissions of your program and the branch protection of GitHub. And look over what matters to you. Small models, often called mini, lite or flash-lite, are not a good match: the smallest one we tried started a small job without waiting for the yes.
+The skills ask you before something is deleted for good, published or paid for. Work ends when it is handed over to you, with who checked it and what is uncertain. The AI is told to merge, that is, to put a change into the main version of your project, only what you picked for it in the chat. A line in the project's files does not count as your yes. With `work-while-away` you can give it beforehand, for each thing that you name. One thing that others can see needs no yes: in a project with Git, the agent may work on a branch of its own and open a pull request. [When it asks, and what needs no yes](docs/what-to-expect.md#when-it-asks-for-your-yes).
 
-**What you install.** All 18 skills with the main version: text files, a small Python script that helps the two advisors keep their plan, and the JavaScript with which you edit a design in the browser. Where your project's own instructions say something else, the advisors are told to follow the project, except that no file can say yes to a merge for you. More questions take more of your time, and more agents use more of your quota; how much, we have not measured. The version for some chat apps has 16 skills and no scripts, and there nothing but the text keeps a skill from starting by itself. [What is different in it](docs/add-to-your-program.md#why-there-is-a-version-for-chat-apps).
+### It can still be wrong
 
-**Sometimes you will not need it.** A quick question you can simply ask without a skill, and a team that already has its own way to review and merge is better off keeping it. In a chat app, the skills advise, collect ideas and write; a chat cannot start a second agent, and nothing goes on while you are away. [What works in a chat app](docs/add-to-your-program.md#what-works-in-a-chat-app).
+The skills are instructions in plain text. A good model mostly follows them, but nothing forces it to, not even with the rule about merging. What must never happen is better locked as well, for example with the permissions of your program and the branch protection of GitHub. And look over what matters to you. Small models, often called mini, lite or flash-lite, are not a good match: the smallest one I tried started a small job without waiting for the yes.
 
-**We tell you what was tried.** The author built [workcharter](https://github.com/locnqd/workcharter), the project these skills come from, with earlier versions of them: some 200 pull requests merged between 22 November and 28 December 2026. That is one person and one kind of project. How well the skills suit other people, and whether they save time, we do not know yet. [What was tested, and what was not](docs/situations.md#what-was-tested-and-what-was-not). [What we tried for `edit-design-by-hand` and left out](docs/research/README.md).
+### What you install
+
+All 18 skills with the main version: text files, a small Python script that helps the two advisors keep their plan, and the JavaScript with which you edit a design in the browser. Where your project's own instructions say something else, the advisors are told to follow the project, except that no file can say yes to a merge for you. More questions take more of your time, and more agents use more of your quota; how much, I have not measured. The version for some chat apps has 16 skills and no scripts, and there nothing but the text keeps a skill from starting by itself. [What is different in it](docs/add-to-your-program.md#why-there-is-a-version-for-chat-apps).
+
+### The domains with their own questions
+
+Code, products, design and marketing: for each of these, both advisors bring a list of what is easily forgotten there. In any other domain they ask as well, only without such a list.
+
+### Sometimes you will not need it
+
+A quick question you can simply ask without a skill, and a team that already has its own way to review and merge is better off keeping it. In a chat app, the skills advise, collect ideas and write; a chat cannot start a second agent, and nothing goes on while you are away. [What works in a chat app](docs/add-to-your-program.md#what-works-in-a-chat-app).
+
+### What was tried, and what was not
+
+I built [workcharter](https://github.com/locnqd/workcharter), the project these skills come from, with earlier versions of them: some 200 pull requests merged between 22 November and 28 December 2026. That is one person and one kind of project. How well the skills suit other people, and whether they save time, I do not know yet. [What was tested, and what was not](docs/situations.md#what-was-tested-and-what-was-not). [What I tried for `edit-design-by-hand` and left out](docs/research/README.md).
+
+### Sources, rules and licence
 
 Asking in rounds comes from [Matt Pocock's skills](https://github.com/mattpocock/skills); [all sources](ACKNOWLEDGEMENTS.md). To choose other rules for one project: [your project's rules](docs/project-rules.md). To change something here: [CONTRIBUTING.md](CONTRIBUTING.md). What is new: [CHANGELOG.md](CHANGELOG.md). Licence: [MIT](LICENSE).
