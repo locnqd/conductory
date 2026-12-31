@@ -17,7 +17,7 @@ First ask [who meets it](#who-meets-it).
 | It was there before the change | Tell the user, of a secret or a serious hole at once. Fix it only when the change makes it worse or easier to reach. A secret has to be replaced; do not rewrite history unasked |
 | The wording can be misread | A fault only when an ordinary reading leads somebody to break a limit |
 
-**The user chose a level?** It moves only the line between "fix" and "note": less is fixed at `prototype`, fragile things too at `solid`, remarks too at `polished`. [What each level asks for](how-good-and-who-checks.md#how-good-does-it-have-to-be). Nobody chose? The table above, and somebody tries it by hand only when no test can show it.
+**The user chose a level?** It moves only the line between "fix" and "note": a `prototype` is a draft to throw away and gets only what the try needs, fragile things too at `solid`, remarks too at `polished`. [What each level asks for](how-good-and-who-checks.md#how-good-does-it-have-to-be). Nobody chose? The table above, and somebody tries it by hand only when no test can show it.
 
 No level relaxes a limit.
 

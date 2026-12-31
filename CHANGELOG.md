@@ -25,6 +25,8 @@ No skill was renamed or removed. [How to update in your program](docs/add-to-you
 - **The AI takes back its own merge only with your yes,** given beforehand, and goes past a protection of GitHub only after a question that names the change.
 - **A failed check, no automatic checks, or changed old tests:** none of these is merged without a word. The AI asks about a failed check, says beforehand what it will try itself where a project has no checks, and asks when an old test no longer checks what it did.
 - **A second agent that checks the work:** you are no longer asked about harmless work and small code. Dangerous work that nobody checked comes to you as a draft that says so in its first line.
+- **`prototype` now means a draft to click and try,** with invented data, that is thrown away. Afterwards you are asked how good the real thing has to be. Does an older plan of yours say `prototype` for something you want to keep? The AI asks before it throws anything away.
+- **`progress-report`** shows finished work that is not merged yet as "waits for you", beside the percentage.
 
 ## 1.1.0
 

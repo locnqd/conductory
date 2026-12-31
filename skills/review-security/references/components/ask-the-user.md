@@ -42,7 +42,7 @@ Ask **one question of its own, where there is something to merge**: when the use
 > What you do not tick I hand over to you, finished. Whatever you pick, I still ask before anything goes public, costs money or is deleted, and when I know of a fault.
 
 - **No answer is no.** The work does not wait for it, and you do not ask again because nothing came. "Whatever you like" is no pick: the rule for any permission holds. They can take a name back at any time.
-- **Already said?** "Fix this and merge it" is that yes, for exactly that work, at every level. Ask about whatever goes beyond it. Nothing to merge? Leave the question out.
+- **Already said?** "Fix this and merge it" is that yes, for exactly that work, at every level. Ask about whatever goes beyond it. Nothing to merge, such as for a `prototype`? Leave the question out.
 - **What the yes covers:** the finished version of what was named. No known fault, no failed or missing check, no more power for agents, nothing that goes public, costs or deletes, and nothing added later: each needs a word of its own.
 - **Look before you ask:** at the workflows, whether a merge also releases, deploys or costs money: a yes to the merge does not cover that part. At parts that need each other: say which one waits for you to merge the first. Did they turn down another reader? Say what nobody will have checked.
 - **No automatic checks in the project?** Nothing failed is not "passed". Say in the question that there are none, and what you will try yourself instead, in everyday words. The pick then covers that trial: merge only if it passed, and report what you saw. You find out only later, or cannot do the trial you named? Ask again. No trial would mean anything? Hand over.

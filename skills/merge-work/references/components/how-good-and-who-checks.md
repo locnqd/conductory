@@ -8,12 +8,14 @@ Who that reader is, and how closely they look: [who checks a change](review-tier
 
 ## How good does it have to be?
 The level that the user chose moves only the line between "fix" and "note" in the table of [faults](faults.md):
-- `prototype`: the main thing has to work, the rest is noted;
+- `prototype`: a draft to click and try, with invented data, to see whether you both mean the same. It is thrown away: see below;
 - `usable`: that table, also when nobody chose. Somebody tries it by hand only when no test can show it;
 - `solid`: fragile things are fixed too, and somebody tries the result on a real task beside the old way;
 - `polished`: remarks are fixed too, and two different models try it. Only the user, or the advisor where it decides, may drop a remark.
 
 No level relaxes a limit.
+
+**A `prototype`** lies in a scratch folder, connects to nothing real, is never merged, and raises no question about another reader. After the try, ask which of the other three the real thing needs, and build it anew. An older plan or rule that says `prototype` may have meant a version to keep: ask before anything is thrown away.
 
 ## When you do not ask
 For the three kinds of work below there is nothing to ask: the builder reads the result once more, and the report says that nobody else read it. Judge the whole work, not each piece of it. In doubt it is none of them.
