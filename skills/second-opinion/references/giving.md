@@ -24,7 +24,7 @@ Do up to about five searches yourself, also for evidence against your answer. Se
 
 ## 3. Your final answer
 
-- The answer, with the main reasons and sources.
+- The answer, with the main reasons, its drawbacks and sources.
 - How sure you are, and what would settle it.
 - Your first conclusion in two lines, what changed and why.
 - What the one who asked has missed: a risk, a cheaper way, a conflict with an earlier decision.
@@ -33,7 +33,7 @@ Do up to about five searches yourself, also for evidence against your answer. Se
 
 ## 4. The list, when it comes
 
-For each entry, with the reason: is it needed (or which smallest part is not), and can it be done (yes; nobody can; it costs too much)? Check a deciding fact yourself.
+For each entry, with the reason and the main drawback: is it needed (or which smallest part is not), and can it be done (yes; nobody can; it costs too much)? Check a deciding fact yourself.
 
 For a decision, include "do nothing", mark your pick, and write `❌ Advise against` where you do.
 
