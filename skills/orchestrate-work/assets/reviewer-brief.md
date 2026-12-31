@@ -14,7 +14,7 @@ You did not build this. Find out whether it does what was asked, and whether it 
 
 ## Suggested
 - **Look at first:** <paths>
-- **Risks to try:** <up to four: what would go wrong, not what we did about it. A mistake cannot be repaired: send them after its own faults have come, or else put them last>
+- **Risks to try:** <up to four: what would go wrong, not what we did about it. Strict check, because a mistake cannot be repaired or the project demands it: send them after its own faults have come, or else put them last>
 - **Checks:** `<commands>`. Run them yourself.
 - Read in this order: the request, the change, what uses it, the builder's summary.
 - Where the change is new, relies on an outside tool, or follows a failed fix: `<orchestrate-work>/references/components/look-it-up.md`.
