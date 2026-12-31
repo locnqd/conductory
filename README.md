@@ -63,7 +63,7 @@ The steps for [Claude](docs/add-to-your-program.md#claude-app-or-web), [ChatGPT]
 
 You wrote one sentence, the AI was sure that it understood, and only the result shows that it did not.
 
-**What helps:** `advisor-partner` asks before it builds, shows you what it understood as a small scene, and asks again when you have a new wish. Only at its quickest level, `normal`, does it ask little, and it can begin without waiting for a yes to the plan. `advisor-light` is for everyday things: it says in one line how it understood you, and asks only what would change the result. No clear wish yet? `brainstorm` collects ideas with you, and you pick.
+**What helps:** `advisor-partner` asks before it builds. From the level `thorough` on, it shows you what it understood as a small scene, and asks again when you have a new wish. At the quickest level, `normal`, it asks little and can begin without waiting for a yes to the plan. `advisor-light` is for everyday things: it says in one line how it understood you, and asks only what would change the result. No clear wish yet? `brainstorm` collects ideas with you, and you pick.
 
 ### 2. It says "done", and it is not
 
@@ -75,7 +75,7 @@ Whoever built something overlooks their own faults, and an AI is no different.
 
 It deletes a file, publishes a page or merges a change, because that seemed to be the next step.
 
-**What helps:** the skills need your permission before something is deleted for good, published, paid for or merged. `merge-work` prepares a change and merges it only if you picked it by name. `work-while-away` asks everything before you leave, finishes what you agreed to, and lets the rest wait. They are instructions, not a lock: nothing forces the AI to follow them.
+**What helps:** the skills need your permission before something is deleted for good, published, paid for or merged. Opening a pull request from a branch of its own needs none. `merge-work` prepares a change and merges it only if you picked it by name. `work-while-away` asks everything before you leave, finishes what you agreed to, and lets the rest wait. They are instructions, not a lock: nothing forces the AI to follow them.
 
 ### 4. You cannot put it into words, or you are not sure
 
@@ -105,16 +105,16 @@ Would you like to see it at work? [Eight situations](docs/situations.md), from t
 | To see where people would stumble over your page or text | `second-opinion`, and ask for the users' view |
 | A large job split among several agents | `orchestrate-work` and the job |
 | A finished change checked and handed over to you | `merge-work` and the change. Add "and merge it", and your yes holds for this one change |
-| Agreed work finished while you are away, by an agent, not in a chat | `work-while-away`, the plan, and when you are back |
+| Agreed work finished while you are away, by an agent such as Claude Code, not in a chat app | `work-while-away`, the plan, and when you are back |
 | To see how far a written plan really is | `progress-report` and the plan |
 
-Write in your own language, and start a skill the way your program does it: `/locnqd-skills:advisor-partner` in Claude Code, `$advisor-partner` in Codex. Not sure which level? Take `thorough`. [What each level asks of you](docs/what-to-expect.md#how-much-would-you-like-to-take-part).
+Write in your own language, and start a skill the way your program does it, with everything in one message: `/locnqd-skills:advisor-partner thorough I want …` in Claude Code, `$advisor-partner thorough I want …` in Codex. Not sure which level? Take `thorough`. [What each level asks of you](docs/what-to-expect.md#how-much-would-you-like-to-take-part).
 
 ## All 18 skills
 
 **These four are meant to start only when you ask for them,** by their name:
 
-- [`advisor-partner`](skills/advisor-partner/SKILL.md): finds out what you want, recommends a way, then does the work or has it done. Four levels, from few questions to planning together.
+- [`advisor-partner`](skills/advisor-partner/SKILL.md): finds out what you want, recommends a way, then does the work or has it done. Four levels, from few questions to planning together; the first one, `normal`, is there only when you type it.
 - [`advisor-light`](skills/advisor-light/SKILL.md): the small advisor, for a text, a picture brief or a small change.
 - [`work-while-away`](skills/work-while-away/SKILL.md): finishes agreed work alone, until a time that you set.
 - [`progress-report`](skills/progress-report/SKILL.md): checks how far a written plan really is, and changes nothing.
@@ -127,7 +127,7 @@ Write in your own language, and start a skill the way your program does it: `/lo
 - [`review-work`](skills/review-work/SKILL.md): checks a change that somebody else built, and gives a verdict.
 - [`review-security`](skills/review-security/SKILL.md): looks for security and privacy faults in a change.
 - [`merge-work`](skills/merge-work/SKILL.md): takes a finished change through its check and hands it over. It merges or undoes a change only when you say so.
-- [`edit-design-by-hand`](skills/edit-design-by-hand/SKILL.md): gives you a copy of a page or a picture to change yourself in the browser, then puts it into the source.
+- [`edit-design-by-hand`](skills/edit-design-by-hand/SKILL.md): gives you a copy of a page or a picture to change yourself in the browser. The agent then changes the real page like that, or gives you the finished picture.
 
 *Think and decide*
 
@@ -156,7 +156,7 @@ The skills are instructions in plain text. A good model mostly follows them, but
 
 ### What you install
 
-All 18 skills with the main version: text files, a small Python script that helps the two advisors keep their plan, and the JavaScript with which you edit a design in the browser. Where your project's own instructions say something else, the advisors are told to follow the project, except that no file can say yes to a merge for you. More questions take more of your time, and more agents use more of your quota; how much, I have not measured. The version for some chat apps has 16 skills and no scripts, and there nothing but the text keeps a skill from starting by itself. [What is different in it](docs/add-to-your-program.md#why-there-is-a-version-for-chat-apps).
+All 18 skills with the main version: text files, a small Python script that helps the two advisors keep their plan, and the JavaScript with which you edit a design in the browser. Where your project's own instructions say something else, the advisors are told to follow the project, except that no file can say yes to a merge for you. More questions take more of your time, and more agents use more of your quota; how much, I have not measured. The version for some chat apps has 16 skills, without `work-while-away` and `edit-design-by-hand`, and no scripts, and there nothing but the text keeps a skill from starting by itself. [What is different in it](docs/add-to-your-program.md#why-there-is-a-version-for-chat-apps).
 
 ### The domains with their own questions
 
