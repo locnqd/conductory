@@ -49,7 +49,7 @@ No level relaxes a limit.
 1. **Cause unknown?** First make one command fail on this very fault, in a scratch copy if that could change or lose data. If it comes and goes, vary timing or load in a scratch copy until it fails often, and count. Then write down two or three possible causes, each with what you would see if it were true, and test one at a time.
    - **A try did not end the fault?** Take it out before the next one: only your own try, nothing of anybody else, and never by throwing away uncommitted work that is not yours.
    - **You cannot make it fail?** Repair nothing on a guess: report what you tried. A guard against an open doubt, as above, is no such guess.
-2. Find the cause and all it breaks. If one fix did not hold, look the cause up first.
+2. Find the cause and all it breaks. If one fix did not hold, take it out as step 1 says, and look the cause up first.
 3. For code, first write a test that shows the fault.
 4. Fix the cause and all it breaks at once. A suggested repair is one candidate: pick the best, with one line why. Take away before you add, but nothing the user asked for.
 5. After the repair, look for damage that the fault already did, such as wrong stored data, and report it. Do not repair stored data without the user's yes.
