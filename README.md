@@ -63,7 +63,7 @@ The steps for [Claude](docs/add-to-your-program.md#claude-app-or-web), [ChatGPT]
 
 You wrote one sentence, the AI was sure that it understood, and only the result shows that it did not.
 
-**What helps:** `advisor-partner` asks before it builds. From the level `thorough` on, it shows you what it understood as a small scene, and asks again when you have a new wish. At the quickest level, `normal`, it asks little and can begin without waiting for a yes to the plan. `advisor-light` is for everyday things: it says in one line how it understood you, and asks only what would change the result. No clear wish yet? `brainstorm` collects ideas with you, and you pick.
+**What helps:** from the level `thorough` on, `advisor-partner` asks before it builds, shows you what it understood as a small scene, and asks again when you have a new wish. At the quickest level, `normal`, it asks little and can begin without waiting for a yes to the plan. `advisor-light` is for everyday things: it says in one line how it understood you, and asks only what would change the result. No clear wish yet? `brainstorm` collects ideas with you, and you pick.
 
 ### 2. It says "done", and it is not
 

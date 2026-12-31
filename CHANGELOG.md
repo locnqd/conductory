@@ -31,7 +31,7 @@ Version 1.2.0 was never released. Its number stood in the project from 31 Decemb
 
 **`second-opinion` can ask invented users:** a model, a small one is enough, goes through your page, text or form as six very different people and lists where each gets stuck, understands it wrongly or loses something. This is a reason to look, not what real people said.
 
-**Taken out of both advisors:** "do everything for me" and "stop asking and finish it" no longer have a special meaning: the advisor goes on asking, and neither is a yes to a merge. The script that keeps their plan no longer reminds you when such a plan leaves open what may be published, spent, deleted or merged. To let an agent go on alone, type `work-while-away`. The advice in 1.1.0 to put the words of every message into the plan no longer applies to the advisors. With `work-while-away`, approve each message before you leave: it goes out only if you agreed to its finished text, who gets it, where, and from which account.
+**Taken out of both advisors:** "do everything for me" and "stop asking and finish it" no longer have a special meaning: the advisor goes on asking, and neither is a yes to a merge. The script that keeps their plan no longer reminds you when a plan that asks for no more questions leaves open what may be published, spent, deleted or merged. To let an agent go on alone, type `work-while-away`. The advice in 1.1.0 to put the words of every message into the plan no longer applies to the advisors. With `work-while-away`, approve each message before you leave: it goes out only if you agreed to its finished text, who gets it, where, and from which account.
 
 **Different in every skill that builds, checks or merges:**
 
