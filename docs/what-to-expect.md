@@ -51,21 +51,21 @@ Five questions always go to you, each by itself: who can see or change your data
 - **Not the right tool** for one quick question, or for a team that already has its own way to review and merge.
 - **Used by one person so far:** the author, over five weeks, in the project the skills come from. How well they suit other people, and whether they save time, we do not know yet. [What was tested](situations.md#what-was-tested-and-what-was-not).
 
+## One skill for one job
+
+In front of the name comes the sign of your program, `/`, `@` or `$`; in Claude Code, type the full name, such as `/locnqd-skills:brainstorm`.
+
+| You want | Type |
+|---|---|
+| Ideas, yours and the agent's, before anybody judges | `brainstorm` and the goal |
+| To move and change a web page or a picture with your own hands, and have it built exactly like that | `edit-design-by-hand` and what it is |
+| Another view on a choice | `second-opinion` and the choice, in the session where you are working on it. In a new session, add "ask other models": else the AI there may give its own view |
+| To see where people would stumble over your page or text | `second-opinion`, and ask for the users' view |
+| A large job split among several agents | `orchestrate-work` and the job |
+| A finished change checked and handed over to you | `merge-work` and the change. Add "and merge it", and your yes holds for this one change |
+| Agreed work finished while you are away, by an agent, not in a chat | `work-while-away`, the plan, and when you are back |
+| To see how far a written plan really is | `progress-report` and the plan |
+
 ## What the other skills do
 
-They start by themselves when they fit, or when you name them in plain words, such as "use merge-work for this branch". It is surer to name them with a small model, which often opened none by itself in our trials, and in Codex, which shows its model only their names.
-
-| Skill | What it does |
-|---|---|
-| `orchestrate-work` | Leads several agents: splits the work, has it checked, puts it together |
-| `merge-work` | Takes a finished change through its check and hands it over; puts it into the main version of your project when you picked it for that, or undoes that |
-| `review-work` | Checks a change that somebody else built |
-| `review-security` | Looks for ways to do harm with a change |
-| `plan-work` | Writes work down so that another session can go on with it |
-| `research-question` | Answers a question with sources, and says how sure it is |
-| `record-decision` | Writes down why something was decided |
-| `define-terms` | Settles what the words of your project mean |
-| `write-doc` | Writes a page for the reader who needs it |
-| `edit-design-by-hand` | Gives you a copy of your web page, a new draft or a picture in your browser, at a computer. You drag its parts, type positions, change words, sizes and colours, and leave notes; then the agent puts exactly that into the real source. When you are done, you copy the result into the chat; saving it as a file is still in beta |
-| `write-post` | Writes a post or a message with you, such as for Facebook, an e-mail or a notice to customers. It asks for your story and your own words first |
-| `describe-change` | Writes what others read about a change in a project: a pull request, an issue, release notes |
+[README](../README.md#all-18-skills) names every skill in one line, and says which ones start by themselves. It is surer to name them with a small model, which often opened none by itself in our trials, and in Codex, which shows its model only their names.

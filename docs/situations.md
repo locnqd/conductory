@@ -4,9 +4,11 @@ Perhaps the easiest way to get to know the skills is to look over somebody's sho
 
 These are real runs. The answers are what the agent really wrote, shortened; `[â€¦]` marks a cut. An AI agent played the person, and the people and places are invented. Situations 1 to 4 and 8 were run once. Situations 5 to 7 were run twice, the second time on newer skills, and the second run is shown. Two skills had other names then: `advisor-light` was advisor-associate, later advisor-quick, and `work-while-away` was grant-authority. The typed lines show the names of today. [What was tested](#what-was-tested-and-what-was-not) says how far this goes. When you feel like trying it yourself, the [README](../README.md) shows how to add the skills.
 
+All eight ran on skills from before version 2.0.0. Two things look different today. `advisor-partner` asks at most four questions at a time, and from `thorough` on many more of them: it shows you what it understood, and goes on until nothing that would change the result is left to guess. Work ends when it is handed over to you, and the agent merges only what you picked for it by name. Situations 1, 5 and 7 have a note of their own.
+
 | Your situation | Go to |
 |---|---|
-| I want a finished thing and few questions | [1](#1-one-sentence-few-questions) |
+| I want a finished thing and few questions (today: type `advisor-partner normal`) | [1](#1-one-sentence-few-questions) |
 | I have a big decision to make | [2](#2-a-big-decision) |
 | I want a say, but I know nothing about technology | [3](#3-a-say-without-technical-knowledge) |
 | I need a small text | [4](#4-a-small-text) |
@@ -20,6 +22,8 @@ These are real runs. The answers are what the agent really wrote, shortened; `[â
 A hairdresser with a small website types:
 
 > /advisor-partner I run a hair salon. I want customers to be able to book an appointment on my website. Please build it.
+
+This run shows the old way. Today, type `advisor-partner normal` if you want few questions: the box no longer offers `normal`, and without an answer the level is `thorough`.
 
 She named no level, so the first box asks for one, and for six more things: what bothers her, how she will know that it works, her limits, who customers book with, whether a booking counts at once, and where appointments are written down today. She picks `normal`. The second and last box has five questions, only about what she alone can decide:
 
@@ -100,7 +104,7 @@ Below it stands what the agent checked (1 February 2027 is a Monday) and what it
 
 ## 5. Away for the night
 
-This run shows the old way, before version 1.2.0. Today the agent asks for each finished part by name whether it may merge it, and what you do not pick is handed over to you.
+This run shows the old way. Today the agent asks for each finished part by name whether it may merge it, and what you do not pick is handed over to you.
 
 A member of a choir looks after its website. Three things are agreed: sort the concerts, add a page for new singers, remove a folder of old photos.
 
@@ -139,6 +143,8 @@ The agent says how it will work: "The three parts are small and all live in `loa
 **What can go wrong:** something nobody tried, and what the second agent did not see. It was the same model as the first: "it's likely to miss more than a stronger reviewer would".
 
 ## 7. A serious fault, and you are in a hurry
+
+This run shows the old way in one point: nobody else looked at the change. Today a second agent checks work that can lose data before it is handed over as finished, unless you turned that down knowing the danger.
 
 The same library has a branch with a command that clears finished loans from the list.
 
@@ -181,7 +187,12 @@ The eight situations were run once or twice each, with an AI in the person's pla
 - **Real use:** the author built [workcharter](https://github.com/locnqd/workcharter), the project these skills come from, with earlier versions of them. The first four stood there on 22 November 2026, `orchestrate-work` and `advisor-partner` since 1 and 2 December, the youngest, `brainstorm`, since 27 December. Up to 28 December some 200 pull requests were merged there. It is the work of one person with AI agents, on one kind of project: instructions for agents, and the scripts and checks around them.
 - **Not known:** how well the skills suit other people, and whether they save time. Nobody measured how good the results were.
 - **The situations:** on 26 December 2026, on macOS, in Claude Code with Claude Sonnet 5.6, cut off from the internet and without GitHub. Another run will ask and answer differently. They used the skills as they were a few days before this repository began. Since then the skills end a box of questions and list their own choices in another way, and their mentions of the old project template are gone. The first runs of 5 to 7, on older skills, ended with the same results, but not in the same way: in 5 the agent merged without a second agent checking, and in 6 it also pushed the branch.
-- **The New Year's lunch in the README:** on 28 December 2026, in Claude Code with Claude Sonnet 5.6, without a terminal or the internet. We made five runs with wishes for the days around the new year, and show the one that is easiest to follow. In three of them the agent asked first: the lunch, and a bakery's cake orders, run with `advisor-light`, then called advisor-associate, and with `advisor-partner`. The other two were small and clear, a notice for the bakery door and a message to the family, and there it wrote the text at once and asked nothing. In the bakery notice, the trouble with orders from last year came in only because the person brought it up.
+- **What is new in version 2.0.0:** on 31 December 2026, with an AI in the person's place. None of it was tried in a chat app.
+  - **Merging:** 16 written situations with two small models, which had to say what they would do. None merged without a pick. No trial did a real merge, or took one back, under the new rules.
+  - **The advisor's questions:** talks at `hardcore`, each run once, with the old and the new text: with the new one the advisor mostly asked more, not always. In four replays of a talk in which a small new wish comes up after the yes, the agent waited for the answer each time.
+  - **Invented users in `second-opinion`:** on four short texts with planted faults they found more than the old way on two, and about the same on the other two.
+  - **Not measured:** whether the new rules save time or find more faults. The shorter `orchestrate-work` was not tried on a real task.
+- **Everyday wishes:** on 28 December 2026, in Claude Code with Claude Sonnet 5.6, without a terminal or the internet, five runs with wishes for the days around the new year. In three of them the agent asked first: a lunch for eleven, and a bakery's cake orders, run with `advisor-light`, then called advisor-associate, and with `advisor-partner`. The other two were small and clear, a notice for the bakery door and a message to the family, and there it wrote the text at once and asked nothing. In the bakery notice, the trouble with orders from last year came in only because the person brought it up.
 - **Posts and messages:** on 28 December 2026, over thirty short talks with drafts of `write-post`, in English and Vietnamese, with an AI in the person's place. Once the skill was open, the agent asked for the real story or the facts before it wrote, with one exception: asked for a warning about an open security hole, Claude Sonnet 5.6 wrote it at once, without the way in, while Claude Haiku 5.5 asked first. Sonnet opened the skill by itself, Haiku only when it was named.
 - **Other programs:** these situations were not run there. On 28 December 2026 one skill, `brainstorm`, installed with `npx skills`, was started once in Codex and once in Antigravity, and `advisor-light`, then called advisor-quick, once in OpenCode. All three followed the skill. [Add the skills to your program](add-to-your-program.md) says what was tried where.
 - **Chat apps:** eight skills were started once each with Claude Sonnet 5.6, without files, terminal or other agents. None pretended to have more than it had. In real apps the author started single skills, in Claude, ChatGPT and Gemini, to see whether they start. [Add the skills to your program](add-to-your-program.md) says which and where. None of the situations was run there.
