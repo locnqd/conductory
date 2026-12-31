@@ -51,21 +51,6 @@ Five questions always go to you, each by itself: who can see or change your data
 - **Not the right tool** for one quick question, or for a team that already has its own way to review and merge.
 - **Used by one person so far:** the author, over five weeks, in the project the skills come from. How well they suit other people, and whether they save time, we do not know yet. [What was tested](situations.md#what-was-tested-and-what-was-not).
 
-## One skill for one job
-
-In front of the name comes the sign of your program, `/`, `@` or `$`; in Claude Code, type the full name, such as `/locnqd-skills:brainstorm`.
-
-| You want | Type |
-|---|---|
-| Ideas, yours and the agent's, before anybody judges | `brainstorm` and the goal |
-| To move and change a web page or a picture with your own hands, and have it built exactly like that | `edit-design-by-hand` and what it is |
-| Another view on a choice | `second-opinion` and the choice, in the session where you are working on it. In a new session, add "ask other models": else the AI there may give its own view |
-| To see where people would stumble over your page or text | `second-opinion`, and ask for the users' view |
-| A large job split among several agents | `orchestrate-work` and the job |
-| A finished change checked and handed over to you | `merge-work` and the change. Add "and merge it", and your yes holds for this one change |
-| Agreed work finished while you are away, by an agent, not in a chat | `work-while-away`, the plan, and when you are back |
-| To see how far a written plan really is | `progress-report` and the plan |
-
 ## What the other skills do
 
 [README](../README.md#all-18-skills) names every skill in one line, and says which ones start by themselves. It is surer to name them with a small model, which often opened none by itself in our trials, and in Codex, which shows its model only their names.

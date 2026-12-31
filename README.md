@@ -2,13 +2,13 @@
 
 This repository holds 18 free skills: written instructions that your AI reads when it needs them.
 
-They began after three projects had to be started over, because the author and the AI had not understood each other. So the advisor asks as much as it can, and does not guess. For code, products, design and marketing it brings its own lists of questions.
+They began when the author noticed that they and the AI had not understood each other, and three projects had to be started over. So the advisor would rather ask one question too many than guess once. For code, products, design and marketing it brings its own lists of questions.
 
-**The heart of it is `advisor-partner`, an advisor at your side.** You say what you want, in your own words. It helps you get clear on what you mean, weighs the options with you and recommends one. Then it leads the work as well: it builds, or has it built. The big decisions stay yours, and the AI merges only what you picked by name. [The whole way, in six steps](docs/what-to-expect.md#from-the-idea-to-the-hand-over).
+**The heart of it is `advisor-partner`, an advisor at your side.** You say what you want, in your own words. You do not have to know exactly yet: finding that out is part of the work. It helps you get clear on what you mean, weighs the options with you and recommends one. Then it leads the work as well: it builds, or has it built. The big decisions stay yours, and the AI merges only what you picked by name. [The whole way, in six steps](docs/what-to-expect.md#from-the-idea-to-the-hand-over).
 
 You can use the other 17 skills without the advisor too: [all of them, one line each](#all-18-skills).
 
-Sometimes one sentence says it all, and your AI can simply begin. Often there is more behind it, and it is not only for code: a website, a video and a big decision all work the same way.
+Sometimes one sentence says it all, and your AI can simply begin. Often there is more behind it than you thought yourself, in code just as much as in a website, a video or a big decision.
 
 ## Add it to your program
 
@@ -19,8 +19,6 @@ claude plugin marketplace add locnqd/skills
 claude plugin install locnqd-skills@locnqd
 ```
 
-Then, in a new session: `/locnqd-skills:advisor-partner` and your wish.
-
 **Codex**
 
 ```sh
@@ -28,23 +26,17 @@ codex plugin marketplace add locnqd/skills
 codex plugin add locnqd-skills@locnqd
 ```
 
-Then: `$advisor-partner` and your wish.
-
 **Antigravity**
 
 ```sh
 agy plugin install https://github.com/locnqd/skills
 ```
 
-Then: `/advisor-partner` and your wish.
-
 **OpenCode, Cursor and others**
 
 ```sh
 npx skills add locnqd/skills --skill '*'
 ```
-
-Then, in OpenCode: `@advisor-partner` and your wish.
 
 **In an app or the browser,** without a terminal: [Claude](docs/add-to-your-program.md#claude-app-or-web) · [ChatGPT](docs/add-to-your-program.md#chatgpt) · [Gemini](docs/add-to-your-program.md#gemini-web-or-mac-app) · [Antigravity](docs/add-to-your-program.md#antigravity-app-). There, start with `advisor-light`.
 
@@ -54,7 +46,7 @@ Then, in OpenCode: `@advisor-partner` and your wish.
 
 ### 1. The AI builds something you did not mean
 
-You wrote one sentence, it believed that it understood, and you find out at the end.
+You wrote one sentence, the AI was sure that it understood, and only the result shows that it did not.
 
 **What helps:** `advisor-partner` asks before it builds, shows you what it understood as a small scene, and asks again when you have a new wish. Only at its quickest level, `normal`, does it ask little, and it can begin without waiting for a yes to the plan. `advisor-light` is for everyday things: it says in one line how it understood you, and asks only what would change the result. No clear wish yet? `brainstorm` collects ideas with you, and you pick.
 
@@ -88,15 +80,20 @@ Would you like to see it at work? [Eight situations](docs/situations.md), from t
 
 | You want | Type |
 |---|---|
-| A small everyday thing | `advisor-light` |
-| Clear work, with few questions | `advisor-partner normal` |
-| Something that others will use, without deciding the technical part | `advisor-partner thorough` |
-| To decide the technical part too | `advisor-partner hardcore` |
-| To plan it together as well, and have the plan put to the test | `advisor-partner extreme` |
+| A small everyday thing | `advisor-light` and your wish |
+| Something that others will use, without deciding the technical part | `advisor-partner thorough` and your wish |
+| To decide the technical part too | `advisor-partner hardcore` and your wish |
+| To plan it together as well, and have the plan put to the test | `advisor-partner extreme` and your wish |
+| Ideas, yours and the agent's, before anybody judges | `brainstorm` and the goal |
+| To move and change a web page or a picture with your own hands, and have it built exactly like that | `edit-design-by-hand` and what it is |
+| Another view on a choice | `second-opinion` and the choice, in the session where you are working on it. In a new session, add "ask other models": else the AI there may give its own view |
+| To see where people would stumble over your page or text | `second-opinion`, and ask for the users' view |
+| A large job split among several agents | `orchestrate-work` and the job |
+| A finished change checked and handed over to you | `merge-work` and the change. Add "and merge it", and your yes holds for this one change |
+| Agreed work finished while you are away, by an agent, not in a chat | `work-while-away`, the plan, and when you are back |
+| To see how far a written plan really is | `progress-report` and the plan |
 
-Put the sign of your program in front, as above, and your wish behind it, in your own language. Not sure? Take `thorough`. [What each level asks of you](docs/what-to-expect.md#how-much-would-you-like-to-take-part).
-
-Only one job to do, such as ideas, a check or a second opinion? [What to type for it](docs/what-to-expect.md#one-skill-for-one-job).
+Write in your own language, and start a skill the way your program does it: `/locnqd-skills:advisor-partner` in Claude Code, `$advisor-partner` in Codex. Not sure which level? Take `thorough`. [What each level asks of you](docs/what-to-expect.md#how-much-would-you-like-to-take-part).
 
 ## All 18 skills
 
