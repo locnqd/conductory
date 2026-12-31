@@ -20,6 +20,8 @@ The start of the work does not cover merging, publishing or spending. Merging is
 
 Build it yourself when it is one topic that you can keep in view. Give it to a builder when it would fill your session. Several parts: `orchestrate-work` (optional integration: orchestrate-work), or an orchestrator that you start (from `advisor-partner` only).
 
+A repair, also of a fault that somebody reports? Whoever builds it follows [fixing](faults.md#fixing). Name that page in the brief, or copy the section into it for a builder who cannot open it.
+
 ## The brief
 
 Whoever gets it has not seen the talk. Will they write a commit, a pull request, an issue or release notes? Then name the skill `describe-change` (optional integration: describe-change) in it as the preferred way, whichever template you use and whoever starts them. Use the builder's or reviewer's template of `orchestrate-work` when it is there. Otherwise:

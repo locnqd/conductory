@@ -29,7 +29,7 @@ The order is unclear, parts wait for each other, or something could go badly wro
 - the steps in order, each with a check that shows it worked, and which of them can run at the same time;
 - what could make the plan wrong, and how you will notice it early. Try the most uncertain step first.
 
-No plan needed, or the plan is written: start building, if the user asked for more than the plan.
+No plan needed, or the plan is written: start building, if the user asked for more than the plan. For a repair, follow "Fixing" on the page on faults of the skill `merge-work` (optional integration: merge-work). Not there? First make the fault happen, find its cause and write a test that shows it, repair nothing on a guess, and afterwards look for damage already done, such as wrong stored data: report it, and change none of it without the user's yes.
 
 ## Other cases
 - **The request can mean two different things:** ask about that part when a wrong guess is hard to undo or the user chose to be asked more. Else write down which one you took. Plan the rest.
