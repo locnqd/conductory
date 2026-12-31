@@ -8,7 +8,7 @@ Look where the plan and each skill you will need would stop and ask. What you ca
 
 ## The first box, filled in
 
-A choir site; the user leaves for the night. Its problems, numbers and defaults are made up: copy the shape, and show only what you found yourself. At most four questions to a box: here question 5 opens the second. More than four ticks in one question: "1/2" and "2/2", which count as two.
+A choir site; the user leaves for the night. Its problems, numbers and defaults are made up: copy the shape, and show only what you found yourself. At most four questions to a box: here question 5 opens the second. More than four ticks in one question: "1/2" and "2/2", which count as two. Parts to merge go in batches of up to four ticks: each batch stands in one box with its questions on publishing and cost, and if they do not all fit, the whole batch moves to the next box.
 
 > **1. Until when?** Saturday 08:00, Lisbon time / Saturday 12:00 / another time
 >
@@ -79,9 +79,9 @@ Give the numbers you found. Call an estimate rough, and invent none.
 Question 2 names each finished part, and only what is ticked goes in. Leave it out when nothing will be merged. No automatic checks in the project? Then the question says so, and what you will try yourself instead, in everyday words, in place of "when their checks have passed": [the merge question](components/ask-the-user.md#the-merge-question). Say that visitors see nothing only if you checked that merging puts nothing online. Whatever reaches outsiders needs a yes of its own, even when the merge sets it off.
 
 Three permissions are never a tick in a list, but each a question of its own, "no" first, that names the change. Several changes under one of them: a tick for each, by name.
-- **A merge itself publishes, deploys or costs?** Asked right after question 2: "Putting <part> into the main version also <puts it online for whom, or costs what>, and <it can or cannot be taken back>. May I do that too?" Ticked under 2, but no yes to this? Then that part waits.
+- **A merge itself publishes, deploys or costs?** Asked right after question 2, or after the batch that it belongs to: "Putting <part> into the main version also <puts it online for whom, or costs what>, and <it can or cannot be taken back>. May I do that too?" Ticked under 2, but no yes to this? Then that part waits.
 - **Past a protection of GitHub:** only when one is in the way, so look before you ask.
-- **Taking back your own merge:** only when something can be ticked under 2, and only for parts that `merge-work` would let you take back alone: not where the revert publishes something or touches money or stored data.
+- **Taking back your own merge:** only when something can be ticked under 2, and only for parts that `merge-work` would let you take back alone: not where the revert publishes something or touches money or stored data. No automatic checks in the project? Then the question also says what you will try first, in everyday words: that what broke works again without that part.
 
 The rest are ticks in one question, such as 6 in the example. While the grant runs, a tick for something public also covers repairs and updates of the same thing, in the same place, for the same people. A message or package that cannot be taken back goes out only as named.
 
