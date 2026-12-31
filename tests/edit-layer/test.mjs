@@ -1884,27 +1884,19 @@ test('M-5 "copied" holds for what was copied and nothing else', async b => {
   ok(!await asksToStay(tab), 'all of it counts', await status(tab));
 });
 
-test('M-6 a duplicate in a drawing changes nothing of the drawing, or there is none', async b => {
+test('M-6 a duplicate in a drawing changes nothing of the drawing', async b => {
   const tab = await b.first();
   const svg = `<svg width="400" height="200"><rect data-edit="one" x="10" y="10" width="40" height="40"/><rect data-edit="two" x="80" y="10" width="40" height="40"/></svg>`;
-  const fills = () => tab.frame(`[...d.querySelectorAll('svg > rect:not([data-edit-copy])')].map(x => w.getComputedStyle(x).fill)`);
+  const fills = () => tab.frame(`[...d.querySelectorAll('body rect')].map(x => w.getComputedStyle(x).fill)`);
+  const fill = () => tab.frame(`w.getComputedStyle(d.querySelector('[data-edit-copy]')).fill`);
   for (const rule of ['rect{fill:blue}rect:last-child{fill:red}', 'rect{fill:blue}rect:nth-last-child(2){fill:red}', 'rect{fill:blue}']) {
     await tab.open(page('last', svg, { css: rule }));
     const was = String(await fills());
     await tab.choose('one'); await tab.press('Duplicate');
     ok(String(await fills()) === was, `${rule}: the drawing was changed`, await fills());
-    ok(await copiesIn(tab) === (rule.includes('-child') ? 0 : 1), `${rule}: duplicates`, await copiesIn(tab));
-    ok((await tab.ui(`q('.hand').textContent`)).includes('Not duplicated') === rule.includes('-child'), `${rule}: said`);
-    ok((await tab.result()).work.state.copies.length === await copiesIn(tab), `${rule}: a duplicate that is not there is kept`);
+    ok(await copiesIn(tab) === 1 && await fill() === was.split(/,(?=rgb)/)[0], `${rule}: a duplicate like its source`, [await copiesIn(tab), was]);
+    await takenAgain(tab, rule);
   }
-  // Loaded onto a drawing whose rules tell one more child apart, it is left out and named
-  const result = await tab.result();
-  await tab.open(page('last', svg, { css: 'rect{fill:blue}rect:last-child{fill:red}' }), false);
-  await tab.ev('localStorage.clear()'); await tab.reload(); await tab.load(result);
-  ok((await alertText(tab)).includes('no duplicate of it can be made'), 'not named', await alertText(tab));
-  if (await tab.has('Take the other')) await tab.press('Take the other');
-  await sleep(300);
-  ok(await copiesIn(tab) === 0 && !(await tab.result()).work.state.copies.length, 'left out', await fills());
 });
 
 /* ---------- the looks after the tenth ---------- */
@@ -1926,12 +1918,14 @@ test('N-1 no duplicate where something that belongs to it would be cut off', asy
   ok(await copiesIn(tab) === 1, 'the same cut: made', await copiesIn(tab));
 });
 
-test('N-2 a drawing is asked by all it computes to, not by a few names', async b => {
+test('N-2 a duplicate in a drawing restyles nothing there, by whatever a rule computes to', async b => {
   const tab = await b.first(), svg = '<svg width="400" height="200"><rect data-edit="one" x="10" y="10" width="40" height="40"/><rect data-edit="two" x="80" y="10" width="40" height="40"/></svg>';
+  const two = () => tab.frame(`(() => { const x = d.querySelector('[data-edit=two]'), css = w.getComputedStyle(x), r = x.getBoundingClientRect(); return [r.x, r.y, r.width, r.height, ...[...css].map(n => css.getPropertyValue(n))].join(); })()`);
   for (const rule of ['rect:last-child{stroke-width:10px}', 'rect:last-child{transform:translate(35px,20px)}', 'rect:last-child{stroke-dasharray:6 4}', 'rect:last-child{d:none;rx:8px}']) {
     await tab.open(page('last-all', svg, { css: rule }));
+    const was = await two();
     await tab.choose('one'); await tab.press('Duplicate');
-    ok(await copiesIn(tab) === 0, `${rule}: made`);
+    ok(await copiesIn(tab) === 1 && await two() === was, `${rule}: made, and nothing restyled`, await copiesIn(tab));
   }
 });
 
@@ -1975,10 +1969,10 @@ test('N-5 a duplicate stays when the box of its source is hidden', async b => {
   }
 });
 
-test('N-6 a drawing is not asked again while a duplicate in it is dragged', async b => {
+test('N-6 a duplicate in a drawing is not compared again while it is dragged', async b => {
   const tab = await b.first();
   await tab.open(page('asked-once', '<svg width="400" height="200"><rect data-edit="one" x="10" y="10" width="40" height="40"/><rect data-edit="two" x="80" y="10" width="40" height="40"/></svg>'));
-  // Only that question, and the comparison of a new duplicate, read what stands before an element
+  // Only the comparison of a new duplicate reads what stands before an element
   await tab.frame(`(w.asked = 0, w.real = w.getComputedStyle.bind(w), w.getComputedStyle = (x, p) => (p === '::before' && w.asked++, w.real(x, p)))`);
   const asked = () => tab.frame(`[w.asked, w.asked = 0][0]`);
   await tab.choose('one'); await tab.press('Duplicate');
@@ -2038,6 +2032,33 @@ test('P-4 "In front" on a drawing that stands in the page', async b => {
   const z = await tab.frame(`[w.getComputedStyle(d.querySelector('[data-edit=art]')).zIndex, w.getComputedStyle(d.querySelector('[data-edit=art]')).position]`);
   ok(z[0] !== 'auto' && z[1] === 'relative', 'in front', z);
   await takenAgain(tab, 'front');
+});
+
+test('P-5 a duplicate in a drawing restyles nothing there, whatever is removed, ordered or hidden', async b => {
+  const tab = await b.first();
+  const fills = () => tab.frame(`[...d.querySelectorAll('[data-edit=art] [data-edit]')].map(x => w.getComputedStyle(x).fill).join()`);
+  const art = '<svg data-edit="art" width="300" height="100"><circle data-edit="c" cx="30" cy="30" r="20"/><rect data-edit="r" x="80" y="10" width="40" height="40"/><text data-edit="s" x="150" y="40">x</text></svg>';
+  await tab.open(page('neighbours', art, { css: 'body{padding:30px 30px 500px}circle{fill:#00f}circle:nth-last-child(2){fill:#f00}svg:has(>rect+rect) circle{fill:#0f0}' }));
+  await tab.choose('c'); await tab.press('In front');
+  const was = await fills();
+  await tab.choose('r'); await tab.press('Duplicate'); await tab.choose('c'); await tab.press('Duplicate');
+  ok(await copiesIn(tab) === 2 && await fills() === was, 'made, and nothing restyled', [await copiesIn(tab), was, await fills()]);
+  await tab.choose('copy of r'); await tab.press('Remove this copy');
+  ok(await copiesIn(tab) === 1, 'the other stays');
+  // It lies over the page as other duplicates do, and in depth like them; its drawing takes no press
+  const over = () => tab.frame(`(() => { const c = d.querySelector('[data-edit-copy]'), r = c.getBoundingClientRect(), h = c.parentElement, o = h.getBoundingClientRect();
+    return [d.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === c, d.elementsFromPoint(o.right - 2, o.bottom - 2).includes(h), w.getComputedStyle(h).zIndex]; })()`);
+  await tab.choose('copy of c');
+  ok(String(await over()) === 'true,false,auto', 'on top, and only itself', await over());
+  await tab.press('In front'); await tab.press('Behind');
+  ok((await over())[0] === true, 'not lost below the page', await over());
+  await takenAgain(tab, 'neighbours');
+  // Hidden with what holds its drawing, a duplicate keeps what its source did not show
+  await tab.open(page('unseen', '<div data-edit="box" style="width:300px;padding:2px"><svg data-edit="art" width="300" height="100"><g data-edit="g"><rect x="10" y="10" width="40" height="40"/><rect x="60" y="10" width="40" height="40" style="visibility:hidden"/></g></svg></div>', { css: 'body{padding:30px 30px 500px}' }));
+  await tab.choose('g'); await tab.press('Duplicate');
+  await tab.choose('box'); await tab.press('Hide');
+  const got = await tab.frame(`[...d.querySelectorAll('[data-edit-copy] rect')].map(x => w.getComputedStyle(x).visibility).join()`);
+  ok(got === 'visible,hidden', 'as its source', got);
 });
 
 /* ---------- run ---------- */

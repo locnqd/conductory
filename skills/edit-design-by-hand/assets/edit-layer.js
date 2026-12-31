@@ -547,7 +547,7 @@ function prepare(v, frame) {
   // Words as they were, for finding the part in the source
   v.quote = new Map([...v.key.keys()].map(e => [e, e.textContent.replace(/\s+/g, ' ').trim().slice(0, 60)]));
   groups(v);
-  v.copies = []; v.judged = new Map();
+  v.copies = [];
   // A box that cuts off without scrollbars stays as the page had it, whatever scrolls it
   const had = new Map([...doc.body.querySelectorAll('*')].filter(e => e.scrollLeft || e.scrollTop).map(e => [e, [e.scrollLeft, e.scrollTop]]));
   doc.addEventListener('scroll', ({ target }) => {
@@ -1064,7 +1064,7 @@ function duplicateOf(v, source, edit, text, inner, place, within) {
   // Makes it look as the worn source does, where rules tell the two apart
   dress(v, copy, source);
   // What lies inside another copy gets from that what the boxes around do
-  if (!within) inherit(v, copy, source);
+  if (!within && !source.ownerSVGElement) inherit(v, copy, source);
   for (const undo of v.undo.splice(from, worn - from).reverse()) undo();
   v.unwritten.length = unwritten;   // words that cannot be written are named for the duplicate itself
   stand(now);
@@ -1141,10 +1141,8 @@ function innerOf(v, original, now, theirs = []) {
   return list;
 }
 
-// Where a copy lies so that it is nobody's neighbour: after the body, or at the end of its drawing
-function layerFor(v, original) {
-  let root = original.ownerSVGElement;
-  if (root) { while (root.ownerSVGElement) root = root.ownerSVGElement; return root; }
+// Where a copy lies so that it is nobody's neighbour: after the body
+function layerOf(v) {
   let layer = v.doc.querySelector(':root > edit-copies');
   if (!layer) {
     layer = v.doc.createElement('edit-copies');
@@ -1153,6 +1151,28 @@ function layerFor(v, original) {
     v.undo.push(() => layer.remove());
   }
   return layer;
+}
+// A part of a drawing lies there in a drawing of its own, which takes its points as the source's drawing does
+const drawingOf = e => { let root = e.ownerSVGElement; while (root.ownerSVGElement) root = root.ownerSVGElement; return root; };
+const holderOf = e => e.parentElement?.hasAttribute('data-edit-holder') ? e.parentElement : null;
+function holderFor(v, original) {
+  const holder = v.doc.createElementNS('http://www.w3.org/2000/svg', 'svg'), root = drawingOf(original);
+  holder.setAttribute('data-edit-holder', '');
+  for (const n of ['viewBox', 'preserveAspectRatio']) if (root.hasAttribute(n)) holder.setAttribute(n, root.getAttribute(n));
+  holder.setAttribute('style', 'all:initial!important;display:block!important;position:absolute!important;overflow:visible!important;pointer-events:none!important');
+  layerOf(v).append(holder);
+  return holder;
+}
+// ... as large as that drawing is now, and over it
+function settle(v, holder, source) {
+  const root = drawingOf(source), css = v.win.getComputedStyle(root), n = k => parseFloat(css[k]) || 0, put = (k, x) => holder.style.setProperty(k, x, 'important');
+  if (!root.getClientRects().length) return put('display', 'none');
+  const [w, h] = ownSize(v, root), left = n('borderLeftWidth') + n('paddingLeft'), top = n('borderTopWidth') + n('paddingTop');
+  put('width', `${w - left - n('borderRightWidth') - n('paddingRight')}px`); put('height', `${h - top - n('borderBottomWidth') - n('paddingBottom')}px`);
+  put('left', '0px'); put('top', '0px');
+  const at = measure(v, holder), of = measure(v, root);
+  put('left', `${of.x + left - at.x}px`); put('top', `${of.y + top - at.y}px`);
+  inherit(v, holder.firstElementChild, source);
 }
 
 // What the boxes around the source do to all that is in them, a copy elsewhere has to be told: how they
@@ -1178,40 +1198,23 @@ function inherit(v, copy, source) {
   for (const [n, val] of [['rotate', 'none'], ['scale', 'none'], ['transform', whole.toString()]]) copy.style.setProperty(n, val, 'important');
 }
 
-function addCopy(v, c, { edits, words }, made) {
+function addCopy(v, c, { edits, words }) {
   const original = v.el.get(c.of);
   if (!original) return;
   const key = `copy:${c.id}`;
-  // In a drawing the copy is one more child, which rules can tell: then there is none. The answer hangs on
-  // the page and on which duplicates there are, not on where one lies or what it wears: asked once for those
-  let ask = null;
-  if (original.ownerSVGElement && !v.judged.has(made)) {
-    const drawing = layerFor(v, original), own = [drawing, ...drawing.querySelectorAll('*')].filter(x => !x.closest('[data-edit-copy]'));
-    const looks = () => own.map(x => allOf(v, x)).join(), was = looks();
-    ask = () => looks() === was;
-  }
+  const holder = original.ownerSVGElement ? holderFor(v, original) : null;
   const e = duplicateOf(v, original, edits.get(key), words.get(key), c.inner, copy => {
     copy.setAttribute('data-edit-copy', key);
-    layerFor(v, original).append(copy);
+    (holder || layerOf(v)).append(copy);
   });
-  if (ask) v.judged.set(made, ask());
-  if (v.judged.get(made) === false) { e.remove(); return void v.unkept.push({ item: c }); }
   v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(original)); v.quote.set(e, v.quote.get(original));
   v.copies.push(e);
-  v.undo.push(() => { e.remove(); v.key.delete(e); v.el.delete(key); v.base.delete(e); v.quote.delete(e); v.copies = v.copies.filter(x => x !== e); });
+  v.undo.push(() => { e.remove(); holder?.remove(); v.key.delete(e); v.el.delete(key); v.base.delete(e); v.quote.delete(e); v.copies = v.copies.filter(x => x !== e); });
 }
 
-// Said after every duplicate is made, so that none takes it from the box of its source: a duplicate has
-// a life of its own, also where it lies inside the drawing that is hidden
+// Said after every duplicate is made, so that none takes it from the box of its source
 function hide(v, e) {
   for (const x of [e, ...e.querySelectorAll('*')]) styler(v, x)('visibility', 'hidden');
-  for (const c of e.querySelectorAll('[data-edit-copy]')) for (const x of [c, ...c.querySelectorAll('*')]) styler(v, x)('visibility', 'visible');
-}
-
-// Everything a drawing's element computes to, and where it lies
-function allOf(v, x) {
-  const all = pseudo => { const css = v.win.getComputedStyle(x, pseudo); return pseudo && css.content === 'none' ? '' : [...css].map(n => css.getPropertyValue(n)).join(); };
-  return [all(null), all('::before'), all('::after'), JSON.stringify(x.getBoundingClientRect())].join();
 }
 
 // Puts the frame back to the original, then applies everything in `st`
@@ -1238,9 +1241,13 @@ function apply(v, st = before ? empty() : state) {
     // the page as it stands, so it is made after the parts of the page are changed
     const all = () => [...new Set([...edits.keys(), ...words.keys()])];
     const list = change(all().filter(k => v.el.has(k)));
-    copies.forEach((c, i) => addCopy(v, c, { edits, words }, copies.slice(0, i + 1).map(x => `${x.id} ${x.of}`).join()));
+    // The order in a drawing, too: rules can tell it, and a duplicate is dressed as its source then is.
+    // What lies inside a duplicate is ordered once it is there
+    const stacks = Object.entries(st.stacks[v.name] || {}), there = new Set(stacks.filter(([parent]) => v.el.has(parent)));
+    for (const [parent, keys] of there) lay(v, v.el.get(parent), keys);
+    for (const c of copies) addCopy(v, c, { edits, words });
     for (const c of copies) if (c.inner && v.el.get(`copy:${c.id}`)) unfold(v, v.el.get(`copy:${c.id}`), c.inner, `copy:${c.id}`, edits, words, keyed);
-    for (const [parent, keys] of Object.entries(st.stacks[v.name] || {})) lay(v, v.el.get(parent), keys);
+    for (const x of stacks) if (!there.has(x)) lay(v, v.el.get(x[0]), x[1]);
     const done = new Set(list.map(([key]) => key));
     list.push(...change([...new Set([...all(), ...v.copies.map(e => v.key.get(e))])].filter(k => !done.has(k))));
     // A duplicate is counted from where its source lies, so it comes after what can move that; what lies
@@ -1297,7 +1304,7 @@ function restyle(v, st, e, set, edit, text) {
   }
   if (edit.background && !svg) { set('background-color', edit.background); set('background-image', 'none'); }
   const layered = isLayered(e);
-  if (layered && edit.order > 0) set('z-index', String(edit.order));
+  if (layered && edit.order > 0) (holderOf(e)?.style || e.style).setProperty('z-index', String(edit.order), 'important');
   if (edit.order && !e.ownerSVGElement && !layered) {
     const inside = v.win.getComputedStyle(e).position === 'static' && boxesInside(v, e);
     if (inside) set('position', 'relative');
@@ -1323,9 +1330,10 @@ function restyle(v, st, e, set, edit, text) {
   }
 }
 // A duplicate in the layer of its own lies above the page: never below, and in order with the other duplicates
-const isLayered = e => e.parentElement?.localName === 'edit-copies';
+const isLayered = e => (holderOf(e) || e).parentElement?.localName === 'edit-copies';
 function arrange(v, edits) {
-  const layer = v.doc.querySelector(':root > edit-copies'), level = e => edits.get(v.key.get(e))?.order || 0;
+  const layer = v.doc.querySelector(':root > edit-copies');
+  const level = e => edits.get(v.key.get(e.hasAttribute('data-edit-holder') ? e.firstElementChild : e))?.order || 0;
   if (layer && [...layer.children].some(level)) layer.append(...[...layer.children].sort((a, b) => level(a) - level(b)));
 }
 const isInline = (v, e) => !isSvg(e) && v.win.getComputedStyle(e).display === 'inline' && !e.matches('img,input,select,textarea,video');
@@ -1335,7 +1343,9 @@ const isInline = (v, e) => !isSvg(e) && v.win.getComputedStyle(e).display === 'i
 // A copy is counted from the place of its source, so that what lies after their box does not move it.
 // What a move did not land exactly, with everything inside it, is taken back and noted in `v.unlanded`
 function position(v, e, set, edit) {
-  const from = measure(v, e), source = e.originalPart;
+  const source = e.originalPart, holder = holderOf(e);
+  if (holder) settle(v, holder, source);
+  const from = measure(v, e);
   v.home.set(e, from);
   if (!source && !edit.dx && !edit.dy) return;
   const sizing = edit.w !== undefined || edit.h !== undefined, inline = isInline(v, e) && !sizing && !source;
@@ -1665,7 +1675,7 @@ function inspect(r, spare) {
       const parent = keyIn(v, key, name);
       if (!parent) continue;
       // Only a drawing has an order of its own that the layer changes
-      if (v.el.get(parent) && isSvg(v.el.get(parent))) take(st.stacks[name], parent, list.map(k => keyIn(v, k, name)).filter(Boolean));
+      if (v.el.get(parent) && isSvg(v.el.get(parent))) take(st.stacks[name], parent, list.map(k => keyIn(v, k, name)).filter(k => k && !/^copy:\d+$/.test(k)));
       else lost.push(`${viewName(v.name)}, ${t('orderHere', { name: nameOf(v, v.el.get(parent)) })}`);
     }
   }
@@ -1698,7 +1708,6 @@ function inspect(r, spare) {
   // What this page cannot show exactly is not taken. Measured on the untouched page
   for (const name of Object.keys(work.views)) {
     const v = at(name);
-    v.judged.clear();
     apply(v, empty());
     for (const [key, edit] of Object.entries(st.edits[name])) {
       const e = v.el.get(key);
@@ -2648,7 +2657,7 @@ function order(step) {
   commit();
   orderNote = null;
   // In a drawing a step is one place among the neighbours, for this part alone
-  if (e.ownerSVGElement) { restack(v, sel, (i, n) => Math.max(0, Math.min(n, i + step))); apply(v); return done(); }
+  if (e.ownerSVGElement && !isLayered(e)) { restack(v, sel, (i, n) => Math.max(0, Math.min(n, i + step))); apply(v); return done(); }
   const now = effective(v, state).edits.get(sel)?.order || 0;
   // past everything it lies on
   const layered = isLayered(e);
@@ -2672,7 +2681,7 @@ function order(step) {
     return render();
   }
   const orders = effective(v, state).edits;
-  const levels = others.map(x => parseInt(layered && step < 0 ? orders.get(v.key.get(x.closest('[data-edit-copy]')))?.order : v.win.getComputedStyle(x).zIndex, 10) || 0);
+  const levels = others.map(x => parseInt(layered && step < 0 ? orders.get(v.key.get(x.closest('[data-edit-copy]')))?.order : v.win.getComputedStyle(holderOf(x) || x).zIndex, 10) || 0);
   const next = step > 0 ? Math.max(now, 0, ...levels) + 1 : Math.min(now, 0, ...levels) - 1;
   const kept = JSON.stringify(state), wasAsking = asking, keys = others.map(x => v.key.get(x));
   setEdit(sel, { order: next || undefined });
@@ -2695,7 +2704,7 @@ function order(step) {
 // Whether "In front" on a part of the page would put it over a duplicate: tried, and taken back
 function comesInFront(v, key, copy) {
   const e = v.el.get(key), kept = JSON.stringify(state), wasAsking = asking;
-  const levels = overlapping(v, e).map(x => parseInt(v.win.getComputedStyle(x).zIndex, 10) || 0);
+  const levels = overlapping(v, e).map(x => parseInt(v.win.getComputedStyle(holderOf(x) || x).zIndex, 10) || 0);
   setEdit(key, { order: Math.max(effective(v, state).edits.get(key)?.order || 0, 0, ...levels) + 1 });
   apply(v);
   const does = !wrongSide(v, v.el.get(key), [v.el.get(copy)], 1);
@@ -2946,7 +2955,6 @@ function duplicate() {
   const theirs = [], inner = e.originalPart ? state.copies.find(c => `copy:${c.id}` === sel)?.inner : innerOf(v, original, now, theirs);
   if (state.copies.length >= MOST.copies || (inner && !fitsIn(inner))) return report(t('tooMany'), [], true);
   const kept = JSON.stringify(state);
-  v.judged.clear();
   // Not seen now, by its own change or by its box's: the duplicate is seen all the same
   const unseen = v.win.getComputedStyle(e).visibility === 'hidden';
   state.copies.push({ id, view, of: v.key.get(original), ...(inner?.length && { inner }) });
@@ -2954,7 +2962,7 @@ function duplicate() {
   const text = now.words.get(sel);
   if (text !== undefined) state.shared[key] = { text };
   apply(v);
-  // Its move is counted from where the page put it. In a drawing there may be none
+  // Its move is counted from where the page put it
   if (v.el.has(key)) {
     const landed = geometry(v.el.get(key)).to;
     put(state.edits[view], key, { ...edit, ...(r1(at.x - landed.x) && { dx: r1(at.x - landed.x) }), ...(r1(at.y - landed.y) && { dy: r1(at.y - landed.y) }) });
@@ -3500,7 +3508,7 @@ function build() {
         for (const other of v.groupOf.get(part())?.keys || []) if (other !== sel) { takeBack(state, view, other, sel); takeBackWords(state, other, sel); }
         delete state.edits[view][sel]; delete state.reach[view][sel]; delete state.marks[view][sel]; delete state.shared[sel]; delete state.wordFrom[sel];
         const e = part();
-        if (e && e.ownerSVGElement) {   // back to its own place among the neighbours
+        if (e && e.ownerSVGElement && !isLayered(e)) {   // back to its own place among the neighbours
           const first = [...v.el.keys()];
           restack(v, sel, () => [...e.parentElement.children].filter(c => v.key.has(c) && first.indexOf(v.key.get(c)) < first.indexOf(sel)).length);
         }
