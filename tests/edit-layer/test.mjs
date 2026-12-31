@@ -1975,6 +1975,19 @@ test('N-5 a duplicate stays when the box of its source is hidden', async b => {
   }
 });
 
+test('N-6 a drawing is not asked again while a duplicate in it is dragged', async b => {
+  const tab = await b.first();
+  await tab.open(page('asked-once', '<svg width="400" height="200"><rect data-edit="one" x="10" y="10" width="40" height="40"/><rect data-edit="two" x="80" y="10" width="40" height="40"/></svg>'));
+  // Only that question, and the comparison of a new duplicate, read what stands before an element
+  await tab.frame(`(w.asked = 0, w.real = w.getComputedStyle.bind(w), w.getComputedStyle = (x, p) => (p === '::before' && w.asked++, w.real(x, p)))`);
+  const asked = () => tab.frame(`[w.asked, w.asked = 0][0]`);
+  await tab.choose('one'); await tab.press('Duplicate');
+  ok(await asked() > 0, 'asked when made');
+  await pull(tab, await spotOf(tab, '[data-edit-copy]', 0.5, 0.5), 60, 40);
+  await tab.field('Sideways', 90);
+  ok(await asked() === 0 && await copiesIn(tab) === 1, 'not asked on a step');
+});
+
 /* ---------- run ---------- */
 
 // An argument is the start of a name, or "2/3" for the second third of all

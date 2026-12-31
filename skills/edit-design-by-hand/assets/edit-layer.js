@@ -546,7 +546,7 @@ function prepare(v, frame) {
   // Words as they were, for finding the part in the source
   v.quote = new Map([...v.key.keys()].map(e => [e, e.textContent.replace(/\s+/g, ' ').trim().slice(0, 60)]));
   groups(v);
-  v.copies = [];
+  v.copies = []; v.judged = new Map();
   // A box that cuts off without scrollbars stays as the page had it, whatever scrolls it
   const had = new Map([...doc.body.querySelectorAll('*')].filter(e => e.scrollLeft || e.scrollTop).map(e => [e, [e.scrollLeft, e.scrollTop]]));
   doc.addEventListener('scroll', ({ target }) => {
@@ -1159,20 +1159,24 @@ function inherit(v, copy, source) {
   for (const [n, val] of [['rotate', 'none'], ['scale', 'none'], ['transform', whole.toString()]]) copy.style.setProperty(n, val, 'important');
 }
 
-function addCopy(v, c, { edits, words }) {
+function addCopy(v, c, { edits, words }, made) {
   const original = v.el.get(c.of);
   if (!original) return;
   const key = `copy:${c.id}`;
-  // In a drawing the copy is one more child, which rules can tell: then there is none
-  const drawing = original.ownerSVGElement && layerFor(v, original);
-  const own = drawing ? [drawing, ...drawing.querySelectorAll('*')].filter(x => !x.closest('[data-edit-copy]')) : [];
-  const looks = () => own.map(x => allOf(v, x)).join();
-  const was = looks();
+  // In a drawing the copy is one more child, which rules can tell: then there is none. The answer hangs on
+  // the page and on which duplicates there are, not on where one lies or what it wears: asked once for those
+  let ask = null;
+  if (original.ownerSVGElement && !v.judged.has(made)) {
+    const drawing = layerFor(v, original), own = [drawing, ...drawing.querySelectorAll('*')].filter(x => !x.closest('[data-edit-copy]'));
+    const looks = () => own.map(x => allOf(v, x)).join(), was = looks();
+    ask = () => looks() === was;
+  }
   const e = duplicateOf(v, original, edits.get(key), words.get(key), c.inner, copy => {
     copy.setAttribute('data-edit-copy', key);
     layerFor(v, original).append(copy);
   });
-  if (looks() !== was) { e.remove(); return void v.unkept.push({ item: c }); }
+  if (ask) v.judged.set(made, ask());
+  if (v.judged.get(made) === false) { e.remove(); return void v.unkept.push({ item: c }); }
   v.key.set(e, key); v.el.set(key, e); v.base.set(e, v.base.get(original)); v.quote.set(e, v.quote.get(original));
   v.copies.push(e);
   v.undo.push(() => { e.remove(); v.key.delete(e); v.el.delete(key); v.base.delete(e); v.quote.delete(e); v.copies = v.copies.filter(x => x !== e); });
@@ -1217,7 +1221,7 @@ function apply(v, st = before ? empty() : state) {
     // the page as it stands, so it is made after the parts of the page are changed
     const all = () => [...new Set([...edits.keys(), ...words.keys()])];
     const list = change(all().filter(k => v.el.has(k)));
-    for (const c of copies) addCopy(v, c, { edits, words });
+    copies.forEach((c, i) => addCopy(v, c, { edits, words }, copies.slice(0, i + 1).map(x => `${x.id} ${x.of}`).join()));
     for (const c of copies) if (c.inner && v.el.get(`copy:${c.id}`)) unfold(v, v.el.get(`copy:${c.id}`), c.inner, `copy:${c.id}`, edits, words, keyed);
     for (const [parent, keys] of Object.entries(st.stacks[v.name] || {})) lay(v, v.el.get(parent), keys);
     const done = new Set(list.map(([key]) => key));
@@ -1675,6 +1679,7 @@ function inspect(r, spare) {
   // What this page cannot show exactly is not taken. Measured on the untouched page
   for (const name of Object.keys(work.views)) {
     const v = at(name);
+    v.judged.clear();
     apply(v, empty());
     for (const [key, edit] of Object.entries(st.edits[name])) {
       const e = v.el.get(key);
@@ -2916,6 +2921,7 @@ function duplicate() {
   const theirs = [], inner = e.originalPart ? state.copies.find(c => `copy:${c.id}` === sel)?.inner : innerOf(v, original, now, theirs);
   if (state.copies.length >= MOST.copies || (inner && !fitsIn(inner))) return report(t('tooMany'), [], true);
   const kept = JSON.stringify(state);
+  v.judged.clear();
   // Not seen now, by its own change or by its box's: the duplicate is seen all the same
   const unseen = v.win.getComputedStyle(e).visibility === 'hidden';
   state.copies.push({ id, view, of: v.key.get(original), ...(inner?.length && { inner }) });
