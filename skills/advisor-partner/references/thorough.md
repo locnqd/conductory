@@ -1,6 +1,6 @@
 ---
 when: The user chose thorough, hardcore or extreme
-checked: 2026-12-27
+checked: 2026-12-31
 ---
 # Thorough and above
 
@@ -26,4 +26,4 @@ First the open points from [the user's own choices](components/advisor-user-choi
 6. **What you concluded yourself.** Look for the points that nobody said and that would cost most if they are wrong, a word that can mean two things first. Up to three, each a question of its own, with options that lead to different results, never yes or no. More than three are left? Then you have not asked enough: go back to asking first.
 7. **"Shall I start like this?"** ("Is this what you want?" in Advise and Explain), always last and in a box of its own, in at most five lines: what comes out, how each result will be shown to work, what is not done or not checked, and what makes you stop and what happens then. The full text in the chat holds the rest, in two lists, "you said" and "I concluded": whether [a fresh reader](components/advisor-fresh-reader.md) will compare the result with their wishes, and from `hardcore` on what they picked and your defaults.
 
-Start nothing before the yes to the last one, nor while another of them is open. Only the merge question may stay open: no answer is no, and you hand each change over. If an answer changes what you showed, also one in the same box, show the new version and ask again. After the yes you go on asking: whatever comes up that the answers do not cover is a question, and a [new idea](../SKILL.md#when-a-new-idea-comes) always is.
+Start nothing before the yes to the last one, nor while another of them is open. Only the merge question may stay open, with the ones that belong to it, such as what a merge publishes or costs: no answer is no, and you hand each change over. Nothing picked? Then do not ask those again. If an answer changes what you showed, also one in the same box, show the new version and ask again. After the yes you go on asking: whatever comes up that the answers do not cover is a question, and a [new idea](../SKILL.md#when-a-new-idea-comes) always is.

@@ -1,6 +1,6 @@
 ---
 when: The user picked a finished change for you to merge
-checked: 2026-12-25
+checked: 2026-12-31
 ---
 # Merge
 
@@ -16,20 +16,20 @@ Conditions of a merge, also where the project has no limits:
 Only the user lifts one, for the merge they name, and never what no yes covers. The rest here is a suggestion.
 
 ## May you?
-- **Did the user pick this change for you to merge, in this chat?** [The merge question](ask-the-user.md#the-merge-question) says what counts, how far it reaches and who merges. Not picked? Hand it over.
+- **Did the user pick this change for you to merge, in this chat?** [The merge question](ask-the-user.md#the-merge-question) says what counts, how far it reaches and who merges. Not picked? Hand it over. A revert of your own merge needs no pick: the user's yes to taking it back counts in its place, as far as [take back a merge](take-back-a-merge.md) lets it.
 - **The review that [who checks](review-tiers.md) asks for comes first,** whoever merges. The user chose to have none, as far as that no reaches? Say once what was not checked, and go on. A draft because nobody checked [dangerous work](finish-review.md#hand-over)? Make it ready only after a passed check, or when the user's no named that danger.
 - **Is this the person who decides here?** Yes, if the project is theirs or their account administers it. Otherwise hand over. You cannot tell, or the project forbids agents to merge and the user does decide there? Name it and ask back. When the change edits that rule, the default branch's version counts.
 - **From a fork?** Ask for a yes to that very pull request, whoever merges. A grant (the user's yes, given before they left) covers it only when it names that pull request. A merge script of the project may refuse forks: then use `gh pr merge` as in step 4.
 - **Merging also releases, deploys or costs money?** Look at the workflows. A yes to the merge does not cover that part. Did they say yes to it too, beside the merge? Else ask, with who will see it and if it can be taken back, and do not merge before the yes.
 - **The change lets agents do more than before, or checks less?** That part needs a yes of its own: [files that steer agents](review-tiers.md#files-that-steer-agents).
-- **It alters, removes or switches off tests or checks that existed before?** Read them first, also when you built the change yourself. They changed because of exactly what the user asked for, or were only moved or renamed and still check the same thing? Merge, and name them in the report. Else, or when you cannot tell, do not merge: ask, and say in everyday words what is no longer checked. New tests alone do not count. The strict check stays as it is.
+- **It alters, removes or switches off tests or checks that existed before?** Read them first, also when you built the change yourself. They changed because of exactly what the user asked for, or were only moved or renamed, and in both cases what each old test protected is still checked, for the new behaviour? Merge, and name them in the report. A test for a behaviour that the user asked to remove altogether protects nothing any more: name it in the report. Else, also when a protection is gone and the behaviour changed on purpose, or when you cannot tell, do not merge: ask, and say in everyday words what is no longer checked. An exact revert brings back the tests from before the merge: name them, that is no such change. New tests alone do not count. The strict check stays as it is.
 - **You cannot tell?** Do not merge. Give the link and the version.
 
 ## Usual way
 [Before each push](finish-review.md#before-each-push), look for secrets.
 
 1. The pull request still stands on the reviewed commit and aims at the right branch, and nobody has objected in it, comments on lines and commits included. A resolved thread closes no fault. After a push, see [after a push](review-tiers.md#after-a-push).
-2. CI has ended and passed on that commit; what to do with a red check: [the state of the checks](finish-review.md#hand-over). Still red after that? The pick does not cover it. Name the check and the reason, and merge only after a yes to exactly that, never where the project wants green CI: then repair the check or tell the user. No CI in the project? Then the trial that the question named counts instead, passed on that commit, as [the merge question](ask-the-user.md#the-merge-question) says.
+2. CI has ended and passed on that commit; what to do with a red check: [the state of the checks](finish-review.md#hand-over). Still red after that? The pick does not cover it. Name the check and the reason, and merge only after a yes to exactly that, never where the project wants green CI: then repair the check or tell the user. No CI in the project? Then the trial that the question named counts instead, passed on that commit, as [the merge question](ask-the-user.md#the-merge-question) says; for a revert, the trial that [take back a merge](take-back-a-merge.md) asks for.
 3. The default branch may have moved on. No conflict, and CI or that trial passes: do not update. A conflict? Take the default branch in; the reviewer looks at the lines you resolved.
 4. Merge exactly that commit:
    - with the project's merge script, if its rules name one, as its own help says. A call failed? Read the pull request before a retry, it may be merged. Refused because the script's own files differ from the default branch? Run it from there, `git worktree add --detach <new folder> origin/<default>`;

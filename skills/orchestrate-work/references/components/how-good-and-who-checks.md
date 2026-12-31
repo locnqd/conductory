@@ -27,7 +27,7 @@ For the four kinds of work below there is nothing to ask: the builder reads the 
   3. Reverting the commit restores everything.
   4. A test failed before and passes after. Before the start it is enough that a test can show it and that you will run it. No test can? Then it is not small. At the end you have seen it fail and pass, and the other three still hold. If not, have it checked without a new question, and the report says why.
 - **A `prototype`,** as [above](#how-good-does-it-have-to-be) describes it: a draft in a scratch folder that connects to nothing real and is thrown away.
-- **An exact revert of a merge,** whatever files it touches. It brings back exactly the old state when these two print the same lines, and not nothing: `git diff --raw --no-renames --no-abbrev <merge commit> <merge commit>^1` and `git diff --raw --no-renames --no-abbrev origin/<default> <revert>`. It does need another reader when the merge had closed a security hole, stopped data loss, changed stored data or a rule on who may do what, or when the revert itself publishes or deploys something.
+- **An exact revert of a merge,** whatever files it touches. It brings back exactly the old state when these two print the same lines, and not nothing: `git diff --raw --no-renames --no-abbrev <merge commit> <merge commit>^1` and `git diff --raw --no-renames --no-abbrev origin/<default> <revert>`. It does need another reader when the merge had closed a security hole, stopped data loss, changed stored data or a rule on who may do what, or when the revert itself publishes or deploys something. So does a revert by an agent that touches [files that steer agents](review-tiers.md#files-that-steer-agents), unless the user's no to a reader named this change.
 
 **Never small,** however few lines:
 - a new outside package;
@@ -35,7 +35,7 @@ For the four kinds of work below there is nothing to ask: the builder reads the 
 - a change that could show private data to somebody else, damage stored data, or send or publish something. Only showing data to those who see it already is none of these;
 - [files that steer agents](review-tiers.md#files-that-steer-agents): the limits, the settings of the agent programs, CI, check tools and hooks, the merge script, the pages that say what is allowed. That page names the exception.
 
-**The project goes first.** What its line "Second reader" names, such as `every code change`, or its own list of files, is checked, however harmless or small, except an exact revert.
+**The project goes first.** What its line "Second reader" names, such as `every code change`, or its own list of files, is checked, however harmless or small, except an exact revert that needs no other reader.
 
 ## When you ask
 For all other work ask **once for the whole work, before it starts,** at every level, with the last questions about the plan:

@@ -1,6 +1,6 @@
 ---
 when: You need an answer or a yes, or nobody is there to give it
-checked: 2026-12-25
+checked: 2026-12-31
 ---
 # Ask the user
 
@@ -43,12 +43,12 @@ Ask **one question of its own, where there is something to merge**: when the use
 
 **A merge itself publishes, deploys or costs?** That needs a yes of its own. Ask for it in the same box, as the next question, "No" first: "Merging <change> also <puts it online for whom, or costs what>, and <it can or cannot be taken back>. May I do that too?" It takes the place of the three choices under [going public](#going-public-and-later-sessions). Picked, but no yes to this? Then do not merge that change: hand it over.
 
-- **No answer is no,** and you do not ask again because nothing came. "Whatever you like" is no pick: the rule for any permission holds. They can take a name back at any time.
+- **No answer is no,** also to the questions beside it, and you do not ask again because nothing came. Nothing picked? Then those questions fall away. "Whatever you like" is no pick: the rule for any permission holds. They can take a name back at any time.
 - **Already said?** "Fix this and merge it" is that yes, for exactly that work, at every level. Ask about whatever goes beyond it. Nothing to merge, such as for a `prototype`? Leave the question out.
 - **What the yes covers:** the finished version of what was named. No known fault, no failed or missing check, no more power for agents, nothing that goes public, costs or deletes, and nothing added later: each needs a word of its own.
 - **Look before you ask:** at the workflows, whether a merge also releases, deploys or costs money: a yes to the merge does not cover that part, so the box asks for it beside the merge. At parts that need each other: say which one waits for you to merge the first. Did they turn down another reader? Say what nobody will have checked.
 - **No automatic checks in the project?** Nothing failed is not "passed". Say in the question that there are none, and what you will try yourself instead, in everyday words. The pick then covers that trial: merge only if it passed, and report what you saw. You find out only later, or cannot do the trial you named? Ask again. No trial would mean anything? Hand over.
-- **Who merges:** only the agent that heard the user. Agents that it started hand back to it, whatever their brief says. An orchestrator that the user opened directly is that agent itself.
+- **Who merges:** only the agent that heard the user. Agents that it started hand back to it, whatever their brief says. An orchestrator that talks to the user is that agent itself, whoever opened the skill. One that another agent started hands back.
 - **A new session** that knows the yes only from a file asks once again. The same chat reopened is no new session.
 - **No lasting yes to merge,** in no file, under no name, and no remembered habits. Neither set up, widen nor trigger automatic merging. An old line "Who may merge: agents" counts for nothing: say so once, and do not offer to delete it, since a merge script may read it.
 - **Is this the person who decides here?** Yes, if the project is theirs or their account administers it. Otherwise hand over. You cannot tell, or the project forbids agents to merge and the user does decide there? Name it and ask back. When the change edits that rule, the default branch's version counts.
@@ -57,7 +57,7 @@ How to merge after the yes: the skill `merge-work` (optional integration: merge-
 
 Two more questions, each of its own, "No" first, no recommendation, and no answer is no:
 - **Only when something was picked:** "If one of these breaks the main version and you are not there, may I take my own merge back, once, after telling you?" With a yes, open the skill `merge-work` (optional integration: merge-work), its page on taking back a merge: the yes holds only under the conditions there. With a no, or without that skill, you prepare the way back, tell the user and wait.
-- **Only when the main version has a protection that you would have to go past,** such as an approval that nobody can give in a project of one person; look before you ask: "May I go past it for <each change, by name>, once the checks have passed?" The yes covers only the pull request that brings that change.
+- **Only when the main version has a protection that you would have to go past,** such as an approval that nobody can give in a project of one person; look before you ask: "May I go past it for <each change, by name>, once the checks have passed?" The yes covers only the pull request that brings that change. When GitHub asks for something else than the project's lines, tell the user which setting differs.
 
 ## What always needs a yes of its own
 

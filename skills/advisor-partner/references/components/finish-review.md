@@ -1,6 +1,6 @@
 ---
 when: You reviewed something and have to record or post the verdict, you push, or you hand work over
-checked: 2026-12-25
+checked: 2026-12-31
 ---
 # Record the verdict, and hand over
 
@@ -36,7 +36,7 @@ Every work ends here: a pull request, or without GitHub a branch or a file. Say 
 - **what it is,** with the link or path and the exact version;
 - **who checked it,** or that nobody else did, and what became of each fault;
 - **what is uncertain,** known faults and what nobody tried included. Of a security hole or lost data only the place and the kind where others can read it;
-- **the state of the checks for that exact commit.** Wait until CI has ended, or say that it still runs. No check at all can mean it has not started. Read the log of a red check. Fix a real fault. Else run it again once. Still red? Write the name of the check and the reason in the pull request, unless the project wants green CI (its line "Red CI" says `must be green` or anything else than `may be merged with a reason`, or its own rules do): then repair the check or tell the user. Treat a failure you cannot place as a real fault;
+- **the state of the checks for that exact commit.** Wait until CI has ended, or say that it still runs. No check at all can mean it has not started. Read the log of a red check. Fix a real fault. Else run it again once. Still red? Write the name of the check and the reason in the pull request, unless the project wants green CI (its line "Red CI" says `must be green` or anything else than `may be merged with a reason`, or its own rules do): then repair the check or tell the user. Treat a failure you cannot place as a real fault. When GitHub asks for something else than the project's lines, tell the user which setting differs;
 - **whether agents may now do more, or less is checked,** when it touches [files that steer agents](review-tiers.md#files-that-steer-agents).
 
 Never hand it over as finished while a [dispute about a fault](faults.md#who-decides) is open.
