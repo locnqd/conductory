@@ -1,8 +1,6 @@
 # locnqd-skills
 
-This repository holds 18 free skills: written instructions that your AI reads when it needs them. You can read every one of them yourself before you add it.
-
-They began when the author noticed that they and the AI had not understood each other. So the advisor would rather ask one question too many than guess once. For various domains it brings its own lists of questions.
+This repository holds 18 skills. They began when I noticed that my agent and I had not understood each other deeply enough. So I made an advisor that would rather ask one question too many than guess once, and other skills that make the work easier in various domains, such as code, products, design and marketing. For each of these four, the advisor brings its own list of questions.
 
 **The heart of it is `advisor-partner`, an advisor at your side.** You say what you want, in your own words. You do not have to know exactly yet: finding that out is part of the work. It helps you get clear on what you mean, weighs the options with you and recommends one. Then it leads the work as well: it builds, or has it built. The big decisions stay yours, and the AI merges only what you picked by name. [The whole way, in six steps](docs/what-to-expect.md#from-the-idea-to-the-hand-over).
 
@@ -12,33 +10,50 @@ Sometimes one sentence says it all, and your AI can simply begin. Often there is
 
 ## Add it to your program
 
-**Claude Code**
+<details open>
+<summary><b>Claude Code</b></summary>
 
 ```sh
 claude plugin marketplace add locnqd/skills
 claude plugin install locnqd-skills@locnqd
 ```
 
-**Codex**
+</details>
+
+<details>
+<summary><b>Codex</b></summary>
 
 ```sh
 codex plugin marketplace add locnqd/skills
 codex plugin add locnqd-skills@locnqd
 ```
 
-**Antigravity**
+</details>
+
+<details>
+<summary><b>Antigravity</b></summary>
 
 ```sh
 agy plugin install https://github.com/locnqd/skills
 ```
 
-**OpenCode, Cursor and others**
+</details>
+
+<details>
+<summary><b>Any other agent</b>, such as OpenCode or Cursor</summary>
 
 ```sh
 npx skills add locnqd/skills --skill '*'
 ```
 
-**In an app or the browser,** without a terminal: [Claude](docs/add-to-your-program.md#claude-app-or-web) · [ChatGPT](docs/add-to-your-program.md#chatgpt) · [Gemini](docs/add-to-your-program.md#gemini-web-or-mac-app) · [Antigravity](docs/add-to-your-program.md#antigravity-app-). There, start with `advisor-light`.
+</details>
+
+<details>
+<summary><b>Chat apps</b>, without a terminal</summary>
+
+The steps for [Claude](docs/add-to-your-program.md#claude-app-or-web), [ChatGPT](docs/add-to-your-program.md#chatgpt), [Gemini](docs/add-to-your-program.md#gemini-web-or-mac-app) and [Antigravity](docs/add-to-your-program.md#antigravity-app-). There, start with `advisor-light`.
+
+</details>
 
 [Update, remove, and what we tried in each program](docs/add-to-your-program.md).
 
