@@ -2172,6 +2172,29 @@ test('Q-3 an order in a drawing with a description and gradients is taken in aga
   ok(await order() === 'bla', 'in that order', await order());
 });
 
+test('Q-6 a frame past the edge of the view takes nothing that was never on the screen, and keeps what scrolled out', async b => {
+  const tab = await b.first();
+  const rows = [...Array(60)].map((_, i) => `<div data-edit="r${i + 10}" style="height:40px;width:200px;background:#cde">r</div>`).join('');
+  await tab.open(page('past-edge', `<div style="padding:0 100px 0 20px;width:200px">${rows}</div>`));
+  const h = await tab.frame('w.innerHeight'), names = (n) => [...Array(n)].map((_, i) => `r${i + 10}`);
+  await sweep(tab, [260, h - 100], [150, h + 60]);
+  const first = Math.floor((h - 100) / 40), got = await chosenNames(tab);
+  ok(got === names(Math.ceil(h / 40)).slice(first).join(), 'only what is on the screen', got);
+  // Held at the edge, the page scrolls under the frame: what left at the top stays chosen
+  await tab.key('Escape');
+  const at = await tab.ev(`(() => { const f = [...document.querySelector('edit-layer-ui').shadowRoot.querySelectorAll('iframe')].find(f => f.style.visibility === 'visible'),
+    F = f.getBoundingClientRect(); return { x: F.x, y: F.y, z: F.width / f.offsetWidth }; })()`);
+  const send = (type, x, y, buttons = 1) => tab.send('Input.dispatchMouseEvent', { type, x: at.x + x * at.z, y: at.y + y * at.z, button: 'left', buttons, clickCount: 1 });
+  await send('mousePressed', 260, 10);
+  await send('mouseMoved', 200, h / 2); await send('mouseMoved', 150, h - 4);
+  await sleep(1500);
+  await send('mouseReleased', 150, h - 4, 0);
+  await sleep(150);
+  const by = await tab.frame('w.scrollY'), kept = await chosenNames(tab);
+  ok(by > 100, 'the page scrolled', by);
+  ok(kept === names(Math.ceil((h - 4 + by) / 40)).join(), 'all that the frame went over', [by, kept]);
+});
+
 /* ---------- run ---------- */
 
 // An argument is the start of a name, or "2/3" for the second third of all

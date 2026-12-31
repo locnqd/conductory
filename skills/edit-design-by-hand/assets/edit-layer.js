@@ -2777,13 +2777,15 @@ function framed(v, b) {
   }
   // Of a part only what the boxes around it leave to be seen, and no bar lies over
   const o = v.picture ? v.picture.getBoundingClientRect() : { left: 0, top: 0 };
+  // What was never on the screen is not chosen: the view, and as far as its start where the page has scrolled
+  const left = Math.min(0, b.from.x), top = Math.min(0, b.from.y), right = Math.max(v.width, b.from.x), bottom = Math.max(v.height, b.from.y);
   const touches = e => {
     if (v.win.getComputedStyle(e).visibility === 'hidden') return false;
     const seen = uncut(v, e);
     if (!seen) return false;
     const x = seen.x + o.left, y = seen.y + o.top;
-    return seenBoxes(v, e).some(r => bared(v, e, Math.max(r.left, x, b.x), Math.max(r.top, y, b.y),
-      Math.min(r.right, x + seen.w, b.x + b.w), Math.min(r.bottom, y + seen.h, b.y + b.h)));
+    return seenBoxes(v, e).some(r => bared(v, e, Math.max(r.left, x, b.x, left), Math.max(r.top, y, b.y, top),
+      Math.min(r.right, x + seen.w, b.x + b.w, right), Math.min(r.bottom, y + seen.h, b.y + b.h, bottom)));
   };
   const holds = r => r.left <= b.x && r.top <= b.y && r.right >= b.x + b.w && r.bottom >= b.y + b.h;
   const within = r => r.left >= b.x && r.top >= b.y && r.right <= b.x + b.w && r.bottom <= b.y + b.h;
@@ -3267,7 +3269,7 @@ function move(event) {
     apply(v);
   } else if (g.type === 'frame') {
     const x = g.start.x - by.x, y = g.start.y - by.y;
-    g.box = { x: Math.min(x, pointerAt.x), y: Math.min(y, pointerAt.y), w: Math.abs(mx), h: Math.abs(my) };
+    g.box = { x: Math.min(x, pointerAt.x), y: Math.min(y, pointerAt.y), w: Math.abs(mx), h: Math.abs(my), from: { x, y } };
   } else if (g.type === 'size') {
     setEdit(sel, { dx: g.offset.dx, dy: g.offset.dy, w: Math.max(4, Math.ceil(g.from.w + mx - 0.01)), h: Math.max(4, Math.ceil(g.from.h + my - 0.01)) });
     apply(v);
