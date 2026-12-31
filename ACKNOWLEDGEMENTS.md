@@ -2,7 +2,7 @@
 
 These skills were made by one person together with the AI models and agent programs below, over many sessions. The models planned, built, reviewed, researched and argued. They are named here as collaborators, not as tools.
 
-The skills were written in the project template [workcharter](https://github.com/locnqd/workcharter). Who did what stands in its history: `Co-Authored-By` lines on commits, and the `agent-review` status on merged changes, which names the maker and model of the reviewer.
+The skills were written in the project template [workcharter](https://github.com/locnqd/workcharter). Who did what stands in its history: `Co-Authored-By` lines on commits, and a status on merged changes, which names the maker and model of the reviewer.
 
 ## Models
 

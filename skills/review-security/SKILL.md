@@ -26,6 +26,6 @@ description: Looks for security and privacy faults in a change. Use when a chang
 5. If the project has a threat model, compare, and say what is missing there.
 6. Report each fault at once, in plain words and with its [CWE](https://cwe.mitre.org) number when you are sure of it, with who is harmed, how, how likely, and one or two sentences on how to close it: where to refuse, and what must always hold. No finished patch is asked for. What the change already guards, or a wish beyond what it is for, is no fault. See no way? "I see none, I looked at ..." is a full answer. Name a secret by its place, never its value. How to provoke or close an open hole goes only to whoever started you, never into a pull request, issue or commit.
 
-A hole that somebody could really use does not go in without the user knowing it: [faults](references/components/faults.md), [merge](references/components/merge.md).
+A hole that somebody could really use does not go in without the user knowing it: [faults](references/components/faults.md), [a known fault](references/components/ask-the-user.md#a-known-fault).
 
 A doubt that you cannot settle stays in the report as a doubt, and is no pass: [what counts as one](references/components/faults.md#who-decides), [who checks](references/components/review-tiers.md), [record the verdict](references/components/finish-review.md).

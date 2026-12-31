@@ -8,7 +8,7 @@ You have the main advisor's rights inside one topic. One session cannot hold all
 
 - **You cannot reach the user.** What the main advisor passes on as the user's answer or permission counts as if they gave it to you. Its own opinion does not.
 - **Stay in your topic.** Send what changes a shared decision to the main advisor, and never edit another topic's files or plan.
-- **Merge** where the project lets agents merge, or on the user's yes that was passed on to you.
+- **Merge nothing,** whatever your brief says. Hand each finished change [over](components/finish-review.md#hand-over) to the main advisor.
 - **Whoever builds does not review.** A fresh reviewer checks what your topic builds, unless your brief passes on the user's no to one ([who checks](components/review-tiers.md)), which covers a danger only when the [question named it](components/how-good-and-who-checks.md#when-you-ask). The brief says nothing? Then somebody checks it.
 
 The rest is a suggestion.

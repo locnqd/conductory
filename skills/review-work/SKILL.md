@@ -18,7 +18,7 @@ description: Checks somebody else's change in a fresh session and gives a verdic
 7. Before you call something a real fault, show it: an input, a failing test, or the path through the code, and [who meets it](references/components/faults.md#who-meets-it). If you cannot show it, say that it is a suspicion.
 8. Report: passed or not, for which commit; faults, worst first, with what [faults](references/components/faults.md#who-decides) asks for; remarks; each given risk as seen, not seen or not tried; what you ran and did not check. Then [record it](references/components/finish-review.md).
 
-Whether a fault has to be fixed: [faults](references/components/faults.md). What the user can accept: [merge](references/components/merge.md).
+Whether a fault has to be fixed: [faults](references/components/faults.md). What the user can accept: [a known fault](references/components/ask-the-user.md#a-known-fault).
 
 ## When this comes up
 

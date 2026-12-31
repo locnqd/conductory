@@ -12,12 +12,16 @@ A choir site; the user leaves for the night. Its problems, numbers and defaults 
 
 > **1. Until when?** Saturday 08:00, Lisbon time / Saturday 12:00 / another time
 >
-> **2. How far may finished work go?** Kept apart until you have looked at it / also put into the main version of your project ("merged"), so that later parts can use it, even where GitHub, the service that stores it, still asks for an approval. Visitors see nothing of it either way.
+> **2. Which finished parts may I put into the main version of your project ("merged") when their checks have passed,** so that later parts can use them? Visitors see nothing of it either way. What you leave empty is kept apart until you have looked at it.
+> - [ ] The concert page
+> - [ ] The picture archive
 >
 > **3. Which of these may I do?** Tick each one you allow. Not sure? Leave it empty: that is safe, and it waits.
 > - [ ] Publish the concert page on choir.example. Anybody can see it, and tonight's repairs to it too; I can take it down again.
 > - [ ] Delete the 214 pictures in `old-photos/`. There is no copy, they are gone for good.
 > - [ ] Send the rehearsal mail to the 62 members, once. It cannot be taken back.
+> - [ ] Put the picture archive into the main version although GitHub, the service that stores it, still asks for an approval that nobody has given.
+> - [ ] If a part that I put into the main version breaks it, take exactly that part back, once, after I have written to you. Empty: I prepare it, tell you and wait, and the main version stays broken until then.
 > - [ ] Put a finished part into the main version even if one thing in it still works wrongly and I could not repair it. Example: the archive shows two pictures in the wrong order. My report names it. Empty: that part waits for you, the rest goes on. Even with a tick it waits when data could get lost, somebody could see or change what they should not, something no longer works that worked before, or visitors would see it at once.
 >
 > **4. My allowance of AI use will run out before I am done. What should I do?** 20% is left until 02:00, the work needs roughly 35%, judging by yesterday. Nothing ticked: I wait until 02:00.
@@ -62,14 +66,16 @@ Give the numbers you found. Call an estimate rough, and invent none.
 
 ## Signs for a tick under 3
 
-Question 2 has only the two answers of the example. Say that visitors see nothing only if you checked that merging puts nothing online. Whatever reaches outsiders stands here, even when the merge sets it off. While the grant runs, a tick for something public also covers repairs and updates of the same thing, in the same place, for the same people. A message or package that cannot be taken back goes out only as named.
+Question 2 names each finished part, and only what is ticked goes in. Leave it out when nothing will be merged. Say that visitors see nothing only if you checked that merging puts nothing online. Whatever reaches outsiders stands here, even when the merge sets it off. While the grant runs, a tick for something public also covers repairs and updates of the same thing, in the same place, for the same people. A message or package that cannot be taken back goes out only as named.
 
 - **Going public:** who sees it, and can it be taken back? A tick of its own for each release, site or package.
+- **Past a protection of GitHub:** only when one is in the way, so look before you ask. A tick of its own for each change, by name.
+- **Taking back your own merge:** only when something can be ticked under 2.
 - **A finished part with a fault you could not repair:** only when finished work will be merged, and with the four cases that wait in any case, as in the example.
 - **Leftover faults as issues,** only in the user's own repositories, and when the project's line does not answer it. In somebody else's, each issue waits for a yes to its text: "Write down small faults that are left over as notes on the project's GitHub page ("issues"), at most three, none that is already there. Everybody who can see the project can read them; I can close them, but they stay readable. Never for security or lost data: those I tell only you."
 - **A merge in somebody else's project, or of a fork:** each pull request by name.
 - **Personal data reaches somebody new,** or a message goes out: what, to whom, how many at most.
-- **Later sessions will do the same,** updates included: a tick with the exact line for the project's rules ("Later sessions" in [ask the user](components/ask-the-user.md)). It counts once it is merged, after a second agent has looked.
+- **Later sessions will do the same,** updates included: a tick with the exact line for the project's rules ("Later sessions" in [ask the user](components/ask-the-user.md)), never for a merge. It counts once it is merged, after a second agent has looked.
 - **A company that may not read this project yet:** one tick each, with its line ("Another company's model", same page).
 - **A password, a key, a live system, real data, an account or a setting:** for which purpose. Real data only after a backup that you have restored once. Live: may you put the old version back if the new one breaks?
 - **The limits, the agents' own pages, CI or check tools change:** the exact words. It covers nothing that gives more. If the finished text needs the yes, it waits in any case.
