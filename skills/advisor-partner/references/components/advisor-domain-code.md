@@ -4,7 +4,9 @@ checked: 2026-12-30
 ---
 # Domain checklist: code
 
-The level decides what you do with it. `normal`: read it in silence, and ask only what the level allows. `thorough`: ask every open question of the first list. `hardcore` and `extreme` (`advisor-partner` only): ask every open question of both lists. What the user handed back to you, or chose not to take part in, you settle and list instead, in both lists; the choices that always go to the user stay questions. Two or more of these pages are open? The second list only of the one closest to the subject; of the code or design page beside it, first its question whether they want to take part, then only what they chose there. Do they leave out all of it? Then you also settle the tools and methods of that subject. Ask nothing twice in other words, also not what the opening questions or another list already asked. Turn each into a question with two to four options for this very work. Leave out what is answered or does not fit, and settle the rest as the level says.
+`thorough`: ask every open question of the first list. `hardcore` and `extreme` (`advisor-partner` only): of both lists, the second one only from the page closest to the subject. `normal`: read it in silence, and ask only what the level allows. What the user left to you or chose not to take part in, you settle and list, except the choices that always go to the user.
+
+Turn each into a question for this very work, with two to four options. Leave out what is answered, does not fit, or would change nothing. From `hardcore` on, is the code or design page open beside a closer one? Then first ask its question whether they want to take part, then only what they chose there. They chose nothing? Settle its tools and methods.
 
 ## Questions that need no special knowledge
 

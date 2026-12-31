@@ -18,5 +18,5 @@ The rest is a suggestion.
 3. End your turn with the questions first: an id, why it matters, the options with their effect, and your recommendation with its reason. A permission gets no recommendation.
 4. When you are resumed, say what the answers change and go on. Ask again when something new opens.
 5. If you see another topic's reason against yours, answer it once.
-6. When your topic is confirmed and waits for nobody, build it: yourself, by leading others, or through an orchestrator.
+6. Only in Implement, and when the main advisor tells you to start, build it: yourself, by leading others, or through an orchestrator.
 7. Report after the questions: decisions with the answers behind them, choices of your own, facts with sources, conflicts, what other topics must know, what became of each idea, the work with its checks, and the path of your plan. Start with "Topic closed" when nothing is open.
