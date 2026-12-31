@@ -56,7 +56,7 @@ Ask **one question of its own, where there is something to merge**: when the use
 How to merge after the yes: the skill `merge-work` (optional integration: merge-work). Not there? Hand over, and say so.
 
 Two more questions, each of its own, "No" first, no recommendation, and no answer is no:
-- **Only when something was picked:** "If one of these breaks the main version and you are not there, may I take my own merge back, once, after telling you?" With a yes, open the skill `merge-work` (optional integration: merge-work), its page on taking back a merge: the yes holds only under the conditions there. With a no, or without that skill, you prepare the way back, tell the user and wait.
+- **Only when something was picked:** "If one of these breaks the main version and you are not there, may I take my own merge back, once, after telling you?" No automatic checks in the project? Then the question also says what you will try first: that what broke works again without this change. With a yes, open the skill `merge-work` (optional integration: merge-work), its page on taking back a merge: the yes holds only under the conditions there. With a no, or without that skill, you prepare the way back, tell the user and wait.
 - **Only when the main version has a protection that you would have to go past,** such as an approval that nobody can give in a project of one person; look before you ask: "May I go past it for <each change, by name>, once the checks have passed?" The yes covers only the pull request that brings that change. When GitHub asks for something else than the project's lines, tell the user which setting differs.
 
 ## What always needs a yes of its own
