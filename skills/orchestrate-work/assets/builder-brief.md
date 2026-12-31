@@ -10,6 +10,7 @@ You build this in a session that has not seen the talk behind it. What stands un
 - **I decided, not the user:** <what I settled so that the parts fit together, or "nothing">. Tell me before you do it differently.
 - **The user allowed:** <each further act that the user said yes to, quoted with its scope, or "nothing beyond this work">. For you only too: never into a commit, a pull request or a comment.
 - **Leave alone:** <files, areas, other people's open work>
+- **For every repair,** also of a fault that somebody finds later in this work, follow "Fixing" in `<orchestrate-work>/references/components/faults.md`. <The builder cannot open that folder? Copy the section here. Never delete this line.>
 - **Limits:** the "Limits" section of the project's `AGENTS.md` (optional integration: project-rules). <Only where the project has none: copy the paragraph "Only where a project has no such section" from `orchestrate-work` here.> Where it says ask, ask me: I pass on the user's answer, not my own. Also:
   - Work on your own branch, in the folder named below. If it cannot be made, stop and tell me. Do not merge, force-push, or push to the default branch. Build on somebody's unmerged branch only if I name it.
   - A new outside package, library or action: look it up first: its exact name, history and licence at the official source. <From `hardcore` up: ask me before you add one.>
@@ -21,7 +22,6 @@ You build this in a session that has not seen the talk behind it. What stands un
 - **Work in:** <branch, worktree or folder>
 - **Facts about outside tools:** <fact, version, link> (<"ran it" or "not checked">)
 - **A way to do it:** <method. For a repair: only ideas; the faults stand word for word under "Must", with "closed when" as "Done when">. One candidate: take a better way if you find one, with one line why.
-- **For every repair,** follow "Fixing" in `<orchestrate-work>/references/components/faults.md`. <The builder cannot open that folder? Copy the section here. No repair? Delete this line.>
 - **Look it up** before you build something new, rely on how an outside tool behaves, or try the next fix after one that failed: `<orchestrate-work>/references/components/look-it-up.md`
 
 <Add `brief-long-work.md` or `brief-risky-work.md` here when it fits. Else delete this line.>
