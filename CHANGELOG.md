@@ -8,18 +8,20 @@ No skill was renamed or removed since 1.0.0. [How to update in your program](doc
 
 **New:**
 
-- **`edit-design-by-hand`**: change the design of a web page or a picture yourself. The agent makes a copy of your page without its backend; you open it in the browser, drag, size, reword and colour the parts, leave notes, press "Copy for the agent" and paste the result into the chat. The agent puts it into your source. Tried only in Chrome on macOS so far. The version for chat apps does not have it. [What it can and cannot do](skills/edit-design-by-hand/references/format.md).
-- **Subjects of their own at `hardcore`:** `advisor-partner` asks whether you want to take part in how the code is built, such as tests, structure, order of steps and errors, or in the design, and goes through it with you when you do.
-- **When the goal changes on the way,** `advisor-partner` begins a new plan and asks again what the new goal opens, instead of going on with the old answers.
+- **`edit-design-by-hand`**: change the design of a web page or a picture yourself. On your computer, you open a working copy in the browser; your live website stays untouched. Drag, size, reword and colour the parts, leave notes, press "Copy for the agent" and paste the result into the chat. The agent then updates the real page or gives you the finished picture. Tried only in Chrome on macOS so far. The version for chat apps does not have it. [What it can and cannot do](skills/edit-design-by-hand/references/format.md).
+- **Take part in the code or the design:** at `hardcore` and `extreme`, `advisor-partner` asks which parts of it you want to decide yourself, such as tests, structure or the order of steps.
+- **When your goal changes,** both advisors start a new plan, keep the answers that still fit and ask what the new goal opens.
+- **A larger new project:** from `thorough` on, `advisor-partner` asks whether you want a ready-made starting point.
 
 **Different when you use the advisors:**
 
-- **The level decides how much you are asked and in which words:** `normal` asks little, `thorough` asks much in everyday words, `hardcore` asks much in the terms of the field.
-- **A second reader is your choice.** You are asked once before the work starts, with what it brings and what it costs in time and quota. Without one, the report says that nobody else has checked the work. Work that can do no harm is not asked about.
-- **Fewer boxes:** what you have already settled is not asked again, and no round ends with "anything else?".
-- You did not understand a question, or gave two answers that contradict each other? The advisor explains with an example, or shows both, and asks again.
+- **The level decides how much you are asked and in which words.** `normal` asks little. `thorough` asks much in everyday words, and you now decide even small details that people see. `hardcore` and `extreme` use the terms of the field and explain them when you ask.
+- **A second agent that checks the work:** for code and other work where a mistake matters, you are normally asked once, before the start, whether you want one, with what it brings and what it costs in time and quota. Your project may already require one. After a no, a part is still checked when a danger turns up in it that the question did not name.
+- **Fewer questions:** limits that you have already settled are not asked again, and no round ends with "anything else?".
+- **You want no more questions until it is finished?** Then put the words of every message to people, and who gets it, into the plan. A message that does not stand there waits until the end. Before, its kind was enough.
+- **A question is unclear, or two of your answers contradict each other?** The advisor explains it, with an example or a picture where that helps, or shows both answers, and asks again.
 
-**Repaired:** agents are now told to open `describe-change` before they commit or open a pull request, so that titles and texts follow the way of your project.
+**Repaired:** agents now tell the agents they start to use `describe-change` for commits, pull requests, issues and release notes, so that titles and texts follow the way of your project.
 
 ## 1.0.0
 
