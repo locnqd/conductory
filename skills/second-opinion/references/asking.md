@@ -32,11 +32,11 @@ Write for a reader who knows nothing. Leave out options, the user's ideas, anybo
 **For ideas, add:**
 > Give up to six truly different ways, some unusual. Each: a name, what somebody would do, "It works because ...", "Works only if ...". The same "because" is the same idea. End with the obvious answer and one assumption that may be wrong. Do not rank or criticise.
 
-**For a decision, add** (name under "Read" each page that has to be read whole):
-> 1. Read the named pages whole. Then look yourself for what else your answer rests on: follow their links, and search for other pages on the subject, except what has to stay closed. Say that something is missing only after you searched for it, and where.
+**For a decision, add** (name under "Read" each page that has to be read whole; if there are no files, or the model cannot open them, paste what it needs and leave out point 1 and the list of pages):
+> 1. Read the named pages whole. Then look for others that could change your answer, through their links and a search, and stop when more would not change it. Do not open plans, options or opinions on this question, secrets, private data, or what "Leave closed" names. Say that something is missing only after you searched for it, and where.
 > 2. Answer from these facts and files. Compare with doing nothing: what it commits us to for a year, how to get out.
 > 3. If the web could change it, do up to five searches, also against your answer.
-> 4. Final answer: reasons, sources, how sure, what would settle it, what I missed, what the web changed. Last, outside the length: which pages you read whole, which in part, and which you know of but did not read. Options follow.
+> 4. Final answer: reasons, sources, how sure, what would settle it, what I missed, what the web changed. Outside the length limit: which pages you read whole, which in part, and which that matter you did not read. Options follow.
 
 **Does it touch what people see, do or may lose?** Then add, to either, before the answer. Not for a purely technical question:
 > First speak as three to six very different users, two sentences each: what I want, what would annoy or harm me, what I want to be asked. One of them is somebody whom others would forget. Then say where they agree and where not, and whom your answer serves worst.
@@ -44,6 +44,8 @@ Write for a reader who knows nothing. Leave out options, the user's ideas, anybo
 These users are guesses: a reason to look, never what somebody said.
 
 ## 2. The second round
+
+**First, for a decision that rests on files:** look at the list of pages in the answer. Is it missing, or was a page not read that the answer hangs on? Have the same session read it and answer again, once, before it sees any option. Still not read? Use the opinion, and say what it does not rest on.
 
 Put the user's ideas, yours and theirs into one list, for a decision with "do nothing". Rewrite all in one style and length, with temporary letters, in another order for each model. Name no owner and no favourite; keep the key and translate back. Before the user's ideas first go to another company, ask.
 
@@ -55,7 +57,6 @@ Then: what is missing, what to combine, did the list change the first answer? Be
 
 ## 3. Reading the answers
 
-- Look at the list of pages first. One that the answer hangs on was not read, or there is no list? Have the same session read it and answer again, before you use the opinion.
 - Compare reasons, not votes. Opinions resting on the same page count as one.
 - Your choice hangs on a fact, or the web turned a conclusion around? Open the source yourself.
 - Answer an objection that several raise for different reasons. Taste stays with the user.
