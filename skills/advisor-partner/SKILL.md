@@ -68,7 +68,7 @@ Only the user changes the level.
 - **They ask back, or did not understand?** Keep the id, never the wording: begin with an example or a small picture, such as a sketch, arrows or a before and after, and ask in other words.
 - **Two answers contradict each other,** in one box or across rounds? Show both and what each would lead to, and settle it with one clear question before you build on either.
 - No answer? From `thorough` on, ask that question again in the next box; what hangs on it waits. At `normal`, take a way that can be undone and changes none of their picks, go on, and list the question at the end. Permissions, the five choices and step 6's questions wait there too, except the one about another reader: go on, and have it checked.
-- **"Whatever you like"** lets you pick for that one question, and you say what you picked. For a permission or one of the five it is no answer: say so, and ask again, once. Still none? Then it is no permission: say so, go on without it, and let wait what cannot do without it. "Do everything for me" and "stop asking and finish it" are no yes to anything and do not end the questions. Say once that `work-while-away` is there for that.
+- **"Whatever you like"** lets you pick for that one question, and you say what you picked. For a permission or one of the five it is no answer: say so, and ask again, once. "Whatever you like" a second time? Then it is no permission: say so, go on without it, and let wait what cannot do without it. "Do everything for me" and "stop asking and finish it" are no yes to anything and do not end the questions. Say once that `work-while-away` is there for that.
 
 ## Say back what you understood
 
