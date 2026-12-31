@@ -40,7 +40,7 @@ Five questions always go to you, each by itself: who can see or change your data
 - **What the AI may merge:** where there is something to merge, you are asked once whether the AI may put finished changes into the main version of your project itself, and you pick each one by name. No answer means no, and the work goes on meanwhile. "Fix this and merge it" is a yes to exactly that. A fault that is known, a check that failed, and whatever goes public, costs or deletes is still asked about by itself.
 - **To let an agent go on alone,** start `work-while-away`. It asks beforehand about everything that needs you, and leaves the rest waiting.
 - **Whether a second agent checks the work** is yours too. You are asked once before it starts. It finds what the builder overlooks and takes longer; without it, a dangerous fault can slip in, and the report says that nobody else looked. You are not asked about harmless work, such as a typing error in a text, nor about small code: it changes one behaviour and nothing that others rely on, can be taken back whole, and a test that failed before now passes. Nor about a `prototype`, a draft that is thrown away. The report then says that nobody else read it. What touches money, passwords, access or deleting, could show private data to others, damage stored data or send something out, brings in a new outside package or changes the rules for agents never counts as small.
-- **What needs no yes:** in a project with Git, the agent may put its work on a branch of its own, and open a pull request for it. Undoing its own merge while you are away does need your yes, given beforehand. Even then it does so only once, after telling you, and only if that brings back exactly the old state, nobody merged anything since, the automatic checks are as the project asks, the project does not say to wait, and none of the exceptions in the skill applies, such as a merge that had closed a security hole.
+- **What needs no yes:** in a project with Git, the agent may put its work on a branch of its own, and open a pull request for it. Undoing its own merge while you are away does need your yes, given beforehand. Even then it does so only once, after telling you, and only if that brings back exactly the old state, nobody merged anything since, the automatic checks have passed (where there are none, it tried that what the merge broke works again), the project does not say to wait, and none of the exceptions in the skill applies, such as a merge that had closed a security hole.
 - To choose otherwise for one project, see [your project's rules](project-rules.md).
 
 ## Where the limits are
@@ -53,19 +53,4 @@ Five questions always go to you, each by itself: who can see or change your data
 
 ## What the other skills do
 
-They start by themselves when they fit, or when you name them in plain words, such as "use merge-work for this branch". It is surer to name them with a small model, which often opened none by itself in our trials, and in Codex, which shows its model only their names.
-
-| Skill | What it does |
-|---|---|
-| `orchestrate-work` | Leads several agents: splits the work, has it checked, puts it together |
-| `merge-work` | Takes a finished change through its check and hands it over; puts it into the main version of your project when you picked it for that, or undoes that |
-| `review-work` | Checks a change that somebody else built |
-| `review-security` | Looks for ways to do harm with a change |
-| `plan-work` | Writes work down so that another session can go on with it |
-| `research-question` | Answers a question with sources, and says how sure it is |
-| `record-decision` | Writes down why something was decided |
-| `define-terms` | Settles what the words of your project mean |
-| `write-doc` | Writes a page for the reader who needs it |
-| `edit-design-by-hand` | Gives you a copy of your web page, a new draft or a picture in your browser, at a computer. You drag its parts, type positions, change words, sizes and colours, and leave notes; then the agent puts exactly that into the real source. When you are done, you copy the result into the chat; saving it as a file is still in beta |
-| `write-post` | Writes a post or a message with you, such as for Facebook, an e-mail or a notice to customers. It asks for your story and your own words first |
-| `describe-change` | Writes what others read about a change in a project: a pull request, an issue, release notes |
+[README](../README.md#all-18-skills) names every skill in one line, and says which ones start by themselves. It is surer to name them with a small model, which often opened none by itself in our trials, and in Codex, which shows its model only their names.
