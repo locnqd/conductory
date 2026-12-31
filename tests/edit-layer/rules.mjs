@@ -17,6 +17,8 @@
 // belong to.
 // A frame chooses nothing that the boxes around it keep out of sight.
 // "In front" and "Behind" make no duplicate and no part disappear under ground that is no part.
+// The result, loaded into a fresh page with no more views open than such a page has, says nothing and comes out
+// the same but for times, also after words were emptied, after work in one width only, notes and Keep alone.
 // Acts begin on a scrolled page now and then; a drag leaves the scroll alone and the part follows the pointer.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -94,10 +96,14 @@ export function makePage(d, kind) {
   // Parts tied to one another: a numbered list, a group of radios, the last of its box
   kinds.tied = () => el('div', el('ol', [0, 1, 2].map(() => el('li', words())).join(''), { mark: d.chance(0.5) })
     + el('div', el('label', '<input type="radio" name="size" checked> ' + words(), { attrs: 'for="x"' }) + el('label', '<input type="radio" name="size"> ' + words())), { attrs: 'class="tied"' });
+  // Parts that one width only shows, and repeats of which one has no words and one is a drawing
+  kinds.widths = () => el('p', words(), { attrs: 'class="tab"' }) + el('div', el('p', words()), { attrs: 'class="ph"' });
+  kinds.uneven = () => el('ul', el('li', words(), { attrs: 'data-edit-group="u"' }) + el('li', '<svg width="24" height="20"><rect width="20" height="20"/></svg>', { attrs: 'data-edit-group="u"' })
+    + el('li', words(), { attrs: 'data-edit-group="u"' }), { mark: false }) + el('svg', el('text', words(), { attrs: 'x="4" y="20" data-edit-group="v"' }) + el('rect', '', { attrs: 'x="4" y="26" width="40" height="8" data-edit-group="v"' }), { attrs: 'width="320" height="40"', style: 'display:block' });
   const list = kind ? [kind, d.pick(Object.keys(kinds))] : Array.from({ length: d.int(2, 3) }, () => d.pick(Object.keys(kinds)));
   const body = list.map(name => kinds[name]()).join('\n');
   return { kinds: list, html: `<!doctype html><html><head><meta charset="utf-8"><script src="edit-layer.js"></script>
-<style>body{margin:0;padding:50px 60px;font:14px/20px sans-serif}p{margin:0}.ruled li{line-height:24px}.ruled li+li>*{color:#900;margin-left:8px}${d.chance(0.5) ? 'svg g>:last-child{stroke:#333;stroke-width:2px}svg>g>:nth-child(2){opacity:.7}' : ''}.stack>:first-child{margin:18px 0 6px;color:#060}.stack>:last-child{letter-spacing:1px}.tied>:last-child,.tied li:last-child{color:#060;border-bottom:3px solid}body>:last-child{outline:1px solid #f0f}[data-edit=n2]{text-transform:uppercase}@media (max-width:500px){.away{display:none}}</style></head><body>${body}<div style="height:900px"></div>
+<style>body{margin:0;padding:50px 60px;font:14px/20px sans-serif}p{margin:0}.ruled li{line-height:24px}.ruled li+li>*{color:#900;margin-left:8px}${d.chance(0.5) ? 'svg g>:last-child{stroke:#333;stroke-width:2px}svg>g>:nth-child(2){opacity:.7}' : ''}.stack>:first-child{margin:18px 0 6px;color:#060}.stack>:last-child{letter-spacing:1px}.tied>:last-child,.tied li:last-child{color:#060;border-bottom:3px solid}body>:last-child{outline:1px solid #f0f}[data-edit=n2]{text-transform:uppercase}@media (max-width:500px){.away{display:none}}.tab,.ph{display:none}@media (min-width:760px) and (max-width:780px){.tab{display:block}}@media (max-width:500px){.ph{display:block}}</style></head><body>${body}<div style="height:900px"></div>
 <script type="application/json" id="edit-layer">{"views":{"desktop":[${WIDTH},${HEIGHT}],"phone":[400,700]}}</script></body></html>` };
 }
 
@@ -109,7 +115,7 @@ const measure = tab => tab.ev(`${IN} w.scrollTo(0, 0);
   const all = [...d.querySelectorAll('[data-k]')].filter(e => !e.closest('[data-edit-copy]'));
   return { parts: all.map(e => ({ k: e.dataset.k, name: e.dataset.edit || '', box: box(e), svg: e instanceof w.SVGElement, group: e.dataset.editGroup || '',
       up: (() => { const list = []; for (let p = e.parentElement; p; p = p.parentElement) if (p.dataset.k) list.push(p.dataset.k); return list; })(),
-      words: !e.children.length && !!e.textContent.trim(), away: !!e.closest('.away') })),
+      words: !e.children.length && !!e.textContent.trim(), away: !!e.closest('.away'), unshown: !!e.closest('.tab,.ph') })),
     copies: [...d.querySelectorAll('[data-edit-copy]')].map(box) }; })()`);
 // Every element of the page itself: its box from the top of the page, what it looks like, its state
 const itself = tab => tab.ev(`${IN} w.scrollTo(0, 0); return [...d.body.querySelectorAll('*')].filter(e => !e.closest('[data-edit-copy]') && !/^(script|style)$/i.test(e.tagName)).map(e => {
@@ -137,7 +143,7 @@ async function pulled(tab, name, lift) {
   return wrong;
 }
 const ui = (tab, x) => tab.ui(x);
-const alerted = tab => ui(tab, `[...R.querySelectorAll('[role=alert], .bad')].filter(x => x.offsetParent).map(x => x.textContent).join(' ')`);
+const alerted = tab => ui(tab, `[...R.querySelectorAll('[role=alert], .bad')].filter(x => x.matches('[role=alert]') ? !x.hidden : x.offsetParent).map(x => x.textContent).join(' ')`);
 const edits = tab => tab.ev(`(Object.values(localStorage).map(x => { try { return JSON.parse(x).result.work.state.edits.desktop; } catch (e) { return null; } }).find(Boolean) || {})`);
 // As a click would: the field that was typed in loses the focus, so the panel fills it anew
 const choose = async (tab, name) => { await tab.ui('(R.activeElement?.blur(), 1)'); await tab.choose(name); };
@@ -260,7 +266,7 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
     now = await measure(tab);
   }
   for (let act = 0; act < acts; act++) {
-    const prior = now, marked = now.parts.filter(p => p.name), target = d.pick(marked), name = target.name, roll = d.int(1, 100);
+    const prior = now, marked = now.parts.filter(p => p.name && !p.unshown), target = d.pick(marked), name = target.name, roll = d.int(1, 100);
     const at = p => now.parts.indexOf(p);
     // Who goes along: what is inside, and the repeats of a repeat with all of theirs
     const family = () => new Set([target, ...(target.group ? marked.filter(p => p.group === target.group) : [])].map(p => p.k));
@@ -557,7 +563,49 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
     if (await tab.has('Duplicate') || await tab.ui(`!!R.querySelector('aside.left li button[aria-current=true]')`)) fail('j', `${gone.name} stays chosen in a view that does not show it`);
     await tab.view('desktop');
   }
+  await whatIsKept();
+  now = await measure(tab);
+  // Acts that leave little or nothing to measure, in every width: all of it must be taken in again
+  async function whatIsKept() {
+    const views = ['desktop', 'phone'];
+    if (d.chance(0.5) && await tab.has('Add tablet')) { log.push('add tablet'); await tab.press('Add tablet'); await sleep(400); views.push('tablet'); }
+    // Where acts go wrong more easily: parts that one width shows, repeats, and what holds an emptied part
+    const all = await tab.ev(`${IN} return [...d.querySelectorAll('[data-edit]')].map(e => ({ name: e.dataset.edit, odd: !!e.closest('.tab,.ph') || /^[uv]$/.test(e.dataset.editGroup || ''),
+      words: !e.children.length && !!e.textContent.trim(), up: (() => { const list = []; for (let p = e; p; p = p.parentElement) if (p.dataset.edit) list.push(p.dataset.edit); return list; })() })); })()`);
+    let emptied;
+    for (let n = d.int(3, 7); n; n--) {
+      const view = d.pick(views);
+      await tab.ui('(R.activeElement?.blur(), 1)');
+      await tab.view(view);
+      const names = await tab.ui(`[...R.querySelectorAll('aside.left li button')].map(b => b.textContent)`);
+      if (!names.length) continue;
+      const some = list => list.length && d.pick(list);
+      let what = d.pick(['empty', 'empty', 'note', 'keep', 'hide', 'duplicate', 'duplicate', 'In front', 'letters', 'ground', 'colour', 'move']);
+      let name = d.chance(0.5) && some(all.filter(p => p.odd && names.includes(p.name)).map(p => p.name)) || d.pick(names);
+      if (what === 'empty') name = some(all.filter(p => p.words && names.includes(p.name)).map(p => p.name)) || name;
+      if (emptied && d.chance(0.4)) { what = 'duplicate'; name = some(emptied.up.filter(x => names.includes(x))) || name; }
+      if (what === 'empty') emptied = all.find(p => p.name === name);
+      log.push(`in ${view}: ${what} ${name}`);
+      await tab.ui('(R.activeElement?.blur(), 1)');
+      if (!await tab.ui(`(() => { const b = [...R.querySelectorAll('aside.left li button')].find(b => b.textContent === ${JSON.stringify(name)}); b?.click(); return !!b; })()`)) { fail('x', `no ${name} in ${await tab.ui(`[...R.querySelectorAll('aside.left li button')].map(b => b.textContent).join()`)}; had ${names}`); continue; }
+      await sleep(80);
+      if (what === 'empty') await type(tab, 'Words', '');
+      else if (what === 'note') await type(tab, 'Note: what should change here', 'here');
+      else if (what === 'keep') await tab.ui(`(() => { const i = [...R.querySelectorAll('label')].find(l => l.textContent.trim() === 'Keep exactly like this' && l.offsetParent)?.querySelector('input'); if (i && !i.disabled) i.click(); return 1; })()`);
+      else if (what === 'letters') await type(tab, 'Letter size', d.pick([9, 24]));
+      else if (what === 'move') await type(tab, 'Sideways', d.int(-30, 40));
+      else if (what === 'ground' || what === 'colour') await tab.ui(`(() => { const i = [...R.querySelectorAll('input[type=color]')].filter(x => x.offsetParent)[${what === 'colour' ? 0 : 1}]; if (!i || i.disabled) return 1; i.value = '#7c2d12'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+      else {
+        const button = { hide: 'Hide', duplicate: 'Duplicate', 'In front': 'In front' }[what];
+        if (await tab.has(button)) await tab.ui(`(() => { const b = button('${button}'); if (!b.disabled) b.click(); return 1; })()`);
+      }
+      await sleep(60); await answer(tab);
+    }
+    await tab.ui('(R.activeElement?.blur(), 1)');
+    await tab.view('desktop');
+  }
   log.push('reload');
+  now = await measure(tab);
   const result = await tab.result();
   await tab.reload();
   let bad = differ(await measure(tab), now, 0.6);
@@ -567,6 +615,15 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
   if (await elsewhere() !== written) fail('q', 'loading sent words elsewhere');
   bad = differ(await measure(tab), now, 0.6);
   if (bad) fail('f', `loading: ${bad}`);
+  // In a fresh page, which has open only the views that such a page has: nothing is said, and the result is
+  // the same but for when the page was saved
+  const said = await alerted(tab);
+  if (said) fail('u', `loading says: ${said.slice(0, 200)}`);
+  else {
+    const bare = r => { const { check, page, ...rest } = r; return JSON.stringify(rest); }, a = bare(result), b = bare(await tab.result());
+    let i = 0; while (i < a.length && a[i] === b[i]) i++;
+    if (a !== b) fail('u', `the result was ${a.slice(i - 80, i + 80)} and is ${b.slice(i - 80, i + 80)}`);
+  }
   return { found, tally, log };
 }
 

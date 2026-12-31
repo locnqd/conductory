@@ -4,6 +4,7 @@ window.editLayerWords = {
  "lang": "vi",
  "copyHere": "{name}: ở đây không nhân bản được phần này",
   "notHere": "{name}: phần này không hiện ở đây nên không đổi được gì",
+  "notFor": "{name}: bỏ qua một thay đổi không áp dụng được cho phần này",
   "orderHere": "{name}: thứ tự bên trong không đổi được ở đây",
   "wordsHere": "{name}: chữ của nó không đổi được ở đây",
  "looksOther": "{view}, {name}: kết quả ghi {theirs}, trang này hiện {mine}",

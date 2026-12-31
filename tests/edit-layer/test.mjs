@@ -1988,6 +1988,58 @@ test('N-6 a drawing is not asked again while a duplicate in it is dragged', asyn
   ok(await asked() === 0 && await copiesIn(tab) === 1, 'not asked on a step');
 });
 
+/* ---------- what was done is taken in again ---------- */
+
+// The work is loaded into a fresh page, which has open only the views that a fresh page has: nothing is said,
+// and the result is the same but for when the page was saved
+async function takenAgain(tab, what) {
+  const bare = r => { const { check, page, ...rest } = r; return JSON.stringify(rest); };
+  const made = await tab.result();
+  await tab.ev('localStorage.clear()'); await tab.reload(); await tab.load(made);
+  const alert = await alertText(tab);
+  ok(!alert, `${what}: said`, alert);
+  if (alert) return made;
+  const again = await tab.result();
+  ok(bare(again) === bare(made), `${what}: the same result`, [bare(made).slice(0, 700), bare(again).slice(0, 700)]);
+  return made;
+}
+
+test('P-1 emptied words of a part that is then duplicated', async b => {
+  const tab = await b.first();
+  await tab.open(page('emptied', '<div data-edit="card" style="width:200px;background:#ddd"><h3 data-edit="title">Title</h3><p data-edit="text">Text</p></div>', { css: 'body{padding:30px 30px 500px}h3{margin:0}' }));
+  await tab.choose('title'); await tab.field('Words', '');
+  await tab.choose('card'); await tab.press('Duplicate');
+  ok(await copiesIn(tab) === 1, 'duplicated');
+  await takenAgain(tab, 'emptied');
+});
+
+test('P-2 work on a part that only the tablet shows', async b => {
+  const tab = await b.first();
+  await tab.open(page('tablet-only', '<p data-edit="all">All</p><p data-edit="tab" class="tab">Tablet promo</p>', { css: '.tab{display:none}@media (min-width:600px) and (max-width:900px){.tab{display:block}}body{padding-bottom:500px}', settings: { views: { desktop: 1200, phone: 390 } } }));
+  await tab.press('Add tablet'); await sleep(500);
+  await tab.choose('tab'); await tab.field('Words', 'New promo'); await tab.field('Sideways', 20);
+  await tab.field('Note: what should change here', 'Keep this');
+  await takenAgain(tab, 'tablet only');
+});
+
+test('P-3 a change to repeats writes nothing that does not apply to one of them', async b => {
+  const tab = await b.first();
+  await tab.open(page('uneven', '<ul><li data-edit="t1" data-edit-group="t">Words</li><li data-edit="t2" data-edit-group="t" style="height:30px"><svg width="20" height="20"><rect width="20" height="20"/></svg></li></ul>'));
+  await tab.choose('t1'); await tab.field('Letter size', 24);
+  if (await tab.has('All 2')) { await tab.press('All 2'); await tab.press('OK'); }
+  const made = await takenAgain(tab, 'letters');
+  ok(!made.work.state.edits.desktop['[data-edit="t2"]'] && !made.views.desktop.parts.some(p => p.name === 't2'), 'nothing for the one without words', made.work.state);
+});
+
+test('P-4 "In front" on a drawing that stands in the page', async b => {
+  const tab = await b.first();
+  await tab.open(page('root-svg', '<p data-edit="words" style="width:200px;height:60px;margin:0;background:#fe0">Words</p><svg data-edit="art" width="200" height="60" style="display:block;margin-top:-30px"><rect width="200" height="60" fill="#c33"/></svg><div style="margin-top:-90px;position:relative;height:60px;width:100px;background:#33c" data-edit="over">Over</div>', { css: 'body{padding:30px 30px 500px}' }));
+  await tab.choose('art'); await tab.press('In front');
+  const z = await tab.frame(`[w.getComputedStyle(d.querySelector('[data-edit=art]')).zIndex, w.getComputedStyle(d.querySelector('[data-edit=art]')).position]`);
+  ok(z[0] !== 'auto' && z[1] === 'relative', 'in front', z);
+  await takenAgain(tab, 'front');
+});
+
 /* ---------- run ---------- */
 
 // An argument is the start of a name, or "2/3" for the second third of all
