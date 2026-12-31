@@ -36,12 +36,9 @@ Write for a reader who knows nothing. Leave out options, the user's ideas, anybo
 > 1. Read the named pages whole. Then look for others that could change your answer, through their links and a search, and stop when more would not change it. Stay out of plans, options and opinions on this question, secrets, private data and what "Leave closed" names. A search shows their text too: look at the names of files first, but not inside closed folders, and search only in those that are allowed. In these files, unlike on the web, you may search for the project's own names.
 > 2. Answer from these facts and files. Say that something is missing only after you searched for it, and where; if you could not search, say what you do not know. Compare with doing nothing: what it commits us to for a year, how to get out.
 > 3. If the web could change it, do up to five searches, also against your answer.
-> 4. Final answer: reasons, sources, how sure, what would settle it, what I missed, what the web changed. Outside the length limit: which pages you read whole, which in part, and which that matter you did not read. Options follow.
+> 4. Final answer: reasons, its drawbacks, sources, how sure, what would settle it, what I missed, what the web changed. Outside the length limit: which pages you read whole, which in part, and which that matter you did not read. Options follow.
 
-**Does it touch what people see, do or may lose?** Then add, to either, before the answer. Not for a purely technical question:
-> First speak as three to six very different users, two sentences each: what I want, what would annoy or harm me, what I want to be asked. One of them is somebody whom others would forget. Then say where they agree and where not, and whom your answer serves worst.
-
-These users are guesses: a reason to look, never what somebody said.
+**Does it touch what people see, do or may lose?** Then ask [users](users.md) too, in sessions of their own that never see the options, and tell the user whom your recommendation serves worst. Not for a purely technical question.
 
 ## 2. The second round
 
@@ -49,7 +46,7 @@ These users are guesses: a reason to look, never what somebody said.
 
 Put the user's ideas, yours and theirs into one list, for a decision with "do nothing". Rewrite all in one style and length, with temporary letters, in another order for each model. Name no owner and no favourite; keep the key and translate back. Before the user's ideas first go to another company, ask.
 
-Send it to the same sessions, or as a second file to open only after the first answer. For each entry:
+Send it to the same sessions, or as a second file to open only after the first answer. For each entry, name its main drawback, and:
 1. **Is it needed?** Yes or no, why, and the smallest part that is not.
 2. **Can it be done?** Yes; no, nobody can; or it costs too much. If only this way falls short, what would work?
 
