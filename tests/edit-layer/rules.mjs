@@ -65,7 +65,14 @@ export function makePage(d, kind) {
       const shape = () => d.chance(0.5) ? el('rect', '', { attrs: `x="${d.int(10, 200)}" y="${d.int(10, 40)}" width="${d.int(20, 60)}" height="30" fill="#69c"` })
         : el('circle', '', { attrs: `cx="${d.int(30, 220)}" cy="${d.int(30, 60)}" r="${d.int(8, 20)}" fill="#c96"` });
       const group = () => el('g', Array.from({ length: d.int(1, 2) }, shape).join(''), { attrs: d.chance(0.3) ? `transform="rotate(${d.int(-10, 10)} 100 40) scale(${d.pick([1, 1.2])})"` : '' });
-      return el('svg', group() + group(), { attrs: 'width="320" height="90" viewBox="0 0 320 90"', style: 'display:block' });
+      // What is only referred to, and what refers to it
+      const id = k, defs = `<defs><clipPath id="c${id}"><rect x="0" y="0" width="320" height="90"/></clipPath><mask id="m${id}"><rect width="320" height="90" fill="#fff"/></mask><symbol id="s${id}"><rect width="30" height="20" fill="#6c9"/></symbol></defs>`;
+      const referring = () => d.pick([() => el('rect', '', { attrs: `x="${d.int(10, 200)}" y="20" width="40" height="30" fill="#96c" clip-path="url(#c${id})"` }),
+        () => el('circle', '', { attrs: `cx="${d.int(30, 220)}" cy="50" r="15" fill="#9c6" mask="url(#m${id})"` }), () => el('use', '', { attrs: `href="#s${id}" x="${d.int(10, 200)}" y="${d.int(10, 60)}"` })])();
+      // Drawings whose own measures are not those of the page
+      const measures = d.pick(['width="320" height="90" viewBox="0 0 320 90"', 'width="480" height="135" viewBox="0 0 320 90"', 'width="200" height="60" viewBox="0 0 320 90"',
+        'width="320" height="90" viewBox="0 0 320 90" preserveAspectRatio="none"', 'width="400" height="90" viewBox="0 0 320 90" preserveAspectRatio="xMinYMin meet"', 'width="70%" viewBox="0 0 320 90"', 'width="320" height="90"']);
+      return el('svg', defs + group() + group() + referring(), { attrs: measures, style: 'display:block' });
     },
     repeats: () => el('div', Array.from({ length: d.int(2, 3) }, () => el('div', el('p', words()) + el('span', d.pick(['Buy', 'Add', 'Take it']), { style: `display:inline-block;${pad()}${colour()}`, attrs: 'data-edit-group="b"' }),
       { style: `width:${d.int(120, 200)}px;${colour()}` })).join(''), { style: `display:${d.pick(['flex', 'block'])};gap:10px` }),
@@ -430,7 +437,7 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
         if (others.length) fail('b', `duplicating ${name} moved: ${others.slice(0, 3).map(p => `${p.name || p.k} ${p.box} to ${after.parts[at(p)].box}`).join('; ')}`);
       }
       // One more thing done with the new duplicate, which is chosen
-      const then = made ? d.int(0, 3) : -1;
+      const then = made ? d.int(0, 4) : -1;
       if (then === 0 && target.words) {
         const words = d.pick(['No', 'Much longer words than before, far more than fit', 'Two\nlines']);
         const size = which => tab.ev(`${IN} w.scrollTo(0, 0); const e = ${which}, r = e.getBoundingClientRect(); return [r.width, r.height]; })()`);
@@ -487,7 +494,7 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
         // The same change before and after duplicating, and a change of a part inside
         await undo();
         const inner = marked.filter(p => p.up.includes(target.k)), on = inner.length && d.chance(0.4) ? d.pick(inner) : target;
-        const what = d.pick([...(on.words ? ['words'] : []), 'letters', 'colour', 'ground', ...(on === target ? ['width'] : [])]);
+        const what = d.pick([...(on.words ? ['words'] : []), 'letters', 'colour', 'ground', ...(on === target ? ['width', 'width', 'width'] : [])]);
         const words = d.pick(['No', 'Much longer words than before, far more than fit', 'Two\nlines']), letters = d.pick([9, 24, 34]), by = d.pick([-20, 40]);
         const change = async () => {
           if (what === 'words') return type(tab, 'Words', words);
@@ -525,6 +532,20 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
           }
         }
         await restore();
+      }
+      else if (then === 4) {
+        // The duplicate takes a size, or says that it does not
+        const shown = await field(tab, 'Width');
+        if (shown !== null) {
+          const want = Math.max(20, Math.round(+shown.replace(',', '.') * d.pick([0.7, 1.5])));
+          log.push(`size the duplicate to ${want}`);
+          await type(tab, 'Width', want); await answer(tab);
+          const got = +(await field(tab, 'Width') ?? NaN), box = await tab.ev(`${IN} return [...d.querySelectorAll('[data-edit-copy]')].find(c => !${had}.includes(c.dataset.editCopy)).getBoundingClientRect().width; })()`);
+          if ((Math.abs(box - want) > 1.5 || Math.abs(got - want) > 1.5) && !/holds again for|cannot|×|does not let/.test(await alerted(tab) + await ui(tab, `R.querySelector('.hand').textContent`))) fail('a', `the duplicate of ${name} is ${box} wide for ${want}, and nothing is said`);
+          // A collapsed one is wrong whatever is said
+          if (box < Math.min(+shown, want) / 2) fail('a', `the duplicate of ${name} shrank to ${box} for ${want}`);
+          tally.copySized = (tally.copySized || 0) + 1;
+        }
       }
       else if (then === 1) {
         await type(tab, 'Sideways', d.int(-40, 60)); await answer(tab); await unchanged('moving');

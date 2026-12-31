@@ -2061,6 +2061,50 @@ test('P-5 a duplicate in a drawing restyles nothing there, whatever is removed, 
   ok(got === 'visible,hidden', 'as its source', got);
 });
 
+test('P-6 a duplicate in a drawing is sized in the drawing\'s scale, and a sized part is duplicated as it is', async b => {
+  const tab = await b.first(), one = '[data-edit=one]', two = '[data-edit-copy]';
+  const forms = [['width="300" height="200" viewBox="0 0 300 200"', ''], ['width="600" height="200" viewBox="0 0 300 100"', ''], ['width="200" height="100" viewBox="0 0 400 200"', ''],
+    ['style="width:100%;height:auto" viewBox="0 0 300 200"', ''], ['width="400" height="100" viewBox="0 0 100 100" preserveAspectRatio="none"', ''],
+    ['width="600" height="300" viewBox="0 0 300 150"', 'rotate(25 40 40)'], ['width="600" height="300" viewBox="0 0 300 150"', 'scale(1.5)']];
+  for (const [i, [attrs, turn]] of forms.entries()) {
+    await tab.open(page(`sized-${i}`, `<div style="width:360px"><svg ${attrs}><g transform="${turn}"><rect data-edit="one" x="20" y="20" width="60" height="30"/></g></svg></div>`, { css: 'body{padding:30px 30px 500px}' }));
+    const size = async s => (await tab.boxes([s]))[0].slice(2).map(Math.round);
+    await tab.choose('one'); await tab.press('Duplicate');
+    ok(await copiesIn(tab) === 1, `${i}: duplicated`);
+    const was = await size(two), want = Math.round(was[0] * 1.5);
+    await tab.choose('copy of one'); await tab.field('Width', want);
+    const got = await size(two);
+    ok(Math.abs(got[0] - want) <= 1.5 && (turn.startsWith('rotate') || Math.abs(got[1] - was[1]) <= 1.5), `${i}: the duplicate sized`, [was, want, got]);
+    await takenAgain(tab, `${i}: sized duplicate`);
+    ok(String(await size(two)) === String(got), `${i}: as large when loaded`, [got, await size(two)]);
+    await tab.choose('copy of one'); await tab.press('Remove this copy');
+    await tab.choose('one'); await tab.field('Width', want);
+    const sized = await size(one);
+    await tab.press('Duplicate');
+    ok(await copiesIn(tab) === 1 && String(await size(two)) === String(sized), `${i}: the sized part duplicated`, [await copiesIn(tab), sized]);
+    await takenAgain(tab, `${i}: duplicate of a sized part`);
+  }
+});
+
+test('P-7 what a drawing only refers to stays for its duplicates when it is hidden', async b => {
+  const tab = await b.first();
+  await tab.open(page('referred', '<div data-edit="box" style="width:300px;padding:2px"><svg data-edit="art" width="300" height="100"><defs><clipPath id="cp"><rect x="0" y="0" width="300" height="100"/></clipPath><mask id="mk"><rect width="300" height="100" fill="#fff"/></mask><symbol id="sy"><rect width="30" height="30"/></symbol></defs><rect data-edit="a" x="10" y="10" width="40" height="40" clip-path="url(#cp)"/><rect data-edit="b" x="70" y="10" width="40" height="40" mask="url(#mk)"/><use data-edit="c" href="#sy" x="130" y="10"/></svg></div>', { css: 'body{padding:30px 30px 500px}' }));
+  for (const n of ['a', 'b', 'c']) { await tab.choose(n); await tab.press('Duplicate'); }
+  const seen = () => tab.frame(`[...d.querySelectorAll('[data-edit-copy]')].map(c => { const r = c.getBoundingClientRect(); return d.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === c; }).join()`);
+  ok(await seen() === 'true,true,true', 'seen', await seen());
+  await tab.choose('box'); await tab.press('Hide');
+  ok(await seen() === 'true,true,true', 'still seen', await seen());
+});
+
+test('P-8 in a scrolled box the duplicate of a part of a drawing lies where its source is seen', async b => {
+  const tab = await b.first();
+  await tab.open(page('scrolled-drawing', '<div style="height:120px;width:600px;overflow:auto"><div style="height:400px;padding-top:100px"><svg width="300" height="200" style="display:block"><rect data-edit="one" x="10" y="10" width="60" height="30"/></svg></div></div>', { css: 'body{padding:30px 30px 500px}' }));
+  await tab.frame(`(d.querySelector('div').scrollTop = 80, 1)`);
+  await tab.choose('one'); await tab.press('Duplicate');
+  const [a, c] = await tab.frame(`['[data-edit=one]', '[data-edit-copy]'].map(s => Math.round(d.querySelector(s).getBoundingClientRect().y))`);
+  ok(Math.abs(a - c) <= 1, 'level with its source', [a, c]);
+});
+
 /* ---------- run ---------- */
 
 // An argument is the start of a name, or "2/3" for the second third of all

@@ -1064,7 +1064,7 @@ function duplicateOf(v, source, edit, text, inner, place, within) {
   // Makes it look as the worn source does, where rules tell the two apart
   dress(v, copy, source);
   // What lies inside another copy gets from that what the boxes around do
-  if (!within && !source.ownerSVGElement) inherit(v, copy, source);
+  if (!within) inherit(v, copy, source);
   for (const undo of v.undo.splice(from, worn - from).reverse()) undo();
   v.unwritten.length = unwritten;   // words that cannot be written are named for the duplicate itself
   stand(now);
@@ -1161,9 +1161,11 @@ function holderFor(v, original) {
   for (const n of ['viewBox', 'preserveAspectRatio']) if (root.hasAttribute(n)) holder.setAttribute(n, root.getAttribute(n));
   holder.setAttribute('style', 'all:initial!important;display:block!important;position:absolute!important;overflow:visible!important;pointer-events:none!important');
   layerOf(v).append(holder);
+  // Before anything in it is dressed, sized or measured: its scale is the drawing's
+  settle(v, holder, original);
   return holder;
 }
-// ... as large as that drawing is now, and over it
+// ... as large as that drawing is now, and over it: once more when the drawing has been moved
 function settle(v, holder, source) {
   const root = drawingOf(source), css = v.win.getComputedStyle(root), n = k => parseFloat(css[k]) || 0, put = (k, x) => holder.style.setProperty(k, x, 'important');
   if (!root.getClientRects().length) return put('display', 'none');
@@ -1172,7 +1174,6 @@ function settle(v, holder, source) {
   put('left', '0px'); put('top', '0px');
   const at = measure(v, holder), of = measure(v, root);
   put('left', `${of.x + left - at.x}px`); put('top', `${of.y + top - at.y}px`);
-  inherit(v, holder.firstElementChild, source);
 }
 
 // What the boxes around the source do to all that is in them, a copy elsewhere has to be told: how they
@@ -1212,9 +1213,13 @@ function addCopy(v, c, { edits, words }) {
   v.undo.push(() => { e.remove(); holder?.remove(); v.key.delete(e); v.el.delete(key); v.base.delete(e); v.quote.delete(e); v.copies = v.copies.filter(x => x !== e); });
 }
 
-// Said after every duplicate is made, so that none takes it from the box of its source
+// Said after every duplicate is made, so that none takes it from the box of its source. What a drawing draws
+// only where it is referred to, perhaps by a duplicate, is not hidden with it
 function hide(v, e) {
-  for (const x of [e, ...e.querySelectorAll('*')]) styler(v, x)('visibility', 'hidden');
+  const all = [e, ...e.querySelectorAll('*')];
+  const referred = all.filter(x => x.matches('clipPath,mask,marker,pattern') && v.win.getComputedStyle(x).visibility === 'visible');
+  for (const x of all) if (!x.ownerSVGElement || !x.closest('defs,clipPath,mask,marker,pattern,symbol')) styler(v, x)('visibility', 'hidden');
+  for (const x of referred) styler(v, x)('visibility', 'visible');
 }
 
 // Puts the frame back to the original, then applies everything in `st`
@@ -2860,6 +2865,8 @@ function freePlace(v, original, r) {
   const room = atTop(v, () => {
     let left = 0, top = 0, right = page.w, bottom = page.h;
     for (let p = original.parentElement; p && p !== v.doc.body && p !== v.doc.documentElement; p = p.parentElement) {
+      // A drawing does not cut off what lies outside it
+      if (isSvg(p)) continue;
       const css = v.win.getComputedStyle(p), b = measure(v, p);
       if (/hidden|clip/.test(css.overflowX)) { left = Math.max(left, b.x); right = Math.min(right, b.x + b.w); }
       if (/hidden|clip/.test(css.overflowY)) { top = Math.max(top, b.y); bottom = Math.min(bottom, b.y + b.h); }
