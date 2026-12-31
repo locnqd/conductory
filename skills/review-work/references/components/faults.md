@@ -17,11 +17,7 @@ First ask [who meets it](#who-meets-it).
 | It was there before the change | Tell the user, of a secret or a serious hole at once. Fix it only when the change makes it worse or easier to reach. A secret has to be replaced; do not rewrite history unasked |
 | The wording can be misread | A fault only when an ordinary reading leads somebody to break a limit |
 
-**The user chose a level?** It moves only the line between "fix" and "note":
-- `prototype`: the main thing has to work, the rest is noted;
-- `usable`: the table above, also when nobody chose. Somebody tries it by hand only when no test can show it;
-- `solid`: fragile things are fixed too, and somebody tries the result on a real task beside the old way;
-- `polished`: remarks are fixed too, and two different models try it. Only the user, or the advisor where it decides, may drop a remark.
+**The user chose a level?** It moves only the line between "fix" and "note": less is fixed at `prototype`, fragile things too at `solid`, remarks too at `polished`. [What each level asks for](how-good-and-who-checks.md#how-good-does-it-have-to-be). Nobody chose? The table above, and somebody tries it by hand only when no test can show it.
 
 No level relaxes a limit.
 
@@ -44,7 +40,7 @@ No level relaxes a limit.
   - **Is the part needed?** The smallest part it sits in that could be left out, held against the words of the request. Yes, no or cannot tell, and why.
   - **Can it be solved** while that part stays? Same answers. No means by nobody, or only at a cost out of proportion, whatever the approach.
   - Optional: a direction for the repair, marked tried or not tried. Only a small fault may carry a tried repair itself. A security review owes a direction, or "I see none, I looked at ..."; it reports the hole at once either way.
-- Neither a no nor the cost of a repair lowers a fault or removes anything. Only an ordinary reviewer's (Tier 1) no has to be confirmed first, by the user or, without asking, by a fresh session of the strongest model you may use.
+- Neither a no nor the cost of a repair lowers a fault or removes anything. Only the no of a reviewer who made the ordinary check, not the [strict one](review-tiers.md#can-a-mistake-here-be-repaired), has to be confirmed first, by the user or, without asking, by a fresh session of the strongest model you may use.
 - The builder may answer with evidence. Whoever leads passes both on word for word, lowers and leaves out nothing, and marks its own idea as a suggestion. No merge while they disagree: a fresh session looks at that one question, or the user decides. Only the reviewer changes its verdict.
 - A finding that reads a sentence against its plain sense does not count once its reviewer withdraws it or a second reader agrees, with one line why; never on the builder's word alone, and never when it is about a limit or was shown by running it.
 - **An open doubt** stops the merge like a fault: you cannot tell whether something happens or who meets it, and it would be a security hole or harm that cannot be undone. It ends when shown to be unfounded, or closed by a guard. Rare is not unknown: what nobody meets is a remark, however bad.
@@ -63,7 +59,7 @@ Whoever repairs says what it costs, and the cheapest way that still stops the ha
 Count the reviews of one goal that found a real fault, over all pull requests and reviewers. Does no other reader check it? Then count the repairs that did not hold.
 
 - **After the second:** one more small fix is fine if every repair held, all old faults are closed and only that is left.
-- **Otherwise, and always after two repairs that did not hold, stop patching.** Ask a fresh session whether the approach is right: give it the goal, the change and the faults, not your own idea. Did the user want no other reader? Then start no extra one: the fresh session that builds the part, as below, judges the approach before it begins. Whether the idea is worth it, the user decides. If the user chose `hardcore` or `extreme`, ask them first; a tick in their grant, the yes they gave before they left, counts. Then change the approach, or split off the part that fails when the rest can stand alone. A fresh session builds it then. It gets the whole part with its goal, not only the list of faults: a list gets each place patched and leaves the cause. One more review follows, unless the user chose to have no other reader: then its builder proves it, as [who checks](review-tiers.md) says.
+- **Otherwise, and always after two repairs that did not hold, stop patching.** Ask a fresh session whether the approach is right: give it the goal, the change and the faults, not your own idea. Did the user want no other reader? Then start no extra one: the fresh session that builds the part, as below, judges the approach before it begins. Whether the idea is worth it, the user decides. If the user chose `hardcore` or `extreme`, ask them first; a tick in their grant, the yes they gave before they left, counts. Then change the approach, or split off the part that fails when the rest can stand alone. A fresh session builds it then. It gets the whole part with its goal, not only the list of faults: a list gets each place patched and leaves the cause. One more review follows, unless the user chose to have no other reader: then its builder proves it, as [the user's no](how-good-and-who-checks.md#when-you-ask) asks.
 - **Still a real fault after that, or a confirmed no, this one even at the first review?** Stop repairing that part at once. Ways on: another approach, split the part off, promise less and note the limit. Merging with it takes the user's yes. Who picks:
   - `normal` or no level: whoever leads. Nothing is deleted, and the report names it. Giving the user less than they asked for, or dropping a part, they ask. Under a grant or in handed-over work the agreed plan or the user's own words may settle that; else it waits as below.
   - `thorough`: the lead picks the technical way, the user decides on "not needed", on a repair that costs too much, and on less than promised.

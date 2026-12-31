@@ -6,11 +6,11 @@ checked: 2026-12-25
 
 ## Before the start
 
-These five have to be settled. At `normal`, use the defaults and mention only what matters to the user. From `thorough` on, `advisor-partner` asks only as "Confirm" on its page for `thorough` says. `advisor-light` at `thorough` asks how good it has to be and whether another reader checks it, and puts the rest into "My own choices", one question: all, all but (numbers), or one by one. Skipped? Ask once more and wait:
+These five have to be settled. At `normal`, use the defaults and mention only what matters to the user. From `thorough` on, `advisor-partner` asks only as "Confirm" on its page for `thorough` says. `advisor-light` at `thorough` asks how good it has to be and, unless it is harmless work or small code, whether another reader checks it, and puts the rest into "My own choices", one question: all, all but (numbers), or one by one. Skipped? Ask once more and wait:
 
 - who builds: this session, one builder, or several with somebody leading them;
-- whether another reader checks it: the user's choice at every level, `normal` too, for all code and other work that can go wrong. Ask it as [who checks](review-tiers.md) says, else have it checked. Which model builds, reads or tries it, ask only from `hardcore` on and only when the user has a table of models; else choose yourself;
-- how good it has to be: `prototype`, `usable` (when nobody chose), `solid` or `polished`, explained in [faults](faults.md);
+- whether another reader checks it: the user's choice at every level, `normal` too, except for [harmless work and small code](how-good-and-who-checks.md#when-you-do-not-ask), where nobody asks. Ask it as [when you ask](how-good-and-who-checks.md#when-you-ask) says, else have it checked: [who checks](review-tiers.md). Which model builds, reads or tries it, ask only from `hardcore` on and only when the user has a table of models; else choose yourself;
+- how good it has to be: `prototype`, `usable` (when nobody chose), `solid` or `polished`, explained in [how good does it have to be](how-good-and-who-checks.md#how-good-does-it-have-to-be);
 - how each result will be shown to work, and what makes you stop;
 - where builders may look things up: official sources, unless the user says otherwise.
 
@@ -37,7 +37,7 @@ Decide what is yours, and note it. Ask about the rest, and whenever the goal, th
 
 ## Check
 
-Look at the result yourself, against each "done when". A fresh reviewer looks at it when the user or the project wants one, or when it is code or can go wrong and nobody could be asked: [who checks](review-tiers.md). None? Say so in the report.
+Look at the result yourself, against each "done when". A fresh reviewer looks at it when the user or the project wants one, or when it is neither [harmless nor small code](how-good-and-who-checks.md#when-you-do-not-ask) and nobody could be asked: [who checks](review-tiers.md). None? Say so in the report.
 
 ## A fault that the review found
 
