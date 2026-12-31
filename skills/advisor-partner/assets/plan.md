@@ -22,7 +22,7 @@ For whom, what bothers them now, how they will see that it worked. What is in, w
 <the question with its options, then the user's words>
 
 ## Open questions
-- <question>, for now: <what holds>
+- <question, or a new idea that nobody has asked about yet>, for now: <what holds>
 
 ## Work
 - [ ] <part>: <evidence when done>
