@@ -1806,6 +1806,107 @@ test('L-6 a shadow root is named at the start, and a policy that refuses the sty
   ok(!got[0] && !got[1] && got[2].includes('refuses its styles') && got[2].includes('Plain'), 'said, and the page left as it is', got);
 });
 
+/* ---------- the tenth look ---------- */
+
+const NAMED = '<section><div data-edit="card"><p data-edit="title">Big <b>sale</b></p><style>.none{color:green}</style><p data-edit="price">5 euro</p></div></section>';
+const CARD_CSS = 'body{padding:30px 30px 500px}section{padding:40px}[data-edit=card]{width:200px;height:100px;padding:10px;background:#ddd}p{margin:0}';
+const otherTexts = tab => tab.frame(`[...new Set([...d.querySelectorAll('style,script')].map(x => x.textContent))]`);
+const wordsOf = (tab, selector) => tab.frame(`[...d.querySelectorAll('${selector}')].map(x => x.textContent)`);
+
+test('M-1 words go only to the part they belong to', async b => {
+  const tab = await b.first();
+  await tab.open(page('belong', NAMED, { css: CARD_CSS }));
+  const before = await otherTexts(tab);
+  await tab.choose('price'); await tab.field('Words', '6 euro');
+  await tab.choose('card'); await tab.press('Duplicate'); await tab.field('Sideways', 300);
+  await tab.choose('title'); await tab.field('Words', 'New title');
+  for (const when of ['made', 'reloaded']) {
+    ok(String(await otherTexts(tab)) === String(before), `${when}: words went elsewhere`, await otherTexts(tab));
+    const got = await wordsOf(tab, '[data-edit-copy] p');
+    ok(String(got) === 'Big sale,6 euro', `${when}: the words of the duplicate`, got);
+    await tab.reload();
+  }
+  await tab.open(page('belong-raw', '<noscript data-edit="quiet">Off</noscript><p data-edit="on">On</p>'));
+  if ((await nameList(tab)).includes('quiet')) await tab.choose('quiet');
+  ok(!await tab.ui(`[...R.querySelectorAll('label')].some(l => l.firstChild.textContent === 'Words' && l.offsetParent)`), 'words are offered for what shows none');
+});
+
+const relative = (tab, root, selector) => inFrame(tab, `return [...d.querySelectorAll('${root}')].flatMap(c => { const o = c.getBoundingClientRect(); return [...d.querySelectorAll('${selector}')].filter(x => c.contains(x)).map(x => { const r = x.getBoundingClientRect(), css = w.getComputedStyle(x); return [r.x - o.x, r.y - o.y, r.width, r.height, parseFloat(css.fontSize)]; }); })`);
+
+test('M-2 M-3 a duplicate inside a duplicate lies and looks as it did, whatever becomes of the original', async b => {
+  const tab = await b.first();
+  await tab.open(page('inside', NAMED, { css: CARD_CSS }));
+  await tab.choose('price'); await tab.field('Letter size', 18); await tab.press('Duplicate');
+  await tab.field('Up/down', 40);
+  const seen = async () => tab.frame(`(() => { const o = d.querySelector('[data-edit=card]').getBoundingClientRect(), r = d.querySelector('[data-edit-copy="copy:1"]').getBoundingClientRect(); return [r.x - o.x, r.y - o.y, r.width, r.height, 18]; })()`);
+  const source = await seen();
+  await tab.choose('card'); await tab.press('Duplicate'); await tab.field('Sideways', 300);
+  const nested = async () => (await relative(tab, '[data-edit-copy="copy:2"]', '[data-edit-copy="copy:2"] p')).slice(1);
+  const made = await nested();
+  same(made.at(-1).slice(0, 2), source.slice(0, 2), 'where it lies in the duplicated card', 1);
+  await tab.choose('price'); await tab.field('Letter size', 11);
+  for (const when of ['changed', 'reloaded']) {
+    const got = await nested();
+    ok(got.every(x => x[4] === 18), `${when}: letters of the duplicated card`, got);
+    const inside = (await tab.result()).views.desktop.parts.find(p => p.selector === 'copy:2').inside;
+    ok(inside.every(x => x.size === 18), `${when}: the result`, inside);
+    await tab.reload();
+  }
+});
+
+test('M-4 a frame chooses only what is seen', async b => {
+  const tab = await b.first();
+  const rows = [1, 2, 3].map(i => `<div data-edit="r${i}" style="height:40px;width:200px;background:#cde">Row ${i}</div>`).join('');
+  await tab.open(page('clipped', `<div style="height:40px;overflow:auto;width:220px">${rows}</div>${[1, 2].map(i => `<div data-edit="b${i}" style="position:absolute;top:60px;left:${i * 90 - 80}px;width:60px;height:30px;background:#333;color:#fff">B${i}</div>`).join('')}`, { css: 'body{height:400px}' }));
+  await pull(tab, await spotOf(tab, '[data-edit=b2]', 2, 1.6), -200, -40);
+  ok(await chosenNames(tab) === 'b1,b2', 'the frame chose', await chosenNames(tab));
+});
+
+const asksToStay = tab => tab.ev(`(() => { const e = new Event('beforeunload', { cancelable: true }); dispatchEvent(e); return e.defaultPrevented; })()`);
+test('M-5 "copied" holds for what was copied and nothing else', async b => {
+  const tab = await b.first(), at = margin => page('revised', '<p data-edit="a">Alpha</p>', { css: `p{margin:${margin}px;width:200px}`, settings: { id: 'revised' } });
+  await tab.open(at(20));
+  await tab.choose('a'); await tab.field('Sideways', 15);
+  await tab.result();
+  await tab.reload();
+  ok(!await asksToStay(tab) && (await status(tab)).includes('Copied at'), 'the same page: copied', await status(tab));
+  await tab.open(at(180), false);
+  if (await tab.has('Take it')) await tab.press('Take it'); else if (await tab.has('Take the other')) await tab.press('Take the other');
+  await sleep(300);
+  ok(await asksToStay(tab) && !(await status(tab)).includes('Copied at'), 'another page: not copied', [await status(tab), await tab.ui(`R.textContent.slice(-300)`)]);
+  // Where copying is refused: a few characters of the text are not the result
+  await tab.ev(`navigator.clipboard.writeText = () => Promise.reject(new Error('no'))`);
+  await tab.press('Copy for the agent'); await sleep(200);
+  const by = to => tab.ui(`(() => { const o = q('textarea[readonly]'); o.focus(); o.setSelectionRange(0, ${to}); o.dispatchEvent(new Event('copy', { bubbles: true })); return 1; })()`);
+  await by(5);
+  ok(await asksToStay(tab), 'five characters count as copied', await status(tab));
+  await by('o.value.length');
+  ok(!await asksToStay(tab), 'all of it counts', await status(tab));
+});
+
+test('M-6 a duplicate in a drawing changes nothing of the drawing, or there is none', async b => {
+  const tab = await b.first();
+  const svg = `<svg width="400" height="200"><rect data-edit="one" x="10" y="10" width="40" height="40"/><rect data-edit="two" x="80" y="10" width="40" height="40"/></svg>`;
+  const fills = () => tab.frame(`[...d.querySelectorAll('svg > rect:not([data-edit-copy])')].map(x => w.getComputedStyle(x).fill)`);
+  for (const rule of ['rect{fill:blue}rect:last-child{fill:red}', 'rect{fill:blue}rect:nth-last-child(2){fill:red}', 'rect{fill:blue}']) {
+    await tab.open(page('last', svg, { css: rule }));
+    const was = String(await fills());
+    await tab.choose('one'); await tab.press('Duplicate');
+    ok(String(await fills()) === was, `${rule}: the drawing was changed`, await fills());
+    ok(await copiesIn(tab) === (rule.includes('-child') ? 0 : 1), `${rule}: duplicates`, await copiesIn(tab));
+    ok((await tab.ui(`q('.hand').textContent`)).includes('Not duplicated') === rule.includes('-child'), `${rule}: said`);
+    ok((await tab.result()).work.state.copies.length === await copiesIn(tab), `${rule}: a duplicate that is not there is kept`);
+  }
+  // Loaded onto a drawing whose rules tell one more child apart, it is left out and named
+  const result = await tab.result();
+  await tab.open(page('last', svg, { css: 'rect{fill:blue}rect:last-child{fill:red}' }), false);
+  await tab.ev('localStorage.clear()'); await tab.reload(); await tab.load(result);
+  ok((await alertText(tab)).includes('no duplicate of it can be made'), 'not named', await alertText(tab));
+  if (await tab.has('Take the other')) await tab.press('Take the other');
+  await sleep(300);
+  ok(await copiesIn(tab) === 0 && !(await tab.result()).work.state.copies.length, 'left out', await fills());
+});
+
 /* ---------- run ---------- */
 
 // An argument is the start of a name, or "2/3" for the second third of all

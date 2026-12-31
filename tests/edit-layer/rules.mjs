@@ -12,6 +12,10 @@
 // A change of words, letters, colour, ground or width gives the same duplicate before it or after it, and a
 // change of a part inside is in the duplicate as in the source.
 // New words in a duplicate give it the size that its source has with the same words, and no size is kept for it.
+// Duplicates inside duplicates lie in them as they did beside their sources, and nothing done to an original
+// afterwards changes them. Words go only to the part they
+// belong to.
+// A frame chooses nothing that the boxes around it keep out of sight.
 // "In front" and "Behind" make no duplicate and no part disappear under ground that is no part.
 // Acts begin on a scrolled page now and then; a drag leaves the scroll alone and the part follows the pointer.
 import fs from 'node:fs';
@@ -77,13 +81,23 @@ export function makePage(d, kind) {
     ruled: () => el('ul', [0, 1].map(() => el('li', el(d.pick(['a', 'span', 'strong']), words(), { attrs: 'href="#"' }))).join(''), { attrs: 'class="ruled"' })
       + el('div', el('h3', words()) + el('p', words()), { style: `width:260px;${colour()}`, attrs: 'class="stack"' }),
   };
+  // A card with words in bold and a list, in a box of its own
+  kinds.holder = () => el('div', el('div', el('h3', 'Big <b>sale</b>', { style: 'margin:4px 0' }) + '<style>.none{color:green}</style>'
+    + el('p', words(), { style: pad() }) + el('ul', el('li', words()) + el('li', words())), { style: `width:${d.int(220, 340)}px;padding:${d.int(4, 16)}px;background:#ddd`, attrs: 'data-card' }), { style: `padding:${d.int(10, 30)}px;width:420px`, attrs: 'data-holder' });
+  // A list that shows its first row only, and two buttons where the other rows would be
+  kinds.scroller = () => {
+    const row = d.int(30, 50);
+    return el('div', el('div', [1, 2, 3].map(i => el('div', `Row ${i}`, { style: `height:${row}px;width:200px;background:#cde`, attrs: 'data-hidden-row' })).join(''), { mark: false, style: `height:${row}px;width:220px;overflow:${d.pick(['auto', 'hidden', 'scroll'])}` })
+      + [0, 1].map(i => el('button', `B${i}`, { style: `position:absolute;left:${10 + i * 90}px;top:${row + d.int(8, 20)}px;width:60px;height:30px`, attrs: 'data-free' })).join(''),
+      { mark: false, style: 'position:relative;height:140px;width:300px', attrs: 'data-scroller' });
+  };
   // Parts tied to one another: a numbered list, a group of radios, the last of its box
   kinds.tied = () => el('div', el('ol', [0, 1, 2].map(() => el('li', words())).join(''), { mark: d.chance(0.5) })
     + el('div', el('label', '<input type="radio" name="size" checked> ' + words(), { attrs: 'for="x"' }) + el('label', '<input type="radio" name="size"> ' + words())), { attrs: 'class="tied"' });
   const list = kind ? [kind, d.pick(Object.keys(kinds))] : Array.from({ length: d.int(2, 3) }, () => d.pick(Object.keys(kinds)));
   const body = list.map(name => kinds[name]()).join('\n');
   return { kinds: list, html: `<!doctype html><html><head><meta charset="utf-8"><script src="edit-layer.js"></script>
-<style>body{margin:0;padding:50px 60px;font:14px/20px sans-serif}p{margin:0}.ruled li{line-height:24px}.ruled li+li>*{color:#900;margin-left:8px}.stack>:first-child{margin:18px 0 6px;color:#060}.stack>:last-child{letter-spacing:1px}.tied>:last-child,.tied li:last-child{color:#060;border-bottom:3px solid}body>:last-child{outline:1px solid #f0f}[data-edit=n2]{text-transform:uppercase}@media (max-width:500px){.away{display:none}}</style></head><body>${body}<div style="height:900px"></div>
+<style>body{margin:0;padding:50px 60px;font:14px/20px sans-serif}p{margin:0}.ruled li{line-height:24px}.ruled li+li>*{color:#900;margin-left:8px}${d.chance(0.5) ? 'svg g>:last-child{stroke:#333;stroke-width:2px}svg>g>:nth-child(2){opacity:.7}' : ''}.stack>:first-child{margin:18px 0 6px;color:#060}.stack>:last-child{letter-spacing:1px}.tied>:last-child,.tied li:last-child{color:#060;border-bottom:3px solid}body>:last-child{outline:1px solid #f0f}[data-edit=n2]{text-transform:uppercase}@media (max-width:500px){.away{display:none}}</style></head><body>${body}<div style="height:900px"></div>
 <script type="application/json" id="edit-layer">{"views":{"desktop":[${WIDTH},${HEIGHT}],"phone":[400,700]}}</script></body></html>` };
 }
 
@@ -100,7 +114,7 @@ const measure = tab => tab.ev(`${IN} w.scrollTo(0, 0);
 // Every element of the page itself: its box from the top of the page, what it looks like, its state
 const itself = tab => tab.ev(`${IN} w.scrollTo(0, 0); return [...d.body.querySelectorAll('*')].filter(e => !e.closest('[data-edit-copy]') && !/^(script|style)$/i.test(e.tagName)).map(e => {
     const r = e.getBoundingClientRect(), css = w.getComputedStyle(e);
-    return [e.dataset.edit || e.localName, Math.round(r.x + w.scrollX), Math.round(r.y + w.scrollY), Math.round(r.width), Math.round(r.height), css.color, css.backgroundColor, css.fontWeight, css.borderBottomWidth, css.letterSpacing, css.outlineStyle, css.marginTop, e.checked || ''].join(); }); })()`);
+    return [e.dataset.edit || e.localName, Math.round(r.x + w.scrollX), Math.round(r.y + w.scrollY), Math.round(r.width), Math.round(r.height), css.color, css.backgroundColor, css.fontWeight, css.borderBottomWidth, css.letterSpacing, css.outlineStyle, css.marginTop, css.fill, css.stroke, css.opacity, e.checked || ''].join(); }); })()`);
 // Pulls a part down on a page scrolled to it: what is wrong with the scroll or with where the part is
 async function pulled(tab, name, lift) {
   await tab.ev(`${IN} const e = d.querySelector('[data-edit="${name}"]'); w.scrollTo(0, Math.max(0, e.getBoundingClientRect().y + w.scrollY - ${lift})); })()`);
@@ -185,6 +199,56 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
   const undo = async () => { await tab.press('Undo'); };
   const back = async (was, what) => { await undo(); const now = await measure(tab), bad = differ(now, was, 0.5); if (bad) fail('f', `undo after ${what}: ${bad}`); return now; };
   let now = first;
+  const elsewhere = () => tab.ev(`${IN} return [...new Set([...d.querySelectorAll('style,script')].map(x => x.textContent))].join('\\n'); })()`);
+  const written = await elsewhere();
+  if (await tab.ev(`${IN} return !!d.querySelector('[data-scroller]'); })()`)) {
+    // A frame from the ground beside the buttons, over them and over where the rows that are cut off would be
+    log.push('a frame over a cut-off list');
+    const ends = await tab.ev(`${IN} d.querySelector('[data-scroller]').scrollIntoView({ block: 'center' }); const F = f.getBoundingClientRect(), z = F.width / f.offsetWidth, [a, b] = [...d.querySelectorAll('[data-scroller] [data-free]')].map(x => x.getBoundingClientRect());
+      return { x: F.x + (b.right + 40) * z, y: F.y + (b.bottom + 6) * z, to: [a.left - b.right - 45, a.top - b.bottom - 9], z, names: [...d.querySelectorAll('[data-scroller] [data-free]')].slice(0, 2).map(x => x.dataset.edit) }; })()`);
+    await drag(tab, ends, ...ends.to);
+    const chosen = await ui(tab, `[...R.querySelectorAll('aside.left li button[aria-current=true]')].map(b => b.textContent).sort().join()`);
+    if (chosen !== ends.names.sort().join()) fail('s', `the frame chose ${chosen} for ${ends.names}`);
+    tally.framed = 1;
+    await tab.key('Escape');
+    await tab.ev(`${IN} w.scrollTo(0, 0); })()`);
+  }
+  const card = await tab.ev(`${IN} const c = d.querySelector('[data-card]'); return c && { card: c.dataset.edit, holder: c.parentElement.dataset.edit, title: c.querySelector('h3').dataset.edit, price: c.querySelector('p').dataset.edit }; })()`);
+  if (card) await nested(card);
+  async function nested({ card, holder, title, price }) {
+    // Each top duplicate, from its own corner: where all in it lies, its letters and its words
+    const pictures = () => tab.ev(`${IN} w.scrollTo(0, 0); return [...d.querySelectorAll('[data-edit-copy]')].map(c => { const o = c.getBoundingClientRect(); return [c.dataset.editCopy, [c, ...c.querySelectorAll('*')].map(x => { const r = x.getBoundingClientRect(); return [x.localName, ...[r.x - o.x, r.y - o.y, r.width, r.height].map(Math.round), w.getComputedStyle(x).fontSize, x.children.length ? '' : x.textContent].join(); })]; }); })()`);
+    const step = async (what, run) => { log.push(what); await run(); await answer(tab); };
+    await choose(tab, price);
+    if (d.chance(0.5)) await step('letters of the price', () => type(tab, 'Letter size', d.pick([9, 18, 24])));
+    if (!await tab.has('Duplicate')) return;
+    await step('duplicate the price', () => tab.press('Duplicate'));
+    if (d.chance(0.6)) await step('words in the duplicate', () => type(tab, 'Words', d.pick(['No', 'Two\nlines'])));
+    if (d.chance(0.6)) await step('move the duplicate', () => type(tab, 'Up/down', d.int(20, 70)));
+    // Where the duplicates lie in what they are duplicates beside
+    const placed = () => tab.ev(`${IN} w.scrollTo(0, 0); const at = (x, o) => { const r = x.getBoundingClientRect(), a = o.getBoundingClientRect(); return [r.x - a.x, r.y - a.y, r.width, r.height].map(Math.round); };
+      const source = d.querySelector('[data-edit="${card}"]'), one = d.querySelector('[data-edit-copy="copy:1"]'), made = [...d.querySelectorAll('[data-edit-copy]')].find(c => c.querySelector('h3'));
+      return one && [at(one, source), made ? at([...made.querySelectorAll('p')].at(-1), made) : null]; })()`);
+    await choose(tab, card);
+    if (!await tab.has('Duplicate')) return;
+    await step('duplicate the card', () => tab.press('Duplicate'));
+    const both = await placed();
+    if (both?.[1] && !near(both[0], both[1], 1.5)) fail('r', `inside the duplicated card the duplicate lies at ${both[1]}, beside its source at ${both[0]}`);
+    if (both?.[1]) tally.nested = 1;
+    if (d.chance(0.5)) { await step('move it', () => type(tab, 'Sideways', d.int(20, 200))); }
+    await choose(tab, holder);
+    if (await tab.has('Duplicate')) await step('duplicate what holds the card', () => tab.press('Duplicate'));
+    const made = await pictures();
+    if ((await tab.result()).work.state.copies.some(c => c.inner?.some(i => i.inner))) tally.deep = 1;
+    for (const [what, part, label, value] of [['title words', title, 'Words', 'New title'], ['price letters', price, 'Letter size', 11], ['price words', price, 'Words', 'Gone']]) {
+      await choose(tab, part);
+      await step(`then ${what} of the original`, () => type(tab, label, value));
+      const still = await pictures(), bad = made.find(([key, list], i) => JSON.stringify(still[i]?.[1]) !== JSON.stringify(list));
+      if (bad) { fail('r', `the ${what} of the original changed ${bad[0]}: ${JSON.stringify(bad[1]).slice(0, 200)} to ${JSON.stringify(still.find(x => x[0] === bad[0])?.[1]).slice(0, 200)}`); break; }
+      if (await elsewhere() !== written) { fail('q', `words went elsewhere after the ${what}`); break; }
+    }
+    now = await measure(tab);
+  }
   for (let act = 0; act < acts; act++) {
     const prior = now, marked = now.parts.filter(p => p.name), target = d.pick(marked), name = target.name, roll = d.int(1, 100);
     const at = p => now.parts.indexOf(p);
@@ -329,11 +393,12 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
       await unchanged('making');
       const after = await measure(tab), why = await ui(tab, `R.querySelector('.hand').textContent`);
       const made = await tab.ev(`${IN} return [...d.querySelectorAll('[data-edit-copy]')].some(c => !${had}.includes(c.dataset.editCopy)); })()`);
-      if (!made && /Not duplicated/.test(why) && !await outward() && !await centred() && target.box[2] && target.box[3]) fail('k', `${name} is not duplicated`);
+      // In a drawing whose rules would tell one more child apart there is none
+      if (!made && /Not duplicated/.test(why) && !target.svg && !await outward() && !await centred() && target.box[2] && target.box[3]) fail('k', `${name} is not duplicated`);
       if (after.copies.length > now.copies.length) {
         const unlike = await tab.ev(`${IN} w.scrollTo(0, 0);
           const inside = e => { const o = e.getBoundingClientRect(), range = d.createRange(); range.selectNodeContents(e);
-            return [o.width, o.height, ...[...e.querySelectorAll('*')].map(x => x.getBoundingClientRect()).concat([...range.getClientRects()].filter(r => r.width)).flatMap(r => [r.x - o.x, r.y - o.y, r.width, r.height])]; };
+            return [o.width, o.height, ...[...e.querySelectorAll('*')].map(x => x.getBoundingClientRect()).concat([...range.getClientRects()].filter(r => r.width)).flatMap(r => r.width || r.height ? [r.x - o.x, r.y - o.y, r.width, r.height] : [0, 0, 0, 0])]; };
           const copy = [...d.querySelectorAll('[data-edit-copy]')].find(c => !${had}.includes(c.dataset.editCopy));
           // What was duplicated inside the source is made again inside the duplicate
           [...copy.querySelectorAll('*')].filter(x => x.beside).forEach(x => x.remove());
@@ -451,6 +516,7 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
       now = await measure(tab);
     }
     now = await measure(tab);
+    if (await elsewhere() !== written) fail('q', 'words went elsewhere');
     const scrolled = await tab.ev(`${IN} return [...d.body.querySelectorAll('*')].filter(e => (e.scrollLeft || e.scrollTop) && /hidden|clip/.test(w.getComputedStyle(e).overflow)).map(e => e.dataset.edit || e.localName); })()`);
     if (scrolled.length) fail('g', `a box inside the page is scrolled: ${scrolled}`);
     const moves = await edits(tab), still = now.parts.filter(p => { const e = moves[`[data-edit="${p.name}"]`]; return p.name && p.box[2] >= 2 && p.box[3] >= 2 && !e?.dx && !e?.dy; });
@@ -486,6 +552,7 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
   if (bad) fail('f', `reload: ${bad}`);
   log.push('load');
   await tab.ev('localStorage.clear()'); await tab.reload(); await tab.load(result);
+  if (await elsewhere() !== written) fail('q', 'loading sent words elsewhere');
   bad = differ(await measure(tab), now, 0.6);
   if (bad) fail('f', `loading: ${bad}`);
   return { found, tally, log };

@@ -2,7 +2,8 @@
 // Another language: copy this file, translate the words, keep the keys, {placeholders} and set "lang".
 window.editLayerWords = {
  "lang": "vi",
- "wordsHere": "{name}: chữ của nó không đổi được ở đây",
+ "copyHere": "{name}: ở đây không nhân bản được phần này",
+  "wordsHere": "{name}: chữ của nó không đổi được ở đây",
  "looksOther": "{view}, {name}: kết quả ghi {theirs}, trang này hiện {mine}",
  "seenOther": "{view}, {name}: không còn như lúc lưu ({what})",
  "seenPlace": "vị trí",
