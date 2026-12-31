@@ -6,7 +6,7 @@ checked: 2026-12-30
 
 `thorough`: ask every open question of the first list. `hardcore` and `extreme` (`advisor-partner` only): of both lists, the second one only from the page closest to the subject. `normal`: read it in silence, and ask only what the level allows. What the user left to you or chose not to take part in, you settle and list, except the choices that always go to the user.
 
-Turn each into a question for this very work, with two to four options. Leave out what is answered, was asked in other words, or does not fit. Is the code or design page open beside a closer one? Then first ask its question whether they want to take part, and settle its tools and methods if they do not.
+Turn each into a question for this very work, with two to four options. Leave out what is answered, was asked in other words, does not fit, or would change nothing. From `hardcore` on, is the code or design page open beside a closer one? Then first ask its question whether they want to take part, then only what they chose there. They chose nothing? Settle its tools and methods.
 
 ## Questions that need no special knowledge
 

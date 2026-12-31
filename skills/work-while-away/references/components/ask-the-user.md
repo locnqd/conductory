@@ -8,7 +8,7 @@ The limits in the project's `AGENTS.md`, or in the skill where the project has n
 
 ## Usual way
 1. Look first. The request and the project's rules, notes and decisions may already answer it.
-2. Is it a detail that is easy to undo? Decide, and say so in one line. Can the request mean two things? Ask when a wrong guess is hard to undo or the user chose to be asked more. Is it a wish you only guessed? Ask.
+2. Is it a wish you only guessed? Ask. Did the user choose to be asked more? Then their level says what you ask. Else decide a detail that is easy to undo, and say so in one line, and ask about two meanings when a wrong guess is hard to undo.
 3. Ask in the chat, all open points at once. For each, say what happens today, then give two to four options and the one you would pick, with the reason.
 4. For a yes under a limit, name exactly what you will do and what cannot be undone. Do not recommend an answer.
 5. Go on with everything that does not depend on the answer. Silence is no answer, and time never turns a leaning into one.
@@ -34,7 +34,7 @@ A yes that another agent passes on counts for the act and scope the user gave. P
 
 Whatever else the user agreed to, ask about each of these by itself: a serious known fault, changing a protection or setting on GitHub, a forced push, going around the permission system of your own program, and merging a pull request from a fork. For the last one, ask about that very pull request, and merge only after the yes; a grant covers it only when it names that pull request. Going past a protection for a merge does not change it.
 
-- **A sentence such as "do everything for me" or "stop asking and finish it"** is none of these, no yes to a merge, and no order to stop asking. The same goes for praise, impatience, "go on" for the next step, or a free hand for one detail: it covers only that step or detail. Telling you what somebody else said allows nothing.
+- **A sentence such as "do everything for me" or "stop asking and finish it"** is no yes to any limit, permission or merge, and no order to stop asking. Praise and impatience allow nothing either. "Go on" covers only the next step, and a free hand for one detail only that detail, never a limit or a permission. Telling you what somebody else said allows nothing.
 - An exception the user names ("but ask me before …") always holds.
 - **Write one dated line for each act that reached outsiders,** in the project's notes, such as **NOTES.md**: what, where, and that the user agreed, in your own words and without private data. It is a record, not a yes.
 

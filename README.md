@@ -90,7 +90,7 @@ The other eleven start by themselves when they fit, or when you name them, such 
 
 ## Good to know
 
-**Your yes comes first.** Without any settings, the skills ask you before something is deleted for good, published or paid for, or goes into the main version of your project. You can also give one yes for a whole plan. In a project with Git, the agent may work on a branch of its own and open a pull request without asking. [When it asks, and what needs no yes](docs/what-to-expect.md#when-it-asks-for-your-yes).
+**Your yes comes first.** Without any settings, the skills ask you before something is deleted for good, published or paid for, or goes into the main version of your project. With `work-while-away` you can also give one yes for a whole plan. In a project with Git, the agent may work on a branch of its own and open a pull request without asking. [When it asks, and what needs no yes](docs/what-to-expect.md#when-it-asks-for-your-yes).
 
 **It can still be wrong.** The skills are instructions in plain text. A good model mostly follows them, but nothing forces it to, so it is worth looking over what matters to you. Small models, often called mini, lite or flash-lite, are not a good match: the smallest one we tried started a small job without waiting for the yes.
 

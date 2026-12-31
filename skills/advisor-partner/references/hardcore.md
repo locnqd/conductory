@@ -6,13 +6,13 @@ checked: 2026-12-25
 
 The user knows the field, as a programmer or another professional does, and wants to decide the technical part too. Ask everything that would change the result, small things included, in the terms of the field. Explain one when they ask, or when it is rare. Decide none alone: show the default, and recommend another way if yours is better.
 
-**The way out, once:** the first technical question of the session has one more answer (not the question with which the code or design page begins, whether they want to take part: that one only hands over its own subject), "Settle all technical choices of this goal yourself and show me the list". If they pick it, the level stays and only the technical questions stop, who builds and which model checks included. Whether another reader checks it is still asked. Settle those choices and put them into "My own choices". Whatever `thorough` would ask is still asked, and always what touches a limit, money, private data, access or permanent loss. "Ask me again", in any words, turns the questions back on, and so does a [new idea or goal](../SKILL.md#when-a-new-idea-comes).
+**The way out, once:** the first technical question of the session has one more answer (not the question with which the code or design page begins, whether they want to take part: that one only hands over its own subject), "Settle all technical choices of this goal yourself and show me the list". If they pick it, the level stays and only the technical questions stop, who builds and which model checks included. Whether another reader checks it is still asked. Settle those choices and put them into "My own choices". Whatever `thorough` would ask is still asked, and always what touches a limit, money, private data, access or permanent loss. "Ask me again", in any words, turns the questions back on, and so does a new goal, or a [new idea](../SKILL.md#when-a-new-idea-comes) for what it opens.
 
 ## Asking
 
 **Up to six options** where several may be ticked: split five or six into "1/2" and "2/2" in one box, same words, two to four each. They count as two questions.
 
-1. **The three opening questions, and the limits that are not settled yet,** each in its own question, as [thorough](thorough.md) says.
+1. **The first boxes** of [thorough](thorough.md), all of them.
 2. **"Where should I look hardest?"** Several answers allowed, at most six risks that fit this work, the ones you recommend marked. For a salon's booking page: "two customers get the same hour", "a reminder does not arrive". A tick means: dig deep there and show me. No tick means a normal look, and you still report what is serious. Say in the box that the five limits are always checked.
 3. **The technical choices.** Write how sure you are on the recommended option: "(Recommended, high)", "medium" or "low". For the last two, say what would settle it. Look it up first, then ask all the same, with one line: "Looked at: <source>" or "Not looked up".
    - For each method: how it works on one real example, what it costs, where it fails, what is hard to undo, and what it is like to look after in a year.
@@ -31,7 +31,7 @@ Each case goes into the brief with a way to check it. A case that touches the fi
 
 Ask as "Confirm" in [thorough](thorough.md) says: all of its questions, those marked "from `hardcore` on" included.
 
-Unless they took the way out above, or left that part to you in the first question of the code or design page (which says how far that goes), the user picks every method themselves, before Confirm. A general "do what you think best" is a pick only for the choice they said it about. Silence is none: that part waits. After Confirm, ask about a method again whenever something comes up that their pick did not foresee, and say what.
+Unless they took the way out above, or left that part to you in the first question of the code or design page (which says how far that goes), the user picks every method themselves, before Confirm. A general "do what you think best" is a pick only for the technical choice they said it about. Silence is none: that part waits. After Confirm, ask about a method again whenever something comes up that their pick did not foresee, and say what.
 
 ## While the user is away
 
