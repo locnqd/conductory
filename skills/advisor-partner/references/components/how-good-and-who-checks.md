@@ -18,7 +18,7 @@ No level relaxes a limit.
 **A `prototype`** lies in a scratch folder, connects to nothing real, is never merged, and raises no question about another reader. After the try, ask which of the other three the real thing needs, and build it anew. An older plan or rule that says `prototype` may have meant a version to keep: ask before anything is thrown away.
 
 ## When you do not ask
-For the three kinds of work below there is nothing to ask: the builder reads the result once more, and the report says that nobody else read it. Judge the whole work, not each piece of it. In doubt it is none of them.
+For the four kinds of work below there is nothing to ask: the builder reads the result once more, and the report says that nobody else read it. Judge the whole work, not each piece of it. In doubt it is none of them.
 
 - **Harmless work:** a mistake would cost nothing worth a second reader. Text for people, notes, records, comments, pictures, formatting. No code. Text that tells an agent what to do counts by what following it leads to.
 - **Small code:** all four hold.
@@ -26,6 +26,7 @@ For the three kinds of work below there is nothing to ask: the builder reads the
   2. It changes nothing that others rely on, such as a shared name or form of data.
   3. Reverting the commit restores everything.
   4. A test failed before and passes after. Before the start it is enough that a test can show it and that you will run it. No test can? Then it is not small. At the end you have seen it fail and pass, and the other three still hold. If not, have it checked without a new question, and the report says why.
+- **A `prototype`,** as [above](#how-good-does-it-have-to-be) describes it: a draft in a scratch folder that connects to nothing real and is thrown away.
 - **An exact revert of a merge,** whatever files it touches. It brings back exactly the old state when these two print the same lines, and not nothing: `git diff --raw --no-renames --no-abbrev <merge commit> <merge commit>^1` and `git diff --raw --no-renames --no-abbrev origin/<default> <revert>`. It does need another reader when the merge had closed a security hole, stopped data loss, changed stored data or a rule on who may do what, or when the revert itself publishes or deploys something.
 
 **Never small,** however few lines:
@@ -52,7 +53,7 @@ Recommend one, with the reason; "yes" where a mistake [cannot be repaired](revie
 - **Already answered?** Do not ask when the user said it for this work, or when the project's line "Second reader" names this kind of change, such as `every code change`: then somebody checks it.
 - **Yes:** [who checks](review-tiers.md) says who.
 - **No:** no review. The builder still runs the checks and reads it once more, and the report says "No other reader checked it" and what that leaves open. Code then needs two proofs, or the report says which is missing: a test seen failing without the change and passing with it, and one ordinary, correct case tried by hand that still works. Small parts that depend on each other may share one test that runs them together. A no to the reader is no yes to anything else: a merge, a known fault, a step that cannot be undone, or more power for agents.
-- **No answer, or nobody asked?** Where the start waits for the last answers about the plan, as with an advisor from `thorough` on, it waits for this one too. Else go on building, and have it checked as [who checks](review-tiers.md) says. The same when the user handed the decisions to you. Do they want no more questions until it is finished, or are they leaving? Then it belongs in the questions before that.
+- **No answer, or nobody asked?** Where the start waits for the last answers about the plan, as with an advisor from `thorough` on, it waits for this one too. Else go on building, and have it checked as [who checks](review-tiers.md) says. Are they leaving? Then it belongs in the questions before that.
 - **A danger turns up later that the question did not name?** Do not ask again: the part it touches is checked, and the report says why. The rest of the answer stands. A new permission is still a question of its own.
 
 ## When no second agent can be started

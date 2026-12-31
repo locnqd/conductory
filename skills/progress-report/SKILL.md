@@ -25,8 +25,8 @@ To start, explicitly ask to run progress-report and name or supply the plan.
 ## Verify
 
 - The plan file, its `status`, its checkboxes, branches and pull requests were never changed or merged.
-- Every `done` row has directly verified evidence; `[x]` lines with missing or unverified evidence are `open` or `in progress`.
-- In-progress work is shown apart and does not count toward the overall percentage.
+- Every `done` row has directly verified evidence; `[x]` lines with missing or unverified evidence are `open`, `waits for you` or `in progress`.
+- In-progress work and what waits for the user are shown apart and do not count toward the overall percentage.
 - Without weights, or with weights that do not sum to 100, there is no percentage.
 
 ## Stop and ask

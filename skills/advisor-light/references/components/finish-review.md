@@ -16,7 +16,7 @@ checked: 2026-12-25
 | The user accepted a known fault | "accepted by the user", with the reviewer's own verdict and the fault in a few words. Only after the user's yes to that fault, or their tick for it in a grant: then say that it was given beforehand. Never where the user merges it by hand: it stays "not passed" |
 | Same change on a new commit | as before, with the id of the old commit |
 
-Whoever posts and is not the reviewer says for whom: for the reviewer, or for the user when they accepted a fault.
+Whoever posts and is not the reviewer says for whom: for the reviewer, or for the user when they accepted a fault. Never approve on GitHub in the user's name.
 
 ## Other cases
 - **A [doubt](faults.md#who-decides) about data or security is open:** that is no pass. A failed verdict also holds for new commits, another pull request or another reviewer, until the fault is fixed, shown to be wrong, or accepted by the user.
@@ -29,10 +29,10 @@ Whoever posts and is not the reviewer says for whom: for the reviewer, or for th
 - **Do not commit the report to the branch** after the review. That makes a new version nobody has seen.
 
 ## Before each push
-Look through the difference for secrets, with the project's own secret check if it has one. Nothing found is no proof. **A secret is in it:** it does not go in. Replace the secret first, then work on a new branch without that commit.
+Look through the difference for secrets, with the project's own secret check if it has one. Nothing found is no proof. Never use `--no-verify`. **A secret is in it:** it does not go in. Replace the secret first, then work on a new branch without that commit.
 
 ## Hand over
-Every work ends here: a pull request, or without GitHub a branch or a file. Say in it, and then stop:
+Every work ends here: a pull request, or without GitHub a branch or a file. Say in it what follows, and then stop, unless the user [picked it for you to merge](ask-the-user.md#the-merge-question):
 - **what it is,** with the link or path and the exact version;
 - **who checked it,** or that nobody else did, and what became of each fault;
 - **what is uncertain,** known faults and what nobody tried included. Of a security hole or lost data only the place and the kind where others can read it;
@@ -41,4 +41,4 @@ Every work ends here: a pull request, or without GitHub a branch or a file. Say 
 
 Never hand it over as finished while a [dispute about a fault](faults.md#who-decides) is open.
 
-**Dangerous work that nobody checked** (a mistake [cannot be repaired](review-tiers.md#can-a-mistake-here-be-repaired), or the project's list demands the strict check) is handed over as a draft pull request. Its first line says that nobody checked it and what could be lost. [The text for another chat](how-good-and-who-checks.md#when-no-second-agent-can-be-started) lies beside it. Without GitHub the first line of the hand-over does it.
+**Dangerous work that nobody checked** (a mistake [cannot be repaired](review-tiers.md#can-a-mistake-here-be-repaired), or the project's list demands the strict check) is handed over as a draft pull request, unless the user's no to another reader named that danger. Its first line says that nobody checked it and what could be lost. [The text for another chat](how-good-and-who-checks.md#when-no-second-agent-can-be-started) lies beside it. Without GitHub the first line of the hand-over does it.

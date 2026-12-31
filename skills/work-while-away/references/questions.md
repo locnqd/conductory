@@ -66,14 +66,14 @@ Give the numbers you found. Call an estimate rough, and invent none.
 
 ## Signs for a tick under 3
 
-Question 2 names each finished part, and only what is ticked goes in. Leave it out when nothing will be merged. Say that visitors see nothing only if you checked that merging puts nothing online. Whatever reaches outsiders stands here, even when the merge sets it off. While the grant runs, a tick for something public also covers repairs and updates of the same thing, in the same place, for the same people. A message or package that cannot be taken back goes out only as named.
+Question 2 names each finished part, and only what is ticked goes in. Leave it out when nothing will be merged. No automatic checks in the project? Then the question says so, and what you will try yourself instead, in everyday words, in place of "when their checks have passed": [the merge question](components/ask-the-user.md#the-merge-question). Say that visitors see nothing only if you checked that merging puts nothing online. Whatever reaches outsiders stands here, even when the merge sets it off. While the grant runs, a tick for something public also covers repairs and updates of the same thing, in the same place, for the same people. A message or package that cannot be taken back goes out only as named.
 
 - **Going public:** who sees it, and can it be taken back? A tick of its own for each release, site or package.
 - **Past a protection of GitHub:** only when one is in the way, so look before you ask. A tick of its own for each change, by name.
 - **Taking back your own merge:** only when something can be ticked under 2.
 - **A finished part with a fault you could not repair:** only when finished work will be merged, and with the four cases that wait in any case, as in the example.
 - **Leftover faults as issues,** only in the user's own repositories, and when the project's line does not answer it. In somebody else's, each issue waits for a yes to its text: "Write down small faults that are left over as notes on the project's GitHub page ("issues"), at most three, none that is already there. Everybody who can see the project can read them; I can close them, but they stay readable. Never for security or lost data: those I tell only you."
-- **A merge in somebody else's project, or of a fork:** each pull request by name.
+- **A merge in somebody else's project that the user's account administers, or of a fork:** each pull request by name.
 - **Personal data reaches somebody new,** or a message goes out: what, to whom, how many at most.
 - **Later sessions will do the same,** updates included: a tick with the exact line for the project's rules ("Later sessions" in [ask the user](components/ask-the-user.md)), never for a merge. It counts once it is merged, after a second agent has looked.
 - **A company that may not read this project yet:** one tick each, with its line ("Another company's model", same page).
