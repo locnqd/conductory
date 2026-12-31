@@ -2,6 +2,27 @@
 
 The newest version stands on top. Its number is the one in `plugin.json` and `.claude-plugin/plugin.json`.
 
+## 1.1.0
+
+No skill was renamed or removed since 1.0.0. [How to update in your program](docs/add-to-your-program.md). If you added the skills on 29 or 30 December, read the note on `advisor-quick` under 1.0.0 too.
+
+**New:**
+
+- **`edit-design-by-hand`**: change the design of a web page or a picture yourself. On your computer, you open a working copy in the browser; your live website stays untouched. Drag, size, reword and colour the parts, leave notes, press "Copy for the agent" and paste the result into the chat. The agent then updates the real page or gives you the finished picture. Editing was tried only in Chrome on macOS so far. The version for chat apps does not have it. [What it can and cannot do](skills/edit-design-by-hand/references/format.md).
+- **Take part in the code or the design:** at `hardcore` and `extreme`, `advisor-partner` asks which parts of the code you want to decide yourself, such as tests, structure or the order of steps. For a new design or a large change to one, it asks how you want to take part: choose among drafts, change one yourself or decide together step by step.
+- **When your goal changes,** both advisors start a new plan, keep the answers that still fit and ask what the new goal opens.
+- **A larger new project:** from `thorough` on, both advisors ask whether you want a ready-made starting point.
+
+**Different when you use the advisors:**
+
+- **The level decides how much you are asked and in which words.** `normal` asks little. `thorough` asks much in everyday words, and you now decide even small details that people see. `hardcore` and `extreme` use the terms of the field and explain them when you ask.
+- **A second agent that checks the work:** for code and other work where a mistake matters, you are normally asked once, before the start, whether you want one, with what it brings and what it costs in time and quota. Your project may already require one. After a no, a part is still checked when a danger turns up in it that the question did not name.
+- **Fewer questions:** limits that you have already settled are not asked again, and no round ends with "anything else?".
+- **You want no more questions until it is finished?** Then put the words of every message to people, and who gets it, into the plan. A message that does not stand there waits until the end. Before, its kind was enough.
+- **A question is unclear, or two of your answers contradict each other?** The advisor explains it, with an example or a picture where that helps, or shows both answers, and asks again.
+
+**Repaired:** agents now recommend `describe-change` to the agents they start for commits, pull requests, issues and release notes, so that titles and texts follow the way of your project.
+
 ## 1.0.0
 
 First version. 15 of the 17 skills come from the project template [workcharter](https://github.com/locnqd/workcharter/tree/c745b8c7e8c62ca61501a809a984a38fa43348a1/template/agents/skills), where they were written and used up to its version 0.19.0 and some days after it.
@@ -18,7 +39,7 @@ On 28 and 29 December 2026 these skills were public under the name `conductory`.
 | `npx skills` | `npx skills remove advisor-associate advisor-quick model-domain grant-authority`, early names that you may still have. Then add the skills once more: the others change to the new address by that. For skills added with `-g`, put `-g` behind both lines |
 | An app | Remove the plugin `conductory` in the app. Did you upload single skills? Remove those that you did not share. In Gemini, **More**, then **Replace skill** also works for a shared one |
 
-**Did you add the skills from `locnqd/skills` on 29 or 30 December?** The small advisor was called `advisor-quick` then, and is now `advisor-light`. With `npx skills`: `npx skills remove advisor-quick`, then add the skills once more; for skills added with `-g`, put `-g` behind both lines. For a single skill in Gemini, open it and choose **More**, then **Replace skill**. In another app, add the new one beside it. What stands above about copies and shared skills holds here too. A plugin in Claude Code keeps the old name until version 1.0.1, because it only looks at the number.
+**Did you add the skills from `locnqd/skills` on 29 or 30 December?** The small advisor was called `advisor-quick` then, and is now `advisor-light`. With `npx skills`: `npx skills remove advisor-quick`, then add the skills once more; for skills added with `-g`, put `-g` behind both lines. For a single skill in Gemini, open it and choose **More**, then **Replace skill**. In another app, add the new one beside it. What stands above about copies and shared skills holds here too. A plugin in Claude Code keeps the old name until version 1.1.0, because it only looks at the number.
 
 What is different here:
 
