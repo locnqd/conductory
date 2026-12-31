@@ -12,6 +12,7 @@ import { rules } from './rules.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LAYER = process.env.LAYER || path.join(HERE, '../../skills/edit-design-by-hand/assets');
 const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'edit-layer-test-'));
+process.on('exit', () => fs.rmSync(DIR, { recursive: true, force: true }));
 fs.copyFileSync(path.join(LAYER, 'edit-layer.js'), path.join(DIR, 'edit-layer.js'));
 
 const cases = [];
@@ -2219,6 +2220,5 @@ await Promise.all(Array.from({ length: Math.min(4, todo.length) }, async () => {
     }
   }
 }));
-fs.rmSync(DIR, { recursive: true, force: true });
 console.log(`${todo.length - failed} passed, ${failed} failed, ${Math.round((Date.now() - started) / 1000)} s`);
 process.exitCode = failed || !todo.length ? 1 : 0;

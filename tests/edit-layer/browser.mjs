@@ -10,11 +10,26 @@ const CHROME = process.env.CHROME || {
   win32: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
 }[process.platform] || 'google-chrome';
 
+// Browsers that are still open. A run that is stopped half way ends them and throws their profiles away too
+const open = new Map();
+const drop = profile => { open.delete(profile); fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); };
+process.on('exit', () => {
+  for (const [profile, proc] of open) {
+    proc.kill('SIGKILL');
+    // Chrome's own temporary folder, which it links to from the profile
+    try { const own = path.dirname(fs.readlinkSync(path.join(profile, 'SingletonSocket'))); if (/^(com\.google|org\.chromium)\./i.test(path.basename(own))) fs.rmSync(own, { recursive: true, force: true }); } catch {}
+    try { drop(profile); } catch {}
+  }
+});
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, () => process.exit(1));
+
 // One browser with a profile of its own, thrown away by close()
 export async function launch() {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'edit-layer-chrome-'));
   const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check',
-    '--use-mock-keychain', '--disable-background-networking', 'about:blank'], { stdio: 'ignore' });
+    // On a Mac, Chrome copies its whole program into a temporary folder at each start, and some copies stayed there
+    '--disable-features=MacAppCodeSignClone', '--use-mock-keychain', '--disable-background-networking', 'about:blank'], { stdio: 'ignore' });
+  open.set(profile, proc);
   let failed = null;
   proc.on('error', e => failed = e);
   const portFile = path.join(profile, 'DevToolsActivePort');
@@ -22,7 +37,7 @@ export async function launch() {
     if (failed) throw new Error(`Chrome did not start (${failed.message}). Set CHROME to its program.`);
     await sleep(50);
   }
-  const port = fs.readFileSync(portFile, 'utf8').split('\n')[0];
+  const [port, browser] = fs.readFileSync(portFile, 'utf8').split('\n');
   const targets = async () => (await fetch(`http://127.0.0.1:${port}/json`)).json();
   const sockets = [];
 
@@ -133,12 +148,15 @@ export async function launch() {
     async close() {
       for (const ws of sockets) ws.close();
       const gone = new Promise(r => { if (proc.exitCode !== null) return r(); proc.on('exit', r); });
-      proc.kill();
+      // Asked to close, Chrome removes its own temporary folder; ended by a signal, it leaves that behind
+      const ask = new WebSocket(`ws://127.0.0.1:${port}${browser}`);
+      ask.onopen = () => ask.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
+      ask.onerror = () => proc.kill();
       const hard = setTimeout(() => proc.kill('SIGKILL'), 3000);
       await gone;
       clearTimeout(hard);
       await sleep(200);
-      fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      drop(profile);
     },
   };
 }
