@@ -20,7 +20,8 @@ You build this in a session that has not seen the talk behind it. What stands un
 - **Start at:** <paths>
 - **Work in:** <branch, worktree or folder>
 - **Facts about outside tools:** <fact, version, link> (<"ran it" or "not checked">)
-- **A way to do it:** <method. For a repair: only ideas; the faults stand word for word under "Must", with "closed when" as "Done when">. One candidate: take a better way if you find one, with one line why. In a repair, first find the cause, and take away before you add, but nothing the user asked for.
+- **A way to do it:** <method. For a repair: only ideas; the faults stand word for word under "Must", with "closed when" as "Done when">. One candidate: take a better way if you find one, with one line why.
+- **For every repair,** follow "Fixing" in `<orchestrate-work>/references/components/faults.md`. <The builder cannot open that folder? Copy the section here. No repair? Delete this line.>
 - **Look it up** before you build something new, rely on how an outside tool behaves, or try the next fix after one that failed: `<orchestrate-work>/references/components/look-it-up.md`
 
 <Add `brief-long-work.md` or `brief-risky-work.md` here when it fits. Else delete this line.>
