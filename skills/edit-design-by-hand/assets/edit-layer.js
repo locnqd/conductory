@@ -705,8 +705,11 @@ const offered = (v, e, had) => {
 // asked for a duplicate of it
 const may = (v, e, what, copy = !!e.originalPart) => offered(v, e, what === 'words' ? 'sighted' : 'boxed')
   && (what === 'words' ? textual(e) : what === 'hidden' ? !copy : what === 'background' && copy && e.ownerSVGElement ? false : kinds.get(e)?.[what] ?? true);
-// New words replace all that is inside: not where a part inside is marked or has a change, in any view
-const hasWork = (st, key) => !!st && (Object.hasOwn(st.shared, key) || Object.values(st.edits).some(x => Object.hasOwn(x, key)));
+// New words replace all that is inside: not where a part inside is marked, or has a change or a
+// duplicate, in any view
+const duplicated = (copies, key) => copies.some(c => c.of === key || duplicated(c.inner || [], key));
+const hasWork = (st, key) => !!st && (Object.hasOwn(st.shared, key) || duplicated(st.copies, key)
+  || Object.values(st.edits).some(x => Object.hasOwn(x, key)));
 const writable = (v, e, st = state) => may(v, e, 'words') && !(e.originalPart || v.source.get(e) || e).querySelector(MARKS)
   && ![...e.querySelectorAll('*')].some(c => c.originalPart || (v.key.has(c) && hasWork(st, v.key.get(c))));
 const textOf = e => {
@@ -1269,6 +1272,8 @@ function apply(v, st = before ? empty() : state) {
 }
 
 /* SVG has no z-index: where the order among the parts of a drawing was changed, the order itself is kept */
+// The parts of a drawing that have a place in that order: a description or a gradient lies nowhere
+const siblings = (v, parent) => [...parent.children].filter(c => v.boxed.has(c));
 function lay(v, parent, keys) {
   if (!parent) return;
   const want = keys.map(k => v.el.get(k)).filter(e => e?.parentElement === parent);
@@ -1281,7 +1286,8 @@ function lay(v, parent, keys) {
 function restack(v, key, to) {
   const parent = v.el.get(key)?.parentElement, above = parent && v.key.get(parent);
   if (!above) return;
-  const list = [...parent.children].filter(c => v.key.has(c)).map(c => v.key.get(c)), i = list.indexOf(key);
+  const list = siblings(v, parent).map(c => v.key.get(c)), i = list.indexOf(key);
+  if (i < 0) return;   // it lies nowhere at this width
   list.splice(i, 1);
   list.splice(to(i, list.length), 0, key);
   const first = [...v.el.keys()], home = [...list].sort((a, b) => first.indexOf(a) - first.indexOf(b));
@@ -1680,7 +1686,7 @@ function inspect(r, spare) {
       const parent = keyIn(v, key, name);
       if (!parent) continue;
       // Only a drawing has an order of its own that the layer changes
-      if (v.el.get(parent) && isSvg(v.el.get(parent))) take(st.stacks[name], parent, list.map(k => keyIn(v, k, name)).filter(k => k && !/^copy:\d+$/.test(k)));
+      if (v.el.get(parent) && isSvg(v.el.get(parent))) take(st.stacks[name], parent, list.filter(k => !v.el.has(k) || offered(v, v.el.get(k), 'boxed')).map(k => keyIn(v, k, name)).filter(k => k && !/^copy:\d+$/.test(k)));
       else lost.push(`${viewName(v.name)}, ${t('orderHere', { name: nameOf(v, v.el.get(parent)) })}`);
     }
   }
@@ -2753,11 +2759,12 @@ function framed(v, b) {
     if (!inside.has(p)) inside.set(p, []);
     inside.get(p).push(e);
   }
-  // Of a part only what the boxes around it leave to be seen
+  // Of a part only what the boxes around it, and bars that are not its own, leave to be seen
   const o = v.picture ? v.picture.getBoundingClientRect() : { left: 0, top: 0 };
   const touches = e => {
     if (v.win.getComputedStyle(e).visibility === 'hidden') return false;
-    const seen = uncut(v, e);
+    const cut = uncut(v, e), seen = cut && (v.picture ? cut
+      : seenOf(v, { left: cut.x, top: cut.y, width: cut.w, height: cut.h }, p => !p.contains(e) && !e.contains(p)));
     if (!seen) return false;
     const x = seen.x + o.left, y = seen.y + o.top;
     return seenBoxes(v, e).some(r => Math.max(r.left, x) < Math.min(r.right, x + seen.w, b.x + b.w) && Math.min(r.right, x + seen.w) > b.x
@@ -3517,7 +3524,7 @@ function build() {
         const e = part();
         if (e && e.ownerSVGElement && !isLayered(e)) {   // back to its own place among the neighbours
           const first = [...v.el.keys()];
-          restack(v, sel, () => [...e.parentElement.children].filter(c => v.key.has(c) && first.indexOf(v.key.get(c)) < first.indexOf(sel)).length);
+          restack(v, sel, () => siblings(v, e.parentElement).filter(c => first.indexOf(v.key.get(c)) < first.indexOf(sel)).length);
         }
         asking = null; applyAll(); done();
       }, { glyph: 'reset', className: 'line' })));

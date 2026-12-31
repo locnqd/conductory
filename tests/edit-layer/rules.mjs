@@ -72,7 +72,9 @@ export function makePage(d, kind) {
       // Drawings whose own measures are not those of the page
       const measures = d.pick(['width="320" height="90" viewBox="0 0 320 90"', 'width="480" height="135" viewBox="0 0 320 90"', 'width="200" height="60" viewBox="0 0 320 90"',
         'width="320" height="90" viewBox="0 0 320 90" preserveAspectRatio="none"', 'width="400" height="90" viewBox="0 0 320 90" preserveAspectRatio="xMinYMin meet"', 'width="70%" viewBox="0 0 320 90"', 'width="320" height="90"']);
-      return el('svg', defs + group() + group() + referring(), { attrs: measures, style: 'display:block' });
+      // Children that have no place in the order of the drawing
+      const unseen = d.pick(['<desc>About</desc>', '<metadata>by hand</metadata>', '<title>Art</title>', `<linearGradient id="g${id}"><stop stop-color="#f00"/></linearGradient>`, `<clipPath id="p${id}"><rect width="9" height="9"/></clipPath>`, '']);
+      return el('svg', unseen + defs + group() + group() + referring(), { attrs: measures, style: 'display:block' });
     },
     repeats: () => el('div', Array.from({ length: d.int(2, 3) }, () => el('div', el('p', words()) + el('span', d.pick(['Buy', 'Add', 'Take it']), { style: `display:inline-block;${pad()}${colour()}`, attrs: 'data-edit-group="b"' }),
       { style: `width:${d.int(120, 200)}px;${colour()}` })).join(''), { style: `display:${d.pick(['flex', 'block'])};gap:10px` }),
@@ -99,6 +101,12 @@ export function makePage(d, kind) {
     return el('div', el('div', [1, 2, 3].map(i => el('div', `Row ${i}`, { style: `height:${row}px;width:200px;background:#cde`, attrs: 'data-hidden-row' })).join(''), { mark: false, style: `height:${row}px;width:220px;overflow:${d.pick(['auto', 'hidden', 'scroll'])}` })
       + [0, 1].map(i => el('button', `B${i}`, { style: `position:absolute;left:${10 + i * 90}px;top:${row + d.int(8, 20)}px;width:60px;height:30px`, attrs: 'data-free' })).join(''),
       { mark: false, style: 'position:relative;height:140px;width:300px', attrs: 'data-scroller' });
+  };
+  // A list that the page scrolls under a bar which stays at the top
+  kinds.barred = () => {
+    const row = d.int(30, 50);
+    return el('div', el('div', words(), { mark: false, style: `position:sticky;top:0;z-index:1;height:${d.int(row, 90)}px;overflow:hidden;background:#eee` })
+      + [0, 1, 2, 3].map(i => el('div', `Item ${i}`, { style: `height:${row}px;width:200px;background:#cde`, attrs: 'data-item' })).join(''), { mark: false, style: 'width:300px;padding-bottom:20px', attrs: 'data-barred' });
   };
   // Parts tied to one another: a numbered list, a group of radios, the last of its box
   kinds.tied = () => el('div', el('ol', [0, 1, 2].map(() => el('li', words())).join(''), { mark: d.chance(0.5) })
@@ -271,6 +279,21 @@ export async function pageRules(tab, url, seed, { acts = 5 } = {}) {
       if (await elsewhere() !== written) { fail('q', `words went elsewhere after the ${what}`); break; }
     }
     now = await measure(tab);
+  }
+  if (await tab.ev(`${IN} return !!d.querySelector('[data-barred]'); })()`)) {
+    // A frame from the ground below a list into the bar that covers its first row
+    log.push('a frame into a bar over a list');
+    const ends = await tab.ev(`${IN} const rows = [...d.querySelector('[data-barred]').querySelectorAll('[data-item]')]; w.scrollTo(0, rows[0].previousElementSibling.parentElement.getBoundingClientRect().y + w.scrollY + rows[0].offsetHeight);
+      const F = f.getBoundingClientRect(), z = F.width / f.offsetWidth, a = rows[0].getBoundingClientRect(), b = rows[3].getBoundingClientRect(), bar = rows[0].previousElementSibling.getBoundingClientRect();
+      return { x: F.x + (b.right + 30) * z, y: F.y + (b.bottom + 8) * z, to: [-60, bar.bottom / 2 - b.bottom - 8], z, under: a.bottom <= bar.bottom + 0.5, names: rows.slice(1).map(x => x.dataset.edit) }; })()`);
+    if (ends.under) {
+      await drag(tab, ends, ...ends.to);
+      const chosen = await ui(tab, `[...R.querySelectorAll('aside.left li button[aria-current=true]')].map(b => b.textContent).sort().join()`);
+      if (chosen !== ends.names.sort().join()) fail('s', `the frame chose ${chosen} for ${ends.names}`);
+      tally.barred = 1;
+      await tab.key('Escape');
+    }
+    await tab.ev(`${IN} w.scrollTo(0, 0); })()`);
   }
   for (let act = 0; act < acts; act++) {
     const prior = now, marked = now.parts.filter(p => p.name && !p.unshown), target = d.pick(marked), name = target.name, roll = d.int(1, 100);

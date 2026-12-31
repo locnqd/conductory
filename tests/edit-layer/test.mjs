@@ -2105,6 +2105,57 @@ test('P-8 in a scrolled box the duplicate of a part of a drawing lies where its 
   ok(Math.abs(a - c) <= 1, 'level with its source', [a, c]);
 });
 
+test('Q-1 words go only to the part they belong to: not over a part inside that was duplicated, in any view', async b => {
+  const tab = await b.first();
+  const body = '<section style="width:300px;padding:10px;background:#eee"><p>Read <a href="#">the terms</a> now</p></section>';
+  const pick = label => tab.ui(`(() => { const b = [...R.querySelectorAll('aside.left li button')].filter(b => ${label}.test(b.textContent)); b[0].click(); return 1; })()`);
+  const offered = () => tab.ui(`(() => { const i = [...R.querySelectorAll('label')].find(l => l.textContent.trim().startsWith('Words') && l.offsetParent)?.querySelector('textarea'); return !!i && !i.disabled; })()`);
+  for (const [name, view, inside] of [['linked', 'desktop'], ['linked-phone', 'phone'], ['linked-inside', 'desktop', true]]) {
+    await tab.open(page(name, body, { css: 'body{padding:40px 30px 400px}' }));
+    await tab.ev('localStorage.clear()'); await tab.reload();
+    await pick('/^Text/');
+    ok(await offered(), `${name}: words are offered before`);
+    await pick('/^Link/'); await tab.press('Duplicate');
+    // Only the duplicate of the box around keeps one of the link
+    if (inside) { await pick('/^Box/'); await tab.press('Duplicate'); await pick('/^copy of Link/'); await tab.press('Remove this copy'); }
+    await tab.view(view);
+    await pick('/^Text/');
+    ok(!await offered(), `${name}: words are not offered`);
+    await takenAgain(tab, name);
+  }
+});
+
+test('Q-2 a frame takes nothing that a bar covers whole', async b => {
+  const tab = await b.first();
+  const rows = [1, 2, 3, 4].map(i => `<div data-edit="row${i}" style="height:40px;width:200px;background:#cde">Row ${i}</div>`).join('');
+  await tab.open(page('barred', `<div style="position:sticky;top:0;height:60px;background:#eee;z-index:1">Bar</div><div style="padding:0 60px 20px 0;width:200px">${rows}</div><div style="height:900px"></div>`));
+  await tab.frame('(w.scrollTo(0, 40), 1)');
+  await sweep(tab, [230, 185], [150, 30]);
+  ok(await chosenNames(tab) === 'row2,row3,row4', 'what is seen', await chosenNames(tab));
+});
+
+test('Q-3 an order in a drawing with a description and gradients is taken in again', async b => {
+  const tab = await b.first();
+  const kids = '<desc>About</desc><metadata>m</metadata><title>Art</title><linearGradient id="g"><stop/></linearGradient><clipPath id="c"><rect width="9" height="9"/></clipPath>';
+  const art = `<svg width="300" height="120">${kids}<rect data-edit="a" x="10" y="10" width="80" height="60" fill="#999"/><rect data-edit="b" x="40" y="30" width="80" height="60" fill="#666"/><line data-edit="l" x1="0" y1="40" x2="200" y2="40" stroke="#000" stroke-width="8"/></svg>`;
+  await tab.open(page('described', `<p>Art</p>${art}`));
+  const order = () => tab.frame(`[...d.querySelectorAll('[data-edit]')].map(e => e.dataset.edit).join('')`);
+  await tab.choose('a'); await tab.press('In front'); await tab.press('In front');
+  ok(await order() === 'bla', 'in front of the line too', await order());
+  const full = await tab.result();
+  await takenAgain(tab, 'described');
+  // As an earlier version saved it, with what has no place
+  const old = structuredClone(full);
+  old.work.state.stacks.desktop['body > svg:nth-of-type(1)'].unshift('body > svg:nth-of-type(1) > desc:nth-of-type(1)', 'body > svg:nth-of-type(1) > metadata:nth-of-type(1)');
+  for (const n of ['desc', 'metadata']) old.work.quotes[`body > svg:nth-of-type(1) > ${n}:nth-of-type(1)`] = n === 'desc' ? 'About' : 'm';
+  await tab.ev('localStorage.clear()'); await tab.reload(); await tab.load(old);
+  // The one thing to say is that the file was changed by hand
+  const said = await alertText(tab);
+  ok(!/not shown|no longer|another/.test(said), 'nothing does not match', said);
+  if (await tab.has('Take the other')) await tab.press('Take the other');
+  ok(await order() === 'bla', 'in that order', await order());
+});
+
 /* ---------- run ---------- */
 
 // An argument is the start of a name, or "2/3" for the second third of all
