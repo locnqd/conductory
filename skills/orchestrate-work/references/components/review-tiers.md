@@ -13,7 +13,7 @@ What a mistake could cost decides who checks and how closely, not the size and n
 | Check | A mistake would | Who checks | Code in a status |
 |---|---|---|---|
 | **No other reader:** harmless work or small code | cost nothing worth a second reader: text for people, notes, records, comments, pictures, formatting. No code, except an exact [revert](take-back-a-merge.md). Or it is small code, but only when it meets all four conditions of [when you do not ask](how-good-and-who-checks.md#when-you-do-not-ask) and is nothing that page calls never small, such as a new outside package or a file that steers agents | the builder reads the result once more, and the report says that nobody else read it | `tier=0` |
-| **Ordinary check:** yes, it can be repaired | break something that can be repaired | one fresh session that built none of it | `tier=1` |
+| **Ordinary check:** yes, it can be repaired | break something that can be repaired | one fresh session that built none of it, [chosen as below](#which-model-reviews) | `tier=1` |
 | **Strict check:** no, it cannot | lose data or do something that cannot be undone, leak a secret or private data, spend money, open access, or let an agent go beyond what its user allowed | one fresh session that built none of it, [the strongest or of the advisor's class](#which-model-reviews). It names the harm first, then tries to cause it in a scratch place | `tier=2` |
 
 **The strict check is a must** before the merge. Only the user can do without it, with a no to a [question that named this danger](how-good-and-who-checks.md#when-you-ask); any other no leaves it standing. What becomes of a fault that it finds: [merge](merge.md).
@@ -28,7 +28,7 @@ What a mistake could cost decides who checks and how closely, not the size and n
 
 ## Which model reviews
 - The strongest model that you can start, or one of the advisor's class, of a company that may already read the project.
-- The review row of the project's model table, or else of the user's, if there is one: read only that row. When that model is not available, take the next strongest of a company that may already read the project, without asking, with the effort in the table, else no higher than the advisor's. The row names a weaker model than the first line here allows? Take one that it allows.
+- The review row of the project's model table, or else of the user's, if there is one: read only that row. When that model is not available, take the next strongest of a company that may already read the project, without asking, with the effort in the table, but never higher than the advisor's. The row names a weaker model than the first line here allows? Take one that it allows.
 - Never more effort than the user gave the advisor, also when a table names more.
 - One model for everything is enough, in a fresh session. Tell the user once that it finds less.
 

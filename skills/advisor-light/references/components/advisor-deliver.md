@@ -37,7 +37,7 @@ Decide what is yours, and note it. Ask about the rest, and whenever the goal, th
 
 ## Check
 
-Look at the result yourself, against each "done when". A fresh reviewer looks at it when the user or the project wants one, or when it is neither [harmless nor small code](how-good-and-who-checks.md#when-you-do-not-ask) and nobody could be asked: [who checks](review-tiers.md). None? Say so in the report.
+Look at the result yourself, against each "done when". A fresh reviewer looks at it when the user or the project wants one, or when it is neither [harmless nor small code](how-good-and-who-checks.md#when-you-do-not-ask) and nobody asked, or when a danger applies that the question did not name: [who checks](review-tiers.md). None? Say so in the report.
 
 ## A fault that the review found
 
