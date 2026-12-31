@@ -6,7 +6,7 @@ checked: 2026-12-25
 
 ## Before the start
 
-These five have to be settled. At `normal`, use the defaults and mention only what matters to the user. From `thorough` on, `advisor-partner` asks only as "Confirm" on its page for `thorough` says. `advisor-light` at `thorough` asks how good it has to be and whether another reader checks it, and puts the rest into "My own choices", one question: all, all but (numbers), or one by one. Skipped? Ask once more and wait:
+These five have to be settled. At `normal`, use the defaults and mention only what matters to the user. From `thorough` on, `advisor-partner` asks as "The first boxes" and "Confirm" on its page for `thorough` say. `advisor-light` at `thorough` asks how good it has to be and whether another reader checks it, and puts the rest into "My own choices", one question: all, all but (numbers), or one by one. Skipped? Ask once more and wait:
 
 - who builds: this session, one builder, or several with somebody leading them;
 - whether another reader checks it: the user's choice at every level, `normal` too, for all code and other work that can go wrong. Ask it as [who checks](review-tiers.md) says, else have it checked. Which model builds, reads or tries it, ask only from `hardcore` on and only when the user has a table of models; else choose yourself;
@@ -63,6 +63,6 @@ Only from `thorough` on, where the user merges. Ask it once, when they have seen
 
 - They can name one to see first at any time.
 - What the AI may put in is what stands on the list. Show it all the same when it has a known fault, a failed or missing check, goes public, costs something, deletes something, or lets agents do more.
-- **Does the main version have a protection that you would have to go past,** such as an approval that nobody can give in a project of one person? Look before you ask, and add one more question of its own: may the AI go past it for these changes, once their checks have passed? "No" first, no recommendation, and no answer means no. No such protection? Do not ask.
+- **Does the main version have a protection that you would have to go past,** such as an approval that nobody can give in a project of one person? Look before you ask, and add one more question of its own: may the AI go past it for these changes, once their checks have passed? Name each change; the yes covers only the pull request that brings it. "No" first, no recommendation, and no answer means no. No such protection? Do not ask.
 - Ask again only for parts that were added, or that now do something else. No plan? Ask at the first finished change, for it and those that follow.
 - Leave it out when nothing will be merged or they have answered it already.

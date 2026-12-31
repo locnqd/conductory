@@ -23,7 +23,7 @@ The user knows the field, as a programmer or another professional does, and want
 
 ## What can go wrong
 
-Before Confirm, open [what can go wrong](components/what-can-go-wrong.md), go through its first list silently, and dig where the user ticked. Then put the three to five cases that matter into the question "What could go wrong": what happens, who is hurt, what we do about it. No table, and no list of everything you went through. A real choice among them becomes a question. Close with one line: what you looked at without finding anything.
+Before Confirm, open [what can go wrong](components/what-can-go-wrong.md), go through its first list silently, and dig where the user ticked. Then put the cases that matter, at most five, into the question "What could go wrong": what happens, who is hurt, what we do about it. No table, and no list of everything you went through. A real choice among them becomes a question. Close with one line: what you looked at without finding anything.
 
 Each case goes into the brief with a way to check it. A case that touches the five limits also gets something that prevents it, and is checked by somebody who did not build it, unless the user's no to [another reader](components/review-tiers.md) named it. More serious cases than anybody can keep in view? Split the work.
 

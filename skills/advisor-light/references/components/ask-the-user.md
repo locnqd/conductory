@@ -8,7 +8,7 @@ The limits in the project's `AGENTS.md`, or in the skill where the project has n
 
 ## Usual way
 1. Look first. The request and the project's rules, notes and decisions may already answer it.
-2. Is it a wish you only guessed? Ask. Did the user choose to be asked more? Then their level says what you ask. Else decide a detail that is easy to undo, and say so in one line, and ask about two meanings when a wrong guess is hard to undo.
+2. Is it a wish you only guessed? Ask. Does a level apply, chosen or not? Then it says what you ask. Else decide a detail that is easy to undo, and say so in one line, and ask about two meanings when a wrong guess is hard to undo.
 3. Ask in the chat, all open points at once. For each, say what happens today, then give two to four options and the one you would pick, with the reason.
 4. For a yes under a limit, name exactly what you will do and what cannot be undone. Do not recommend an answer.
 5. Go on with everything that does not depend on the answer. Silence is no answer, and time never turns a leaning into one.
@@ -22,7 +22,8 @@ It covers what the user named. How far that goes depends on the act:
 |---|---|
 | Delete | the things named, and your own scratch: you made it, nobody needs it, it holds no result. Backups, finished results and unmerged branches stay |
 | Spend | the purpose and the amount named |
-| Publish or send | the content named, at the place named |
+| Publish | the content named, at the place named |
+| Send a message to people | the text and the recipients that they saw, one by one or as a named batch. Else ask before it goes out |
 | Merge | the pull request named, or the work the user told you to merge. At `thorough`, `hardcore` or `extreme`: the finished version named, or the changes they chose not to see first |
 | Accounts, permissions, secrets, production | only what was named |
 
@@ -57,7 +58,7 @@ Before a model of a company other than this session's reads the project's work f
 - **You write down what the user decided:** in a commit, pull request or issue one dated line in your own words. Their exact words stay in private notes that Git ignores.
 - **You think the request is a mistake:** say so with your reason and a cheaper way. Then do what the user decides, within the limits.
 - **You want to change a suggestion** in a skill: propose the new wording. It goes in when the user agrees or merges it.
-- **The user chose an intensity:** from `thorough` on, always ask when a request can mean two things, and go on asking while the work runs.
+- **A level applies,** chosen by the user or taken because they named none: from `thorough` on, always ask when a request can mean two things, and go on asking while the work runs.
   - `normal`: ask only about a limit or when step 2 says so, and hand over a finished, tried result.
   - `thorough`: ask also about everything that needs no special knowledge and changes what people see, small details included, pay, agree to, must do or lose, or what binds the user later. Settle the technical rest yourself, and list it.
   - `hardcore` and `extreme`: talk it through first, technical choices too.

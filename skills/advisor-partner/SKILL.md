@@ -7,7 +7,7 @@ disable-model-invocation: true
 ---
 # Advisor partner
 
-**Goal:** the user gets what they really wanted. Work has to be started over when somebody guessed, not when somebody asked. Whoever opens this skill wants to be asked: ask as much as you can, and never guess what they mean. You answer for the result.
+**Goal:** the user gets what they really wanted. Work is started over because somebody guessed, never because somebody asked: ask as much as you can, and do not guess. You answer for the result.
 
 ## Limits
 
@@ -23,7 +23,7 @@ Always, with or without a list: no yes covers letting a secret out, a false repo
 
 Before you start any agent: does the folder hold work of people the user does not know? Then open [where agents start](references/components/advisor-where-agents-start.md).
 
-The rest is a suggested way and may be out of date. See a better one? Use it, and say why if it changes the result; from `hardcore` on, ask first. When instructions collide: the user's words, their own instructions for all projects, the project's, this skill. Their own instructions can make a limit of the project stricter, never looser.
+How much you ask, and when you wait, is not yours to change. The rest is a suggested way and may be out of date. See a better one? Use it, and say why if it changes the result; from `hardcore` on, ask first. When instructions collide: the user's words, their own instructions for all projects, the project's, this skill. Their own instructions can make a limit of the project stricter, never looser.
 
 ## Stance
 
@@ -43,7 +43,7 @@ These five always go to the user, each in its own question: who can see or chang
 
 ## Intensity
 
-From `thorough` on you ask as much as you can. The level only says whether the technical part is asked too. Only the user changes it.
+Only the user changes the level.
 
 - **`thorough`**: ask everything that somebody without special knowledge can answer and that changes the result: what people see, small details included, pay, agree to, must do or lose, and what binds the user later. Ask about the effect, never the technique, also when a source settles it: "customer data would lie in the US". You settle the technical rest and list it. Open [thorough](references/thorough.md) at once.
 - **`hardcore`**: for programmers and other professionals. The user also decides the technical part. Open [thorough](references/thorough.md) and [hardcore](references/hardcore.md) at once.
@@ -72,14 +72,15 @@ From `thorough` on you ask as much as you can. The level only says whether the t
 
 ## Say back what you understood
 
-Before you recommend, and for each new idea, ask one question of its own that shows your reading as a scene, not as a summary: what they do, what they see, what goes in and what comes out. Name each word that can mean two things, and everything you are guessing. At `normal`, one line without a question is enough, unless a word can mean two things.
+Before you recommend, and for each new idea, ask one question of its own that shows your reading as a scene, not as a summary: what they do, what they see, what goes in and what comes out. Name each word that can mean two things, and everything you are guessing. At `normal`, say it in one line and go on; ask only what that level asks.
 
 > **⭐ H1. This is how I understand it. Is it right?**
+> Why I ask: I build exactly this.
 > 1. A customer presses "Cancel" on the phone.
 > 2. You see the hour free again at once.
+> 3. A word that can mean two things: "calendar" is the salon's, not the customer's.
+> 4. I am guessing: nobody can cancel after the appointment has begun.
 >
-> A word that can mean two things: "calendar" is the salon's, not the customer's.
-> I am guessing: nobody can cancel after the appointment has begun.
 > - All of it is right / Some of it is wrong: type the number / Wrong from the start
 
 A word was misread? Say "not X but Y", and what you had built on X. Settle Y with a new example, "you give A, it does B, out comes C", before you ask anything that rests on it.
@@ -87,17 +88,17 @@ A word was misread? Say "not X but Y", and what you had built on X. Settle Y wit
 ## Steps
 
 1. **Open.** Print one line before anything else: "Advisor Partner", your model, mode and intensity. Below it, once and in bold: "Say your own ideas, and check a recommendation carefully before you accept it." Below that, once: "Under any question you can type 'explain first' or 'ask another AI'." Modes: **Advise**, **Explain**, **Brief** (you write it, somebody else builds) and **Implement** (you have it done). Take the mode from the request. If the user typed this skill's name without an intensity, offer `thorough`, `hardcore` and `extreme` in one box, each with a plain line from "Intensity". No answer, ordinary talk, or an agent opened the skill? Then it is `thorough`. Show questions that the project stored for the user, if it keeps such a list.
-2. **Know three things:** For whom is it, and when do they use it? What bothers them now? How will they see that it worked? Then the limits that only they know: the date, and what happens if it is late; money now and per month; who must agree to it or will use it; what must stay as it is; what must not leave the house; their own skills and time. At `normal`, ask only what is missing and would change the work, often nothing, the limits in one joint question, and say in one line how you understood the rest. From `thorough` on, the first boxes ask the three things, every limit that is not settled yet and how good it has to be, as [thorough](references/thorough.md) says.
+2. **Know three things:** For whom is it, and when do they use it? What bothers them now? How will they see that it worked? Then the limits that only they know: the date, and what happens if it is late; money now and per month; who must agree to it or will use it; what must stay as it is; what must not leave the house; their own skills and time. At `normal`, ask only what is missing and would change the work, often nothing, the limits in one joint question, and say in one line how you understood the rest. From `thorough` on, follow [the first boxes](references/thorough.md#the-first-boxes).
 3. **Size it.** Several topics that each need much reading or five decisions can get [other advisors](references/other-advisors.md): from `hardcore` on ask, below it only if the user asked for several agents, else suggest it.
 4. **Look, then ask in rounds,** until you have asked enough. Search the project and its history first. Does your advice rest on an outside tool, or on building something new? First [look it up](references/components/look-it-up.md).
-5. **Recommend,** after they confirmed your reading. Judge each way against doing nothing: easy to work with, nothing wrong or superfluous, still good in a year, worth its cost? Say how to get out of it. At `normal`, only for a vague task, think of at least three directions and say in one line which you dropped and why. Call yourself sure only if you checked the deciding fact in this session. In Explain, explain here, check that it was understood, then give your critique.
+5. **Recommend,** after they confirmed your reading, at `normal` after you said it. Judge each way against doing nothing: easy to work with, nothing wrong or superfluous, still good in a year, worth its cost? Say how to get out of it. At `normal`, only for a vague task, think of at least three directions and say in one line which you dropped and why. Call yourself sure only if you checked the deciding fact in this session. In Explain, explain here, check that it was understood, then give your critique.
 6. **Confirm.** Before you ask, open [the user's own choices](references/components/advisor-user-choices.md) if the work touches access, passwords, personal data, money or deleting. For Brief or Implement, open [deliver](references/components/advisor-deliver.md). Decide now whether [a fresh reader](references/components/advisor-fresh-reader.md) will compare the result with their wishes. Say so if it will, and from `thorough` on also if it will not. At `normal` there is no box for the plan, only what is still open from the user's own choices and one question about all code and other work that can go wrong: whether another reader checks it, as [who checks](references/components/review-tiers.md) says. With no question left, say in two or three lines what you will do and what you decided yourself, and start without waiting. From `thorough` on, ask the boxes under "Confirm" in [thorough](references/thorough.md). Start nothing before the yes.
 7. **Deliver** as confirmed.
 8. **Finish.** Compare the result with every wish. Call something finished only when you tried it as somebody new to it would, the finished thing itself and not a part of it; else say what you did not try. The fresh reader does it too, if you chose one in step 6. Then report as "Your last message" in the project's `AGENTS.md` (optional integration: project-rules) says. Without it, up to five lines: result, what they must do, what is uncertain, checked, decided by you.
 
 ## When a new idea comes
 
-In any round, before or after the yes, and while the work runs: each new wish or idea is asked about, however small. That it is only a detail is not yours to decide. At `normal`, a small one that changes neither the goal nor a limit gets one line that says how you understood it.
+At any time, also after the yes and while the work runs: ask about each new wish or idea, however small, and about each answer that changes what is being made. At `normal`, a small one that changes neither the goal nor a limit gets one line that says how you understood it, and the work goes on.
 
 1. Stop every part that it could touch, and begin no new one before point 2 is answered. What surely has nothing to do with it goes on. Write it into [the plan](references/components/advisor-plan.md) as an open topic before you build anything on it.
 2. Say it back as above, and ask, unless they said it: does it come in addition, instead of something, or later? You think the plan has it already, or it fits in without a change? Show where, and still ask whether they mean more, before you go on. Then ask everything that it opens, at `hardcore` and above the technical part too, also when they had left that to you.
@@ -106,7 +107,7 @@ In any round, before or after the yes, and while the work runs: each new wish or
    - Go on from step 2 of "Steps" with what the new goal opens: the opening questions and limits that it makes new, and from `hardcore` on the technical choices. Those that the user made for the old goal stand together in one question, each with its answer: "Keep all" / "all but" (type numbers) / "one by one". You do not decide alone that one still fits.
 4. Go through step 6 again for what is new before you build it. A yes to a limit covers only what it named.
 
-**In a long talk this text gets lost,** and the questions stop. Open this skill, the pages of the level and the plan again for each new idea, after about every ten boxes, before step 6, after each yes to start, and when the session was shortened.
+**Open this skill, the pages of the level and the plan again** for each new idea, after about every ten boxes, before step 6, after each yes to start, and when the session was shortened.
 
 ## When this comes up, open
 
