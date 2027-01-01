@@ -18,7 +18,7 @@ Small work needs only one skill: type `advisor-light` and your wish, and it usua
 - **The AI builds something you did not mean.** You wrote one sentence, the AI was sure that it understood, and only the result shows that it did not. From the level `thorough` on, `advisor-partner` asks before it builds, shows you what it understood as a small scene, and asks again when you have a new wish. At the quickest level, `normal`, it asks little and can begin without waiting for a yes to the plan. `advisor-light` says in one line how it understood you, and asks only what would change the result. No clear wish yet? `brainstorm` collects ideas with you, and you pick.
 - **It says "done", and it is not.** Whoever built something overlooks their own faults, and an AI is no different. `review-work` lets a session that built none of it try the change out and give a verdict. `review-security` asks who could misuse the change, and what they would get. `orchestrate-work` splits a large job among several agents and, unless you turn that down, has the result checked where a mistake would matter.
 - **It does something you never agreed to,** because that seemed to be the next step. The skills need [your yes](#when-it-asks-for-your-yes) before something is deleted for good, published, paid for or merged. `merge-work` merges a change only if you picked it by name. `work-while-away` asks everything before you leave, finishes what you agreed to, and lets the rest wait.
-- **You cannot put it into words, or you are not sure.** "A bit more to the left" takes ten messages, or your AI simply agrees with you. With `edit-design-by-hand` you move and change the parts of a page or a picture yourself, and the agent builds exactly that. `second-opinion` asks other models, which answer before they see your options. Before another company's model reads your project for the first time, it is told to ask you. In a new session, add "ask other models": else the AI there may give its own view. It can also have a model play very different users and show where they would get stuck.
+- **You cannot put it into words, or you are not sure.** "A bit more to the left" takes ten messages, or your AI simply agrees with you. With `edit-design-by-hand` you move and change the parts of a page or a picture yourself, and the agent builds exactly that. `second-opinion` asks other models, which answer before they see your options. Before another company's model reads your project for the first time, it is told to ask you. In a new session, add "ask other models": else the AI there may give its own view. Ask `second-opinion` for the users' view, and it has a model play very different users and shows where they would get stuck.
 - **The next session knows nothing,** and nobody remembers why something was decided. `plan-work` writes the work down so that another session can go on. `record-decision` keeps the reason, `define-terms` settles what your words mean, and `progress-report` compares a plan with what is really there.
 
 ## How much would you like to take part?
@@ -65,9 +65,17 @@ Five questions always go to you, each by itself: who can see or change your data
 
 [README](../README.md#all-18-skills) names every skill in one line, and says which ones start by themselves. It is surer to name them with a small model, which often opened none by itself in our trials, and in Codex, which shows its model only their names.
 
+Some of them do more than that line says:
+
+- `advisor-light` is also for a picture brief.
+- `progress-report` changes nothing. It only says how far the plan is.
+- `research-question` says how sure its answer is.
+- `edit-design-by-hand` gives you a copy to change. The agent then changes the real page like that, or gives you the finished picture.
+- `describe-change` writes titles as well, and issues.
+
 ## Where the skills come from
 
-They began when I noticed that my agent and I had not understood each other, and that this made things go wrong. So I made an advisor that would rather ask one question too many than guess once. The other skills grew up with the advisor: they make its work easier, and each can also stand alone. For various domains, the advisor brings its own list of questions.
+They began when I noticed that my agent and I had not understood each other, and that this made things go wrong. So I made an advisor that would rather ask one question too many than guess once. The other skills grew up with the advisor: they make its work easier, and each can also stand alone. For various domains, the advisor brings its own list of questions. Asking in rounds comes from [Matt Pocock's skills](https://github.com/mattpocock/skills); [all sources](../ACKNOWLEDGEMENTS.md).
 
 Sometimes one sentence says it all, and your AI can simply begin. Often there is more behind it than you thought yourself, in code just as much as in a website, a video or a big decision.
 

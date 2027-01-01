@@ -62,9 +62,9 @@ The steps for [Claude](docs/add-to-your-program.md#claude-app-or-web), [ChatGPT]
 | What goes wrong | What helps |
 |---|---|
 | The AI builds something you did not mean | `advisor-partner` asks first, as much as you choose, and shows you what it understood |
-| It says "done", and it is not | `review-work` has the change checked by a session that did not build it |
+| It says "done", and it is not | `review-work`, started in a new session that did not build it, tries the change out and gives a verdict |
 | It does something you never agreed to | The skills tell it to ask before it deletes for good, publishes, pays or merges |
-| You cannot put it into words | With `edit-design-by-hand` you move the parts yourself |
+| You cannot say how a page or a picture should look | With `edit-design-by-hand` you move its parts yourself |
 | The next session knows nothing | `plan-work` and `record-decision` write down the work and the reasons |
 
 [More on each of them](docs/what-to-expect.md#what-goes-wrong-and-what-helps) · [See them at work in eight situations](docs/situations.md)
@@ -79,7 +79,7 @@ The steps for [Claude](docs/add-to-your-program.md#claude-app-or-web), [ChatGPT]
 | To plan it together and put the plan to the test | `advisor-partner extreme` |
 | Ideas, before anybody judges | `brainstorm` |
 | To change a page or a picture with your own hands | `edit-design-by-hand` |
-| Another view on a choice | `second-opinion` |
+| Another view on a choice | `second-opinion` and "ask other models" |
 | A large job split among several agents | `orchestrate-work` |
 | A finished change checked and handed over | `merge-work` |
 | Agreed work finished while you are away | `work-while-away` |
@@ -89,6 +89,7 @@ Type a skill's name and your wish in one message, in your own language:
 
 - Claude Code: `/locnqd-skills:advisor-partner thorough I want …`
 - Codex: `$advisor-partner thorough I want …`
+- OpenCode: `@advisor-partner`, picked from the list, then `thorough I want …`
 
 Not sure which level? Take `thorough`. [What each level asks of you](docs/what-to-expect.md#how-much-would-you-like-to-take-part)
 
@@ -130,7 +131,7 @@ Not sure which level? Take `thorough`. [What each level asks of you](docs/what-t
 
 - **Not for small models,** often called mini, lite or flash-lite. The smallest one I tried began a job without waiting for the yes.
 - **What you install:** text files, one small Python script that helps the advisors keep their plan, and the JavaScript for editing a design in the browser.
-- **Chat apps** get 16 skills, without `work-while-away` and `edit-design-by-hand`. A chat cannot start a second agent. [What works there](docs/add-to-your-program.md#what-works-in-a-chat-app)
+- **In chat apps** the skills advise, collect ideas and write. A chat cannot start a second agent. For Gemini, and as a ChatGPT plugin, there is a version with 16 skills, without `work-while-away` and `edit-design-by-hand`. [What works there](docs/add-to-your-program.md#what-works-in-a-chat-app)
 - **Code, products, design and marketing:** for these, both advisors bring their own list of questions. In any other domain they ask without one.
 - **Sometimes you will not need it:** ask a quick question without a skill, and keep your team's own way to review and merge if it has one.
 
