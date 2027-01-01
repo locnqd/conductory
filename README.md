@@ -1,5 +1,9 @@
 # locnqd-skills
 
+[![A red sunset over the sea with the words: Skills that help you and your AI understand each other](https://locnqd.github.io/skills/share.png)](https://locnqd.github.io/skills/)
+
+**[See the website](https://locnqd.github.io/skills/)**: a few clicks find the skill that fits what you want.
+
 This repository holds 18 skills. They began when I noticed that my agent and I had not understood each other, and that this made things go wrong. So I made an advisor that would rather ask one question too many than guess once. The other skills grew up with the advisor: they make its work easier, and each can also stand alone. For various domains, the advisor brings its own list of questions.
 
 **The heart of it is `advisor-partner`, an advisor at your side.** You say what you want, in your own words. You do not have to know exactly yet: finding that out is part of the work. It helps you get clear on what you mean, weighs the options with you and recommends one. Then it leads the work as well: it builds, or has it built. The big decisions stay yours, and the AI merges only what you picked by name. [The whole way, in six steps](docs/what-to-expect.md#from-the-idea-to-the-hand-over).
