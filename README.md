@@ -1,6 +1,6 @@
 # locnqd-skills
 
-[![A red sunset over the sea with the words: Skills that help you and your AI understand each other](https://locnqd.github.io/skills/share.png)](https://locnqd.github.io/skills/)
+[![To the website. A red sunset over the sea with the words: Skills that help you and your AI understand each other](https://locnqd.github.io/skills/share.png)](https://locnqd.github.io/skills/)
 
 **[See the website](https://locnqd.github.io/skills/)**: a few clicks find the skill that fits what you want.
 
