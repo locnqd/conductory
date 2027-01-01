@@ -13,6 +13,14 @@ Small work needs only one skill: type `advisor-light` and your wish, and it usua
 5. **Hand-over.** The work ends here. You get the result, or on GitHub a pull request, a change that waits to be merged. Is it marked as a draft? Then something is still missing, such as a check of dangerous work, and its first lines say what. With it you read who checked it, what is uncertain and whether the automatic checks passed. For a change that is finished already, `merge-work` does this step.
 6. **After it, you merge,** if there is something to merge, once the automatic checks have passed and nothing is left for you to decide. Or the AI merges what you picked by name once the checks have passed, with `merge-work`.
 
+## What goes wrong, and what helps
+
+- **The AI builds something you did not mean.** You wrote one sentence, the AI was sure that it understood, and only the result shows that it did not. From the level `thorough` on, `advisor-partner` asks before it builds, shows you what it understood as a small scene, and asks again when you have a new wish. At the quickest level, `normal`, it asks little and can begin without waiting for a yes to the plan. `advisor-light` says in one line how it understood you, and asks only what would change the result. No clear wish yet? `brainstorm` collects ideas with you, and you pick.
+- **It says "done", and it is not.** Whoever built something overlooks their own faults, and an AI is no different. `review-work` lets a session that built none of it try the change out and give a verdict. `review-security` asks who could misuse the change, and what they would get. `orchestrate-work` splits a large job among several agents and, unless you turn that down, has the result checked where a mistake would matter.
+- **It does something you never agreed to,** because that seemed to be the next step. The skills need [your yes](#when-it-asks-for-your-yes) before something is deleted for good, published, paid for or merged. `merge-work` merges a change only if you picked it by name. `work-while-away` asks everything before you leave, finishes what you agreed to, and lets the rest wait.
+- **You cannot put it into words, or you are not sure.** "A bit more to the left" takes ten messages, or your AI simply agrees with you. With `edit-design-by-hand` you move and change the parts of a page or a picture yourself, and the agent builds exactly that. `second-opinion` asks other models, which answer before they see your options. Before another company's model reads your project for the first time, it is told to ask you. In a new session, add "ask other models": else the AI there may give its own view. It can also have a model play very different users and show where they would get stuck.
+- **The next session knows nothing,** and nobody remembers why something was decided. `plan-work` writes the work down so that another session can go on. `record-decision` keeps the reason, `define-terms` settles what your words mean, and `progress-report` compares a plan with what is really there.
+
 ## How much would you like to take part?
 
 `advisor-partner` works at four levels. They differ in how much you decide yourself, and so in how much you are asked. From `thorough` on, the advisor asks as much as it can, until nothing that would change the result is left to guess. Only you change the level. If you name none, the advisor offers `thorough`, `hardcore` and `extreme`, and takes `thorough` if you do not answer. You get `normal` only when you type it.
@@ -45,12 +53,22 @@ Five questions always go to you, each by itself: who can see or change your data
 
 ## Where the limits are
 
-- **No guarantee.** The skills are instructions in plain text. A good model mostly follows them, but nothing forces it to, and it can still be wrong. Results that matter need a look by you.
+- **No guarantee.** The skills are instructions in plain text. A good model mostly follows them, but nothing forces it to, and it can still be wrong. What must never happen is better locked as well, for example with the permissions of your program and the branch protection of GitHub. Results that matter need a look by you.
 - **Small models,** often called mini, lite or flash-lite, are not suited. The smallest one we tried started a small job without waiting for the yes.
 - **Chat apps** have no second agent, and nothing goes on after the answer. [What works there](add-to-your-program.md#what-works-in-a-chat-app).
 - **Not the right tool** for one quick question, or for a team that already has its own way to review and merge.
+- **Time and quota:** more questions take more of your time, and more agents use more of your quota. How much was not measured.
+- **Your project's own instructions:** where they say something else, the advisors are told to follow the project, except that no file can say yes to a merge for you.
 - **Used by one person so far:** the author, over five weeks, in the project the skills come from. How well they suit other people, and whether they save time, we do not know yet. [What was tested](situations.md#what-was-tested-and-what-was-not).
 
 ## What the other skills do
 
 [README](../README.md#all-18-skills) names every skill in one line, and says which ones start by themselves. It is surer to name them with a small model, which often opened none by itself in our trials, and in Codex, which shows its model only their names.
+
+## Where the skills come from
+
+They began when I noticed that my agent and I had not understood each other, and that this made things go wrong. So I made an advisor that would rather ask one question too many than guess once. The other skills grew up with the advisor: they make its work easier, and each can also stand alone. For various domains, the advisor brings its own list of questions.
+
+Sometimes one sentence says it all, and your AI can simply begin. Often there is more behind it than you thought yourself, in code just as much as in a website, a video or a big decision.
+
+What was tried for `edit-design-by-hand` and left out is in [the research notes](research/README.md).
