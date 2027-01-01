@@ -159,8 +159,9 @@ def problems():
     for guide in GUIDES:
         text = (ROOT / guide).read_text(encoding="utf-8")
         named = set(re.findall(rf"`(?:/{ours['name']}:|[@$/])([\w-]+)", text)) - {"plugin", "plugins"}
-        # Not the address of this repository, which ends in "skills" too
-        named |= set(re.findall(r"\bskills/([\w-]+)", text.replace(ours["repository"] + "/", "")))
+        # Not the address of this repository, which ends in "skills" too, nor the picture on its website
+        paths = text.replace(ours["repository"] + "/", "").replace("https://locnqd.github.io/skills/share.png", "")
+        named |= set(re.findall(r"\bskills/([\w-]+)", paths))
         named |= set(re.findall(r"\bskills remove ([\w-]+)", text))
         named |= set(re.findall(r"`([a-z]+(?:-[a-z]+)+)`", text))
         for table in re.findall(r"^\| (?:You want|Skill|) *\|.*\n\|[-|]+\n((?:\|.*\n)+)", text, re.M):
